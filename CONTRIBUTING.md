@@ -6,6 +6,10 @@ Presence es una app Expo (React Native) + Supabase para compartir ubicación en 
 
 No hay cuenta de pago de Apple. Por eso: no usar APNs ni `eas submit`/TestFlight ni Sign in with Apple; el iPhone se instala por instalación lateral con Apple ID gratuito (caduca cada 7 días); las notificaciones van por ntfy; el IPA se compila sin firmar en GitHub Actions (runner macOS). Detalle en `docs/06-distribucion.md`. No añadas capacidades de iOS que exijan cuenta de pago (Push Notifications, Associated Domains, iCloud, etc.); los *universal links* se sustituyen por el esquema `presence://`.
 
+## Restricción clave: todo gratis
+
+Nada de pagos ni tarjeta, ni para desarrollar ni para operar. Lee `docs/07-costo-cero.md`. Mapa: MapLibre + OpenFreeMap (no Google Maps ni `react-native-maps`). Supabase plan Free. Android se compila con Gradle en GitHub Actions o en local. Antes de añadir cualquier servicio, SDK o API, confirma que su plan gratuito no pide tarjeta; si la pide, busca otra opción.
+
 ## Cómo trabajar
 
 - **Una fase por PR**, en el orden de `docs/05-plan-por-fases.md`. No adelantes funciones de fases posteriores.
@@ -19,7 +23,7 @@ No hay cuenta de pago de Apple. Por eso: no usar APNs ni `eas submit`/TestFlight
 - Instala dependencias **siempre** con `npx expo install <paquete>` (resuelve versiones compatibles), nunca con `npm install <paquete>` directo.
 - Usa la API estable de `expo-location` con `expo-task-manager`. `expo-location/next` está en beta: no usarla salvo que se decida explícitamente.
 - No crees ni edites `android/` ni `ios/` a mano (Continuous Native Generation). Todo cambio nativo va en `app.config.ts` y config plugins.
-- Expo Go no sirve para probar segundo plano ni mapas con API key: usa un development build (`expo-dev-client`; Android con `eas build --profile development`, iOS con el workflow sin firmar).
+- Expo Go no sirve para probar segundo plano ni mapas con API key: usa un development build (`expo-dev-client`; Android con Gradle local o el workflow de GitHub Actions, iOS con el workflow sin firmar).
 
 ## Comandos
 
@@ -29,7 +33,7 @@ npx tsc --noEmit               # tipos
 npx expo lint                  # lint
 npx expo-doctor                # diagnóstico de dependencias y config
 npx supabase db diff / db push # migraciones (CLI de Supabase)
-npx eas-cli@latest build --profile preview --platform android   # iOS: workflow ios-unsigned.yml
+# APK: workflow android-apk.yml · iOS: workflow ios-unsigned.yml (GitHub Actions)
 ```
 
 Ejecuta `tsc --noEmit` y `expo lint` antes de dar por terminada cualquier tarea.
@@ -55,7 +59,7 @@ Ejecuta `tsc --noEmit` y `expo lint` antes de dar por terminada cualquier tarea.
 ```
 EXPO_PUBLIC_SUPABASE_URL=
 EXPO_PUBLIC_SUPABASE_ANON_KEY=
-GOOGLE_MAPS_ANDROID_API_KEY=
+NTFY_BASE_URL=https://ntfy.sh
 ```
 
 ## Pruebas

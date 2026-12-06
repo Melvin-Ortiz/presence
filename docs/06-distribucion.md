@@ -1,4 +1,4 @@
-# 6. Distribución para dos personas (sin cuenta de Apple Developer)
+# 6. Distribución para dos personas (sin cuenta de Apple Developer y a costo cero)
 
 **Restricción del proyecto:** no se usa ninguna cuenta de pago de Apple. Todo el diseño parte de ahí.
 
@@ -10,20 +10,20 @@
 | Caducidad | 90 días | **7 días**: hay que volver a firmar la app cada semana |
 | Ubicación en segundo plano | Sí | **Sí**: `UIBackgroundModes: location` no necesita cuenta de pago |
 | Notificaciones push (APNs) | Sí | **No**: Apple las reserva a cuentas de pago. Se reemplazan por ntfy (ver abajo) |
-| Compilar | EAS Build en la nube | **GitHub Actions con un runner macOS**, sin firmar, y se firma al instalar |
+| Compilar | EAS Build en la nube (de pago) | **GitHub Actions con un runner macOS**, sin firmar, y se firma al instalar |
 | Límites | Ninguno relevante | Máximo 3 apps instaladas lateralmente por Apple ID |
 
 ## Android (APK directo)
-- `eas build --platform android --profile preview` (cuenta de Expo gratuita) o el mismo workflow de GitHub Actions. Genera un `.apk`.
-- Se abre el enlace en el Android, se permite "Instalar apps desconocidas" para el navegador y se instala. Sin cuenta de pago y sin caducidad.
-- Notificaciones: ntfy (igual que iPhone) para tener un solo canal; FCM es la alternativa si ntfy no resulta fiable en Android.
+- Se compila el `.apk` con Gradle en un workflow de GitHub Actions (runner Linux) o en local con Android Studio. Sin EAS de pago.
+- Se descarga el APK del artefacto del workflow, se permite "Instalar apps desconocidas" para el navegador y se instala. Sin cuenta de pago y sin caducidad.
+- Notificaciones: ntfy (igual que iPhone) para tener un solo canal. Sin Firebase.
 
 ## iPhone (instalación lateral con Apple ID gratuito)
 
 ### Compilar sin Mac propia
 1. Workflow `.github/workflows/ios-unsigned.yml` en un runner `macos-latest`: `npx expo prebuild --platform ios`, `pod install`, `xcodebuild archive` con `CODE_SIGNING_ALLOWED=NO`, y empaquetar `Presence.ipa` sin firmar.
 2. El IPA se descarga como artefacto del workflow.
-3. Costo: los minutos de macOS gastan la cuota gratuita de GitHub 10 veces más rápido; compilar solo cuando cambie código nativo y usar `eas update` para el resto.
+3. Costo: los minutos de macOS gastan la cuota gratuita de GitHub 10 veces más rápido; compilar solo cuando cambie código nativo y reservar los builds de iOS para cambios que lo necesiten.
 
 ### Instalar y renovar (con un computador, una vez)
 Opciones, de más a menos recomendada:
@@ -47,12 +47,11 @@ Apple reserva las notificaciones push a cuentas de pago. Diseño:
 - El contenido de la notificación es solo "Nombre: mensaje"; el tema es secreto y no se comparte.
 
 ## Actualizaciones de la app
-- JS sin reinstalar: `eas update` (cuenta de Expo gratuita), con `expo-updates` incluido en el IPA y el APK.
-- Cambios nativos (permisos, módulos): nuevo IPA/APK y reinstalar.
+- v1: cada versión se instala de nuevo (APK / IPA). `eas update` queda como mejora opcional (ver [07-costo-cero.md](07-costo-cero.md)).
 
 ## Lo que tiene que preparar el dueño del proyecto
-1. Cuenta de Expo (gratis).
+1. Cuenta de GitHub (ya existe).
 2. Proyecto en Supabase (plan gratuito; se pausa tras 7 días sin actividad, lo que no ocurre con uso diario).
-3. API key de Google Maps con "Maps SDK for Android" (cuota gratuita suficiente). El iPhone usa Apple Maps, sin clave.
+3. Nada de claves de mapa: MapLibre + OpenFreeMap no las usan.
 4. Un Apple ID gratuito de ella y acceso a un computador (Windows o Mac) para la instalación inicial.
-5. Variables en `.env` y secretos de GitHub: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `GOOGLE_MAPS_ANDROID_API_KEY`, `NTFY_BASE_URL`.
+5. Variables en `.env` y secretos de GitHub: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `NTFY_BASE_URL`.
