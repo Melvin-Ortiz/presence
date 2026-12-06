@@ -1,0 +1,195 @@
+# 4. Modelo de datos (Supabase / Postgres)
+
+## Diagrama
+
+```
+auth.users 1─1 profiles
+profiles  1─N circle_members N─1 circles
+circles   1─N circle_invites
+profiles  1─1 live_locations
+profiles  1─N location_history
+circles   1─1 conversations (kind = 'circle')
+conversations 1─N conversation_members N─1 profiles
+conversations 1─N messages
+profiles  1─N push_tokens
+```
+
+## Tablas
+
+| Tabla | Propósito | Columnas clave |
+|---|---|---|
+| `profiles` | Datos públicos de cada usuario | `id` (= auth.users.id), `display_name`, `avatar_url`, `color`, `sharing_paused_until` (null = compartiendo; `'infinity'` = pausa indefinida), `permission_status` jsonb, `created_at` |
+| `circles` | Grupos que comparten ubicación | `id`, `name`, `created_by`, `created_at` |
+| `circle_members` | Quién está en cada círculo | `circle_id`, `user_id`, `role` (`admin`/`member`), `joined_at`. PK (`circle_id`, `user_id`) |
+| `circle_invites` | Códigos de invitación | `id`, `circle_id`, `code` (6 caracteres, único), `created_by`, `expires_at`, `used_by`, `used_at` |
+| `live_locations` | Última ubicación de cada usuario (una fila) | `user_id` PK, `lat`, `lng`, `accuracy_m`, `speed_mps`, `heading`, `battery_level` (0-1), `is_charging`, `activity`, `recorded_at`, `updated_at` |
+| `location_history` | Puntos de los últimos 7 días | `id` bigserial, `user_id`, `lat`, `lng`, `accuracy_m`, `recorded_at`. Índice (`user_id`, `recorded_at desc`) |
+| `conversations` | Chats | `id`, `kind` (`direct`/`group`/`circle`), `circle_id` (si `circle`), `title`, `created_by`, `created_at`, `last_message_at` |
+| `conversation_members` | Participantes | `conversation_id`, `user_id`, `last_read_at`, `muted`. PK compuesta |
+| `messages` | Mensajes | `id` uuid, `conversation_id`, `sender_id`, `kind` (`text`/`location`/`image`), `body`, `payload` jsonb (ej. lat/lng), `created_at`, `edited_at`, `deleted_at`. Índice (`conversation_id`, `created_at desc`) |
+| `push_tokens` | Tokens Expo Push | `token` PK, `user_id`, `platform`, `updated_at` |
+
+## SQL de referencia (primera migración)
+
+```sql
+-- Perfiles
+create table public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  display_name text not null check (char_length(display_name) between 1 and 40),
+  avatar_url text,
+  color text not null default '#4F46E5',
+  sharing_paused_until timestamptz,
+  permission_status jsonb not null default '{}',
+  created_at timestamptz not null default now()
+);
+
+create table public.circles (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 1 and 40),
+  created_by uuid not null references public.profiles on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table public.circle_members (
+  circle_id uuid references public.circles on delete cascade,
+  user_id uuid references public.profiles on delete cascade,
+  role text not null default 'member' check (role in ('admin','member')),
+  joined_at timestamptz not null default now(),
+  primary key (circle_id, user_id)
+);
+
+create table public.circle_invites (
+  id uuid primary key default gen_random_uuid(),
+  circle_id uuid not null references public.circles on delete cascade,
+  code text not null unique,
+  created_by uuid not null references public.profiles on delete cascade,
+  expires_at timestamptz not null default now() + interval '48 hours',
+  used_by uuid references public.profiles on delete set null,
+  used_at timestamptz
+);
+
+create table public.live_locations (
+  user_id uuid primary key references public.profiles on delete cascade,
+  lat double precision not null,
+  lng double precision not null,
+  accuracy_m real,
+  speed_mps real,
+  heading real,
+  battery_level real check (battery_level between 0 and 1),
+  is_charging boolean,
+  activity text,
+  recorded_at timestamptz not null,
+  updated_at timestamptz not null default now()
+);
+
+create table public.location_history (
+  id bigserial primary key,
+  user_id uuid not null references public.profiles on delete cascade,
+  lat double precision not null,
+  lng double precision not null,
+  accuracy_m real,
+  recorded_at timestamptz not null
+);
+create index on public.location_history (user_id, recorded_at desc);
+
+create table public.conversations (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('direct','group','circle')),
+  circle_id uuid unique references public.circles on delete cascade,
+  title text,
+  created_by uuid references public.profiles on delete set null,
+  created_at timestamptz not null default now(),
+  last_message_at timestamptz
+);
+
+create table public.conversation_members (
+  conversation_id uuid references public.conversations on delete cascade,
+  user_id uuid references public.profiles on delete cascade,
+  last_read_at timestamptz,
+  muted boolean not null default false,
+  primary key (conversation_id, user_id)
+);
+
+create table public.messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.conversations on delete cascade,
+  sender_id uuid not null references public.profiles on delete cascade,
+  kind text not null default 'text' check (kind in ('text','location','image')),
+  body text check (char_length(body) <= 4000),
+  payload jsonb,
+  created_at timestamptz not null default now(),
+  edited_at timestamptz,
+  deleted_at timestamptz
+);
+create index on public.messages (conversation_id, created_at desc);
+
+create table public.push_tokens (
+  token text primary key,
+  user_id uuid not null references public.profiles on delete cascade,
+  platform text not null check (platform in ('ios','android')),
+  updated_at timestamptz not null default now()
+);
+
+-- Funciones auxiliares (security definer evita recursión en RLS)
+create function public.is_circle_member(c uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from circle_members where circle_id = c and user_id = auth.uid());
+$$;
+
+create function public.shares_circle_with(other uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from circle_members a join circle_members b using (circle_id)
+    where a.user_id = auth.uid() and b.user_id = other
+  );
+$$;
+
+create function public.is_conversation_member(c uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from conversation_members where conversation_id = c and user_id = auth.uid());
+$$;
+```
+
+## Políticas RLS (resumen obligatorio)
+
+Activar `alter table … enable row level security` en todas.
+
+| Tabla | SELECT | INSERT / UPDATE / DELETE |
+|---|---|---|
+| `profiles` | propio o `shares_circle_with(id)` | solo el propio |
+| `circles` | `is_circle_member(id)` | insert: autenticado (`created_by = auth.uid()`); update/delete: admin |
+| `circle_members` | `is_circle_member(circle_id)` | vía RPC `join_circle(code)` y `create_circle(name)`; delete: uno mismo o admin |
+| `circle_invites` | admin del círculo | insert: admin; canje solo por RPC |
+| `live_locations` | propio, o `shares_circle_with(user_id)` **y** el dueño no está en pausa (`sharing_paused_until is null or < now()`) | solo el propio (`user_id = auth.uid()`) |
+| `location_history` | propio o `shares_circle_with(user_id)` | insert solo propio; sin update; delete solo propio |
+| `conversations` | `is_conversation_member(id)` | vía RPC `get_or_create_direct(other)` y `create_group(title, members[])` |
+| `conversation_members` | `is_conversation_member(conversation_id)` | update solo propia fila (`last_read_at`, `muted`) |
+| `messages` | `is_conversation_member(conversation_id)` | insert: `sender_id = auth.uid()` y miembro; update/delete: solo autor |
+| `push_tokens` | propio | propio |
+
+## RPC (funciones SQL `security definer`)
+
+- `create_circle(name text) returns uuid`: crea círculo, agrega al creador como admin, crea su conversación `circle` y la membresía.
+- `create_invite(circle uuid) returns text`: genera código de 6 caracteres sin ambiguos (sin 0/O/1/I).
+- `join_circle(code text) returns uuid`: valida caducidad y uso, agrega miembro al círculo y a la conversación del círculo.
+- `leave_circle(circle uuid)`: elimina membresías del círculo y de su conversación.
+- `get_or_create_direct(other uuid) returns uuid`: exige `shares_circle_with(other)`; devuelve el chat 1:1 existente o lo crea.
+- `create_group(title text, members uuid[]) returns uuid`: todos deben compartir círculo con el creador.
+
+## Triggers y tareas
+
+- `on_auth_user_created`: crea `profiles` con `display_name` de los metadatos del registro.
+- `messages_after_insert`: actualiza `conversations.last_message_at` y llama a la Edge Function `notify-message` (vía `pg_net` o Database Webhook).
+- `pg_cron` diario: `delete from location_history where recorded_at < now() - interval '7 days'` y borrar invitaciones caducadas.
+
+## Realtime
+
+- Publicación `supabase_realtime` incluye `live_locations`, `messages`, `conversation_members`.
+- Los cambios llegan filtrados por RLS. Suscribir por canal:
+  - `locations:circle:<id>` → `postgres_changes` en `live_locations` (sin filtro de columna; RLS limita).
+  - `chat:<conversation_id>` → `postgres_changes` INSERT en `messages` con `filter: conversation_id=eq.<id>`, más Broadcast `typing` y Presence.
+
+## Storage
+
+- Bucket `avatars` (público de lectura, escritura solo en `avatars/<auth.uid()>/…`).
+- Bucket `chat-media` privado (fase posterior), lectura con URL firmada si es miembro de la conversación.
