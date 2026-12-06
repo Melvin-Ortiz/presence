@@ -21,9 +21,10 @@ Nada de pagos ni tarjeta, ni para desarrollar ni para operar. Lee `docs/07-costo
 
 - El proyecto usa **Expo SDK 58**. Antes de usar cualquier API de Expo, EAS o React Native, consulta la documentación de esa versión: `https://docs.expo.dev/versions/v58.0.0/` y el índice `https://docs.expo.dev/llms.txt`.
 - Instala dependencias **siempre** con `npx expo install <paquete>` (resuelve versiones compatibles), nunca con `npm install <paquete>` directo.
+- En el plugin de `expo-notifications`, pon `enableRemoteNotifications: false` (si no, añade `aps-environment`, que exige cuenta de pago).
 - Usa la API estable de `expo-location` con `expo-task-manager`. `expo-location/next` está en beta: no usarla salvo que se decida explícitamente.
 - No crees ni edites `android/` ni `ios/` a mano (Continuous Native Generation). Todo cambio nativo va en `app.config.ts` y config plugins.
-- Expo Go no sirve para probar segundo plano ni mapas con API key: usa un development build (`expo-dev-client`; Android con Gradle local o el workflow de GitHub Actions, iOS con el workflow sin firmar).
+- Expo Go no sirve para probar segundo plano ni MapLibre (código nativo): usa un development build (`expo-dev-client`; Android con Gradle local o el workflow de GitHub Actions, iOS con el workflow sin firmar).
 
 ## Comandos
 
@@ -50,7 +51,7 @@ Ejecuta `tsc --noEmit` y `expo lint` antes de dar por terminada cualquier tarea.
 
 - Cada tabla nueva lleva RLS activado y políticas en la **misma** migración. Corre el asesor de seguridad de Supabase después de cada migración.
 - Las migraciones viven en `supabase/migrations/` y son la única forma de cambiar el esquema.
-- En la app solo va la clave pública (`EXPO_PUBLIC_SUPABASE_ANON_KEY`). La `service_role` solo en Edge Functions, nunca en el cliente ni en el repo.
+- En la app solo va la clave pública (`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). La *secret key* (`sb_secret_…`, antes `service_role`) solo en Edge Functions, nunca en el cliente ni en el repo.
 - No subir `.env` ni claves. Mantener `.env.example` actualizado.
 - Privacidad: nadie ve la ubicación de alguien con quien no comparte círculo; respetar `sharing_paused_until`; historial máximo 7 días.
 
@@ -58,7 +59,7 @@ Ejecuta `tsc --noEmit` y `expo lint` antes de dar por terminada cualquier tarea.
 
 ```
 EXPO_PUBLIC_SUPABASE_URL=
-EXPO_PUBLIC_SUPABASE_ANON_KEY=
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 NTFY_BASE_URL=https://ntfy.sh
 ```
 

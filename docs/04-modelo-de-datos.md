@@ -11,7 +11,7 @@ profiles  1─N location_history
 circles   1─1 conversations (kind = 'circle')
 conversations 1─N conversation_members N─1 profiles
 conversations 1─N messages
-profiles  1─N push_tokens
+profiles  1─1 notification_settings
 ```
 
 ## Tablas
@@ -27,7 +27,7 @@ profiles  1─N push_tokens
 | `conversations` | Chats | `id`, `kind` (`direct`/`group`/`circle`), `circle_id` (si `circle`), `title`, `created_by`, `created_at`, `last_message_at` |
 | `conversation_members` | Participantes | `conversation_id`, `user_id`, `last_read_at`, `muted`. PK compuesta |
 | `messages` | Mensajes | `id` uuid, `conversation_id`, `sender_id`, `kind` (`text`/`location`/`image`), `body`, `payload` jsonb (ej. lat/lng), `created_at`, `edited_at`, `deleted_at`. Índice (`conversation_id`, `created_at desc`) |
-| `push_tokens` | Tokens Expo Push | `token` PK, `user_id`, `platform`, `updated_at` |
+| `notification_settings` | Tema privado de ntfy de cada persona (secreto: solo su dueño lo lee) | `user_id` PK, `ntfy_topic` (`presence-` + UUID aleatorio, único), `updated_at` |
 
 ## SQL de referencia (primera migración)
 
@@ -123,12 +123,25 @@ create table public.messages (
 );
 create index on public.messages (conversation_id, created_at desc);
 
-create table public.push_tokens (
-  token text primary key,
-  user_id uuid not null references public.profiles on delete cascade,
-  platform text not null check (platform in ('ios','android')),
+create table public.notification_settings (
+  user_id uuid primary key references public.profiles on delete cascade,
+  ntfy_topic text not null unique default ('presence-' || gen_random_uuid()::text),
   updated_at timestamptz not null default now()
 );
+
+-- Nunca reemplazar una ubicación más nueva por una más vieja (también en el servidor)
+create function public.keep_newest_live_location() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.recorded_at <= old.recorded_at then
+    return old;
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+create trigger live_locations_keep_newest before update on public.live_locations
+  for each row execute function public.keep_newest_live_location();
 
 -- Funciones auxiliares (security definer evita recursión en RLS)
 create function public.is_circle_member(c uuid) returns boolean
@@ -161,11 +174,11 @@ Activar `alter table … enable row level security` en todas.
 | `circle_members` | `is_circle_member(circle_id)` | vía RPC `join_circle(code)` y `create_circle(name)`; delete: uno mismo o admin |
 | `circle_invites` | admin del círculo | insert: admin; canje solo por RPC |
 | `live_locations` | propio, o `shares_circle_with(user_id)` **y** el dueño no está en pausa (`sharing_paused_until is null or < now()`) | solo el propio (`user_id = auth.uid()`) |
-| `location_history` | propio o `shares_circle_with(user_id)` | insert solo propio; sin update; delete solo propio |
+| `location_history` | **solo propio** (la v1 no muestra rutas; mínimo privilegio) | insert solo propio; sin update; delete solo propio |
 | `conversations` | `is_conversation_member(id)` | vía RPC `get_or_create_direct(other)` y `create_group(title, members[])` |
 | `conversation_members` | `is_conversation_member(conversation_id)` | update solo propia fila (`last_read_at`, `muted`) |
 | `messages` | `is_conversation_member(conversation_id)` | insert: `sender_id = auth.uid()` y miembro; update/delete: solo autor |
-| `push_tokens` | propio | propio |
+| `notification_settings` | solo propio | solo propio (se crea con el perfil en `on_auth_user_created`) |
 
 ## RPC (funciones SQL `security definer`)
 
@@ -178,9 +191,11 @@ Activar `alter table … enable row level security` en todas.
 
 ## Triggers y tareas
 
-- `on_auth_user_created`: crea `profiles` con `display_name` de los metadatos del registro.
+- `on_auth_user_created`: crea `profiles` con `display_name` de los metadatos del registro y su fila en `notification_settings`.
 - `messages_after_insert`: actualiza `conversations.last_message_at` y llama a la Edge Function `notify-message` (vía `pg_net` o Database Webhook).
 - `pg_cron` diario: `delete from location_history where recorded_at < now() - interval '7 days'` y borrar invitaciones caducadas.
+
+> Disponibilidad de `pg_cron` y `pg_net` en el plan Free: comprobar en la fase 0 (Database > Extensions). Si faltara alguna, usar Database Webhooks para `notify-message` y una tarea programada de GitHub Actions (Linux, gratis) que llame a una Edge Function de purga.
 
 ## Realtime
 
