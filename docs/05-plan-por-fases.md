@@ -5,11 +5,13 @@ Cada fase termina en un PR propio, con build instalable en los dos teléfonos y 
 ## Fase 0: Cimientos
 - Crear proyecto Expo SDK 58 (TypeScript, Expo Router, plantilla en `src/app`).
 - `app.config.ts` con lectura de `.env`, nombre "Presence", bundle id `com.presence.app` (confirmar), esquema `presence://`.
-- Workflows de GitHub Actions: `android-apk.yml` (Linux) e `ios-unsigned.yml` (macOS sin firmar). Sin `eas.json` de pago.
+- Workflows de GitHub Actions: `android-apk.yml` (Linux) e `ios-unsigned.yml` (macOS sin firmar, se lanza a mano con `workflow_dispatch` para ahorrar cuota). Sin `eas.json` de pago.
+- El APK se firma con un **keystore estable** guardado como secreto de GitHub; si cada build usara una clave distinta, Android no dejaría actualizar la app sin desinstalarla (y perder la sesión).
+- Infraestructura de pruebas: Jest (`jest-expo`) y pruebas SQL de RLS que corren contra un Postgres local en CI (sin Docker de Supabase de pago).
 - Proyecto Supabase creado, primera migración del [modelo de datos](04-modelo-de-datos.md), RLS activado.
 - ESLint, Prettier, `tsc --noEmit` en CI (GitHub Actions).
 
-**Listo cuando:** el development build abre en Android y iPhone y muestra "Hola Presence"; la migración aplica sin errores y el asesor de seguridad de Supabase no reporta tablas sin RLS.
+**Listo cuando:** el build de los workflows (con el JavaScript incluido, para no depender de un servidor de desarrollo en la misma red) abre en Android y iPhone y muestra "Hola Presence"; la migración aplica sin errores y el asesor de seguridad de Supabase no reporta tablas sin RLS. El *development build* (`expo-dev-client`) queda disponible para quien corra `npx expo start` en su propio computador.
 
 ## Fase 1: Cuenta y círculos
 - Registro (sin confirmación por correo, ver [07-costo-cero.md](07-costo-cero.md)), inicio de sesión, cierre de sesión, sesión persistente.
@@ -30,6 +32,7 @@ Cada fase termina en un PR propio, con build instalable en los dos teléfonos y 
 
 ## Fase 3: Ubicación en segundo plano y mapa en vivo
 - Tarea de ubicación en segundo plano, cola sin conexión, batería.
+- Módulo local Android `modules/boot-restart`: relanzar la tarea tras reiniciar el teléfono y leer el estado de la optimización de batería (ver [02-arquitectura.md](02-arquitectura.md)).
 - Mapa con marcadores en vivo, tarjeta de miembro, "Cómo llegar", indicador de ubicación vieja.
 - Pausa de ubicación (1 h, 8 h, hasta mañana, indefinida).
 

@@ -16,7 +16,7 @@ Los textos de este documento son la fuente única; en código viven en `src/perm
 | 6 | Actualización en segundo plano | No aplica | Ajustes > General > Actualización en segundo plano | Recomendado |
 | 7 | Actividad física (opcional) | `ACTIVITY_RECOGNITION` | Movimiento y actividad física (`NSMotionUsageDescription`) | No |
 
-Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `INTERNET`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` (para reiniciar al encender el teléfono). En iOS: `UIBackgroundModes` = `location`, `remote-notification`, `fetch`.
+Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `INTERNET`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` (para reiniciar al encender el teléfono). En iOS: `UIBackgroundModes` = `location` únicamente (`remote-notification` no sirve sin APNs y `fetch` no se usa).
 
 ## Textos de cada pantalla
 
