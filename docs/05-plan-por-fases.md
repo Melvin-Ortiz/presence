@@ -5,7 +5,7 @@ Cada fase termina en un PR propio, con build instalable en los dos teléfonos y 
 ## Fase 0: Cimientos
 - Crear proyecto Expo SDK 58 (TypeScript, Expo Router, plantilla en `src/app`).
 - `app.config.ts` con lectura de `.env`, nombre "Presence", bundle id `com.presence.app` (confirmar), esquema `presence://`.
-- `eas.json` con perfiles `development` (dev client), `preview` (APK interno + iOS ad hoc/TestFlight) y `production`.
+- `eas.json` con perfiles `development` (dev client), `preview` (APK interno; iOS se compila aparte con GitHub Actions sin firmar) y `production`.
 - Proyecto Supabase creado, primera migración del [modelo de datos](04-modelo-de-datos.md), RLS activado.
 - ESLint, Prettier, `tsc --noEmit` en CI (GitHub Actions).
 
@@ -39,17 +39,17 @@ Cada fase termina en un PR propio, con build instalable en los dos teléfonos y 
 - Lista de conversaciones con no leídos y último mensaje.
 - Chat del círculo, chats 1:1 desde la tarjeta del mapa, grupos manuales.
 - Envío, recepción en vivo, "escribiendo…", leído, compartir "mi ubicación ahora".
-- Notificaciones push (Edge Function `notify-message`).
+- Notificaciones vía ntfy (Edge Function `notify-message`, tema privado por usuario).
 
-**Listo cuando:** un mensaje llega en menos de 2 s con la app abierta y como notificación con la app cerrada, en ambos sentidos Android↔iPhone.
+**Listo cuando:** un mensaje llega en menos de 2 s con la app abierta y como notificación con la app cerrada, en ambos sentidos Android↔iPhone (en iPhone vía ntfy).
 
 ## Fase 5: Pulido y distribución
 - Modo ahorro de batería, estados vacíos, errores sin red, accesibilidad.
 - Aviso a la persona cuando su ubicación lleva más de 1 h sin subir.
 - Purga diaria del historial (pg_cron).
-- Builds `preview`: APK para Android, TestFlight para iPhone. Ver [06-distribucion.md](06-distribucion.md).
+- Builds `preview`: APK para Android, IPA sin firmar para iPhone con instalación lateral (SideStore/AltStore). Ver [06-distribucion.md](06-distribucion.md).
 
 **Listo cuando:** las dos personas usan la app una semana sin reinstalar y sin pérdidas de ubicación inexplicadas.
 
 ## Ideas para después de la v1
-Geocercas con avisos ("llegó a casa"), botón SOS, historial de rutas en el mapa, fotos y notas de voz en el chat, reacciones, inicio con Apple/Google, widget de pantalla de inicio, Apple Watch, publicación en tiendas.
+Geocercas con avisos ("llegó a casa"), botón SOS, historial de rutas en el mapa, fotos y notas de voz en el chat, reacciones, inicio con Google, widget de pantalla de inicio, Apple Watch, publicación en tiendas.
