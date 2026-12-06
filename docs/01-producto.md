@@ -33,7 +33,7 @@ El diseño debe soportar desde el principio círculos de 2 a ~20 personas y que 
 
 ### Mapa en vivo
 - Mapa con un marcador por miembro del círculo activo: avatar, nombre, hace cuánto se actualizó ("hace 2 min"), batería y si está en movimiento.
-- Tocar un marcador: tarjeta con dirección aproximada, precisión, batería, botón "Escribir" (abre chat 1:1) y "Cómo llegar" (abre Google Maps / Apple Maps).
+- Tocar un marcador: tarjeta con dirección aproximada (geocodificación inversa del propio teléfono, gratis), precisión, batería, botón "Escribir" (abre chat 1:1) y "Cómo llegar" (abre Google Maps / Apple Maps).
 - Selector de círculo si la persona pertenece a varios.
 - Indicador de ubicación vieja: si la última actualización tiene más de 30 min se muestra en gris con el aviso "Sin actualizar".
 

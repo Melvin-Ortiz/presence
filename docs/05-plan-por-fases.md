@@ -5,14 +5,14 @@ Cada fase termina en un PR propio, con build instalable en los dos teléfonos y 
 ## Fase 0: Cimientos
 - Crear proyecto Expo SDK 58 (TypeScript, Expo Router, plantilla en `src/app`).
 - `app.config.ts` con lectura de `.env`, nombre "Presence", bundle id `com.presence.app` (confirmar), esquema `presence://`.
-- `eas.json` con perfiles `development` (dev client), `preview` (APK interno; iOS se compila aparte con GitHub Actions sin firmar) y `production`.
+- Workflows de GitHub Actions: `android-apk.yml` (Linux) e `ios-unsigned.yml` (macOS sin firmar). Sin `eas.json` de pago.
 - Proyecto Supabase creado, primera migración del [modelo de datos](04-modelo-de-datos.md), RLS activado.
 - ESLint, Prettier, `tsc --noEmit` en CI (GitHub Actions).
 
 **Listo cuando:** el development build abre en Android y iPhone y muestra "Hola Presence"; la migración aplica sin errores y el asesor de seguridad de Supabase no reporta tablas sin RLS.
 
 ## Fase 1: Cuenta y círculos
-- Registro, inicio de sesión, cierre de sesión, sesión persistente.
+- Registro (sin confirmación por correo, ver [07-costo-cero.md](07-costo-cero.md)), inicio de sesión, cierre de sesión, sesión persistente.
 - Perfil: nombre, color, avatar.
 - Crear círculo, generar código de invitación, unirse con código.
 - Eliminar cuenta.

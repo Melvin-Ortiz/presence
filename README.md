@@ -18,4 +18,5 @@ Este repositorio contiene la **definición** del producto. El código lo escribi
 | [docs/04-modelo-de-datos.md](docs/04-modelo-de-datos.md) | Tablas, relaciones, políticas de seguridad (RLS) y tiempo real |
 | [docs/05-plan-por-fases.md](docs/05-plan-por-fases.md) | Fases con criterios de aceptación |
 | [docs/06-distribucion.md](docs/06-distribucion.md) | Cómo instalarla en los dos teléfonos (APK y instalación lateral en iPhone, sin cuenta de Apple Developer) |
+| [docs/07-costo-cero.md](docs/07-costo-cero.md) | Qué servicios gratuitos se usan y sus límites |
 | [CLAUDE.md](CLAUDE.md) | Instrucciones para quien desarrolle |

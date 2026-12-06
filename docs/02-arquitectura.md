@@ -4,13 +4,13 @@
 
 | Capa | Elección | Por qué |
 |---|---|---|
-| App móvil | **Expo SDK 58** (React Native 0.88, TypeScript), **Expo Router** | Un solo código para Android y iPhone; builds en la nube con EAS sin necesitar una Mac |
+| App móvil | **Expo SDK 58** (React Native 0.88, TypeScript), **Expo Router** | Un solo código para Android y iPhone |
 | Ubicación | `expo-location` (API estable) + `expo-task-manager` | Tarea en segundo plano con servicio en primer plano en Android y modo `location` en iOS |
-| Mapa | `react-native-maps` (Google Maps en Android, Apple Maps en iOS) | Maduro y gratuito en iOS; Android necesita API key de Google Maps |
+| Mapa | **MapLibre** (`@maplibre/maplibre-react-native`) con teselas gratuitas de **OpenFreeMap** | Sin clave, sin tarjeta y sin cuenta; mismo mapa en Android e iPhone. Google Maps exige activar facturación, por eso se descarta |
 | Backend | **Supabase** (Postgres + Auth + Realtime + Storage + Edge Functions) | Login, base de datos con seguridad por filas, tiempo real y archivos sin administrar servidores |
 | Notificaciones | **ntfy** publicado desde una Edge Function (+ notificaciones locales con `expo-notifications`) | Apple no da APNs sin cuenta de pago; ntfy funciona en iPhone y Android |
 | Estado / datos | TanStack Query para datos remotos, Zustand para estado local | Caché y reintentos simples |
-| Builds | EAS Build (Android) + GitHub Actions macOS sin firmar (iPhone) + EAS Update | APK para Android; IPA sin firmar que se firma con Apple ID gratuito; actualizaciones OTA |
+| Builds | Android: Gradle local o GitHub Actions (Linux). iPhone: GitHub Actions macOS sin firmar. Sin EAS de pago | APK y IPA sin firmar, ambos gratis; ver [06-distribucion.md](06-distribucion.md) |
 
 > `expo-location/next` existe pero está en beta en SDK 58; no usarlo hasta que sea estable.
 
