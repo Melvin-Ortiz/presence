@@ -17,5 +17,5 @@ Este repositorio contiene la **definición** del producto. El código lo escribi
 | [docs/03-permisos.md](docs/03-permisos.md) | Cada permiso, para qué sirve y el texto exacto que verá la persona |
 | [docs/04-modelo-de-datos.md](docs/04-modelo-de-datos.md) | Tablas, relaciones, políticas de seguridad (RLS) y tiempo real |
 | [docs/05-plan-por-fases.md](docs/05-plan-por-fases.md) | Fases con criterios de aceptación |
-| [docs/06-distribucion.md](docs/06-distribucion.md) | Cómo instalarla en los dos teléfonos (APK y TestFlight) |
+| [docs/06-distribucion.md](docs/06-distribucion.md) | Cómo instalarla en los dos teléfonos (APK y instalación lateral en iPhone, sin cuenta de Apple Developer) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Instrucciones para quien desarrolle |

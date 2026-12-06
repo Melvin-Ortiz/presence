@@ -23,7 +23,7 @@ El diseño debe soportar desde el principio círculos de 2 a ~20 personas y que 
 ## Funciones (versión 1)
 
 ### Cuenta
-- Registro e inicio de sesión con correo y contraseña. Inicio con Apple y Google en fase posterior.
+- Registro e inicio de sesión con correo y contraseña. Inicio con Google en fase posterior (Inicio con Apple queda fuera: exige cuenta de pago).
 - Perfil: nombre visible, foto (avatar), color en el mapa.
 - Cerrar sesión y **eliminar cuenta** (obligatorio para App Store), que borra ubicaciones, mensajes propios y membresías.
 
@@ -46,7 +46,7 @@ El diseño debe soportar desde el principio círculos de 2 a ~20 personas y que 
 - Chat grupal por círculo (automático) y chats 1:1.
 - Mensajes de texto, emoji, estado "enviado / leído", indicador "escribiendo…".
 - Compartir "mi ubicación ahora" como mensaje (tarjeta con mini mapa).
-- Notificaciones push de mensajes nuevos.
+- Notificaciones de mensajes nuevos vía ntfy (sin APNs; ver [06-distribucion.md](06-distribucion.md)).
 - Fase posterior: fotos, notas de voz, reacciones.
 
 ### Ajustes

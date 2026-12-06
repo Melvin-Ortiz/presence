@@ -8,9 +8,9 @@
 | Ubicación | `expo-location` (API estable) + `expo-task-manager` | Tarea en segundo plano con servicio en primer plano en Android y modo `location` en iOS |
 | Mapa | `react-native-maps` (Google Maps en Android, Apple Maps en iOS) | Maduro y gratuito en iOS; Android necesita API key de Google Maps |
 | Backend | **Supabase** (Postgres + Auth + Realtime + Storage + Edge Functions) | Login, base de datos con seguridad por filas, tiempo real y archivos sin administrar servidores |
-| Notificaciones | `expo-notifications` + Expo Push Service, disparado desde una Edge Function | Un solo servicio para APNs y FCM |
+| Notificaciones | **ntfy** publicado desde una Edge Function (+ notificaciones locales con `expo-notifications`) | Apple no da APNs sin cuenta de pago; ntfy funciona en iPhone y Android |
 | Estado / datos | TanStack Query para datos remotos, Zustand para estado local | Caché y reintentos simples |
-| Builds | EAS Build + EAS Submit + EAS Update | APK para Android, TestFlight para iPhone, actualizaciones OTA |
+| Builds | EAS Build (Android) + GitHub Actions macOS sin firmar (iPhone) + EAS Update | APK para Android; IPA sin firmar que se firma con Apple ID gratuito; actualizaciones OTA |
 
 > `expo-location/next` existe pero está en beta en SDK 58; no usarlo hasta que sea estable.
 
@@ -34,7 +34,7 @@
 ┌──────────── Supabase ───────────────┐
 │ Auth · Postgres (RLS) · Realtime    │
 │ Storage (avatars)                   │
-│ Edge Function `notify-message`      │──► Expo Push ──► APNs / FCM
+│ Edge Function `notify-message`      │──► ntfy ──► apps ntfy
 │ pg_cron: purgar historial > 7 días  │
 └─────────────────────────────────────┘
 ```
@@ -68,7 +68,7 @@ La sesión de Supabase en la tarea de fondo se restaura desde AsyncStorage; la t
 - La persona debe elegir **"Permitir siempre"**. iOS a veces primero concede "Mientras se usa" y más tarde pregunta si se mantiene "Siempre"; la app debe detectarlo y guiar a Ajustes.
 - Debe estar activa la **Actualización en segundo plano** y no estar en **Modo de bajo consumo** (este reduce la frecuencia).
 - iOS puede suspender la app; los cambios significativos de ubicación (~500 m) la despiertan (requiere el módulo descrito arriba si la API estándar no alcanza).
-- Si la persona **cierra la app deslizándola** en el selector, iOS detiene las actualizaciones normales hasta que la vuelva a abrir; los cambios significativos pueden relanzarla, pero no está garantizado. Es una limitación del sistema que ninguna app evita. La app debe mostrar a los demás "Sin actualizar desde…" y enviar una notificación local a la persona pidiéndole que la abra si su ubicación lleva más de 1 h sin subir (desde la Edge Function, vía push silencioso).
+- Si la persona **cierra la app deslizándola** en el selector, iOS detiene las actualizaciones normales hasta que la vuelva a abrir; los cambios significativos pueden relanzarla, pero no está garantizado. Es una limitación del sistema que ninguna app evita. La app debe mostrar a los demás "Sin actualizar desde…" y enviar una notificación local a la persona pidiéndole que la abra si su ubicación lleva más de 1 h sin subir (la Edge Function avisa por ntfy).
 - La flecha de ubicación y el indicador azul en la barra de estado son normales y deben explicarse.
 
 ## Chat
@@ -77,7 +77,7 @@ La sesión de Supabase en la tarea de fondo se restaura desde AsyncStorage; la t
 - Recepción en vivo con Realtime `postgres_changes` (INSERT en `messages` filtrado por `conversation_id`).
 - "Escribiendo…" con Realtime **Broadcast** (sin escribir en base de datos) y presencia en línea con Realtime **Presence**.
 - Leído: `conversation_members.last_read_at`.
-- Push: trigger de base de datos → Edge Function `notify-message` → Expo Push a los otros miembros (no al autor, ni a quien tenga la conversación abierta).
+- Push: trigger de base de datos → Edge Function `notify-message` → ntfy a los otros miembros (no al autor, ni a quien tenga la conversación abierta).
 
 ## Seguridad y privacidad
 

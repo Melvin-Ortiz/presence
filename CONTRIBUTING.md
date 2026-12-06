@@ -2,6 +2,10 @@
 
 Presence es una app Expo (React Native) + Supabase para compartir ubicación en tiempo real y chatear entre 2+ personas. Antes de escribir código, lee en orden: `docs/01-producto.md`, `docs/02-arquitectura.md`, `docs/03-permisos.md`, `docs/04-modelo-de-datos.md`, `docs/05-plan-por-fases.md`.
 
+## Restricción clave: sin cuenta de Apple Developer
+
+No hay cuenta de pago de Apple. Por eso: no usar APNs ni `eas submit`/TestFlight ni Sign in with Apple; el iPhone se instala por instalación lateral con Apple ID gratuito (caduca cada 7 días); las notificaciones van por ntfy; el IPA se compila sin firmar en GitHub Actions (runner macOS). Detalle en `docs/06-distribucion.md`. No añadas capacidades de iOS que exijan cuenta de pago (Push Notifications, Associated Domains, iCloud, etc.); los *universal links* se sustituyen por el esquema `presence://`.
+
 ## Cómo trabajar
 
 - **Una fase por PR**, en el orden de `docs/05-plan-por-fases.md`. No adelantes funciones de fases posteriores.
@@ -15,7 +19,7 @@ Presence es una app Expo (React Native) + Supabase para compartir ubicación en 
 - Instala dependencias **siempre** con `npx expo install <paquete>` (resuelve versiones compatibles), nunca con `npm install <paquete>` directo.
 - Usa la API estable de `expo-location` con `expo-task-manager`. `expo-location/next` está en beta: no usarla salvo que se decida explícitamente.
 - No crees ni edites `android/` ni `ios/` a mano (Continuous Native Generation). Todo cambio nativo va en `app.config.ts` y config plugins.
-- Expo Go no sirve para probar segundo plano ni mapas con API key: usa un development build (`expo-dev-client`, `eas build --profile development`).
+- Expo Go no sirve para probar segundo plano ni mapas con API key: usa un development build (`expo-dev-client`; Android con `eas build --profile development`, iOS con el workflow sin firmar).
 
 ## Comandos
 
@@ -25,7 +29,7 @@ npx tsc --noEmit               # tipos
 npx expo lint                  # lint
 npx expo-doctor                # diagnóstico de dependencias y config
 npx supabase db diff / db push # migraciones (CLI de Supabase)
-npx eas-cli@latest build --profile preview --platform android|ios
+npx eas-cli@latest build --profile preview --platform android   # iOS: workflow ios-unsigned.yml
 ```
 
 Ejecuta `tsc --noEmit` y `expo lint` antes de dar por terminada cualquier tarea.
