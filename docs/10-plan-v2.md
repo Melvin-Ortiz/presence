@@ -171,6 +171,39 @@ flota encima sin taparse entre sí.
 - **Lógica pura y probada** en `presentation.ts`: etiquetas, presencia, batería, alturas del panel
   y ajuste al soltar.
 
+## Rediseño de ajustes
+
+Segunda entrega. Es una pantalla independiente del mapa: sus componentes están en
+`src/features/settings/` y no modifica componentes compartidos.
+
+- **Perfil**: tarjeta con el degradado de marca. Muestra la foto con su estado, el nombre, tu
+  estado personal y si compartes la ubicación o está en pausa. Toda la tarjeta abre la edición
+  del perfil.
+- **Secciones**: cada una tiene icono, título y línea. Las tarjetas tienen filas de al menos
+  72 px, con el icono en una caja de 44 px y separadores alineados con el texto. La fila completa
+  es la zona táctil, también en las que tienen interruptor.
+- **Ubicación**:
+  - Pausa.
+  - Ahorro de batería. Su descripción se genera con los intervalos reales de `modeOptions`, así
+    que no puede quedar desactualizada. Si el servicio no acepta el cambio, el interruptor
+    vuelve a su valor anterior.
+  - Estado de permisos. Muestra un resumen real (`permissionSummary`) y nunca indica que todo
+    está bien antes de leer los permisos.
+- **Comunidad**: Mis círculos y Avisos de mensajes. La explicación de ntfy sigue en su pantalla
+  de detalle.
+- **Apariencia**: un selector de tres partes iguales en el que la opción activa se marca con
+  superficie, borde y color. Debajo, el interruptor "Vibración al tocar".
+- **Cuenta**:
+  - El correo es solo informativo, ocupa hasta tres líneas y se puede reintentar si no carga.
+  - Cambiar contraseña.
+  - Cerrar sesión, en tono neutro y sin confirmación, igual que antes.
+  - "Eliminar cuenta" va en una tarjeta aparte con su aviso debajo y pide confirmación con
+    "¿Eliminar cuenta?".
+- **Acerca de**: muestra la versión leída de `expo-constants`.
+- **Lo que no se añadió**: el prototipo incluía notificaciones del sistema, privacidad y
+  seguridad, invitar amigos y una campana en la cabecera. No se añadieron porque no existen en
+  la app y no se debe inventar funciones.
+
 ## Costos
 
 Todo lo usado es gratuito y de código abierto: las fuentes con licencia OFL e iconos y librerías de Expo. Publicar en tiendas sí cuesta (Apple 99 USD al año, Google Play 25 USD una vez). Es decisión del dueño y no hace falta para la v2, que se sigue instalando como APK e instalación lateral (docs/06).
