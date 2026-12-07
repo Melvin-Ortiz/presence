@@ -41,11 +41,15 @@ export function MemberCard({
   isMe,
   onCenter,
   onClose,
+  onFollow,
+  following = false,
 }: {
   member: MapMember;
   isMe: boolean;
   onCenter: () => void;
   onClose: () => void;
+  onFollow?: () => void;
+  following?: boolean;
 }) {
   const t = useTheme();
   const l = member.location;
@@ -153,6 +157,13 @@ export function MemberCard({
         ) : null}
         {l && !isMe ? (
           <ActionTile icon="navigate" label="Cómo llegar" onPress={() => openDirections(member)} />
+        ) : null}
+        {l && onFollow && !isMe ? (
+          <ActionTile
+            icon={following ? 'stop-circle-outline' : 'navigate-circle-outline'}
+            label={following ? 'Dejar de seguir' : 'Seguir'}
+            onPress={onFollow}
+          />
         ) : null}
         {l ? <ActionTile icon="locate" label="Centrar" onPress={onCenter} /> : null}
       </View>
