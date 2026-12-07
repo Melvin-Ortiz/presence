@@ -72,9 +72,12 @@ Apple reserva las notificaciones push a cuentas de pago. Diseño:
    npx supabase functions deploy delete-account notify-message
    ```
    `db push` aplica todas las migraciones de `supabase/migrations/`. Las funciones usan la *secret key* que Supabase les da automáticamente: no hay que copiarla en ningún sitio.
-3. Opcional: `npx supabase secrets set NTFY_BASE_URL=https://ntfy.sh` (es el valor por defecto; solo cambia si usas otro servidor ntfy).
-4. Dashboard > Advisors > Security Advisor: debe quedar sin avisos de RLS.
-5. Copia la URL del proyecto y la *publishable key* (Settings > API Keys) a los secretos de GitHub `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, y a tu `.env` local.
+3. Authentication (Dashboard > Authentication), igual que `supabase/config.jsonc`:
+   - URL Configuration: **Site URL** `presence://` y **Redirect URLs** `presence://**`.
+   - Sign In / Providers > Email: **Confirm email** desactivado (el plan Free envía muy pocos correos por hora y el enlace no abriría la app) y contraseña mínima de **8** caracteres.
+4. Opcional: `npx supabase secrets set NTFY_BASE_URL=https://ntfy.sh` (es el valor por defecto; solo cambia si usas otro servidor ntfy).
+5. Dashboard > Advisors > Security Advisor: debe quedar sin avisos de RLS. Quedan avisos *WARN* por funciones `SECURITY DEFINER` ejecutables: son las RPC de la app (`create_circle`, `join_circle`, `get_or_create_direct`…), que comprueban la pertenencia por dentro, y `rls_auto_enable`, que es de Supabase (disparador de eventos, no se puede llamar por RPC).
+6. Copia la URL del proyecto y la *publishable key* (Settings > API Keys) a los secretos de GitHub `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, y a tu `.env` local.
 
 ## Crear el keystore de Android (una vez, en tu computador)
 
