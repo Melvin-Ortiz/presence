@@ -3,14 +3,17 @@ import * as Location from 'expo-location';
 import { Platform } from 'react-native';
 
 import PresenceDevice from '../../modules/presence-device';
+import { readBattery } from './battery';
 import { LOCATION_TASK, SERVICE_NOTIFICATION } from './config';
+import { chosenMode, effectiveMode, modeOptions, type AccuracyLevel } from './modes';
 
-const OPTIONS: Location.LocationTaskOptions = {
-  accuracy: Location.Accuracy.Balanced,
-  distanceInterval: 50,
-  timeInterval: 60_000,
-  deferredUpdatesInterval: 60_000,
-  deferredUpdatesDistance: 50,
+const ACCURACY: Record<AccuracyLevel, Location.LocationAccuracy> = {
+  high: Location.Accuracy.High,
+  balanced: Location.Accuracy.Balanced,
+  low: Location.Accuracy.Low,
+};
+
+const BASE: Location.LocationTaskOptions = {
   activityType: Location.ActivityType.Other,
   pausesUpdatesAutomatically: false,
   showsBackgroundLocationIndicator: true,
@@ -31,20 +34,33 @@ function rememberForBoot(enabled: boolean) {
   );
 }
 
-let precision: 'high' | 'balanced' = 'balanced';
+let mapOpen = false;
+let applied: string | null = null;
 
-/**
- * High accuracy while the map is on screen, Balanced otherwise (docs/02). Calling
- * startLocationUpdatesAsync on a running task only updates its options.
- */
-export async function setMapPrecision(high: boolean): Promise<void> {
-  const next = high ? 'high' : 'balanced';
-  if (next === precision || !(await isSharingRunning())) return;
-  precision = next;
-  await Location.startLocationUpdatesAsync(LOCATION_TASK, {
-    ...OPTIONS,
-    accuracy: high ? Location.Accuracy.High : Location.Accuracy.Balanced,
-  });
+async function currentOptions(): Promise<Location.LocationTaskOptions> {
+  const mode = effectiveMode(chosenMode(), await readBattery());
+  const o = modeOptions(mode, mapOpen);
+  return { ...BASE, ...o, accuracy: ACCURACY[o.accuracy] };
+}
+
+/** (Re)applies options when they changed. On a running task this only updates its options. */
+async function apply(force = false): Promise<void> {
+  const options = await currentOptions();
+  const key = JSON.stringify(options);
+  if (!force && key === applied) return;
+  applied = key;
+  await Location.startLocationUpdatesAsync(LOCATION_TASK, options);
+}
+
+/** High accuracy while the map is on screen (docs/02). */
+export async function setMapPrecision(open: boolean): Promise<void> {
+  mapOpen = open;
+  if (await isSharingRunning()) await apply();
+}
+
+/** After toggling battery saver, or when the battery level crosses the auto-saver limit. */
+export async function refreshSharingOptions(): Promise<void> {
+  if (await isSharingRunning()) await apply();
 }
 
 export async function isSharingRunning(): Promise<boolean> {
@@ -58,9 +74,7 @@ export async function isSharingRunning(): Promise<boolean> {
 export async function ensureSharing(): Promise<boolean> {
   const bg = await Location.getBackgroundPermissionsAsync();
   if (!bg.granted) return false;
-  if (!(await isSharingRunning())) {
-    await Location.startLocationUpdatesAsync(LOCATION_TASK, OPTIONS);
-  }
+  await apply(!(await isSharingRunning()));
   rememberForBoot(true);
   return true;
 }
@@ -68,6 +82,6 @@ export async function ensureSharing(): Promise<boolean> {
 /** Used on sign-out and account deletion: nothing keeps running for a signed-out person. */
 export async function stopSharing(): Promise<void> {
   rememberForBoot(false);
-  precision = 'balanced';
+  applied = null;
   if (await isSharingRunning()) await Location.stopLocationUpdatesAsync(LOCATION_TASK);
 }

@@ -14,6 +14,7 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { isPaused } from '@/location/pause';
 import { setMapPrecision } from '@/location/service';
+import { pendingCount } from '@/location/upload';
 import { Body, Button, ErrorText, Loading, Screen } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 
@@ -110,6 +111,11 @@ function LiveMap({
     camera.current?.fitBounds(bounds, { padding: { top: 120, bottom: 120, left: 60, right: 60 } });
   }, [bounds, circleId]);
 
+  const pending = useQuery({
+    queryKey: ['pending-locations'],
+    queryFn: pendingCount,
+    refetchInterval: 30_000,
+  });
   const conversations = useConversations();
   const unread = totalUnread(conversations.data ?? []);
   const me = members.find((m) => m.user_id === userId);
@@ -147,6 +153,11 @@ function LiveMap({
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
         <PermissionBanner />
         <ErrorText>{map.error ? toUserMessage(map.error) : null}</ErrorText>
+        {pending.data ? (
+          <Text style={styles.notice} accessibilityLiveRegion="polite">
+            {`Sin conexión: ${pending.data} ${pending.data === 1 ? 'ubicación espera' : 'ubicaciones esperan'} para enviarse.`}
+          </Text>
+        ) : null}
         {circles.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.chips} accessibilityRole="tablist">
@@ -187,6 +198,11 @@ function LiveMap({
         style={styles.bottom}
         pointerEvents="box-none"
       >
+        {!selectedMember && !map.isPending && !bounds ? (
+          <Text style={styles.notice}>
+            Aún nadie de este círculo comparte su ubicación. Aparecerán aquí en cuanto lo hagan.
+          </Text>
+        ) : null}
         {selectedMember ? (
           <MemberCard
             member={selectedMember}
@@ -270,4 +286,12 @@ const styles = StyleSheet.create({
   chipLabel: { fontSize: 16, fontWeight: '600', color: colors.text },
   chipLabelActive: { color: colors.onPrimary },
   pressed: { opacity: 0.7 },
+  notice: {
+    alignSelf: 'flex-start',
+    padding: spacing.sm,
+    borderRadius: 8,
+    backgroundColor: colors.background,
+    color: colors.warn,
+    fontWeight: '600',
+  },
 });

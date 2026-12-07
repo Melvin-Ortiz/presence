@@ -6,7 +6,8 @@ import { fetchProfile, updateProfile } from '@/features/profile/api';
 
 import { pauseUntil, type PauseOption } from './pause';
 import { clearQueue } from './queue';
-import { ensureSharing, stopSharing } from './service';
+import { ensureSharing, refreshSharingOptions, stopSharing } from './service';
+import { cancelStaleAlarm } from './stale-alarm';
 import { cachePause, retryQueue } from './upload';
 
 async function syncOnce(userId: string) {
@@ -17,6 +18,8 @@ async function syncOnce(userId: string) {
     // Offline: keep the cached pause value.
   }
   await ensureSharing().catch(() => false);
+  // Battery may have crossed the auto-saver limit since last time.
+  await refreshSharingOptions().catch(() => undefined);
   await retryQueue().catch(() => undefined);
 }
 
@@ -47,6 +50,7 @@ export async function resumeSharing(userId: string): Promise<void> {
 /** Sign-out and account deletion: stop the task and forget queued points and the pause. */
 export async function stopSharingAndForget(): Promise<void> {
   await stopSharing().catch(() => undefined);
+  await cancelStaleAlarm();
   clearQueue(localStorage);
   cachePause(null);
 }

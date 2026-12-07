@@ -9,6 +9,15 @@ export function toUserMessage(error: unknown): string {
   if (message.includes('invalid_invite')) return 'El código no existe, ya se usó o caducó.';
   if (message.includes('not_circle_admin'))
     return 'Solo quien administra el círculo puede hacer esto.';
+  if (message.includes('not_circle_mate'))
+    return 'Solo puedes escribir a personas de tus círculos.';
+  if (message.includes('invalid_title')) return 'El nombre debe tener entre 1 y 60 caracteres.';
+  if (message.includes('no_members')) return 'Elige al menos una persona.';
+  if (message.includes('not_a_group')) return 'Solo puedes salir de grupos que creaste a mano.';
+  if (message.includes('ntfy')) return 'No se pudo contactar con ntfy. Vuelve a intentarlo.';
+  if (message.includes('timeout') || message.includes('timed out')) {
+    return 'La conexión tardó demasiado. Vuelve a intentarlo.';
+  }
   if (message.includes('invalid login credentials')) return 'Correo o contraseña incorrectos.';
   if (message.includes('user already registered') || message.includes('already been registered')) {
     return 'Ya existe una cuenta con ese correo.';
