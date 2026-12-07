@@ -8,7 +8,7 @@ import { avatarPath } from './colors';
 export async function fetchProfile(userId: string): Promise<Profile> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, display_name, avatar_url, color, sharing_paused_until')
+    .select('id, display_name, avatar_url, color, sharing_paused_until, permission_status')
     .eq('id', userId)
     .single();
   if (error) throw error;
@@ -17,7 +17,7 @@ export async function fetchProfile(userId: string): Promise<Profile> {
 
 export async function updateProfile(
   userId: string,
-  changes: Partial<Pick<Profile, 'display_name' | 'color' | 'avatar_url'>>,
+  changes: Partial<Pick<Profile, 'display_name' | 'color' | 'avatar_url' | 'permission_status'>>,
 ) {
   const { error } = await supabase.from('profiles').update(changes).eq('id', userId);
   if (error) throw error;

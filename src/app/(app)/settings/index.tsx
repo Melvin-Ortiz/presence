@@ -47,6 +47,11 @@ export default function Settings() {
   return (
     <Screen>
       <Button label="Perfil" variant="secondary" onPress={() => router.push('/settings/profile')} />
+      <Button
+        label="Estado de permisos"
+        variant="secondary"
+        onPress={() => router.push('/settings/permissions')}
+      />
       <Button label="Cerrar sesión" variant="secondary" onPress={onSignOut} />
       <Body muted>Eliminar tu cuenta borra todos tus datos de Presence.</Body>
       <ErrorText>{error}</ErrorText>

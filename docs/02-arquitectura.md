@@ -60,7 +60,7 @@ La sesión de Supabase en la tarea de fondo se restaura desde AsyncStorage; la t
 
 ### Android
 - Requiere servicio en primer plano de tipo `location`, con **notificación fija** que no se puede ocultar. Sin él, Android entrega ubicación solo unas pocas veces por hora.
-- **Reinicio del teléfono y cierre forzado:** la documentación de `expo-location` 58 dice que la ubicación en segundo plano se detiene si la persona termina la app y que una app terminada no se relanza sola en Android. El plugin declara `RECEIVE_BOOT_COMPLETED`, pero la API estable no trae un receptor de arranque. Para cumplir "tras reiniciar, el servicio vuelve solo" (fase 3) hace falta un **módulo local pequeño** (`modules/boot-restart`, Expo Modules API + config plugin) con un `BroadcastReceiver` de `BOOT_COMPLETED` que relance la tarea. Android 15 prohíbe iniciar ciertos servicios en primer plano desde `BOOT_COMPLETED` (cámara, sincronización de datos, multimedia, micrófono, llamadas); `location` no está en esa lista, pero hay que comprobarlo en el teléfono real.
+- **Reinicio del teléfono y cierre forzado:** la documentación de `expo-location` 58 dice que la ubicación en segundo plano se detiene si la persona termina la app y que una app terminada no se relanza sola en Android. El plugin declara `RECEIVE_BOOT_COMPLETED`, pero la API estable no trae un receptor de arranque. Para cumplir "tras reiniciar, el servicio vuelve solo" (fase 3) hace falta un **módulo local pequeño** (`modules/presence-device`, creado en la fase 2 y ampliado en la fase 3; Expo Modules API + config plugin) con un `BroadcastReceiver` de `BOOT_COMPLETED` que relance la tarea. Android 15 prohíbe iniciar ciertos servicios en primer plano desde `BOOT_COMPLETED` (cámara, sincronización de datos, multimedia, micrófono, llamadas); `location` no está en esa lista, pero hay que comprobarlo en el teléfono real.
 - Android 10+: el permiso "Permitir todo el tiempo" se concede en una pantalla de ajustes aparte; Android 11+ abre los ajustes directamente.
 - Android 13+: permiso de notificaciones necesario para ver la notificación del servicio y los mensajes.
 - Optimización de batería: pedir exclusión (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` con `expo-intent-launcher`, o abrir ajustes). Expo no expone `PowerManager.isIgnoringBatteryOptimizations`, así que el semáforo de este permiso necesita una función nativa mínima (en el mismo módulo local de Android). En Samsung, Xiaomi, Huawei, OnePlus hay ajustes extra ("Sin restricciones", "Inicio automático"); la pantalla de permisos debe dar instrucciones por fabricante (ver dontkillmyapp.com).
@@ -93,18 +93,19 @@ La sesión de Supabase en la tarea de fondo se restaura desde AsyncStorage; la t
 
 ```
 app.config.ts             # config Expo, plugins, permisos, lee .env
-modules/boot-restart/     # módulo local Android (fase 3): relanzar tras reinicio y estado de batería
+modules/presence-device/  # módulo local: optimización de batería (Android) y actualización en segundo plano (iOS) desde la fase 2; relanzar tras reinicio (fase 3)
 src/
   app/                    # rutas Expo Router
     _layout.tsx           # importa src/location/task.ts, provee sesión
-    (auth)/login.tsx, register.tsx
-    (onboarding)/index.tsx, permission/[id].tsx, done.tsx
-    (app)/_layout.tsx     # tabs: Mapa, Chats, Ajustes
+    sign-in.tsx, register.tsx   # protegidas con Stack.Protected (sin sesión)
+    (app)/onboarding.tsx  # un paso por permiso, en orden, antes del diálogo del sistema
+    (app)/_layout.tsx     # tabs: Mapa, Chats, Ajustes (fase 3); sincroniza permission_status
     (app)/map.tsx
     (app)/chats/index.tsx, chats/[id].tsx
     (app)/settings/index.tsx, settings/permissions.tsx, settings/circles.tsx
   location/task.ts, service.ts, queue.ts
   permissions/catalog.ts  # catálogo de permisos con textos (ver 03-permisos.md)
+  permissions/status.ts, manufacturers.ts, system.ts, use-permissions.ts
   lib/supabase.ts
   features/…              # hooks y componentes por dominio
 plugins/                  # config plugins locales (firma del APK)
