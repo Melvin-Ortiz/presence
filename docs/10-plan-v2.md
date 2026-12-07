@@ -10,8 +10,8 @@ Cada bloque va en su propia rama y su propio PR, con pruebas, `tsc`, lint y docu
 |---|--------|-------------|--------|
 | 1 | Ubicación (v1.0.1) | Arreglo de "no me veo en el mapa", aviso y diálogo para encender la ubicación, ubicación al abrir la app (D24) | PR abierto |
 | 2 | Sistema de diseño | Tokens claro/oscuro, tipografía Inter, iconos, componentes base, hápticos | PR abierto |
-| 3 | Rediseño de pantallas | Todas las pantallas con el sistema de diseño; modo oscuro activado | Este PR |
-| 4 | Onboarding guiado | Bienvenida en pasos con ilustraciones, progreso y permisos explicados uno a uno | Pendiente |
+| 3 | Rediseño de pantallas | Todas las pantallas con el sistema de diseño; modo oscuro activado | PR abierto |
+| 4 | Onboarding guiado | Bienvenida en pasos con ilustraciones, progreso y permisos explicados uno a uno | Este PR |
 | 5 | Mapa interactivo | Botones flotantes, centrar en mí y en el círculo, hoja inferior deslizable con miembros, marcadores animados, selector de círculo | Pendiente |
 | 6 | Perfil y ajustes | Avatar (foto o emoji), estado, tema claro/oscuro/sistema, panel de ajustes completo | Pendiente |
 | 7 | Chats avanzados | Emojis, reacciones, responder a un mensaje, fotos, indicador de escritura y de leído | Pendiente |
@@ -71,6 +71,16 @@ Código en `src/ui/`:
 - Cada botón e icono lleva `accessibilityLabel`.
 - `Segmented` se anuncia como grupo de opciones.
 - Los esqueletos se ocultan al lector de pantalla.
+
+## Onboarding guiado (bloque 4)
+
+Lógica en `src/features/onboarding/flow.ts`, con pruebas; pantalla en `src/app/(app)/onboarding.tsx`.
+
+1. **Bienvenida**: tres pantallas, una para el mapa en vivo, otra para el chat del círculo y otra para la privacidad. Cada una lleva un icono grande sobre el degradado, un texto corto y puntos de posición. Se puede saltar.
+2. **Permisos**: un permiso por pantalla, con su icono, "Permiso X de N" y la explicación del catálogo (docs/03, sin textos nuevos). Botones "Continuar" y "Ahora no". Los permisos que un diálogo anterior ya concedió se saltan.
+3. **Resumen**: "¡Todo listo!", el semáforo de cada permiso y un atajo a "Configurar avisos" (ntfy). Al terminar se pide encender la ubicación si está apagada (D24).
+
+Arriba hay una barra de progreso animada que cubre todo el recorrido. Las transiciones usan las animaciones de entrada de Reanimated, y un permiso concedido da una vibración de éxito.
 
 ## Costos
 
