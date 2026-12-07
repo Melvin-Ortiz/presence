@@ -1,4 +1,11 @@
-import { newerThan, pickLatest, toHistoryRow, toLiveRow, type RawLocation } from './batch';
+import {
+  newerThan,
+  pickLatest,
+  thinHistory,
+  toHistoryRow,
+  toLiveRow,
+  type RawLocation,
+} from './batch';
 
 const loc = (timestamp: number, lat = 4.6, lng = -74.08, extra = {}): RawLocation => ({
   timestamp,
@@ -53,5 +60,29 @@ describe('newerThan', () => {
   it('keeps newer points, sorted, without duplicates', () => {
     const out = newerThan([loc(3), loc(1), loc(2), loc(3), loc(5, 999)], 1);
     expect(out.map((l) => l.timestamp)).toEqual([2, 3]);
+  });
+});
+
+describe('thinHistory', () => {
+  const at = (t: number): RawLocation => ({
+    timestamp: t,
+    coords: { latitude: 1, longitude: 2, accuracy: 5, speed: null, heading: null },
+  });
+
+  it('keeps one point every 30 s from a 5 s stream', () => {
+    const stream = Array.from({ length: 13 }, (_, i) => at(i * 5_000)); // 0..60 s
+    expect(thinHistory(stream, null).map((l) => l.timestamp)).toEqual([0, 30_000, 60_000]);
+  });
+
+  it('continues from the last stored point across batches', () => {
+    expect(thinHistory([at(10_000), at(35_000)], 0).map((l) => l.timestamp)).toEqual([35_000]);
+    expect(thinHistory([at(10_000)], 0)).toEqual([]);
+  });
+
+  it('sorts first and drops invalid points', () => {
+    const bad = { ...at(90_000), coords: { ...at(0).coords, latitude: 200 } };
+    expect(thinHistory([at(60_000), bad, at(0)], null).map((l) => l.timestamp)).toEqual([
+      0, 60_000,
+    ]);
   });
 });

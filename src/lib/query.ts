@@ -18,4 +18,5 @@ export const queryKeys = {
   circle: (id: string) => ['circle', id] as const,
   members: (circleId: string) => ['members', circleId] as const,
   permissions: ['permissions'] as const,
+  locationServices: ['location-services'] as const,
 };

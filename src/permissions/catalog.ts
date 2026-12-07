@@ -113,6 +113,17 @@ export const PERMISSIONS: Record<PermissionId, PermissionEntry> = {
   },
 };
 
+/**
+ * The phone's location switch is not a permission, but its texts live here with the rest
+ * (docs/03, "Ubicación del teléfono apagada").
+ */
+export const LOCATION_SERVICES = {
+  title: 'La ubicación del teléfono está apagada',
+  body: 'Tu círculo no verá dónde estás hasta que la enciendas. Los chats siguen funcionando.',
+  action: 'Encender ubicación',
+  iosHint: 'En iPhone: Ajustes > Privacidad y seguridad > Localización.',
+} as const;
+
 /** Onboarding order (docs/03: "Los permisos se piden en el orden de la tabla"). */
 export const PERMISSION_ORDER: readonly PermissionId[] = [
   'location_foreground',

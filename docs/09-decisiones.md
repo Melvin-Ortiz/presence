@@ -78,7 +78,7 @@ Revisando el código de `expo-task-manager@58.0.15`: su `TaskBroadcastReceiver` 
 Mientras el dueño responde la pregunta 1, se mantiene lo más privado, que es lo que ya hacía la RLS: con la pausa activa, el círculo ve "En pausa hasta…" y **ninguna** ubicación, y el teléfono no guarda ni envía puntos. Si el dueño prefiere "última ubicación en gris", basta con cambiar la política `live_locations_select` y dejar de filtrar en la tarea.
 
 ## D16. Realtime solo con INSERT y UPDATE (fase 3)
-Supabase Realtime aplica RLS a INSERT y UPDATE, pero los DELETE llegan a todos los suscriptores con la clave primaria. Escuchar solo INSERT y UPDATE evita filtrar ids de personas ajenas. Las bajas de miembros se ven al recargar (al volver a la app o cada 2 min).
+Supabase Realtime aplica RLS a INSERT y UPDATE, pero los DELETE llegan a todos los suscriptores con la clave primaria. Escuchar solo INSERT y UPDATE evita filtrar ids de personas ajenas. Las bajas de miembros se ven al recargar (al volver a la app o cada 30 s).
 - https://supabase.com/docs/guides/realtime/postgres-changes#delete-events-are-not-filterable
 
 ## D17. "Cómo llegar" sin API
@@ -94,8 +94,8 @@ Antes: trigger en `messages` → `pg_net`/Database Webhook → Edge Function. Pr
 01-producto define el chat 1:1 "entre dos personas que comparten al menos un círculo". Si alguien sale o es expulsado del último círculo en común, ambas personas salen de su chat 1:1 (trigger). Si vuelven a coincidir en un círculo, "Escribir" las añade de nuevo con el historial intacto. Los grupos manuales no se tocan: cada quien puede salir con "Salir del grupo".
 
 ## D21. Modo ahorro de batería (fase 5)
-- Normal: Balanced, cada ~1 min o 50 m; precisión alta solo con el mapa abierto.
-- Ahorro: Low, cada ~5 min o 250 m.
+- Normal: con el mapa abierto, precisión alta y una ubicación cada ~5 s, entregada al instante. En segundo plano, Balanced cada ~15 s, subida en lotes de 30 s.
+- Ahorro: Low cada ~2 min (lotes de 5 min). Detalle en D24 y D26.
 - El ahorro se activa a mano en Ajustes, y solo cuando la batería baja del 15 % y el teléfono no está cargando. La propia tarea revisa la batería en cada lote y cambia sus opciones.
 
 ## D22. Aviso "1 h sin subir" con notificación local programada (fase 5)
@@ -103,6 +103,29 @@ Cada subida correcta cancela y vuelve a programar una notificación local para d
 
 ## D23. Versiones y número de build (fase 5)
 `version` sale de `package.json` (1.0.0 para la primera entrega). `versionCode` (Android) y `buildNumber` (iOS) son los minutos desde 2026-01-01 UTC, calculados en el workflow. Así siempre crecen, también entre builds de PR y de release; el `run_number` de GitHub no sirve porque cada workflow lleva su propio contador.
+
+## D24. Ubicación por tiempo y no por distancia (v1.0.1)
+Prueba real en Android: la persona no aparecía en el mapa y no se subió ninguna ubicación. Causa, leyendo `LocationTaskConsumer.kt` de `expo-location@58`: en segundo plano guarda las ubicaciones y solo las entrega cuando se cumplen **a la vez** `deferredUpdatesInterval` y `deferredUpdatesDistance` (60 s **y** 50 m recorridos); quieto en casa nunca se cumple. Además `distanceInterval: 50` pedía al sistema una ubicación cada 50 m, así que quieto tampoco llegaban nuevas con la app abierta. Ahora:
+- `deferredUpdatesDistance: 0` en todos los modos.
+- Android va por tiempo (`distanceInterval: 0`, cada ~1 min, entregado en lotes de 2 min). iOS ignora `timeInterval`, así que conserva un filtro de 20 m (100 m en ahorro).
+- Al abrir la app se envía una ubicación al momento.
+- Si el interruptor de ubicación del teléfono está apagado, se pide encenderlo (Android con el diálogo del sistema, iPhone abriendo Ajustes) y hay banner mientras siga apagado.
+
+## D26. Lo más cerca posible del tiempo real (v1.0.1)
+Petición del dueño: reducir tiempos y distancias. Ritmo nuevo (`src/location/modes.ts`):
+
+| Situación | Android | iPhone | Subida |
+|-----------|---------|--------|--------|
+| Mapa abierto | cada ~5 s, precisión alta | cada 5 m recorridos | al instante |
+| Segundo plano | cada ~15 s | cada 10 m recorridos | lotes de 30 s |
+| Ahorro de batería | cada ~2 min | cada 50 m | lotes de 5 min |
+
+- El mapa vuelve a pedir las ubicaciones cada 30 s por si se pierde un evento de Realtime (antes, 2 min).
+- La ubicación inicial al abrir la app acepta una lectura de hasta 30 s de antigüedad (antes, 2 min).
+
+Límites del sistema que la app no controla: Android puede espaciar las ubicaciones en modo Doze (pantalla apagada y teléfono quieto), y iOS en segundo plano solo avisa al moverse.
+
+Costo cero: la ubicación en vivo (`live_locations`) se actualiza en cada subida, pero el historial de 7 días guarda como mucho un punto cada 30 s (`thinHistory`). Para 3 personas son unas 60 000 filas por semana, muy por debajo del límite de 500 MB del plan Free. Con muchos usuarios habrá que revisar este ritmo y el cupo de mensajes de Realtime (2 millones al mes en Free).
 
 ## Preguntas abiertas para el dueño
 1. *Provisional (D15): ninguna ubicación.* **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.

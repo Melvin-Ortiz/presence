@@ -1,6 +1,14 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import {
+  askToEnableLocation,
+  LOCATION_SERVICES,
+  locationServicesEnabled,
+  reportCurrentPosition,
+} from '@/location/services';
+import { queryKeys } from '@/lib/query';
 import { PERMISSIONS, type PermissionEntry, type PermissionId } from '@/permissions/catalog';
 import { MANUFACTURER_GUIDES } from '@/permissions/manufacturers';
 import {
@@ -73,8 +81,46 @@ export function StatusLight({ id, state }: { id: PermissionId; state?: Permissio
 }
 
 /** Red banner when a required permission is missing (docs/03, "Comprobación continua"). */
+/** True/false once known; re-checked whenever the app returns to the foreground. */
+export function useLocationServices() {
+  return useQuery({
+    queryKey: queryKeys.locationServices,
+    queryFn: locationServicesEnabled,
+    staleTime: 0,
+    refetchOnWindowFocus: 'always',
+    refetchInterval: 15_000,
+    retry: false,
+  });
+}
+
+function LocationServicesBanner() {
+  const queryClient = useQueryClient();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${LOCATION_SERVICES.title}. ${LOCATION_SERVICES.body} ${LOCATION_SERVICES.action}`}
+      onPress={async () => {
+        const on = await askToEnableLocation().catch(() => false);
+        await queryClient.invalidateQueries({ queryKey: queryKeys.locationServices });
+        if (on) void reportCurrentPosition();
+      }}
+      style={styles.banner}
+    >
+      <Text style={[styles.bannerText, styles.bannerTitle]}>{LOCATION_SERVICES.title}</Text>
+      <Text style={styles.bannerText}>
+        {LOCATION_SERVICES.body} <Text style={styles.bannerLink}>{LOCATION_SERVICES.action}</Text>
+      </Text>
+      {currentPlatform === 'ios' ? (
+        <Text style={styles.bannerText}>{LOCATION_SERVICES.iosHint}</Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
 export function PermissionBanner() {
   const { data: snapshot } = usePermissions();
+  const services = useLocationServices();
+  if (services.data === false) return <LocationServicesBanner />;
   if (!snapshot) return null;
   const text = bannerText(currentPlatform, snapshot);
   if (!text) return null;
@@ -112,5 +158,6 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   bannerText: { color: colors.danger, fontSize: 16 },
+  bannerTitle: { fontWeight: '700' },
   bannerLink: { fontWeight: '700', textDecorationLine: 'underline' },
 });

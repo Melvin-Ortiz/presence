@@ -83,6 +83,15 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 
 Los nombres de los menús cambian entre versiones de cada fabricante; si un paso no coincide, se corrige aquí y en `src/permissions/manufacturers.ts` (una prueba comprueba que coincidan).
 
+## Ubicación del teléfono apagada (no es un permiso)
+Aunque todos los permisos estén concedidos, si el interruptor de ubicación del teléfono está apagado no llega ninguna ubicación. La app lo revisa al terminar el onboarding, al abrir y al volver a primer plano.
+- Al terminar el onboarding, si está apagada: Android muestra el diálogo del sistema "Activar ubicación" sin salir de la app; iPhone no tiene ese diálogo y se abre Ajustes.
+- Mientras siga apagada, banner rojo en el mapa y en la lista de círculos:
+  - Título: "La ubicación del teléfono está apagada"
+  - Texto: "Tu círculo no verá dónde estás hasta que la enciendas. Los chats siguen funcionando."
+  - Botón: "Encender ubicación"
+  - Solo iPhone, debajo: "En iPhone: Ajustes > Privacidad y seguridad > Localización."
+
 ## Foto de perfil (no es un permiso)
 La foto se elige con el selector de fotos del sistema, que no pide permiso para imágenes (documentación de `expo-image-picker`, SDK 58). La cámara y el micrófono quedan bloqueados en el config plugin. iOS exige igualmente el texto `NSPhotoLibraryUsageDescription`: "Presence usa tus fotos solo para que elijas tu foto de perfil."
 

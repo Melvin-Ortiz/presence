@@ -39,7 +39,7 @@ let applied: string | null = null;
 
 async function currentOptions(): Promise<Location.LocationTaskOptions> {
   const mode = effectiveMode(chosenMode(), await readBattery());
-  const o = modeOptions(mode, mapOpen);
+  const o = modeOptions(mode, mapOpen, Platform.OS === 'ios' ? 'ios' : 'android');
   return { ...BASE, ...o, accuracy: ACCURACY[o.accuracy] };
 }
 

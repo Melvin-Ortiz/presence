@@ -1,20 +1,42 @@
 import { chosenMode, effectiveMode, modeOptions, saveChosenMode } from './modes';
 
 describe('sharing modes', () => {
-  it('uses ~1 min / 50 m normally and high accuracy only with the map open', () => {
-    expect(modeOptions('normal', false)).toMatchObject({
-      accuracy: 'balanced',
-      timeInterval: 60_000,
-      distanceInterval: 50,
+  it('paces Android by time so a person standing still keeps updating', () => {
+    const bg = modeOptions('normal', false, 'android');
+    expect(bg).toMatchObject({ accuracy: 'balanced', timeInterval: 15_000, distanceInterval: 0 });
+    expect(bg.deferredUpdatesInterval).toBe(30_000);
+  });
+
+  it('is near real time with the map open: a fix every 5 s, delivered at once', () => {
+    expect(modeOptions('normal', true, 'android')).toEqual({
+      accuracy: 'high',
+      distanceInterval: 0,
+      timeInterval: 5_000,
+      deferredUpdatesInterval: 0,
+      deferredUpdatesDistance: 0,
     });
-    expect(modeOptions('normal', true).accuracy).toBe('high');
+    expect(modeOptions('normal', true, 'ios').distanceInterval).toBe(5);
+  });
+
+  it('never waits for distance before handing over a batch', () => {
+    for (const mode of ['normal', 'saver'] as const)
+      for (const os of ['android', 'ios'] as const)
+        for (const open of [true, false])
+          expect(modeOptions(mode, open, os).deferredUpdatesDistance).toBe(0);
+  });
+
+  it('keeps a short distance filter on iOS, which ignores timeInterval', () => {
+    expect(modeOptions('normal', false, 'ios').distanceInterval).toBe(10);
+    expect(modeOptions('saver', false, 'ios').distanceInterval).toBe(50);
   });
 
   it('saver mode samples far less often', () => {
     const saver = modeOptions('saver', false);
     expect(saver.accuracy).toBe('low');
-    expect(saver.timeInterval).toBe(300_000);
-    expect(saver.distanceInterval).toBeGreaterThan(modeOptions('normal', false).distanceInterval);
+    expect(saver.timeInterval).toBe(120_000);
+    expect(saver.deferredUpdatesInterval).toBeGreaterThan(
+      modeOptions('normal', false).deferredUpdatesInterval,
+    );
   });
 
   it('turns saver on by itself with low battery, unless charging', () => {

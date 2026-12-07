@@ -2,12 +2,13 @@
 import { supabase } from '@/lib/supabase';
 
 import { readBattery } from './battery';
-import { pickLatest, toHistoryRow, toLiveRow, type RawLocation } from './batch';
+import { pickLatest, thinHistory, toHistoryRow, toLiveRow, type RawLocation } from './batch';
 import { isPaused } from './pause';
 import { enqueue, flush, pending, type KeyValue } from './queue';
 import { cancelStaleAlarm, rescheduleStaleAlarm } from './stale-alarm';
 
 const PAUSE_KEY = 'presence.pause_until.v1';
+const HISTORY_KEY = 'presence.history_last.v1';
 
 function storage(): KeyValue {
   return localStorage;
@@ -28,11 +29,16 @@ async function send(userId: string, locations: RawLocation[]): Promise<void> {
   const latest = pickLatest(locations);
   if (!latest) return;
   // History first: duplicates are ignored (unique user_id + recorded_at), so a retry is harmless.
-  const history = await supabase.from('location_history').upsert(
-    locations.map((l) => toHistoryRow(userId, l)),
-    { onConflict: 'user_id,recorded_at', ignoreDuplicates: true },
-  );
-  if (history.error) throw history.error;
+  const lastKept = Number(storage().getItem(HISTORY_KEY)) || null;
+  const points = thinHistory(locations, lastKept);
+  if (points.length > 0) {
+    const history = await supabase.from('location_history').upsert(
+      points.map((l) => toHistoryRow(userId, l)),
+      { onConflict: 'user_id,recorded_at', ignoreDuplicates: true },
+    );
+    if (history.error) throw history.error;
+    storage().setItem(HISTORY_KEY, String(points[points.length - 1].timestamp));
+  }
   // The server trigger keeps the row if this one is older (docs/02, "Flujo de ubicación").
   const live = await supabase
     .from('live_locations')

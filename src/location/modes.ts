@@ -25,23 +25,44 @@ export function effectiveMode(
   return 'normal';
 }
 
-export function modeOptions(mode: SharingMode, mapOpen: boolean): ModeOptions {
+export type Os = 'android' | 'ios';
+
+/**
+ * Task options, tuned to be as close to real time as the OS allows (docs/02, D24 and D26):
+ * - Map open: a fix every ~5 s, handed over at once (no deferral).
+ * - Background: a fix every ~15 s, uploaded in batches every ~30 s.
+ * - Saver: every ~2 min, uploaded every ~5 min.
+ * expo-location on Android only hands over a deferred batch once BOTH deferredUpdatesInterval
+ * and deferredUpdatesDistance are reached, so the deferred distance is always 0 or standing
+ * still would never report. Android paces by time (distanceInterval 0); iOS ignores
+ * timeInterval, so a small distance filter keeps it from firing every second.
+ */
+export function modeOptions(mode: SharingMode, mapOpen: boolean, os: Os = 'android'): ModeOptions {
+  const ios = os === 'ios';
   if (mode === 'saver') {
-    // ~5 min or 250 m: still useful to see where someone is, far fewer GPS fixes.
     return {
       accuracy: mapOpen ? 'balanced' : 'low',
-      distanceInterval: 250,
-      timeInterval: 300_000,
-      deferredUpdatesInterval: 300_000,
-      deferredUpdatesDistance: 250,
+      distanceInterval: ios ? 50 : 0,
+      timeInterval: 120_000,
+      deferredUpdatesInterval: mapOpen ? 0 : 300_000,
+      deferredUpdatesDistance: 0,
+    };
+  }
+  if (mapOpen) {
+    return {
+      accuracy: 'high',
+      distanceInterval: ios ? 5 : 0,
+      timeInterval: 5_000,
+      deferredUpdatesInterval: 0,
+      deferredUpdatesDistance: 0,
     };
   }
   return {
-    accuracy: mapOpen ? 'high' : 'balanced',
-    distanceInterval: 50,
-    timeInterval: 60_000,
-    deferredUpdatesInterval: 60_000,
-    deferredUpdatesDistance: 50,
+    accuracy: 'balanced',
+    distanceInterval: ios ? 10 : 0,
+    timeInterval: 15_000,
+    deferredUpdatesInterval: 30_000,
+    deferredUpdatesDistance: 0,
   };
 }
 
