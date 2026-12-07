@@ -95,6 +95,18 @@ Luego, en GitHub › repositorio › Settings › Secrets and variables › Acti
 
 Nunca subas el archivo `.keystore` al repositorio (está en `.gitignore`).
 
+## Publicar una versión (release)
+
+1. Sube la versión en `package.json` (por ejemplo, `1.0.1`).
+2. Crea y sube la etiqueta:
+   ```bash
+   git tag v1.0.1
+   git push origin v1.0.1
+   ```
+   O, en GitHub, Actions > Release > Run workflow, con la etiqueta.
+3. El workflow `release.yml` compila el APK y el IPA sin firmar y los publica juntos en Releases (gratis, también en repos privados). Usa minutos de macOS una vez por versión.
+4. El número de build es el número de minutos desde el 1 de enero de 2026. Siempre crece, así que el APK nuevo se instala encima del anterior sin desinstalar, siempre que esté firmado con el mismo keystore.
+
 ## Descargar los builds
 
 GitHub › pestaña *Actions* › workflow "Android APK" o "iOS unsigned IPA" › la ejecución más reciente › sección *Artifacts*. Se guardan 14 días. El de iOS también se puede lanzar a mano con *Run workflow*.

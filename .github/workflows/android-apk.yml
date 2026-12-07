@@ -5,6 +5,8 @@ name: Android APK
 # with the debug key (installable for testing, but it cannot upgrade a keystore-signed install).
 on:
   workflow_dispatch:
+  # Called by release.yml to attach the build to a GitHub Release.
+  workflow_call:
   pull_request:
     paths:
       - 'package.json'
@@ -48,6 +50,9 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: gradle-${{ runner.os }}-
       - run: npm ci
+      # Build number = minutes since 2026-01-01 UTC. Always grows across PR builds and releases
+      # (Android refuses to update to a lower versionCode); run numbers differ per workflow.
+      - run: echo "PRESENCE_BUILD_NUMBER=$(( ($(date -u +%s) - 1767225600) / 60 ))" >> "$GITHUB_ENV"
       - run: npx expo prebuild --platform android --no-install
 
       - name: Restore signing keystore
