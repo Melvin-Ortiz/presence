@@ -1,3 +1,7 @@
+// Must be first: defines the background location task at module load, also when the OS
+// starts the app without UI (CONTRIBUTING.md, "Reglas de la app").
+import '@/location/task';
+
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';

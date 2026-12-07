@@ -1,13 +1,18 @@
 import { Stack } from 'expo-router';
 
 import { useUserId } from '@/features/auth/session';
+import { useSharingLifecycle } from '@/location/lifecycle';
 import { useSyncPermissionStatus } from '@/permissions/use-permissions';
 
 export default function AppLayout() {
-  useSyncPermissionStatus(useUserId());
+  const userId = useUserId();
+  useSyncPermissionStatus(userId);
+  useSharingLifecycle(userId);
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-      <Stack.Screen name="index" options={{ title: 'Mis círculos' }} />
+      <Stack.Screen name="index" options={{ title: 'Mapa', headerShown: false }} />
+      <Stack.Screen name="circles/index" options={{ title: 'Mis círculos' }} />
+      <Stack.Screen name="pause" options={{ title: 'Pausa', presentation: 'modal' }} />
       <Stack.Screen name="circles/new" options={{ title: 'Nuevo círculo' }} />
       <Stack.Screen name="circles/join" options={{ title: 'Unirme a un círculo' }} />
       <Stack.Screen name="circles/[id]" options={{ title: 'Círculo' }} />

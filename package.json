@@ -15,9 +15,11 @@
     "test:sql": "bash supabase/tests/run.sh"
   },
   "dependencies": {
+    "@maplibre/maplibre-react-native": "^11.5.2",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "^5.108.6",
     "expo": "~58.1.1",
+    "expo-battery": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.22",
     "expo-device": "~58.0.5",
@@ -32,6 +34,7 @@
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-task-manager": "~58.0.15",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",

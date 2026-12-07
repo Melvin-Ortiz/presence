@@ -51,10 +51,11 @@
    - Android: `foregroundService: { notificationTitle: "Presence está activo", notificationBody: "Compartiendo tu ubicación con tu círculo", killServiceOnDestroy: false }`.
 3. En iOS, la API estable de `expo-location` (SDK 58) **ya activa** el monitoreo de **cambios significativos de ubicación**: su `EXLocationTaskConsumer` llama a `startUpdatingLocation` y a `startMonitoringSignificantLocationChanges` a la vez (verificado en el código de `expo-location@58.0.24`, ver [09-decisiones.md](09-decisiones.md)). Por eso **no** se planea un módulo nativo propio para esto. En la fase 3 se mide el comportamiento real; solo si la ubicación se pierde por horas se reabre la decisión.
 4. Cada lote de ubicaciones recibido: se toma la más reciente y se hace **upsert** en `live_locations` (una fila por usuario) con lat, lng, precisión, velocidad, rumbo, batería y `recorded_at`. Se insertan todas en `location_history`. La regla "nunca reemplazar una ubicación más nueva por una más vieja" se aplica **también en el servidor** con un trigger `before update` en `live_locations` (si `new.recorded_at <= old.recorded_at`, se conserva la fila vieja), porque `upsert` de supabase-js no admite una condición `where`.
-5. Si no hay red, se guardan en una cola local (AsyncStorage) y se envían al recuperar conexión. No reenviar ubicaciones más viejas que la última ya subida a `live_locations`.
-6. Los demás miembros reciben el cambio por Supabase Realtime (`postgres_changes` sobre `live_locations`, filtrado por RLS) y mueven el marcador.
+5. Si no hay red, se guardan en una cola local (`localStorage` de `expo-sqlite`, máximo 500 puntos, se descartan los más viejos) y se envían al recuperar conexión o al volver a la app. No reenviar ubicaciones más viejas que la última ya subida. El historial se inserta con `on conflict do nothing` sobre (`user_id`, `recorded_at`), así un reintento no duplica puntos.
+6. **Pausa:** mientras `sharing_paused_until` está en el futuro, la tarea no guarda ni envía nada, ni siquiera en la cola local. La tarea lee una copia local del valor (no necesita red); la app la actualiza al pausar, al reanudar y al volver a primer plano.
+7. Los demás miembros reciben el cambio por Supabase Realtime (`postgres_changes` sobre `live_locations`, filtrado por RLS) y mueven el marcador.
 
-La sesión de Supabase en la tarea de fondo se restaura desde AsyncStorage; la tarea no depende de que haya UI montada.
+La sesión de Supabase en la tarea de fondo se restaura desde `localStorage` de `expo-sqlite` (el mismo almacenamiento que usa la app); la tarea no depende de que haya UI montada. Al cerrar sesión o eliminar la cuenta se detiene la tarea y se borra la cola.
 
 ## Límites reales de segundo plano
 
@@ -99,8 +100,8 @@ src/
     _layout.tsx           # importa src/location/task.ts, provee sesión
     sign-in.tsx, register.tsx   # protegidas con Stack.Protected (sin sesión)
     (app)/onboarding.tsx  # un paso por permiso, en orden, antes del diálogo del sistema
-    (app)/_layout.tsx     # tabs: Mapa, Chats, Ajustes (fase 3); sincroniza permission_status
-    (app)/map.tsx
+    (app)/_layout.tsx     # Stack; sincroniza permission_status y arranca la tarea (tabs Mapa/Chats/Ajustes en la fase 4)
+    (app)/index.tsx       # mapa (fase 3); (app)/circles/index.tsx lista de círculos; (app)/pause.tsx
     (app)/chats/index.tsx, chats/[id].tsx
     (app)/settings/index.tsx, settings/permissions.tsx, settings/circles.tsx
   location/task.ts, service.ts, queue.ts
