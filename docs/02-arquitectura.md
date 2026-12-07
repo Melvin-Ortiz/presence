@@ -9,7 +9,8 @@
 | Mapa | **MapLibre** (`@maplibre/maplibre-react-native`) con teselas gratuitas de **OpenFreeMap** | Sin clave, sin tarjeta y sin cuenta; mismo mapa en Android e iPhone. Google Maps exige activar facturación, por eso se descarta |
 | Backend | **Supabase** (Postgres + Auth + Realtime + Storage + Edge Functions) | Login, base de datos con seguridad por filas, tiempo real y archivos sin administrar servidores |
 | Notificaciones | **ntfy** publicado desde una Edge Function (+ notificaciones locales con `expo-notifications`, con `enableRemoteNotifications: false` en su config plugin para que no añada el permiso `aps-environment` que exige cuenta de pago) | Apple no da APNs sin cuenta de pago; ntfy funciona en iPhone y Android |
-| Estado / datos | TanStack Query para datos remotos, Zustand para estado local | Caché y reintentos simples |
+| Estado / datos | TanStack Query para datos remotos; estado local con React (Zustand solo si hace falta más adelante) | Caché y reintentos simples |
+| Sesión | `@supabase/supabase-js` con el `localStorage` de `expo-sqlite` (guía actual de Supabase para Expo) | La tarea de fondo podrá leer la sesión sin UI |
 | Builds | Android: Gradle local o GitHub Actions (Linux). iPhone: GitHub Actions macOS sin firmar. Sin EAS de pago | APK y IPA sin firmar, ambos gratis; ver [06-distribucion.md](06-distribucion.md) |
 
 > `expo-location/next` existe pero está en beta en SDK 58; no usarlo hasta que sea estable.

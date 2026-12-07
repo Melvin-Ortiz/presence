@@ -17,7 +17,8 @@ Cada fase termina en un PR propio, con build instalable en los dos teléfonos y 
 - Registro (sin confirmación por correo, ver [07-costo-cero.md](07-costo-cero.md)), inicio de sesión, cierre de sesión, sesión persistente.
 - Perfil: nombre, color, avatar.
 - Crear círculo, generar código de invitación, unirse con código.
-- Eliminar cuenta.
+- Salir de un círculo y, si eres admin, quitar a un miembro (lo pide 01-producto en Ajustes y ninguna otra fase lo incluye).
+- Eliminar cuenta (Edge Function `delete-account`).
 
 **Listo cuando:** las dos personas se registran, una crea el círculo "Nosotros", la otra se une con el código y ambas ven al otro miembro en la lista.
 

@@ -65,6 +65,9 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 - **Para qué:** Mostrar el estado a tu círculo y ahorrar batería cuando estás quieto.
 - **Si no lo das:** Todo funciona igual, sin ese detalle.
 
+## Foto de perfil (no es un permiso)
+La foto se elige con el selector de fotos del sistema, que no pide permiso para imágenes (documentación de `expo-image-picker`, SDK 58). La cámara y el micrófono quedan bloqueados en el config plugin. iOS exige igualmente el texto `NSPhotoLibraryUsageDescription`: "Presence usa tus fotos solo para que elijas tu foto de perfil."
+
 ## Textos del sistema (app.config.ts)
 
 - iOS `locationWhenInUsePermission`: "Presence usa tu ubicación para mostrarte en el mapa a las personas de tu círculo."
