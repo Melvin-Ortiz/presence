@@ -12,9 +12,14 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) setState({ session: data.session, isLoading: false });
-    });
+    // Never leave the splash screen up: if storage fails, start signed out.
+    supabase.auth
+      .getSession()
+      .then(({ data }) => data.session)
+      .catch(() => null)
+      .then((session) => {
+        if (active) setState({ session, isLoading: false });
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setState({ session, isLoading: false });
     });

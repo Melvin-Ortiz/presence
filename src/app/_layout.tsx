@@ -14,6 +14,7 @@ import { supabaseConfigMissing } from '@/lib/supabase';
 import { Body, Screen, Title } from '@/ui/components';
 import { useAppFonts } from '@/ui/fonts';
 import { useStackOptions } from '@/ui/navigation';
+import { ErrorScreen } from '@/ui/ErrorScreen';
 import { ThemeProvider, useTheme } from '@/ui/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
@@ -80,3 +81,6 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({ root: { flex: 1 } });
+
+/** A screen that throws shows a retry screen instead of closing the app (expo-router). */
+export const ErrorBoundary = ErrorScreen;

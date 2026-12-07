@@ -6,6 +6,8 @@ import { AppState } from 'react-native';
 
 import { readPublicEnv } from '@/config/env';
 
+import { withTimeout } from './fetch-timeout';
+
 const env = readPublicEnv();
 
 /** Missing variables, shown by the root layout instead of a broken login screen. */
@@ -22,6 +24,7 @@ export const supabase = createClient(
       persistSession: true,
       detectSessionInUrl: false,
     },
+    global: { fetch: withTimeout(fetch) },
   },
 );
 
