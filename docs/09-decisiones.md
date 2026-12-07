@@ -111,6 +111,9 @@ Prueba real en Android: la persona no aparecía en el mapa y no se subió ningun
 - Al abrir la app se envía una ubicación al momento.
 - Si el interruptor de ubicación del teléfono está apagado, se pide encenderlo (Android con el diálogo del sistema, iPhone abriendo Ajustes) y hay banner mientras siga apagado.
 
+## D25. Sistema de diseño propio en vez de una librería de UI (v2)
+Componentes propios en `src/ui/` sobre React Native, con tokens claro/oscuro, Inter e Ionicons, en lugar de una librería como Tamagui, NativeBase o Paper. Motivos: menos dependencias nativas que vigilar en cada SDK, control total de accesibilidad y textos, y el tamaño del APK. Inter va empaquetada con `@expo-google-fonts/inter` y se carga con `useFonts`; la pantalla de inicio espera a la fuente y, si falla, se usa la del sistema. El contraste AA de cada par de colores lo comprueban pruebas (`src/ui/theme.test.ts`). Detalle en docs/10-plan-v2.md.
+
 ## D26. Lo más cerca posible del tiempo real (v1.0.1)
 Petición del dueño: reducir tiempos y distancias. Ritmo nuevo (`src/location/modes.ts`):
 
