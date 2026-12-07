@@ -1,6 +1,7 @@
 // Guided onboarding (docs/10-plan-v2.md, bloque 4): intro slides, then one screen per pending
 // permission, then a summary. Pure so the progress math can be tested.
 import type { PermissionId } from '@/permissions/catalog';
+import type { PermissionState } from '@/permissions/status';
 
 export type IntroSlide = {
   key: string;
@@ -56,4 +57,45 @@ export function progress(phase: Phase, permissionCount: number): number {
 export function afterIntro(index: number, permissionCount: number): Phase {
   if (index + 1 < INTRO_SLIDES.length) return { kind: 'intro', index: index + 1 };
   return permissionCount > 0 ? { kind: 'permission', index: 0 } : { kind: 'done' };
+}
+
+export type SummaryTone = 'ok' | 'warn' | 'danger' | 'neutral';
+export type SummaryStatus = {
+  label: string;
+  tone: SummaryTone;
+  /** What tapping the row's action does: show the system dialog, open Settings, or nothing. */
+  action: 'request' | 'settings' | null;
+};
+
+/**
+ * Honest status for one row of the onboarding summary (docs: "Rediseño 05"): only "Activado"
+ * when the system confirms it; precise location reads "Limitado" when the person allowed an
+ * approximate location; required permissions that are off are red, the rest amber.
+ */
+export function summaryStatus(
+  id: PermissionId,
+  state: PermissionState | undefined,
+  foreground: PermissionState | undefined,
+  required: boolean,
+): SummaryStatus {
+  if (state === 'granted') return { label: 'Activado', tone: 'ok', action: null };
+  const off: SummaryTone = required ? 'danger' : 'warn';
+  if (id === 'location_precise' && foreground === 'granted') {
+    return {
+      label: 'Limitado',
+      tone: 'warn',
+      action: state === 'blocked' ? 'settings' : 'request',
+    };
+  }
+  if (id === 'battery' || id === 'background_refresh') {
+    return { label: 'Revisar', tone: 'warn', action: state === 'blocked' ? 'settings' : 'request' };
+  }
+  switch (state) {
+    case 'blocked':
+      return { label: 'Requiere ajustes', tone: off, action: 'settings' };
+    case 'denied':
+      return { label: 'No permitido', tone: off, action: 'request' };
+    default:
+      return { label: 'Pendiente', tone: 'warn', action: 'request' };
+  }
 }

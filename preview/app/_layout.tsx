@@ -34,6 +34,7 @@ function Screens() {
       <Stack.Screen name="circles/[id]" options={{ title: 'Círculo' }} />
       <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       <Stack.Screen name="register" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ headerShown: false }} />
     </Stack>
   );
 }

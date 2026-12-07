@@ -2,8 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
+  FadeIn,
   FadeInDown,
   FadeInRight,
   useAnimatedStyle,
@@ -13,33 +14,39 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
+  OnboardingHero,
+  PageDots,
+  PermissionSections,
+  SummaryRow,
+} from '@/features/onboarding/components';
+import {
   afterIntro,
   INTRO_SLIDES,
   PERMISSION_ICONS,
   progress,
+  summaryStatus,
   type Phase,
 } from '@/features/onboarding/flow';
-import { PermissionExplainer, StatusLight } from '@/features/permissions/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { askToEnableLocation, locationServicesEnabled } from '@/location/services';
 import { PERMISSIONS, permissionsFor, type PermissionId } from '@/permissions/catalog';
 import { markOnboardingDone } from '@/permissions/onboarding';
-import { pendingSteps, type Snapshot } from '@/permissions/status';
+import { pendingSteps, type PermissionState, type Snapshot } from '@/permissions/status';
 import { currentPlatform, fixPermission, readSnapshot } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
 import {
   Button,
-  Card,
   Divider,
   ErrorText,
   Icon,
+  IconButton,
   Loading,
   Text,
   type IconName,
 } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
-import { spacing } from '@/ui/theme';
+import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
 export default function Onboarding() {
@@ -58,12 +65,13 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
   const [snapshot, setSnapshot] = useState(initialSnapshot);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fixing, setFixing] = useState<PermissionId | null>(null);
 
   const fraction = useSharedValue(progress(phase, steps.length));
   useEffect(() => {
-    fraction.value = withTiming(progress(phase, steps.length), { duration: 350 });
+    fraction.set(withTiming(progress(phase, steps.length), { duration: 350 }));
   }, [phase, steps.length, fraction]);
-  const barStyle = useAnimatedStyle(() => ({ width: `${fraction.value * 100}%` }));
+  const barStyle = useAnimatedStyle(() => ({ width: `${fraction.get() * 100}%` }));
 
   function advanceFrom(index: number, fresh: Snapshot) {
     setSnapshot(fresh);
@@ -103,32 +111,101 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
     if (then) router.push(then);
   }
 
-  const showSkipIntro = phase.kind === 'intro';
+  function goBack(): boolean {
+    if (busy) return true;
+    if (phase.kind === 'permission') {
+      setError(null);
+      setPhase(
+        phase.index > 0
+          ? { kind: 'permission', index: phase.index - 1 }
+          : { kind: 'intro', index: INTRO_SLIDES.length - 1 },
+      );
+      return true;
+    }
+    if (phase.kind === 'intro' && phase.index > 0) {
+      setPhase({ kind: 'intro', index: phase.index - 1 });
+      return true;
+    }
+    return false;
+  }
+
+  // Android back button walks the flow backwards instead of leaving it.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', goBack);
+    return () => sub.remove();
+  });
+
+  // Coming back from the phone's Settings: re-read so the summary shows the real state.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') return;
+      void readSnapshot()
+        .then((fresh) => {
+          setSnapshot(fresh);
+          queryClient.setQueryData(queryKeys.permissions, fresh);
+        })
+        .catch(() => {});
+    });
+    return () => sub.remove();
+  }, [queryClient]);
+
+  async function onFixRow(id: PermissionId) {
+    setFixing(id);
+    try {
+      await fixPermission(id, await readSnapshot());
+      const fresh = await readSnapshot();
+      if (fresh[id] === 'granted') haptics.success();
+      setSnapshot(fresh);
+      queryClient.setQueryData(queryKeys.permissions, fresh);
+    } catch (e) {
+      setError(toUserMessage(e));
+    } finally {
+      setFixing(null);
+    }
+  }
+
+  const canGoBack = phase.kind === 'permission' || (phase.kind === 'intro' && phase.index > 0);
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: t.colors.background }]}>
       <View style={styles.topBar}>
+        {canGoBack ? (
+          <IconButton icon="arrow-back" label="Atrás" size={44} onPress={() => goBack()} />
+        ) : null}
         <View
           style={[styles.track, { backgroundColor: t.colors.surfaceAlt }]}
           accessibilityRole="progressbar"
+          accessibilityLabel="Progreso de la configuración"
           accessibilityValue={{
             now: Math.round(progress(phase, steps.length) * 100),
             min: 0,
             max: 100,
           }}
         >
-          <Animated.View style={[styles.bar, { backgroundColor: t.colors.primary }, barStyle]} />
+          <Animated.View style={[styles.bar, barStyle]}>
+            <LinearGradient
+              colors={t.colors.gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={StyleSheet.absoluteFill}
+            />
+          </Animated.View>
         </View>
-        {showSkipIntro ? (
-          <Button
-            label="Saltar"
-            variant="ghost"
-            size="sm"
-            fullWidth={false}
+        {phase.kind === 'intro' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Saltar la presentación"
+            accessibilityHint="Pasa a los permisos; no concede ninguno"
+            hitSlop={10}
             onPress={() =>
               setPhase(steps.length > 0 ? { kind: 'permission', index: 0 } : { kind: 'done' })
             }
-          />
+            style={styles.skip}
+          >
+            <Text variant="label" tone="primary">
+              Saltar
+            </Text>
+          </Pressable>
         ) : null}
       </View>
 
@@ -142,6 +219,7 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
         <PermissionStep
           key={`perm-${phase.index}`}
           id={steps[phase.index]}
+          state={snapshot[steps[phase.index]]}
           position={phase.index + 1}
           total={steps.length}
           busy={busy}
@@ -150,60 +228,60 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
           onSkip={() => void onSkip(phase.index)}
         />
       ) : (
-        <Summary snapshot={snapshot} onFinish={onFinish} />
+        <Summary
+          snapshot={snapshot}
+          fixing={fixing}
+          error={error}
+          onFix={(id) => void onFixRow(id)}
+          onFinish={onFinish}
+        />
       )}
     </SafeAreaView>
   );
 }
 
 function IntroSlideView({ index, onNext }: { index: number; onNext: () => void }) {
-  const t = useTheme();
   const slide = INTRO_SLIDES[index];
   const last = index === INTRO_SLIDES.length - 1;
   return (
-    <View style={styles.page}>
-      <Animated.View entering={FadeInRight.duration(350)} style={styles.center}>
-        <LinearGradient
-          colors={t.colors.gradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.hero}
-        >
-          <Icon name={slide.icon} size={72} color="#FFFFFF" />
-        </LinearGradient>
-        <Text variant="display" align="center" accessibilityRole="header">
-          {slide.title}
-        </Text>
-        <Text tone="muted" align="center" style={styles.lead}>
-          {slide.body}
-        </Text>
-      </Animated.View>
-      <View
-        style={styles.dots}
-        accessibilityLabel={`Pantalla ${index + 1} de ${INTRO_SLIDES.length}`}
-      >
-        {INTRO_SLIDES.map((s, i) => (
-          <View
-            key={s.key}
-            style={[
-              styles.dot,
-              { backgroundColor: i === index ? t.colors.primary : t.colors.border },
-              i === index && styles.dotActive,
-            ]}
-          />
-        ))}
+    <View style={styles.flex}>
+      <ScrollView contentContainerStyle={styles.introScroll} bounces={false}>
+        <Animated.View entering={FadeIn.duration(260)} style={styles.introBody}>
+          <OnboardingHero icon={slide.icon} />
+          <View style={styles.introText}>
+            <Text variant="display" align="center" accessibilityRole="header">
+              {slide.title}
+            </Text>
+            <Text tone="muted" align="center" style={styles.lead}>
+              {slide.body}
+            </Text>
+          </View>
+        </Animated.View>
+      </ScrollView>
+      <View style={styles.footer}>
+        <PageDots count={INTRO_SLIDES.length} index={index} />
+        <Button
+          label={last ? 'Configurar permisos' : 'Siguiente'}
+          icon={last ? 'shield-checkmark-outline' : 'arrow-forward'}
+          onPress={onNext}
+        />
       </View>
-      <Button
-        label={last ? 'Configurar permisos' : 'Siguiente'}
-        icon={last ? 'shield-checkmark-outline' : 'arrow-forward'}
-        onPress={onNext}
-      />
     </View>
   );
 }
 
+/** What happens when the person taps "Continuar", said before it happens. */
+function nextStepHint(id: PermissionId, state: PermissionState | undefined): string {
+  if (state === 'granted') return 'Ya está activado en este teléfono.';
+  if (state === 'blocked') return 'Se abrirán los Ajustes del teléfono para activarlo.';
+  if (id === 'battery') return 'Se abrirá una pantalla de Android para confirmarlo.';
+  if (id === 'background_refresh') return 'Se abrirán los Ajustes del iPhone.';
+  return 'Al continuar verás el aviso del sistema para permitirlo.';
+}
+
 function PermissionStep({
   id,
+  state,
   position,
   total,
   busy,
@@ -212,6 +290,7 @@ function PermissionStep({
   onSkip,
 }: {
   id: PermissionId;
+  state: PermissionState | undefined;
   position: number;
   total: number;
   busy: boolean;
@@ -221,27 +300,54 @@ function PermissionStep({
 }) {
   const t = useTheme();
   const entry = PERMISSIONS[id];
+  const icon = PERMISSION_ICONS[id] as IconName;
+  const granted = state === 'granted';
   return (
     <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Animated.View entering={FadeInRight.duration(300)} style={styles.stepBody}>
+        <Animated.View entering={FadeInRight.duration(240)} style={styles.stepBody}>
           <View style={styles.stepHead}>
-            <View style={[styles.permIcon, { backgroundColor: t.colors.primarySoft }]}>
-              <Icon name={PERMISSION_ICONS[id] as IconName} size={36} color={t.colors.primary} />
+            <View style={[styles.permRing, { backgroundColor: t.colors.primarySoft }]}>
+              <LinearGradient
+                colors={t.colors.gradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.permIcon}
+              >
+                <Icon name={icon} size={34} color="#FFFFFF" />
+              </LinearGradient>
             </View>
             <Text variant="overline" tone="primary">
               {`Permiso ${position} de ${total}`}
             </Text>
+            <Text variant="title" align="center" accessibilityRole="header">
+              {entry.title}
+            </Text>
           </View>
-          <Card>
-            <PermissionExplainer entry={entry} />
-          </Card>
+          <PermissionSections entry={entry} icon={icon} />
           <ErrorText>{error}</ErrorText>
         </Animated.View>
       </ScrollView>
-      <View style={[styles.actions, { borderTopColor: t.colors.divider }]}>
-        <Button label="Continuar" icon="checkmark" onPress={onAllow} loading={busy} />
-        <Button label="Ahora no" variant="ghost" onPress={onSkip} disabled={busy} />
+      <View style={styles.footer}>
+        <View style={styles.hint}>
+          <Icon
+            name={granted ? 'checkmark-circle' : 'information-circle-outline'}
+            size={16}
+            color={granted ? t.colors.ok : t.colors.subtle}
+          />
+          <Text variant="caption" tone="subtle" style={styles.shrink}>
+            {nextStepHint(id, state)}
+          </Text>
+        </View>
+        <Button
+          label={granted ? 'Siguiente' : state === 'blocked' ? 'Abrir Ajustes' : 'Continuar'}
+          icon={granted ? 'arrow-forward' : state === 'blocked' ? 'open-outline' : undefined}
+          onPress={granted ? onSkip : onAllow}
+          loading={busy}
+        />
+        {granted ? null : (
+          <Button label="Ahora no" variant="ghost" onPress={onSkip} disabled={busy} />
+        )}
       </View>
     </View>
   );
@@ -249,56 +355,116 @@ function PermissionStep({
 
 function Summary({
   snapshot,
+  fixing,
+  error,
+  onFix,
   onFinish,
 }: {
   snapshot: Snapshot;
+  fixing: PermissionId | null;
+  error: string | null;
+  onFix: (id: PermissionId) => void;
   onFinish: (then?: '/settings/notifications') => Promise<void>;
 }) {
   const t = useTheme();
   const list = permissionsFor(currentPlatform);
+  const allOn = list.every((p) => snapshot[p.id] === 'granted');
+  const noLocation = snapshot.location_foreground !== 'granted';
   return (
     <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Animated.View entering={FadeInDown.duration(400)} style={styles.center}>
-          <View style={[styles.permIcon, styles.doneIcon, { backgroundColor: t.colors.okSoft }]}>
-            <Icon name="checkmark-done" size={44} color={t.colors.ok} />
+        <Animated.View entering={FadeInDown.duration(300)} style={styles.summaryHead}>
+          <View style={styles.badgeWrap}>
+            <View style={styles.sparkL}>
+              <Icon name="sparkles" size={20} color={t.colors.primary} />
+            </View>
+            <View style={styles.sparkR}>
+              <Icon name="sparkles" size={16} color={t.colors.primary} />
+            </View>
+            <View
+              style={[styles.permRing, styles.doneRing, { backgroundColor: t.colors.primarySoft }]}
+            >
+              <LinearGradient
+                colors={t.colors.gradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.permIcon, styles.doneIcon]}
+              >
+                <Icon name="checkmark" size={42} color="#FFFFFF" />
+              </LinearGradient>
+            </View>
           </View>
           <Text variant="title" align="center" accessibilityRole="header">
-            ¡Todo listo!
+            {allOn ? 'Tu Presence está listo' : 'Tu Presence está casi listo'}
           </Text>
-          <Text tone="muted" align="center">
-            Así quedaron tus permisos. Puedes cambiarlos cuando quieras en Ajustes › Estado de
-            permisos.
+          <Text tone="muted" align="center" style={styles.lead}>
+            {allOn
+              ? 'Todo quedó activado en este teléfono.'
+              : 'Revisa qué funciones están habilitadas y completa lo que falte.'}
           </Text>
         </Animated.View>
-        <Card>
+        <View
+          style={[
+            styles.listCard,
+            { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+          ]}
+        >
           {list.map((p, i) => (
             <View key={p.id}>
-              {i > 0 ? <Divider /> : null}
-              <View style={styles.summaryRow}>
-                <Text variant="label">{p.title}</Text>
-                <StatusLight id={p.id} state={snapshot[p.id]} />
-              </View>
+              {i > 0 ? <Divider inset={48} /> : null}
+              <SummaryRow
+                icon={PERMISSION_ICONS[p.id] as IconName}
+                title={p.label}
+                status={summaryStatus(
+                  p.id,
+                  snapshot[p.id],
+                  snapshot.location_foreground,
+                  p.requirement === 'required',
+                )}
+                busy={fixing === p.id}
+                onFix={() => onFix(p.id)}
+              />
             </View>
           ))}
-        </Card>
-        <Card>
-          <View style={styles.tip}>
-            <Icon name="notifications-outline" color={t.colors.primary} />
-            <Text variant="caption" tone="muted" style={styles.flex}>
-              Para recibir avisos de mensajes con la app cerrada, configura ntfy (gratis, un solo
-              paso).
+        </View>
+        <ErrorText>{error}</ErrorText>
+        {noLocation ? (
+          <View style={[styles.note, { backgroundColor: t.colors.warnSoft }]}>
+            <Icon name="location-outline" size={18} color={t.colors.warn} />
+            <Text variant="caption" style={styles.shrink}>
+              Sin el permiso de ubicación no aparecerás en el mapa. Puedes activarlo aquí o más
+              tarde en Ajustes › Estado de permisos.
             </Text>
+          </View>
+        ) : null}
+        <View
+          style={[
+            styles.ntfy,
+            { backgroundColor: t.colors.primarySoft, borderColor: t.colors.border },
+          ]}
+        >
+          <View style={styles.ntfyHead}>
+            <View style={[styles.ntfyIcon, { backgroundColor: t.colors.surface }]}>
+              <Icon name="notifications-outline" size={20} color={t.colors.primary} />
+            </View>
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">Avisos con la app cerrada</Text>
+              <Text variant="caption" tone="muted">
+                Llegan a través de ntfy, una app gratuita aparte de Presence. Se configura una sola
+                vez desde Ajustes › Avisos de mensajes.
+              </Text>
+            </View>
           </View>
           <Button
             label="Configurar avisos"
+            icon="arrow-forward"
             variant="secondary"
             size="md"
             onPress={() => void onFinish('/settings/notifications')}
           />
-        </Card>
+        </View>
       </ScrollView>
-      <View style={[styles.actions, { borderTopColor: t.colors.divider }]}>
+      <View style={styles.footer}>
         <Button label="Ir al mapa" icon="map" onPress={() => void onFinish()} />
       </View>
     </View>
@@ -307,52 +473,78 @@ function Summary({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  shrink: { flexShrink: 1 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm + 4,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    minHeight: 52,
+    minHeight: 60,
   },
   track: { flex: 1, height: 6, borderRadius: 3, overflow: 'hidden' },
-  bar: { height: '100%', borderRadius: 3 },
-  page: { flex: 1, padding: spacing.lg, justifyContent: 'space-between' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  hero: {
-    width: 168,
-    height: 168,
-    borderRadius: 84,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.lg,
-  },
+  bar: { height: '100%', borderRadius: 3, overflow: 'hidden' },
+  skip: { minHeight: 44, justifyContent: 'center' },
+  introScroll: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg },
+  introBody: { alignItems: 'center', gap: spacing.lg },
+  introText: { alignItems: 'center', gap: spacing.sm + 4 },
   lead: { maxWidth: 340 },
-  dots: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  dotActive: { width: 24 },
-  scroll: { padding: spacing.lg, gap: spacing.md },
-  stepBody: { gap: spacing.md },
+  scroll: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },
+  stepBody: { gap: spacing.lg },
   stepHead: { alignItems: 'center', gap: spacing.sm },
+  permRing: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+  },
   permIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  doneIcon: { width: 96, height: 96, borderRadius: 48, marginTop: spacing.lg },
-  summaryRow: { gap: spacing.xs, paddingVertical: spacing.sm },
-  tip: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  actions: {
-    padding: spacing.lg,
-    paddingTop: spacing.md,
-    gap: spacing.xs,
-    borderTopWidth: StyleSheet.hairlineWidth,
+  summaryHead: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.sm },
+  badgeWrap: { paddingHorizontal: 36 },
+  sparkL: { position: 'absolute', left: 0, top: 18 },
+  sparkR: { position: 'absolute', right: 6, top: 0 },
+  doneRing: { width: 104, height: 104, borderRadius: 52 },
+  doneIcon: { width: 80, height: 80, borderRadius: 40 },
+  listCard: {
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.xs,
   },
+  note: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.sm + 4,
+    borderRadius: radius.md,
+  },
+  ntfy: {
+    gap: spacing.sm + 4,
+    padding: spacing.md,
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  ntfyHead: { flexDirection: 'row', gap: spacing.sm + 4, alignItems: 'flex-start' },
+  ntfyIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footer: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+    gap: spacing.sm,
+  },
+  hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
 });

@@ -15,7 +15,11 @@ if (process.env.PRESENCE_PREVIEW === '1') {
   const upstream = config.resolver.resolveRequest;
   config.resolver.resolveRequest = (context, moduleName, platform) => {
     if (aliases[moduleName]) return { type: 'sourceFile', filePath: aliases[moduleName] };
-    if (moduleName === './system' && context.originModulePath.endsWith('use-permissions.ts')) {
+    const origin = context.originModulePath;
+    if (
+      (moduleName === './system' && origin.endsWith('use-permissions.ts')) ||
+      (moduleName === '@/permissions/system' && origin.endsWith('onboarding.tsx'))
+    ) {
       return { type: 'sourceFile', filePath: stub('permissions-system.ts') };
     }
     return (upstream ?? context.resolveRequest)(context, moduleName, platform);

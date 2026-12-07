@@ -100,10 +100,13 @@ export function seed(client: QueryClient) {
   client.setQueryData(['pending-locations'], 0);
   client.setQueryData(queryKeys.profile(ME), profile);
   client.setQueryData(['my-email', ME], 'cysero.ortiz@gmail.com');
-  client.setQueryData(
-    queryKeys.permissions,
-    Object.fromEntries(PERMISSION_ORDER.map((id) => [id, 'granted'])),
-  );
+  // `?perm=mixed` leaves permissions to the stub so first-run states can be previewed.
+  if (!(typeof window !== 'undefined' && window.location.search.includes('perm=mixed'))) {
+    client.setQueryData(
+      queryKeys.permissions,
+      Object.fromEntries(PERMISSION_ORDER.map((id) => [id, 'granted'])),
+    );
+  }
   client.setQueryData(queryKeys.circle(CIRCLE), { id: CIRCLE, name: 'Familia 🏡' });
   client.setQueryData(
     queryKeys.members(CIRCLE),
