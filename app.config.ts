@@ -1,25 +1,31 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+import pkg from './package.json';
+
 // Expo CLI loads .env automatically. Only EXPO_PUBLIC_* values may reach the app bundle.
 // Bundle id pending owner confirmation (docs/05-plan-por-fases.md, phase 0).
 const BUNDLE_ID = 'com.presence.app';
+// CI sets PRESENCE_BUILD_NUMBER (minutes since 2026-01-01); local builds use 1.
+const BUILD_NUMBER = Number(process.env.PRESENCE_BUILD_NUMBER ?? '1') || 1;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Presence',
   slug: 'presence',
-  version: '0.1.0',
+  version: pkg.version,
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'presence',
   userInterfaceStyle: 'light',
   ios: {
     bundleIdentifier: BUNDLE_ID,
+    buildNumber: String(BUILD_NUMBER),
     icon: './assets/expo.icon',
     supportsTablet: false,
   },
   android: {
     package: BUNDLE_ID,
+    versionCode: BUILD_NUMBER,
     adaptiveIcon: {
       backgroundColor: '#E6F4FE',
       foregroundImage: './assets/images/android-icon-foreground.png',

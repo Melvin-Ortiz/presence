@@ -93,6 +93,17 @@ Antes: trigger en `messages` → `pg_net`/Database Webhook → Edge Function. Pr
 ## D20. Los chats 1:1 se cierran al dejar de compartir círculo (fase 4)
 01-producto define el chat 1:1 "entre dos personas que comparten al menos un círculo". Si alguien sale o es expulsado del último círculo en común, ambas personas salen de su chat 1:1 (trigger). Si vuelven a coincidir en un círculo, "Escribir" las añade de nuevo con el historial intacto. Los grupos manuales no se tocan: cada quien puede salir con "Salir del grupo".
 
+## D21. Modo ahorro de batería (fase 5)
+- Normal: Balanced, cada ~1 min o 50 m; precisión alta solo con el mapa abierto.
+- Ahorro: Low, cada ~5 min o 250 m.
+- El ahorro se activa a mano en Ajustes, y solo cuando la batería baja del 15 % y el teléfono no está cargando. La propia tarea revisa la batería en cada lote y cambia sus opciones.
+
+## D22. Aviso "1 h sin subir" con notificación local programada (fase 5)
+Cada subida correcta cancela y vuelve a programar una notificación local para dentro de 1 h, con `expo-notifications` y `TIME_INTERVAL`, sin servidor. Si la app muere o no hay señal, la notificación salta sola. Se cancela al pausar, al cerrar sesión y al eliminar la cuenta. Sin permiso de notificaciones no se programa. El refuerzo con `pg_cron` + ntfy de 02 no se implementa en la v1: el aviso local cubre el caso y evita que el servidor tenga que vigilar a cada persona.
+
+## D23. Versiones y número de build (fase 5)
+`version` sale de `package.json` (1.0.0 para la primera entrega). `versionCode` (Android) y `buildNumber` (iOS) son los minutos desde 2026-01-01 UTC, calculados en el workflow. Así siempre crecen, también entre builds de PR y de release; el `run_number` de GitHub no sirve porque cada workflow lleva su propio contador.
+
 ## Preguntas abiertas para el dueño
 1. *Provisional (D15): ninguna ubicación.* **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
 2. **Texto en notificaciones:** ¿"Nuevo mensaje de Ana" (recomendado) o "Ana: texto del mensaje" pasando por ntfy.sh? *Implementado provisionalmente: "Nuevo mensaje de Ana" (fase 4).*

@@ -6,7 +6,15 @@ Primeros usuarios: una pareja, una persona con Android y otra con iPhone.
 
 ## Estado
 
-En desarrollo por fases, siguiendo [CLAUDE.md](CLAUDE.md) y el [plan por fases](docs/05-plan-por-fases.md). Fase actual: 0 (cimientos).
+Las fases 0 a 5 del [plan por fases](docs/05-plan-por-fases.md) están implementadas (versión 1.0.0), con pruebas unitarias y pruebas de RLS. **Falta la prueba en teléfonos reales**: segundo plano, batería, reinicio del Android y avisos de ntfy. Para empezar hay que crear el proyecto de Supabase y los secretos de GitHub (ver [docs/06-distribucion.md](docs/06-distribucion.md), "Poner en marcha Supabase").
+
+Qué hace la v1:
+- Cuentas, perfil con foto y color, círculos con código de invitación.
+- Permisos explicados antes de cada diálogo del sistema, y pantalla "Estado de permisos" con semáforo.
+- Ubicación en segundo plano, cola sin conexión y mapa en vivo (MapLibre + OpenFreeMap).
+- Pausa (1 h, 8 h, hasta mañana o indefinida) y modo ahorro de batería.
+- Chats del círculo, 1:1 y grupos: escribiendo…, leído, compartir ubicación.
+- Avisos por ntfy y aviso local si tu ubicación lleva 1 h sin enviarse.
 
 ## Desarrollo
 

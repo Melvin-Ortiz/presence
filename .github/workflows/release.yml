@@ -1,0 +1,47 @@
+name: Release
+
+# Builds the APK and the unsigned IPA and publishes both on a GitHub Release (free, also on
+# private repos). Run by pushing a tag like v1.0.0, or by hand. Uses macOS minutes once per
+# release (docs/07-costo-cero.md).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    uses: ./.github/workflows/android-apk.yml
+    secrets: inherit
+  ios:
+    uses: ./.github/workflows/ios-unsigned.yml
+    secrets: inherit
+
+  publish:
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the release with both builds
+        run: |
+          mv dist/app-release.apk "dist/Presence-$TAG.apk"
+          mv dist/Presence.ipa "dist/Presence-$TAG-unsigned.ipa"
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Presence $TAG" \
+            --notes "Android: instala el APK. iPhone: instala el IPA con SideStore (docs/06-distribucion.md)."

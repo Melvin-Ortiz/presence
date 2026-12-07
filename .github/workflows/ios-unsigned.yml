@@ -5,6 +5,8 @@ name: iOS unsigned IPA
 # (docs/07-costo-cero.md), so this only runs by hand or when native configuration changes.
 on:
   workflow_dispatch:
+  # Called by release.yml to attach the build to a GitHub Release.
+  workflow_call:
   pull_request:
     paths:
       - 'package.json'
@@ -36,6 +38,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Build number = minutes since 2026-01-01 UTC. Always grows across PR builds and releases
+      # (Android refuses to update to a lower versionCode); run numbers differ per workflow.
+      - run: echo "PRESENCE_BUILD_NUMBER=$(( ($(date -u +%s) - 1767225600) / 60 ))" >> "$GITHUB_ENV"
       - run: npx expo prebuild --platform ios --no-install
       - run: pod install
         working-directory: ios
