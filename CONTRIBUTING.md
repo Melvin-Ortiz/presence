@@ -33,6 +33,8 @@ npx expo start                 # servidor de desarrollo (dev client)
 npx tsc --noEmit               # tipos
 npx expo lint                  # lint
 npx expo-doctor                # diagnóstico de dependencias y config
+npx jest                       # pruebas unitarias
+npm run test:sql               # pruebas de RLS (necesita Postgres local; variables PG*)
 npx supabase db diff / db push # migraciones (CLI de Supabase)
 # APK: workflow android-apk.yml · iOS: workflow ios-unsigned.yml (GitHub Actions)
 ```

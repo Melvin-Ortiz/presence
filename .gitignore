@@ -1,9 +1,40 @@
+# dependencies
 node_modules/
+
+# Expo
 .expo/
 dist/
+web-build/
+expo-env.d.ts
+
+# Native (Continuous Native Generation: never commit)
+/android
+/ios
+.kotlin/
+*.orig.*
+
+# Signing material and secrets: never commit
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
 .env
-.env.local
+.env*.local
+
+# Build outputs
 *.apk
+*.aab
 *.ipa
-android/
-ios/
+
+# Metro / debug
+.metro-health-check*
+npm-debug.*
+*.tsbuildinfo
+.DS_Store
+
+# Supabase CLI local state
+supabase/.branches
+supabase/.temp

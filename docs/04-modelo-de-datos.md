@@ -143,7 +143,9 @@ $$;
 create trigger live_locations_keep_newest before update on public.live_locations
   for each row execute function public.keep_newest_live_location();
 
--- Funciones auxiliares (security definer evita recursión en RLS)
+-- Funciones auxiliares (security definer evita recursión en RLS).
+-- En la migración real viven en el esquema `private` (no expuesto por la API de datos),
+-- con `search_path = ''`; se añade `private.is_circle_admin` y `private.is_sharing`.
 create function public.is_circle_member(c uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from circle_members where circle_id = c and user_id = auth.uid());
@@ -179,6 +181,13 @@ Activar `alter table … enable row level security` en todas.
 | `conversation_members` | `is_conversation_member(conversation_id)` | update solo propia fila (`last_read_at`, `muted`) |
 | `messages` | `is_conversation_member(conversation_id)` | insert: `sender_id = auth.uid()` y miembro; update/delete: solo autor |
 | `notification_settings` | solo propio | solo propio (se crea con el perfil en `on_auth_user_created`) |
+
+### Detalles de la migración inicial (fase 0)
+- `conversation_members`: el cliente solo puede actualizar las columnas `last_read_at` y `muted` (permisos por columna).
+- `messages`: el cliente solo puede actualizar `body`, `payload`, `edited_at` y `deleted_at`; nunca `sender_id` ni `conversation_id`.
+- El rol `anon` no tiene acceso a ninguna tabla.
+- La política de pausa está pendiente de la decisión del dueño (ver pregunta 1 en [09-decisiones.md](09-decisiones.md)); hoy oculta la ubicación.
+- Pruebas: `supabase/tests/` corre la migración en un Postgres local con un sustituto mínimo de Supabase (roles, `auth.users`, `auth.uid()`), sin Docker. CI lo ejecuta con un contenedor `postgres:16`.
 
 ## RPC (funciones SQL `security definer`)
 
