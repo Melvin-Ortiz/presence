@@ -1,4 +1,5 @@
 import {
+  foldText,
   dayLabel,
   differentDay,
   sameBlock,
@@ -259,5 +260,11 @@ describe('day separators and blocks', () => {
     ).toBe(false);
     expect(sameBlock(undefined, { sender_id: 'b', created_at: at(10, 1) })).toBe(false);
     expect(differentDay(at(10, 0), new Date(2026, 11, 7, 10).toISOString())).toBe(true);
+  });
+});
+
+describe('foldText', () => {
+  it('drops accents and case', () => {
+    expect(foldText('Lucía FERNÁNDEZ')).toBe('lucia fernandez');
   });
 });

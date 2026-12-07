@@ -214,6 +214,14 @@ export function chatTime(iso: string, now = new Date()): string {
 
 export type ChatFilter = 'all' | 'unread' | 'circles' | 'groups';
 
+/** Lowercase without accents, so "lucia" finds "Lucía". */
+export function foldText(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 /** Search (title or last message, accents ignored) plus the filter chips of the chat list. */
 export function filterConversations<T extends ConversationRow>(
   list: readonly T[],
@@ -221,7 +229,7 @@ export function filterConversations<T extends ConversationRow>(
   filter: ChatFilter,
   title: (c: T) => string,
 ): T[] {
-  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const norm = foldText;
   const q = norm(query.trim());
   return list.filter((c) => {
     if (filter === 'unread' && c.unread_count === 0) return false;

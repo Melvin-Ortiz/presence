@@ -678,11 +678,7 @@ function ChatHeader({
         <UIText variant="bodyStrong" numberOfLines={1}>
           {title}
         </UIText>
-        <UIText
-          variant="caption"
-          numberOfLines={1}
-          color={live ? t.colors.ok : t.colors.subtle}
-        >
+        <UIText variant="caption" numberOfLines={1} color={live ? t.colors.ok : t.colors.subtle}>
           {subtitle}
         </UIText>
       </View>

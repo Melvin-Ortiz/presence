@@ -1,27 +1,60 @@
 import { useQueryClient } from '@tanstack/react-query';
+import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { joinCircle } from '@/features/circles/api';
-import { isValidInviteCode } from '@/features/circles/invite-code';
+import { StepsCard } from '@/features/circles/components';
+import {
+  formatInviteCode,
+  isValidInviteCode,
+  normalizeInviteCode,
+} from '@/features/circles/invite-code';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { Button, EmptyState, ErrorText, Field, Screen } from '@/ui/components';
+import { Button, EmptyState, ErrorText, Field, Icon, Screen, Text } from '@/ui/components';
+import { haptics } from '@/ui/haptics';
+import { spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
+
+/** The first invite code inside pasted text, e.g. a whole "Únete a mi círculo…" message. */
+function codeFrom(text: string): string | null {
+  const words = text.toUpperCase().match(/[A-Z0-9]{3}[\s-]?[A-Z0-9]{3}/g) ?? [];
+  const hit = words.find((w) => isValidInviteCode(w));
+  return hit ? formatInviteCode(hit) : null;
+}
 
 export default function JoinCircle() {
+  const t = useTheme();
   const queryClient = useQueryClient();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const valid = isValidInviteCode(code);
+  const typed = normalizeInviteCode(code).length;
+
+  async function onPaste() {
+    haptics.tap();
+    const text = await Clipboard.getStringAsync().catch(() => '');
+    const found = codeFrom(text);
+    if (found) {
+      setCode(found);
+      setError(null);
+    } else {
+      setError('No encontramos un código en lo que copiaste. Escríbelo a mano.');
+    }
+  }
 
   async function onSubmit() {
-    if (!isValidInviteCode(code)) {
+    if (!valid) {
       return setError('El código tiene 6 letras o números, por ejemplo ABC 234.');
     }
     setBusy(true);
     setError(null);
     try {
       const id = await joinCircle(code);
+      haptics.success();
       await queryClient.invalidateQueries({ queryKey: queryKeys.circles });
       router.replace({ pathname: '/circles/[id]', params: { id } });
     } catch (e) {
@@ -36,20 +69,67 @@ export default function JoinCircle() {
       <EmptyState
         icon="key"
         title="Únete con un código"
-        body="Al unirte, las personas del círculo verán tu ubicación y tú la suya. Los códigos caducan a las 48 horas y sirven una sola vez."
+        body="Pídele el código a alguien del círculo. Caduca a las 48 horas y sirve una sola vez."
       />
       <Field
         label="Código de invitación"
         icon="keypad-outline"
         placeholder="ABC 234"
         value={code}
-        onChangeText={setCode}
+        onChangeText={(v) => {
+          const n = normalizeInviteCode(v);
+          setCode(n.length === 6 ? formatInviteCode(n) : v.toUpperCase());
+          setError(null);
+        }}
         autoCapitalize="characters"
         autoCorrect={false}
+        autoComplete="off"
         maxLength={9}
+        returnKeyType="go"
+        onSubmitEditing={onSubmit}
+        style={styles.codeInput}
       />
+      <View style={styles.status} accessibilityLiveRegion="polite">
+        {valid ? (
+          <>
+            <Icon name="checkmark-circle" size={16} color={t.colors.ok} />
+            <Text variant="caption" tone="ok">
+              Código completo
+            </Text>
+          </>
+        ) : (
+          <Text variant="caption" tone="subtle">
+            {typed}/6 caracteres · sin 0, O, 1 ni I
+          </Text>
+        )}
+      </View>
       <ErrorText>{error}</ErrorText>
-      <Button label="Unirme" icon="enter-outline" onPress={onSubmit} loading={busy} />
+      <Button
+        label="Unirme"
+        icon="enter-outline"
+        onPress={onSubmit}
+        loading={busy}
+        disabled={!valid}
+      />
+      <Button
+        label="Pegar código copiado"
+        icon="clipboard-outline"
+        variant="secondary"
+        onPress={onPaste}
+      />
+      <StepsCard
+        title="Al unirte"
+        steps={[
+          'Las personas del círculo verán tu ubicación y tú la suya.',
+          'Entras al chat en grupo del círculo.',
+          'Puedes pausar o salir del círculo cuando quieras.',
+        ]}
+      />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  codeInput: { fontSize: 22, letterSpacing: 4 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: -spacing.xs },
+});

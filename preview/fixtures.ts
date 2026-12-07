@@ -150,6 +150,21 @@ export function seed(client: QueryClient) {
       },
     })) satisfies CircleMember[],
   );
+  client.setQueryData(
+    queryKeys.members('c2'),
+    [people[0], people[2]].map((p, i) => ({
+      user_id: p.id,
+      role: i === 0 ? 'member' : 'admin',
+      joined_at: ago(60 * 24 * 10),
+      profile: {
+        id: p.id,
+        display_name: p.name,
+        avatar_url: null,
+        avatar_emoji: p.id === 'u3' ? '🦊' : null,
+        color: p.color,
+      },
+    })) satisfies CircleMember[],
+  );
   client.setQueryData(['circle-invite', CIRCLE], {
     code: 'K7QP2X',
     expires_at: new Date(Date.now() + 47 * 3600_000).toISOString(),
