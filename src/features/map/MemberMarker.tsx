@@ -16,7 +16,7 @@ import { useTheme } from '@/ui/ThemeProvider';
 import { movementIcon } from './geo';
 import type { MapMember } from './model';
 
-/** Expanding ring behind members whose location is live. */
+/** Expanding ring behind my own live location (only one pulse on the map, less noise). */
 function Pulse({ color }: { color: string }) {
   const p = useSharedValue(0);
   useEffect(() => {
@@ -32,22 +32,36 @@ function Pulse({ color }: { color: string }) {
 }
 
 /** Pin with the member's photo: colored ring and tail, grey and faded when stale. */
-export function MemberMarker({ member, selected }: { member: MapMember; selected: boolean }) {
+export function MemberMarker({
+  member,
+  selected,
+  isMe,
+}: {
+  member: MapMember;
+  selected: boolean;
+  isMe: boolean;
+}) {
   const t = useTheme();
   const stale = isStale(member.location?.recorded_at);
   const paused = isPaused(member.sharing_paused_until);
   const moving = movementIcon(member.location?.speed_mps);
   const ring = stale ? t.colors.subtle : member.color;
-  const scale = useSharedValue(selected ? 1.18 : 1);
+  const scale = useSharedValue(selected ? SELECTED_SCALE : 1);
   useEffect(() => {
-    scale.value = withTiming(selected ? 1.18 : 1, { duration: 180 });
+    scale.value = withTiming(selected ? SELECTED_SCALE : 1, { duration: 180 });
   }, [selected, scale]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
   return (
     <Animated.View style={[styles.pin, stale && styles.stale, pop]}>
       <View style={styles.head}>
-        {!stale && !paused ? <Pulse color={member.color} /> : null}
+        {isMe && !stale && !paused ? <Pulse color={member.color} /> : null}
+        {selected ? (
+          <View
+            pointerEvents="none"
+            style={[styles.halo, { borderColor: member.color, backgroundColor: t.colors.surface }]}
+          />
+        ) : null}
         <View
           style={[
             styles.ring,
@@ -76,7 +90,17 @@ export function MemberMarker({ member, selected }: { member: MapMember; selected
   );
 }
 
+const SELECTED_SCALE = 1.12;
+
 const styles = StyleSheet.create({
+  halo: {
+    position: 'absolute',
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    borderWidth: 3,
+    opacity: 0.9,
+  },
   pin: { alignItems: 'center' },
   head: { alignItems: 'center', justifyContent: 'center' },
   pulse: { position: 'absolute', width: 52, height: 52, borderRadius: 26 },

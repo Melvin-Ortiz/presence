@@ -1,0 +1,135 @@
+import * as Updates from 'expo-updates';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+
+import { useOnline } from '@/lib/network';
+import { Icon, Text, type IconName } from '@/ui/components';
+import { haptics } from '@/ui/haptics';
+import { radius, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
+
+import { pendingLabel } from './presentation';
+
+/**
+ * Context notices that live inside the map layout (they push the controls down instead of
+ * floating over them). They replace the global offline and update banners on this screen.
+ */
+export function MapBanners({ pending }: { pending: number }) {
+  const online = useOnline();
+  const { isUpdatePending } = Updates.useUpdates();
+  const showOffline = !online || pending > 0;
+  return (
+    <>
+      {showOffline ? (
+        <Notice
+          tone="warn"
+          icon="cloud-offline-outline"
+          title={
+            online
+              ? `Enviando ${pendingLabel(pending)}`
+              : pending > 0
+                ? `Sin conexión · ${pendingLabel(pending)}`
+                : 'Sin conexión'
+          }
+          body={
+            online
+              ? 'Se están subiendo las ubicaciones guardadas sin conexión.'
+              : 'Se enviará cuando recuperes la conexión.'
+          }
+          live
+        />
+      ) : null}
+      {Updates.isEnabled && isUpdatePending ? (
+        <Notice
+          tone="primary"
+          icon="sparkles-outline"
+          title="Nueva versión lista"
+          body="Toca para aplicarla. La app se reinicia en un segundo."
+          onPress={() => {
+            haptics.impact();
+            void Updates.reloadAsync();
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function Notice({
+  tone,
+  icon,
+  title,
+  body,
+  onPress,
+  live,
+}: {
+  tone: 'warn' | 'primary';
+  icon: IconName;
+  title: string;
+  body: string;
+  onPress?: () => void;
+  live?: boolean;
+}) {
+  const t = useTheme();
+  const [bg, fg] =
+    tone === 'warn' ? [t.colors.warnSoft, t.colors.warn] : [t.colors.primarySoft, t.colors.primary];
+  const content = (
+    <>
+      <View style={[styles.icon, { backgroundColor: t.colors.elevated }]}>
+        <Icon name={icon} size={20} color={fg} />
+      </View>
+      <View style={styles.text}>
+        <Text variant="label" color={t.colors.text} numberOfLines={2}>
+          {title}
+        </Text>
+        <Text variant="caption" tone="muted" numberOfLines={2}>
+          {body}
+        </Text>
+      </View>
+      {onPress ? <Icon name="chevron-forward" size={18} color={fg} /> : null}
+    </>
+  );
+  return (
+    <Animated.View
+      entering={FadeInUp.duration(220)}
+      exiting={FadeOutUp.duration(160)}
+      accessibilityRole={onPress ? undefined : 'alert'}
+      accessibilityLiveRegion={live ? 'polite' : undefined}
+    >
+      {onPress ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${title}. ${body}`}
+          onPress={onPress}
+          style={({ pressed }) => [
+            styles.card,
+            { backgroundColor: bg, borderColor: fg },
+            t.shadows.sm,
+            pressed && styles.pressed,
+          ]}
+        >
+          {content}
+        </Pressable>
+      ) : (
+        <View style={[styles.card, { backgroundColor: bg, borderColor: fg }, t.shadows.sm]}>
+          {content}
+        </View>
+      )}
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + 4,
+    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: spacing.sm + 4,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  text: { flex: 1, gap: 1 },
+  pressed: { opacity: 0.85 },
+});

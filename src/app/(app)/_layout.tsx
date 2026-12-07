@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
@@ -16,6 +16,8 @@ export default function AppLayout() {
   useSharingLifecycle(userId);
   useBackgroundUpdateCheck();
   const stackOptions = useStackOptions();
+  // The map shows these notices inside its own layout (MapBanners), so they don't overlap it.
+  const onMap = usePathname() === '/';
   return (
     <View style={styles.root}>
       <Stack screenOptions={stackOptions}>
@@ -39,8 +41,8 @@ export default function AppLayout() {
           options={{ title: 'Permisos', headerShown: false, gestureEnabled: false }}
         />
       </Stack>
-      <OfflineBanner />
-      <UpdateBanner />
+      {onMap ? null : <OfflineBanner />}
+      {onMap ? null : <UpdateBanner />}
     </View>
   );
 }

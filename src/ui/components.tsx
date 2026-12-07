@@ -43,6 +43,8 @@ type TextProps = {
   numberOfLines?: number;
   style?: StyleProp<TextStyle>;
   accessibilityRole?: 'header' | 'text' | 'alert';
+  /** Caps Dynamic Type growth where space is fixed (map controls). */
+  maxFontSizeMultiplier?: number;
 };
 
 export function Text({
@@ -54,6 +56,7 @@ export function Text({
   numberOfLines,
   style,
   accessibilityRole,
+  maxFontSizeMultiplier,
 }: TextProps) {
   const t = useTheme();
   const toneColor = {
@@ -69,6 +72,7 @@ export function Text({
     <RNText
       numberOfLines={numberOfLines}
       accessibilityRole={accessibilityRole}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
       style={[t.typography[variant], { color: color ?? toneColor, textAlign: align }, style]}
     >
       {children}
