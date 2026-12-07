@@ -1,0 +1,66 @@
+name: iOS unsigned IPA
+
+# Builds an unsigned IPA (JavaScript bundle embedded) to sideload with SideStore/AltStore/Sideloadly,
+# which sign it with a free Apple ID. macOS minutes are expensive on private repos
+# (docs/07-costo-cero.md), so this only runs by hand or when native configuration changes.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'app.config.ts'
+      - 'plugins/**'
+      - 'modules/**'
+      - '.github/workflows/ios-unsigned.yml'
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Xcode 27.1 is the default here; Expo SDK 58 targets the iOS 27 SDK.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+
+      - name: Archive without signing
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -workspace ios/Presence.xcworkspace \
+            -scheme Presence \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Presence.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -n 200
+
+      - name: Package IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/Presence.xcarchive/Products/Applications/Presence.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry Presence.ipa Payload)
+          ls -lh "$RUNNER_TEMP/ipa/Presence.ipa"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: presence-ios-unsigned-${{ github.sha }}
+          path: ${{ runner.temp }}/ipa/Presence.ipa
+          retention-days: 14

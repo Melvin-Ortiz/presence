@@ -25,7 +25,7 @@
 1. Workflow `.github/workflows/ios-unsigned.yml` en un runner `macos-latest`: `npx expo prebuild --platform ios`, `pod install`, `xcodebuild archive` con `CODE_SIGNING_ALLOWED=NO`, y empaquetar `Presence.ipa` sin firmar.
 2. El IPA se descarga como artefacto del workflow.
 3. Costo: en repo privado, GitHub Free incluye 12 USD/mes de cómputo y macOS cuesta 0,062 USD/min (≈190 min de macOS al mes, unos 5-8 builds de iOS si no se compila Android). Sin tarjeta registrada, al agotarse la cuota los workflows **se bloquean** hasta el mes siguiente; no se cobra nada. En repo público los runners estándar (incluido macOS) son gratis e ilimitados. El workflow de iOS se lanza a mano.
-4. `macos-latest` es macOS 26 con Xcode 26.6 por defecto (diciembre 2026); fijar la versión de Xcode que pida SDK 58 en el workflow.
+4. SDK 58 apunta al SDK de iOS 27 (EAS usa Xcode 27.1). `macos-latest` trae Xcode 26.6, así que el workflow usa el runner `xcode-27` (Xcode 27.1 por defecto), que también es estándar y gratuito en repos públicos.
 
 ### Instalar y renovar (con un computador, una vez)
 Opciones, de más a menos recomendada:
@@ -59,4 +59,27 @@ Apple reserva las notificaciones push a cuentas de pago. Diseño:
 3. Nada de claves de mapa: MapLibre + OpenFreeMap no las usan.
 4. Un Apple ID gratuito de ella y acceso a un computador (Windows o Mac) para la instalación inicial.
 5. Variables en `.env` y secretos de GitHub: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NTFY_BASE_URL` (este último solo para Edge Functions).
-6. Un keystore de Android generado por el dueño y guardado como secretos de GitHub (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+6. Un keystore de Android generado por el dueño (ver "Crear el keystore" abajo) y guardado como secretos de GitHub (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+
+## Crear el keystore de Android (una vez, en tu computador)
+
+Necesitas Java (JDK 17) para tener `keytool`. Guarda el archivo y las contraseñas en un gestor de contraseñas: si se pierden, habrá que desinstalar la app para instalar versiones nuevas.
+
+```bash
+keytool -genkeypair -v -keystore presence-upload.keystore -alias presence -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Luego, en GitHub › repositorio › Settings › Secrets and variables › Actions › *New repository secret*:
+
+| Secreto | Valor |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | salida de `base64 -w0 presence-upload.keystore` (en macOS: `base64 -i presence-upload.keystore`) |
+| `ANDROID_KEYSTORE_PASSWORD` | contraseña del keystore |
+| `ANDROID_KEY_ALIAS` | `presence` |
+| `ANDROID_KEY_PASSWORD` | contraseña de la clave (la misma, si no pusiste otra) |
+
+Nunca subas el archivo `.keystore` al repositorio (está en `.gitignore`).
+
+## Descargar los builds
+
+GitHub › pestaña *Actions* › workflow "Android APK" o "iOS unsigned IPA" › la ejecución más reciente › sección *Artifacts*. Se guardan 14 días. El de iOS también se puede lanzar a mano con *Run workflow*.

@@ -6,7 +6,17 @@ Primeros usuarios: una pareja, una persona con Android y otra con iPhone.
 
 ## Estado
 
-Este repositorio contiene la **definición** del producto. El código lo escribirá Claude Code siguiendo [CONTRIBUTING.md](CONTRIBUTING.md) y el [plan por fases](docs/05-plan-por-fases.md).
+En desarrollo por fases, siguiendo [CONTRIBUTING.md](CONTRIBUTING.md) y el [plan por fases](docs/05-plan-por-fases.md). Fase actual: 0 (cimientos).
+
+## Desarrollo
+
+```bash
+npm ci
+cp .env.example .env   # rellena la URL y la publishable key de Supabase
+npx expo start         # con un development build instalado en el teléfono
+```
+
+Comprobaciones: `npx tsc --noEmit`, `npx expo lint`, `npx prettier --check .`, `npx jest` y `npm run test:sql`. Los builds instalables salen de GitHub Actions (ver [docs/06-distribucion.md](docs/06-distribucion.md)).
 
 ## Documentos
 
