@@ -55,7 +55,7 @@ El diseño debe soportar desde el principio círculos de 2 a ~20 personas y que 
 
 ## Requisitos no funcionales
 
-- **Frescura de ubicación:** en movimiento, actualización cada ~30-60 s o cada 50 m; quieto, al menos cada 15 min en Android. En iOS depende del sistema (ver arquitectura).
+- **Frescura de ubicación:** con el mapa abierto, cada ~5 s; en segundo plano, cada ~15 s (subida cada 30 s), también estando quieto. En iOS en segundo plano depende del movimiento (ver D26).
 - **Batería:** objetivo menos de 5 % diario adicional en uso normal.
 - **Privacidad:** solo los miembros de un círculo ven la ubicación de ese círculo. Historial guardado 7 días como máximo; después se borra automáticamente. Nada se vende ni se comparte con terceros.
 - **Idioma:** español en toda la interfaz (preparar i18n para añadir inglés después).

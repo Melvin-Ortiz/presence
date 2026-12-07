@@ -28,30 +28,40 @@ export function effectiveMode(
 export type Os = 'android' | 'ios';
 
 /**
- * Task options. Updates must keep arriving while the person stands still: the map treats a
- * location older than 15 min as stale, and expo-location on Android only hands over a
- * background batch once BOTH deferredUpdatesInterval and deferredUpdatesDistance are reached.
- * So the deferred distance is always 0. Android paces by time (distanceInterval 0); iOS
- * ignores timeInterval, so a short distance filter keeps it from firing every second.
+ * Task options, tuned to be as close to real time as the OS allows (docs/02, D24 and D26):
+ * - Map open: a fix every ~5 s, handed over at once (no deferral).
+ * - Background: a fix every ~15 s, uploaded in batches every ~30 s.
+ * - Saver: every ~2 min, uploaded every ~5 min.
+ * expo-location on Android only hands over a deferred batch once BOTH deferredUpdatesInterval
+ * and deferredUpdatesDistance are reached, so the deferred distance is always 0 or standing
+ * still would never report. Android paces by time (distanceInterval 0); iOS ignores
+ * timeInterval, so a small distance filter keeps it from firing every second.
  */
 export function modeOptions(mode: SharingMode, mapOpen: boolean, os: Os = 'android'): ModeOptions {
-  const saver = mode === 'saver';
-  const distanceInterval = os === 'ios' ? (saver ? 100 : 20) : 0;
-  if (saver) {
-    // ~5-10 min: still useful to see where someone is, far fewer fixes.
+  const ios = os === 'ios';
+  if (mode === 'saver') {
     return {
       accuracy: mapOpen ? 'balanced' : 'low',
-      distanceInterval,
-      timeInterval: 300_000,
-      deferredUpdatesInterval: 600_000,
+      distanceInterval: ios ? 50 : 0,
+      timeInterval: 120_000,
+      deferredUpdatesInterval: mapOpen ? 0 : 300_000,
+      deferredUpdatesDistance: 0,
+    };
+  }
+  if (mapOpen) {
+    return {
+      accuracy: 'high',
+      distanceInterval: ios ? 5 : 0,
+      timeInterval: 5_000,
+      deferredUpdatesInterval: 0,
       deferredUpdatesDistance: 0,
     };
   }
   return {
-    accuracy: mapOpen ? 'high' : 'balanced',
-    distanceInterval,
-    timeInterval: 60_000,
-    deferredUpdatesInterval: 120_000,
+    accuracy: 'balanced',
+    distanceInterval: ios ? 10 : 0,
+    timeInterval: 15_000,
+    deferredUpdatesInterval: 30_000,
     deferredUpdatesDistance: 0,
   };
 }

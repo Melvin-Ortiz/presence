@@ -63,7 +63,7 @@ export function useCircleMap(circleId: string | null) {
     queryKey: [...mapKeys.locations(circleId ?? ''), ids.join(',')],
     queryFn: () => fetchLocations(ids),
     enabled: !!circleId && members.isSuccess,
-    refetchInterval: 120_000, // safety net if a Realtime event is missed
+    refetchInterval: 30_000, // safety net if a Realtime event is missed
   });
 
   useEffect(() => {

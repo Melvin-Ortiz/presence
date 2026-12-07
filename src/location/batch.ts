@@ -89,3 +89,27 @@ export function newerThan<T extends RawLocation>(locations: readonly T[], afterM
     .sort((a, b) => a.timestamp - b.timestamp)
     .filter((l) => (seen.has(l.timestamp) ? false : (seen.add(l.timestamp), true)));
 }
+
+/** Minimum gap between two stored history points (docs/04, D26). */
+export const HISTORY_MIN_GAP_MS = 30_000;
+
+/**
+ * Live updates go out every few seconds, but the 7-day history only needs a point every
+ * ~30 s: keeps the Free database small. `lastKept` is the timestamp of the last stored point.
+ */
+export function thinHistory<T extends RawLocation>(
+  locations: readonly T[],
+  lastKept: number | null,
+  minGap = HISTORY_MIN_GAP_MS,
+): T[] {
+  const sorted = locations.filter(valid).sort((a, b) => a.timestamp - b.timestamp);
+  const kept: T[] = [];
+  let last = lastKept ?? -Infinity;
+  for (const l of sorted) {
+    if (l.timestamp - last >= minGap) {
+      kept.push(l);
+      last = l.timestamp;
+    }
+  }
+  return kept;
+}
