@@ -58,5 +58,13 @@ describe('notify-message rules', () => {
         conversationTitle: 'Casa',
       }),
     ).toMatchObject({ title: 'Presence · Casa', message: 'Alguien compartió su ubicación' });
+    expect(
+      notificationFor({
+        kind: 'image',
+        senderName: 'Beto',
+        conversationId: 'c1',
+        conversationTitle: null,
+      }),
+    ).toMatchObject({ message: 'Beto envió una foto', tags: ['camera'] });
   });
 });

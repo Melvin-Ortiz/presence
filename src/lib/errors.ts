@@ -14,6 +14,10 @@ export function toUserMessage(error: unknown): string {
   if (message.includes('invalid_title')) return 'El nombre debe tener entre 1 y 60 caracteres.';
   if (message.includes('no_members')) return 'Elige al menos una persona.';
   if (message.includes('not_a_group')) return 'Solo puedes salir de grupos que creaste a mano.';
+  if (message.includes('image_too_large')) return 'La foto pesa más de 5 MB. Elige otra.';
+  if (message.includes('image_type_unsupported'))
+    return 'Formato de foto no compatible. Usa JPG, PNG o WebP.';
+  if (message.includes('reply_to must be')) return 'No se puede responder a ese mensaje.';
   if (message.includes('ntfy')) return 'No se pudo contactar con ntfy. Vuelve a intentarlo.';
   if (message.includes('timeout') || message.includes('timed out')) {
     return 'La conexión tardó demasiado. Vuelve a intentarlo.';

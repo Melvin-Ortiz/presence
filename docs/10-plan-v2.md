@@ -109,6 +109,15 @@ Toda la geometría (distancias, interpolación, orden) es pura y tiene pruebas e
 - **Cuenta**: correo, **Cambiar contraseña** (con `supabase.auth.updateUser`, sin cerrar la sesión), Cerrar sesión y Eliminar cuenta.
 - **Acerca de**: versión, resumen de privacidad y créditos (OpenStreetMap, OpenFreeMap, Inter y ntfy).
 
+## Chats avanzados (bloque 7)
+
+- **Reacciones**: mantén pulsado un mensaje y elige ❤️ 👍 😂 😮 😢 🙏. Aparecen bajo la burbuja con su número; tocar una reacción la pone o la quita.
+- **Responder**: la cita del mensaje original aparece dentro de la burbuja y, mientras escribes, encima del cuadro de texto.
+- **Fotos**: el botón ＋ abre "Foto" (selector del sistema, sin permiso de fotos, calidad 0,7, máximo 5 MB) y "Mi ubicación". La lista de chats muestra "📷 Foto", y la notificación dice "Ana envió una foto", sin la imagen.
+- **Emojis**: el botón de la carita abre una barra con 30 emojis frecuentes; el teclado del sistema tiene el resto.
+- **Copiar** texto y **Eliminar para todos** (solo mensajes propios; borrado suave, que también borra el archivo de la foto).
+- Migración `20261208010000_chat_v2.sql`: `messages.reply_to` (el trigger comprueba que sea del mismo chat), foto con `path` obligatorio, bucket privado `chat-media` y tabla `message_reactions`, todo con RLS. Pruebas en `supabase/tests/80_chat_v2_test.sql`.
+
 ## Costos
 
 Todo lo usado es gratuito y de código abierto: las fuentes con licencia OFL e iconos y librerías de Expo. Publicar en tiendas sí cuesta (Apple 99 USD al año, Google Play 25 USD una vez). Es decisión del dueño y no hace falta para la v2, que se sigue instalando como APK e instalación lateral (docs/06).

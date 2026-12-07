@@ -133,6 +133,9 @@ Costo cero: la ubicación en vivo (`live_locations`) se actualiza en cada subida
 ## D27. Modo oscuro siguiendo al sistema (v2, bloque 3)
 `userInterfaceStyle: 'automatic'` con `expo-system-ui`. Los colores salen siempre del tema activo (`useTheme`/`makeStyles`), y el mapa cambia a la variante `dark` de OpenFreeMap, también gratuita y sin clave. Las pruebas de contraste de D25 cubren las dos paletas.
 
+## D28. Fotos de chat privadas y reacciones sin eventos DELETE (v2, bloque 7)
+Las fotos van a un bucket **privado** (`chat-media`), no público como los avatares: solo quien está en el chat las puede leer, mediante URL firmadas de 1 hora. Se reducen en el teléfono (calidad 0,7) y tienen un límite de 5 MB. Al eliminar el mensaje se borra también el archivo. Así no se llena el 1 GB gratuito de Storage. Las reacciones nuevas llegan por Realtime (INSERT, filtrado por RLS). Las que se quitan se avisan por Broadcast en el canal del chat, porque Supabase no filtra con RLS los eventos DELETE (ver docs/04, Realtime).
+
 ## Preguntas abiertas para el dueño
 1. *Provisional (D15): ninguna ubicación.* **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
 2. **Texto en notificaciones:** ¿"Nuevo mensaje de Ana" (recomendado) o "Ana: texto del mensaje" pasando por ntfy.sh? *Implementado provisionalmente: "Nuevo mensaje de Ana" (fase 4).*

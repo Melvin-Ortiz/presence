@@ -1,18 +1,28 @@
+import type { ImagePickerAsset } from 'expo-image-picker';
 import * as Location from 'expo-location';
 
 import { supabase } from '@/lib/supabase';
 
-import type { ConversationRow, Message, ReadMarker } from './model';
+import {
+  chatImagePath,
+  MAX_IMAGE_BYTES,
+  type ConversationRow,
+  type Message,
+  type Reaction,
+  type ReadMarker,
+} from './model';
 
 export const chatKeys = {
   list: ['conversations'] as const,
   messages: (id: string) => ['messages', id] as const,
   markers: (id: string) => ['read-markers', id] as const,
   members: (id: string) => ['chat-members', id] as const,
+  reactions: (id: string) => ['reactions', id] as const,
+  media: (path: string) => ['chat-media', path] as const,
 };
 
 const MESSAGE_COLUMNS =
-  'id, conversation_id, sender_id, kind, body, payload, created_at, deleted_at';
+  'id, conversation_id, sender_id, kind, body, payload, created_at, deleted_at, reply_to';
 const PAGE = 50;
 
 export async function fetchConversations(): Promise<ConversationRow[]> {
@@ -69,6 +79,7 @@ async function insertMessage(row: {
   kind: Message['kind'];
   body?: string;
   payload?: Message['payload'];
+  reply_to?: string | null;
 }): Promise<Message> {
   const { data, error } = await supabase
     .from('messages')
@@ -80,13 +91,106 @@ async function insertMessage(row: {
   return data as Message;
 }
 
-export function sendText(conversationId: string, senderId: string, body: string) {
+export function sendText(
+  conversationId: string,
+  senderId: string,
+  body: string,
+  replyTo: string | null = null,
+) {
   return insertMessage({
     conversation_id: conversationId,
     sender_id: senderId,
     kind: 'text',
     body: body.trim(),
+    reply_to: replyTo,
   });
+}
+
+const MEDIA_BUCKET = 'chat-media';
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const SIGNED_URL_TTL_S = 60 * 60;
+
+/** Uploads a picked photo to the private chat-media bucket and sends it as a message. */
+export async function sendImage(
+  conversationId: string,
+  senderId: string,
+  asset: ImagePickerAsset,
+  replyTo: string | null = null,
+): Promise<Message> {
+  const mimeType = asset.mimeType ?? 'image/jpeg';
+  if (!ALLOWED_IMAGE_TYPES.includes(mimeType)) throw new Error('image_type_unsupported');
+  const body = await (await fetch(asset.uri)).arrayBuffer();
+  if (body.byteLength > MAX_IMAGE_BYTES) throw new Error('image_too_large');
+  const path = chatImagePath(conversationId, senderId, mimeType, Date.now());
+  const { error } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .upload(path, body, { contentType: mimeType, upsert: false });
+  if (error) throw error;
+  return insertMessage({
+    conversation_id: conversationId,
+    sender_id: senderId,
+    kind: 'image',
+    payload: { path, width: asset.width, height: asset.height },
+    reply_to: replyTo,
+  });
+}
+
+/** Short-lived URL for a chat photo; the bucket is private (members only, via RLS). */
+export async function chatMediaUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .createSignedUrl(path, SIGNED_URL_TTL_S);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+/**
+ * Soft delete: the row stays (replies keep pointing at it) but disappears for everyone.
+ * A photo's file is removed too, so it stops counting against the free storage quota.
+ */
+export async function deleteMessage(message: Pick<Message, 'id' | 'kind' | 'payload'>) {
+  const { error } = await supabase
+    .from('messages')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', message.id);
+  if (error) throw error;
+  if (message.kind === 'image' && message.payload?.path) {
+    await supabase.storage
+      .from(MEDIA_BUCKET)
+      .remove([message.payload.path])
+      .catch(() => undefined);
+  }
+}
+
+export async function fetchReactions(conversationId: string): Promise<Reaction[]> {
+  const { data, error } = await supabase
+    .from('message_reactions')
+    .select('message_id, user_id, emoji, message:messages!inner(conversation_id)')
+    .eq('message.conversation_id', conversationId)
+    .order('created_at', { ascending: true })
+    .limit(2000);
+  if (error) throw error;
+  return (data as unknown as Reaction[]).map(({ message_id, user_id, emoji }) => ({
+    message_id,
+    user_id,
+    emoji,
+  }));
+}
+
+export async function react(r: Reaction) {
+  const { error } = await supabase.from('message_reactions').insert(r);
+  // 23505: already there (double tap, or the realtime echo won the race).
+  if (error && error.code !== '23505') throw error;
+}
+
+export async function unreact(r: Reaction) {
+  const { error } = await supabase
+    .from('message_reactions')
+    .delete()
+    .eq('message_id', r.message_id)
+    .eq('user_id', r.user_id)
+    .eq('emoji', r.emoji);
+  if (error) throw error;
 }
 
 /** "Mi ubicación ahora": a one-off reading, sent as a message (works even while paused). */

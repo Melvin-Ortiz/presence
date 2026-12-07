@@ -13,6 +13,8 @@ describe('toUserMessage', () => {
     [{ message: 'no_members' }, 'Elige al menos una persona.'],
     [new Error('ntfy 429'), 'No se pudo contactar con ntfy. Vuelve a intentarlo.'],
     [new Error('Request timed out'), 'La conexión tardó demasiado. Vuelve a intentarlo.'],
+    [new Error('image_too_large'), 'La foto pesa más de 5 MB. Elige otra.'],
+    [new Error('image_type_unsupported'), 'Formato de foto no compatible. Usa JPG, PNG o WebP.'],
     ['weird', 'Algo salió mal. Vuelve a intentarlo.'],
     [null, 'Algo salió mal. Vuelve a intentarlo.'],
   ])('maps %p', (input, expected) => {

@@ -93,7 +93,7 @@ Aunque todos los permisos estén concedidos, si el interruptor de ubicación del
   - Solo iPhone, debajo: "En iPhone: Ajustes > Privacidad y seguridad > Localización."
 
 ## Foto de perfil (no es un permiso)
-La foto se elige con el selector de fotos del sistema, que no pide permiso para imágenes (documentación de `expo-image-picker`, SDK 58). La cámara y el micrófono quedan bloqueados en el config plugin. iOS exige igualmente el texto `NSPhotoLibraryUsageDescription`: "Presence usa tus fotos solo para que elijas tu foto de perfil."
+La foto se elige con el selector de fotos del sistema, que no pide permiso para imágenes (documentación de `expo-image-picker`, SDK 58). La cámara y el micrófono quedan bloqueados en el config plugin. iOS exige igualmente el texto `NSPhotoLibraryUsageDescription`: "Presence usa tus fotos solo cuando eliges una para tu perfil o para enviarla en un chat."
 
 ## Textos del sistema (app.config.ts)
 

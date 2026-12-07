@@ -26,7 +26,8 @@ profiles  1─1 notification_settings
 | `location_history` | Puntos de los últimos 7 días | `id` bigserial, `user_id`, `lat`, `lng`, `accuracy_m`, `recorded_at`. Único (`user_id`, `recorded_at`) desde la fase 3: un reintento no duplica puntos |
 | `conversations` | Chats | `id`, `kind` (`direct`/`group`/`circle`), `circle_id` (si `circle`), `title`, `created_by`, `created_at`, `last_message_at` |
 | `conversation_members` | Participantes | `conversation_id`, `user_id`, `last_read_at`, `muted`. PK compuesta |
-| `messages` | Mensajes | `id` uuid, `conversation_id`, `sender_id`, `kind` (`text`/`location`/`image`), `body`, `payload` jsonb (ej. lat/lng), `created_at`, `edited_at`, `deleted_at`. Índice (`conversation_id`, `created_at desc`) |
+| `messages` | Mensajes | `id` uuid, `conversation_id`, `sender_id`, `kind` (`text`/`location`/`image`), `body`, `payload` jsonb (lat/lng, o `path`/`width`/`height` de una foto), `reply_to` (v2: mensaje citado del mismo chat), `created_at`, `edited_at`, `deleted_at`. Índice (`conversation_id`, `created_at desc`) |
+| `message_reactions` | Reacciones con emoji (v2) | `message_id`, `user_id`, `emoji` (1-16), `created_at`. PK (`message_id`, `user_id`, `emoji`) |
 | `notification_settings` | Tema privado de ntfy de cada persona (secreto: solo su dueño lo lee) | `user_id` PK, `ntfy_topic` (`presence-` + UUID aleatorio, único), `updated_at` |
 
 ## SQL de referencia (primera migración)
@@ -181,6 +182,7 @@ Activar `alter table … enable row level security` en todas.
 | `conversations` | `is_conversation_member(id)` | vía RPC `get_or_create_direct(other)` y `create_group(title, members[])` |
 | `conversation_members` | `is_conversation_member(conversation_id)` | update solo propia fila (`last_read_at`, `muted`) |
 | `messages` | `is_conversation_member(conversation_id)` | insert: `sender_id = auth.uid()` y miembro; update/delete: solo autor |
+| `message_reactions` | quien ve el mensaje (`can_see_message`) | insert: solo propias y en chats donde estás; delete: solo propias; sin update |
 | `notification_settings` | solo propio | solo propio (se crea con el perfil en `on_auth_user_created`) |
 
 ### Detalles de la migración inicial (fase 0)
@@ -212,7 +214,7 @@ Implementadas en la fase 4 (`20261207030000_chats.sql`):
 - `list_conversations()` (`security invoker`, aplica RLS): lista con último mensaje, número de no leídos y nombres de los miembros.
 - `rotate_ntfy_topic()`: nuevo tema secreto si el anterior se filtró.
 - `messages.notified_at`: lo marca solo la Edge Function (el cliente no tiene permiso de columna), así cada mensaje avisa una vez.
-- Restricción `messages_content_check`: texto no vacío, o ubicación con `lat` y `lng`.
+- Restricción `messages_content_check`: texto no vacío, o ubicación con `lat` y `lng` (v2: o foto con `path`).
 - Trigger `circle_members_after_delete_directs`: si dos personas dejan de compartir círculo, ambas salen de su chat 1:1.
 
 ## Triggers y tareas
@@ -230,9 +232,9 @@ Implementadas en la fase 4 (`20261207030000_chats.sql`):
 - Los cambios llegan filtrados por RLS. **Solo se escuchan INSERT y UPDATE**: Supabase no filtra con RLS los eventos DELETE, que revelarían ids de personas ajenas al círculo.
 - Suscribir por canal:
   - `map:<circle_id>` → `postgres_changes` INSERT/UPDATE en `live_locations` (sin filtro de columna; RLS limita) y UPDATE en `profiles`.
-  - `chat:<conversation_id>` → `postgres_changes` INSERT en `messages` con `filter: conversation_id=eq.<id>`, más Broadcast `typing` y Presence.
+  - `chat:<conversation_id>` → `postgres_changes` INSERT y UPDATE (borrado suave) en `messages` con `filter: conversation_id=eq.<id>`, INSERT en `message_reactions` (RLS limita; la app ignora reacciones a mensajes que no tiene en pantalla), más Broadcast `typing` y `unreact` (quitar una reacción, porque los DELETE no se escuchan) y Presence.
 
 ## Storage
 
 - Bucket `avatars` (público de lectura, escritura solo en `avatars/<auth.uid()>/…`; máximo 2 MB; JPEG, PNG o WebP). La URL es pública pero impredecible (incluye el id del usuario y una marca de tiempo).
-- Bucket `chat-media` privado (fase posterior), lectura con URL firmada si es miembro de la conversación.
+- Bucket `chat-media` privado (v2, bloque 7; máximo 5 MB; JPEG, PNG o WebP). Ruta `<conversation_id>/<user_id>-<marca de tiempo>.<ext>`. Leer y subir: solo miembros de esa conversación; el archivo debe llevar el id de quien lo sube, y solo esa persona puede borrarlo. La app muestra las fotos con URL firmadas de 1 hora.
