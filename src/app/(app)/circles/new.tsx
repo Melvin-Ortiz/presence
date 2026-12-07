@@ -6,7 +6,7 @@ import { validateCircleName } from '@/features/auth/validation';
 import { createCircle } from '@/features/circles/api';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { Body, Button, ErrorText, Field, Screen } from '@/ui/components';
+import { Button, EmptyState, ErrorText, Field, Screen } from '@/ui/components';
 
 export default function NewCircle() {
   const queryClient = useQueryClient();
@@ -32,18 +32,21 @@ export default function NewCircle() {
 
   return (
     <Screen>
-      <Body muted>
-        Las personas de un círculo ven la ubicación de las demás y tienen un chat en grupo.
-      </Body>
+      <EmptyState
+        icon="people"
+        title="Nuevo círculo"
+        body="Las personas de un círculo ven la ubicación de las demás y tienen un chat en grupo."
+      />
       <Field
         label="Nombre del círculo"
+        icon="pricetag-outline"
         placeholder="Nosotros"
         value={name}
         onChangeText={setName}
         maxLength={40}
       />
       <ErrorText>{error}</ErrorText>
-      <Button label="Crear" onPress={onSubmit} loading={busy} />
+      <Button label="Crear círculo" icon="add" onPress={onSubmit} loading={busy} />
     </Screen>
   );
 }

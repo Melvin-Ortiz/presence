@@ -6,7 +6,7 @@ import { joinCircle } from '@/features/circles/api';
 import { isValidInviteCode } from '@/features/circles/invite-code';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { Body, Button, ErrorText, Field, Screen } from '@/ui/components';
+import { Button, EmptyState, ErrorText, Field, Screen } from '@/ui/components';
 
 export default function JoinCircle() {
   const queryClient = useQueryClient();
@@ -33,12 +33,14 @@ export default function JoinCircle() {
 
   return (
     <Screen>
-      <Body muted>
-        Al unirte, las personas del círculo verán tu ubicación y tú la suya. Los códigos caducan a
-        las 48 horas y sirven una sola vez.
-      </Body>
+      <EmptyState
+        icon="key"
+        title="Únete con un código"
+        body="Al unirte, las personas del círculo verán tu ubicación y tú la suya. Los códigos caducan a las 48 horas y sirven una sola vez."
+      />
       <Field
         label="Código de invitación"
+        icon="keypad-outline"
         placeholder="ABC 234"
         value={code}
         onChangeText={setCode}
@@ -47,7 +49,7 @@ export default function JoinCircle() {
         maxLength={9}
       />
       <ErrorText>{error}</ErrorText>
-      <Button label="Unirme" onPress={onSubmit} loading={busy} />
+      <Button label="Unirme" icon="enter-outline" onPress={onSubmit} loading={busy} />
     </Screen>
   );
 }

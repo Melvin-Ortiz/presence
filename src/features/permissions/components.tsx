@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
   askToEnableLocation,
@@ -21,14 +21,16 @@ import {
 } from '@/permissions/status';
 import { currentManufacturer, currentPlatform } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
-import { Body, Title } from '@/ui/components';
-import { colors, spacing } from '@/ui/theme';
+import { Icon, Text, Title, type IconName } from '@/ui/components';
+import { haptics } from '@/ui/haptics';
+import { fontFamily, radius, spacing, type Palette } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
 
-const LIGHT_COLOR: Record<Light, string> = {
-  green: colors.ok,
-  yellow: colors.warn,
-  red: colors.danger,
-};
+function lightColor(c: Palette, light: Light): [string, string] {
+  if (light === 'green') return [c.ok, c.okSoft];
+  if (light === 'yellow') return [c.warn, c.warnSoft];
+  return [c.danger, c.dangerSoft];
+}
 
 /** The explanation shown before any system dialog (docs/03: title, what, why, how, if denied). */
 export function PermissionExplainer({ entry }: { entry: PermissionEntry }) {
@@ -48,8 +50,10 @@ export function PermissionExplainer({ entry }: { entry: PermissionEntry }) {
 function Section({ label, text }: { label: string; text: string }) {
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionLabel}>{label}</Text>
-      <Body>{text}</Body>
+      <Text variant="overline" tone="subtle">
+        {label}
+      </Text>
+      <Text>{text}</Text>
     </View>
   );
 }
@@ -58,24 +62,30 @@ export function ManufacturerSteps() {
   const guide = MANUFACTURER_GUIDES[currentManufacturer()];
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionLabel}>Además, en {guide.name}</Text>
+      <Text variant="overline" tone="subtle">
+        Además, en {guide.name}
+      </Text>
       {guide.steps.map((step, i) => (
-        <Body key={step}>{`${i + 1}. ${step}`}</Body>
+        <Text key={step} tone="muted">{`${i + 1}. ${step}`}</Text>
       ))}
     </View>
   );
 }
 
 export function StatusLight({ id, state }: { id: PermissionId; state?: PermissionState }) {
+  const t = useTheme();
   const light = lightFor(id, state);
+  const [fg, bg] = lightColor(t.colors, light);
   return (
     <View
-      style={styles.lightRow}
+      style={[styles.lightRow, { backgroundColor: bg }]}
       accessible
       accessibilityLabel={`${PERMISSIONS[id].title}: ${LIGHT_LABEL[light]}. ${stateLabel(state)}`}
     >
-      <View style={[styles.dot, { backgroundColor: LIGHT_COLOR[light] }]} />
-      <Text style={[styles.lightLabel, { color: LIGHT_COLOR[light] }]}>{LIGHT_LABEL[light]}</Text>
+      <View style={[styles.dot, { backgroundColor: fg }]} />
+      <Text variant="label" color={fg}>
+        {LIGHT_LABEL[light]} · {stateLabel(state)}
+      </Text>
     </View>
   );
 }
@@ -93,27 +103,72 @@ export function useLocationServices() {
   });
 }
 
-function LocationServicesBanner() {
-  const queryClient = useQueryClient();
+function Banner({
+  icon,
+  title,
+  body,
+  action,
+  onPress,
+}: {
+  icon: IconName;
+  title?: string;
+  body: string;
+  action: string;
+  onPress: () => void;
+}) {
+  const t = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${LOCATION_SERVICES.title}. ${LOCATION_SERVICES.body} ${LOCATION_SERVICES.action}`}
+      accessibilityLabel={`${title ? `${title}. ` : ''}${body} ${action}`}
+      onPress={() => {
+        haptics.warning();
+        onPress();
+      }}
+      style={({ pressed }) => [
+        styles.banner,
+        { backgroundColor: t.colors.dangerSoft, borderColor: t.colors.danger },
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={[styles.bannerIcon, { backgroundColor: t.colors.danger }]}>
+        <Icon name={icon} size={18} color={t.colors.onDanger} />
+      </View>
+      <View style={styles.flex}>
+        {title ? (
+          <Text variant="label" tone="danger" style={styles.bold}>
+            {title}
+          </Text>
+        ) : null}
+        <Text variant="caption" tone="danger">
+          {body}
+        </Text>
+        <Text variant="label" tone="danger" style={styles.bold}>
+          {action} ›
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+function LocationServicesBanner() {
+  const queryClient = useQueryClient();
+  return (
+    <Banner
+      icon="location-outline"
+      title={LOCATION_SERVICES.title}
+      body={
+        currentPlatform === 'ios'
+          ? `${LOCATION_SERVICES.body} ${LOCATION_SERVICES.iosHint}`
+          : LOCATION_SERVICES.body
+      }
+      action={LOCATION_SERVICES.action}
       onPress={async () => {
         const on = await askToEnableLocation().catch(() => false);
         await queryClient.invalidateQueries({ queryKey: queryKeys.locationServices });
         if (on) void reportCurrentPosition();
       }}
-      style={styles.banner}
-    >
-      <Text style={[styles.bannerText, styles.bannerTitle]}>{LOCATION_SERVICES.title}</Text>
-      <Text style={styles.bannerText}>
-        {LOCATION_SERVICES.body} <Text style={styles.bannerLink}>{LOCATION_SERVICES.action}</Text>
-      </Text>
-      {currentPlatform === 'ios' ? (
-        <Text style={styles.bannerText}>{LOCATION_SERVICES.iosHint}</Text>
-      ) : null}
-    </Pressable>
+    />
   );
 }
 
@@ -125,39 +180,43 @@ export function PermissionBanner() {
   const text = bannerText(currentPlatform, snapshot);
   if (!text) return null;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${text} Arreglar`}
+    <Banner
+      icon="shield-outline"
+      body={text}
+      action="Arreglar"
       onPress={() => router.push('/settings/permissions')}
-      style={styles.banner}
-    >
-      <Text style={styles.bannerText}>
-        {text} <Text style={styles.bannerLink}>Arreglar</Text>
-      </Text>
-    </Pressable>
+    />
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1, gap: 2 },
+  bold: { fontFamily: fontFamily.bold },
+  pressed: { opacity: 0.85 },
   explainer: { gap: spacing.md },
   section: { gap: spacing.xs },
-  sectionLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.muted,
-    textTransform: 'uppercase',
+  lightRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.pill,
   },
-  lightRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dot: { width: 14, height: 14, borderRadius: 7 },
-  lightLabel: { fontSize: 16, fontWeight: '700' },
+  dot: { width: 10, height: 10, borderRadius: 5 },
   banner: {
-    backgroundColor: colors.dangerSurface,
-    borderColor: colors.danger,
+    flexDirection: 'row',
+    gap: spacing.sm + 4,
     borderWidth: 1,
-    borderRadius: 12,
-    padding: spacing.md,
+    borderRadius: radius.lg,
+    padding: spacing.md - 2,
   },
-  bannerText: { color: colors.danger, fontSize: 16 },
-  bannerTitle: { fontWeight: '700' },
-  bannerLink: { fontWeight: '700', textDecorationLine: 'underline' },
+  bannerIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

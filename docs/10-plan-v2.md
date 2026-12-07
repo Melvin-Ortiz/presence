@@ -9,8 +9,8 @@ Cada bloque va en su propia rama y su propio PR, con pruebas, `tsc`, lint y docu
 | # | Bloque | Qué incluye | Estado |
 |---|--------|-------------|--------|
 | 1 | Ubicación (v1.0.1) | Arreglo de "no me veo en el mapa", aviso y diálogo para encender la ubicación, ubicación al abrir la app (D24) | PR abierto |
-| 2 | Sistema de diseño | Tokens claro/oscuro, tipografía Inter, iconos, componentes base, hápticos | Este PR |
-| 3 | Rediseño de pantallas | Todas las pantallas con el sistema de diseño; modo oscuro activado | Pendiente |
+| 2 | Sistema de diseño | Tokens claro/oscuro, tipografía Inter, iconos, componentes base, hápticos | PR abierto |
+| 3 | Rediseño de pantallas | Todas las pantallas con el sistema de diseño; modo oscuro activado | Este PR |
 | 4 | Onboarding guiado | Bienvenida en pasos con ilustraciones, progreso y permisos explicados uno a uno | Pendiente |
 | 5 | Mapa interactivo | Botones flotantes, centrar en mí y en el círculo, hoja inferior deslizable con miembros, marcadores animados, selector de círculo | Pendiente |
 | 6 | Perfil y ajustes | Avatar (foto o emoji), estado, tema claro/oscuro/sistema, panel de ajustes completo | Pendiente |
@@ -49,7 +49,22 @@ Código en `src/ui/`:
 | `Avatar` | Foto o iniciales; anillo del color del miembro y punto de estado (en vivo, desactualizado, apagado) |
 | `Loading`, `EmptyState`, `Skeleton` | Estados de carga y vacíos |
 
-**Modo oscuro.** Los componentes ya leen el tema activo. La app sigue fijada en claro (`userInterfaceStyle: 'light'`) hasta que el bloque 3 pase todas las pantallas a `useTheme()`. Las pantallas de la v1 importan `colors` de forma estática, y ese valor es la paleta clara. En el bloque 6 se añade la opción Sistema, Claro u Oscuro.
+**Modo oscuro.** Desde el bloque 3, la app sigue el modo del teléfono (`userInterfaceStyle: 'automatic'`). Todas las pantallas leen el tema con `useTheme()` o `makeStyles()`. El mapa usa el estilo `dark` de OpenFreeMap en modo oscuro y `liberty` en claro. En el bloque 6 se añade la opción Sistema, Claro u Oscuro.
+
+**Estilos con tema.** `makeStyles((t) => ({...}))` crea un `StyleSheet` por tema y lo guarda en caché. Las pantallas no deben importar `colors` de forma estática; ese valor queda solo por compatibilidad.
+
+## Rediseño de pantallas (bloque 3)
+
+| Pantalla | Cambios |
+|----------|---------|
+| Entrar y Crear cuenta | Cabecera con degradado y logotipo, formulario en una hoja elevada, campos con icono, teclado que no tapa el botón |
+| Mapa | Selector de círculo en una píldora, estado "En vivo"/"En pausa", botones flotantes difuminados (chats con contador, círculos, ajustes), bandeja inferior con avatares, punto de estado y "Ver a todos"; marcadores con forma de pin |
+| Tarjeta de miembro | Avatar con anillo y estado, dirección, detalles y acciones en mosaicos (Escribir, Cómo llegar, Centrar) |
+| Círculos | Lista en sección con esqueletos de carga, estado vacío ilustrado, detalle con cabecera, tarjeta de invitación con el código grande y miembros en lista |
+| Chats | Avatares por conversación (iniciales o icono de grupo), contador de no leídos, burbujas redondeadas con cola, compositor con botón de ubicación y de enviar con icono |
+| Ajustes | Tarjeta de perfil, secciones Ubicación, Comunidad y Cuenta, interruptores en fila y versión de la app |
+| Perfil | Foto grande con botón de cámara, muestras de color con marca de selección |
+| Pausa, permisos y avisos (ntfy) | Cabeceras con icono de estado, opciones en lista, pasos numerados en tarjetas, semáforo en forma de píldora con texto |
 
 **Accesibilidad.**
 - Áreas táctiles de al menos 44 pt.

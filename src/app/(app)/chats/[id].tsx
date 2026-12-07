@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   AppState,
   FlatList,
   KeyboardAvoidingView,
@@ -36,8 +37,10 @@ import { fetchProfile } from '@/features/profile/api';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { clockTime } from '@/features/map/model';
-import { ErrorText, Loading } from '@/ui/components';
-import { colors, spacing } from '@/ui/theme';
+import { ErrorText, Icon, IconButton, Loading } from '@/ui/components';
+import { haptics } from '@/ui/haptics';
+import { fontFamily, spacing } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/ThemeProvider';
 
 const READ_HEARTBEAT_MS = 20_000; // keeps "chat open" fresh so notify-message skips us
 
@@ -61,6 +64,8 @@ function Chat({
   myId: string;
   myName: string;
 }) {
+  const styles = useStyles();
+  const t = useTheme();
   const queryClient = useQueryClient();
   const chat = useChat(conversationId, myId, myName);
   const list = useConversations();
@@ -154,14 +159,12 @@ function Chat({
         options={{
           title,
           headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={me?.muted ? 'Activar avisos de este chat' : 'Silenciar este chat'}
+            <IconButton
+              icon={me?.muted ? 'notifications-off-outline' : 'notifications-outline'}
+              label={me?.muted ? 'Activar avisos de este chat' : 'Silenciar este chat'}
+              size={36}
               onPress={onToggleMute}
-              hitSlop={12}
-            >
-              <Text style={styles.headerAction}>{me?.muted ? 'Activar avisos' : 'Silenciar'}</Text>
-            </Pressable>
+            />
           ),
         }}
       />
@@ -208,21 +211,29 @@ function Chat({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Compartir mi ubicación ahora"
-            onPress={onShareLocation}
+            onPress={() => {
+              haptics.tap();
+              void onShareLocation();
+            }}
             disabled={sending !== null}
             style={styles.iconButton}
           >
-            <Text style={styles.iconText}>{sending === 'location' ? '…' : '📍'}</Text>
+            {sending === 'location' ? (
+              <ActivityIndicator color={t.colors.primary} />
+            ) : (
+              <Icon name="location" size={24} color={t.colors.primary} />
+            )}
           </Pressable>
           <TextInput
             style={styles.input}
             value={draft}
-            onChangeText={(t) => {
-              setDraft(t);
-              if (t.trim()) chat.sendTyping();
+            onChangeText={(text) => {
+              setDraft(text);
+              if (text.trim()) chat.sendTyping();
             }}
             placeholder="Escribe un mensaje"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={t.colors.subtle}
+            selectionColor={t.colors.primary}
             multiline
             maxLength={4000}
             accessibilityLabel="Mensaje"
@@ -230,11 +241,18 @@ function Chat({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Enviar"
-            onPress={onSend}
+            onPress={() => {
+              haptics.impact();
+              void onSend();
+            }}
             disabled={sending !== null || !draft.trim()}
             style={[styles.send, (!draft.trim() || sending !== null) && styles.dimmed]}
           >
-            <Text style={styles.sendText}>{sending === 'text' ? '…' : 'Enviar'}</Text>
+            {sending === 'text' ? (
+              <ActivityIndicator color={t.colors.onPrimary} />
+            ) : (
+              <Icon name="arrow-up" size={22} color={t.colors.onPrimary} />
+            )}
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -255,6 +273,7 @@ function Bubble({
   showName: boolean;
   status: 'sent' | 'read' | null;
 }) {
+  const styles = useStyles();
   const statusText = status === 'read' ? 'Leído' : status === 'sent' ? 'Enviado' : '';
   const time = clockTime(message.created_at);
   const p = message.payload;
@@ -266,7 +285,12 @@ function Bubble({
         message.kind === 'location' ? 'ubicación compartida' : (message.body ?? '')
       }`}
     >
-      <View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+      <View
+        style={[
+          styles.bubble,
+          mine ? [styles.mine, styles.mineTail] : [styles.theirs, styles.theirsTail],
+        ]}
+      >
         {showName && !mine ? <Text style={styles.sender}>{senderName}</Text> : null}
         {message.kind === 'location' && p?.lat != null && p?.lng != null ? (
           <LocationBubble lat={p.lat} lng={p.lng} accuracy={p.accuracy_m} label={senderName} />
@@ -281,54 +305,78 @@ function Bubble({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  headerAction: { color: colors.primary, fontSize: 16, fontWeight: '600' },
-  subtitle: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, color: colors.muted },
+
+  subtitle: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    color: colors.primary,
+    fontFamily: fontFamily.medium,
+    fontSize: 13,
+  },
   list: { padding: spacing.md, gap: spacing.sm },
   bubbleRow: { flexDirection: 'row' },
   left: { justifyContent: 'flex-start' },
   right: { justifyContent: 'flex-end' },
-  bubble: { maxWidth: '80%', borderRadius: 16, padding: spacing.sm, gap: spacing.xs },
+  bubble: {
+    maxWidth: '80%',
+    borderRadius: 18,
+    paddingHorizontal: spacing.md - 4,
+    paddingVertical: spacing.sm,
+    gap: 2,
+  },
+  mineTail: { borderBottomRightRadius: 6 },
+  theirsTail: { borderBottomLeftRadius: 6 },
   mine: { backgroundColor: colors.primary },
-  theirs: { backgroundColor: colors.surface },
-  sender: { fontSize: 13, fontWeight: '700', color: colors.muted },
-  body: { fontSize: 16, color: colors.text },
+  theirs: {
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  sender: { fontSize: 13, fontFamily: fontFamily.semibold, color: colors.primary },
+  body: { fontSize: 16, lineHeight: 22, fontFamily: fontFamily.regular, color: colors.text },
   bodyMine: { color: colors.onPrimary },
-  meta: { fontSize: 12, color: colors.muted, alignSelf: 'flex-end' },
-  metaMine: { color: colors.onPrimary },
+  meta: {
+    fontSize: 11,
+    fontFamily: fontFamily.regular,
+    color: colors.subtle,
+    alignSelf: 'flex-end',
+  },
+  metaMine: { color: colors.onPrimary, opacity: 0.8 },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: spacing.sm,
     padding: spacing.sm,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
+    backgroundColor: colors.surface,
   },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  iconText: { fontSize: 22 },
   input: {
     flex: 1,
     minHeight: 44,
     maxHeight: 140,
-    borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: 22,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingTop: 11,
+    paddingBottom: 11,
     fontSize: 16,
+    fontFamily: fontFamily.regular,
     color: colors.text,
+    backgroundColor: colors.surfaceAlt,
   },
   send: {
-    minHeight: 44,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.md,
     borderRadius: 22,
     backgroundColor: colors.primary,
   },
-  sendText: { color: colors.onPrimary, fontWeight: '700', fontSize: 16 },
   dimmed: { opacity: 0.5 },
   leave: { padding: spacing.md, alignItems: 'center' },
-  leaveText: { color: colors.danger, fontWeight: '600' },
-});
+  leaveText: { color: colors.danger, fontFamily: fontFamily.semibold },
+}));

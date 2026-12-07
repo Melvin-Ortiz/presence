@@ -1,15 +1,31 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
 import { chatKeys, createGroup, fetchCircleMates } from '@/features/chat/api';
+import { colorFor } from '@/features/profile/colors';
 import { toUserMessage } from '@/lib/errors';
-import { Body, Button, ErrorText, Field, Loading, Screen } from '@/ui/components';
-import { colors, spacing } from '@/ui/theme';
+import {
+  Avatar,
+  Button,
+  Divider,
+  EmptyState,
+  ErrorText,
+  Field,
+  Icon,
+  Loading,
+  Screen,
+  Section,
+  Text,
+} from '@/ui/components';
+import { haptics } from '@/ui/haptics';
+import { spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
 
 export default function NewGroup() {
+  const t = useTheme();
   const myId = useUserId();
   const queryClient = useQueryClient();
   const mates = useQuery({
@@ -39,43 +55,88 @@ export default function NewGroup() {
     }
   }
 
+  const people = mates.data ?? [];
+
   return (
     <Screen>
-      <Field label="Nombre del grupo" value={title} onChangeText={setTitle} maxLength={60} />
-      <Body>Personas (solo de tus círculos)</Body>
-      {mates.data?.length === 0 ? <Body muted>Aún no compartes círculo con nadie.</Body> : null}
-      {mates.data?.map((m) => {
-        const on = picked.includes(m.user_id);
-        return (
-          <Pressable
-            key={m.user_id}
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
-            accessibilityLabel={m.display_name}
-            onPress={() =>
-              setPicked((p) => (on ? p.filter((x) => x !== m.user_id) : [...p, m.user_id]))
-            }
-            style={[styles.option, on && styles.optionOn]}
-          >
-            <Text style={styles.optionText}>{`${on ? '✓ ' : ''}${m.display_name}`}</Text>
-          </Pressable>
-        );
-      })}
+      <Field
+        label="Nombre del grupo"
+        icon="chatbubbles-outline"
+        placeholder="Plan del sábado"
+        value={title}
+        onChangeText={setTitle}
+        maxLength={60}
+      />
+      {people.length === 0 ? (
+        <EmptyState
+          icon="people-outline"
+          title="Aún no compartes círculo con nadie"
+          body="Los grupos se forman con personas de tus círculos."
+        />
+      ) : (
+        <Section
+          title={`Personas · ${picked.length} elegidas`}
+          footer="Solo aparecen personas de tus círculos."
+        >
+          {people.map((m, i) => {
+            const on = picked.includes(m.user_id);
+            return (
+              <View key={m.user_id}>
+                {i > 0 ? <Divider inset={72} /> : null}
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={m.display_name}
+                  onPress={() => {
+                    haptics.tap();
+                    setPicked((p) => (on ? p.filter((x) => x !== m.user_id) : [...p, m.user_id]));
+                  }}
+                  style={({ pressed }) => [
+                    styles.option,
+                    pressed && { backgroundColor: t.colors.surfaceAlt },
+                  ]}
+                >
+                  <Avatar name={m.display_name} url={null} color={colorFor(m.user_id)} />
+                  <Text variant="label" style={styles.flex}>
+                    {m.display_name}
+                  </Text>
+                  <View
+                    style={[
+                      styles.check,
+                      on
+                        ? { backgroundColor: t.colors.primary, borderColor: t.colors.primary }
+                        : { borderColor: t.colors.border },
+                    ]}
+                  >
+                    {on ? <Icon name="checkmark" size={16} color={t.colors.onPrimary} /> : null}
+                  </View>
+                </Pressable>
+              </View>
+            );
+          })}
+        </Section>
+      )}
       <ErrorText>{error}</ErrorText>
-      <Button label="Crear grupo" onPress={onCreate} loading={busy} />
+      <Button label="Crear grupo" icon="checkmark" onPress={onCreate} loading={busy} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   option: {
-    minHeight: 48,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md - 4,
+    minHeight: 60,
     paddingHorizontal: spacing.md,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
-  optionOn: { borderColor: colors.primary, backgroundColor: colors.surface },
-  optionText: { fontSize: 16, color: colors.text },
+  check: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

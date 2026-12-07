@@ -11,6 +11,7 @@ import { queryClient } from '@/lib/query';
 import { supabaseConfigMissing } from '@/lib/supabase';
 import { Body, Screen, Title } from '@/ui/components';
 import { useAppFonts } from '@/ui/fonts';
+import { useStackOptions } from '@/ui/navigation';
 import { ThemeProvider, useTheme } from '@/ui/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
@@ -18,25 +19,19 @@ SplashScreen.preventAutoHideAsync();
 function RootNavigator() {
   const { session, isLoading } = useSession();
   const fontsReady = useAppFonts();
-  const t = useTheme();
+  const stackOptions = useStackOptions();
   if (isLoading || !fontsReady) return null; // the splash screen stays visible
   SplashScreen.hide();
 
   const signedIn = session !== null;
   return (
-    <Stack
-      screenOptions={{
-        headerBackButtonDisplayMode: 'minimal',
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: t.colors.background },
-        headerTintColor: t.colors.text,
-        headerTitleStyle: { fontFamily: t.typography.subheading.fontFamily, fontSize: 17 },
-        contentStyle: { backgroundColor: t.colors.background },
-      }}
-    >
+    <Stack screenOptions={stackOptions}>
       <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" options={{ title: 'Iniciar sesión' }} />
-        <Stack.Screen name="register" options={{ title: 'Crear cuenta' }} />
+        <Stack.Screen name="sign-in" options={{ title: 'Iniciar sesión', headerShown: false }} />
+        <Stack.Screen
+          name="register"
+          options={{ title: '', headerTransparent: true, headerStyle: undefined }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />

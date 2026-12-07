@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { PermissionExplainer, StatusLight } from '@/features/permissions/components';
 import { toUserMessage } from '@/lib/errors';
@@ -12,8 +12,8 @@ import { markOnboardingDone } from '@/permissions/onboarding';
 import { pendingSteps, type Snapshot } from '@/permissions/status';
 import { currentPlatform, fixPermission, readSnapshot } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
-import { Body, Button, ErrorText, Loading, Screen, Title } from '@/ui/components';
-import { colors, spacing } from '@/ui/theme';
+import { Body, Button, Card, ErrorText, Loading, Screen, Text, Title } from '@/ui/components';
+import { spacing } from '@/ui/theme';
 
 export default function Onboarding() {
   const permissions = usePermissions();
@@ -76,12 +76,14 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
           Así quedaron tus permisos. Puedes cambiarlos cuando quieras en Ajustes &gt; Estado de
           permisos.
         </Body>
-        {permissionsFor(currentPlatform).map((p) => (
-          <View key={p.id} style={styles.row}>
-            <Text style={styles.rowTitle}>{p.title}</Text>
-            <StatusLight id={p.id} state={snapshot[p.id]} />
-          </View>
-        ))}
+        <Card>
+          {permissionsFor(currentPlatform).map((p) => (
+            <View key={p.id} style={styles.row}>
+              <Text variant="label">{p.title}</Text>
+              <StatusLight id={p.id} state={snapshot[p.id]} />
+            </View>
+          ))}
+        </Card>
         <Body>
           Para recibir avisos de mensajes con la app cerrada, configura ntfy en Ajustes &gt; Avisos
           de mensajes.
@@ -104,11 +106,5 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
 }
 
 const styles = StyleSheet.create({
-  row: {
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  rowTitle: { fontSize: 16, color: colors.text },
+  row: { gap: spacing.xs, paddingVertical: spacing.xs },
 });

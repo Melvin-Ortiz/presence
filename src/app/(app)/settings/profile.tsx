@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
 import { validateDisplayName } from '@/features/auth/validation';
@@ -10,8 +10,21 @@ import { COLOR_NAMES, PROFILE_COLORS } from '@/features/profile/colors';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import type { Profile } from '@/lib/types';
-import { Avatar, Body, Button, ErrorText, Field, Loading, Screen } from '@/ui/components';
-import { colors, spacing } from '@/ui/theme';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  ErrorText,
+  Field,
+  Icon,
+  Loading,
+  Screen,
+  Text,
+} from '@/ui/components';
+import { haptics } from '@/ui/haptics';
+import { spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
 
 export default function ProfileScreen() {
   const userId = useUserId();
@@ -32,6 +45,7 @@ export default function ProfileScreen() {
 }
 
 function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) {
+  const t = useTheme();
   const queryClient = useQueryClient();
   const [name, setName] = useState(profile.display_name);
   const [color, setColor] = useState(profile.color);
@@ -86,38 +100,91 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
   return (
     <Screen>
       <View style={styles.avatarRow}>
-        <Avatar name={name || '?'} url={profile.avatar_url} color={color} size={88} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cambiar foto"
+          onPress={onPickAvatar}
+          disabled={busy !== null}
+        >
+          <Avatar name={name || '?'} url={profile.avatar_url} color={color} size={112} ring />
+          <View
+            style={[
+              styles.camera,
+              { backgroundColor: t.colors.primary, borderColor: t.colors.background },
+            ]}
+          >
+            {busy === 'avatar' ? (
+              <ActivityIndicator color={t.colors.onPrimary} size="small" />
+            ) : (
+              <Icon name="camera" size={18} color={t.colors.onPrimary} />
+            )}
+          </View>
+        </Pressable>
+        <Text variant="caption" tone="muted">
+          Toca la foto para cambiarla
+        </Text>
       </View>
-      <Button
-        label="Cambiar foto"
-        variant="secondary"
-        onPress={onPickAvatar}
-        loading={busy === 'avatar'}
+      <Field
+        label="Nombre"
+        icon="person-outline"
+        value={name}
+        onChangeText={setName}
+        maxLength={40}
       />
-      <Field label="Nombre" value={name} onChangeText={setName} maxLength={40} />
-      <Body>Color en el mapa</Body>
-      <View style={styles.colors} accessibilityRole="radiogroup">
-        {PROFILE_COLORS.map((c) => (
-          <Pressable
-            key={c}
-            accessibilityRole="radio"
-            accessibilityLabel={COLOR_NAMES[c]}
-            accessibilityState={{ selected: c === color }}
-            onPress={() => setColor(c)}
-            style={[styles.swatch, { backgroundColor: c }, c === color && styles.swatchSelected]}
-          />
-        ))}
-      </View>
+      <Card>
+        <Text variant="label">Color en el mapa</Text>
+        <View style={styles.colors} accessibilityRole="radiogroup">
+          {PROFILE_COLORS.map((c) => (
+            <Pressable
+              key={c}
+              accessibilityRole="radio"
+              accessibilityLabel={COLOR_NAMES[c]}
+              accessibilityState={{ selected: c === color }}
+              onPress={() => {
+                haptics.tap();
+                setColor(c);
+              }}
+              style={[
+                styles.swatch,
+                { backgroundColor: c },
+                c === color && { borderColor: t.colors.text, borderWidth: 3 },
+              ]}
+            >
+              {c === color ? <Icon name="checkmark" size={20} color="#FFFFFF" /> : null}
+            </Pressable>
+          ))}
+        </View>
+        <Text variant="caption" tone="subtle">
+          {COLOR_NAMES[color as keyof typeof COLOR_NAMES] ?? ''}
+        </Text>
+      </Card>
       <ErrorText>{error}</ErrorText>
-      {saved ? <Body muted>Guardado.</Body> : null}
-      <Button label="Guardar" onPress={onSave} loading={busy === 'save'} />
+      {saved ? <Badge tone="ok" icon="checkmark-circle" label="Guardado" /> : null}
+      <Button label="Guardar cambios" icon="checkmark" onPress={onSave} loading={busy === 'save'} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  avatarRow: { alignItems: 'center' },
-  colors: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  swatch: { width: 44, height: 44, borderRadius: 22 },
-  swatchSelected: { borderWidth: 4, borderColor: colors.text },
+  avatarRow: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
+  camera: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  colors: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm + 4 },
+  swatch: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderColor: 'transparent',
+  },
 });
