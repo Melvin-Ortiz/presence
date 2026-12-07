@@ -15,6 +15,8 @@ export type MapMember = {
   user_id: string;
   display_name: string;
   avatar_url: string | null;
+  avatar_emoji: string | null;
+  status_text: string | null;
   color: string;
   sharing_paused_until: string | null;
   permission_status: Record<string, unknown> | null;

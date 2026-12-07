@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
 import { deleteAccount } from '@/features/account/api';
-import { signOut } from '@/features/auth/api';
+import { currentEmail, signOut } from '@/features/auth/api';
 import { useUserId } from '@/features/auth/session';
 import { fetchProfile } from '@/features/profile/api';
 import { toUserMessage } from '@/lib/errors';
@@ -22,11 +22,13 @@ import {
   ListRow,
   Screen,
   Section,
+  Segmented,
   SwitchRow,
   Text,
 } from '@/ui/components';
+import { hapticsEnabled, setHapticsEnabled } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
-import { useTheme } from '@/ui/ThemeProvider';
+import { useTheme, useThemePreference } from '@/ui/ThemeProvider';
 
 export default function Settings() {
   const t = useTheme();
@@ -35,6 +37,9 @@ export default function Settings() {
     queryKey: queryKeys.profile(userId),
     queryFn: () => fetchProfile(userId),
   });
+  const email = useQuery({ queryKey: ['my-email', userId], queryFn: currentEmail });
+  const { preference, setPreference } = useThemePreference();
+  const [vibrate, setVibrate] = useState(hapticsEnabled);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saver, setSaver] = useState(() => chosenMode() === 'saver');
@@ -88,6 +93,7 @@ export default function Settings() {
           <Avatar
             name={name || '?'}
             url={profile.data?.avatar_url ?? null}
+            emoji={profile.data?.avatar_emoji}
             color={profile.data?.color ?? t.colors.primary}
             size={60}
             ring
@@ -96,8 +102,8 @@ export default function Settings() {
             <Text variant="heading" numberOfLines={1}>
               {name || 'Tu perfil'}
             </Text>
-            <Text variant="caption" tone="muted">
-              Nombre, foto y color en el mapa
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {profile.data?.status_text ?? 'Nombre, foto, estado y color'}
             </Text>
           </View>
           <Icon name="chevron-forward" color={t.colors.subtle} />
@@ -143,7 +149,40 @@ export default function Settings() {
         />
       </Section>
 
+      <Section title="Apariencia">
+        <View style={styles.themeRow}>
+          <Segmented
+            label="Tema"
+            value={preference}
+            onChange={setPreference}
+            options={[
+              { value: 'system', label: 'Sistema', icon: 'phone-portrait-outline' },
+              { value: 'light', label: 'Claro', icon: 'sunny-outline' },
+              { value: 'dark', label: 'Oscuro', icon: 'moon-outline' },
+            ]}
+          />
+        </View>
+        <Divider inset={60} />
+        <SwitchRow
+          title="Vibración al tocar"
+          icon="phone-portrait-outline"
+          value={vibrate}
+          onValueChange={(on) => {
+            setHapticsEnabled(on);
+            setVibrate(on);
+          }}
+        />
+      </Section>
+
       <Section title="Cuenta" footer="Eliminar tu cuenta borra todos tus datos de Presence.">
+        <ListRow title="Correo" icon="mail-outline" value={email.data ?? ''} chevron={false} />
+        <Divider inset={60} />
+        <ListRow
+          title="Cambiar contraseña"
+          icon="key-outline"
+          onPress={() => router.push('/settings/password')}
+        />
+        <Divider inset={60} />
         <ListRow title="Cerrar sesión" icon="log-out-outline" onPress={onSignOut} />
         <Divider inset={60} />
         <ListRow
@@ -156,9 +195,14 @@ export default function Settings() {
         />
       </Section>
       <ErrorText>{error}</ErrorText>
-      <Text variant="caption" tone="subtle" align="center">
-        Presence {Constants.expoConfig?.version ?? ''}
-      </Text>
+      <Section>
+        <ListRow
+          title="Acerca de Presence"
+          icon="information-circle-outline"
+          value={Constants.expoConfig?.version ?? ''}
+          onPress={() => router.push('/settings/about')}
+        />
+      </Section>
     </Screen>
   );
 }
@@ -166,4 +210,5 @@ export default function Settings() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   profile: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  themeRow: { padding: spacing.sm + 4 },
 });

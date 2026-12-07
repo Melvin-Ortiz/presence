@@ -37,13 +37,20 @@ export async function fetchMessages(conversationId: string, before?: string): Pr
 
 export type ChatMember = ReadMarker & {
   muted: boolean;
-  profile: { display_name: string; avatar_url: string | null; color: string } | null;
+  profile: {
+    display_name: string;
+    avatar_url: string | null;
+    avatar_emoji: string | null;
+    color: string;
+  } | null;
 };
 
 export async function fetchChatMembers(conversationId: string): Promise<ChatMember[]> {
   const { data, error } = await supabase
     .from('conversation_members')
-    .select('user_id, last_read_at, muted, profile:profiles(display_name, avatar_url, color)')
+    .select(
+      'user_id, last_read_at, muted, profile:profiles(display_name, avatar_url, avatar_emoji, color)',
+    )
     .eq('conversation_id', conversationId);
   if (error) throw error;
   return data as unknown as ChatMember[];

@@ -33,3 +33,10 @@ export function validateCircleName(value: string): string | null {
   if (name.length > 40) return 'El nombre puede tener hasta 40 caracteres.';
   return null;
 }
+
+/** New password: valid and typed the same twice. */
+export function validateNewPassword(password: string, confirm: string): string | null {
+  return (
+    validatePassword(password) ?? (password === confirm ? null : 'Las contraseñas no coinciden.')
+  );
+}

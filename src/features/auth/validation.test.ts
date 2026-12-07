@@ -2,6 +2,7 @@ import {
   validateCircleName,
   validateDisplayName,
   validateEmail,
+  validateNewPassword,
   validatePassword,
 } from './validation';
 
@@ -26,5 +27,13 @@ describe('validation', () => {
   it('validates circle names', () => {
     expect(validateCircleName('')).toMatch(/nombre/);
     expect(validateCircleName('Nosotros')).toBeNull();
+  });
+});
+
+describe('validateNewPassword', () => {
+  it('needs a valid password typed twice', () => {
+    expect(validateNewPassword('corta', 'corta')).toMatch(/al menos/);
+    expect(validateNewPassword('suficiente1', 'suficiente2')).toBe('Las contraseñas no coinciden.');
+    expect(validateNewPassword('suficiente1', 'suficiente1')).toBeNull();
   });
 });

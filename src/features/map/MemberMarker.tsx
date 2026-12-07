@@ -58,6 +58,7 @@ export function MemberMarker({ member, selected }: { member: MapMember; selected
           <Avatar
             name={member.display_name}
             url={member.avatar_url}
+            emoji={member.avatar_emoji}
             color={member.color}
             size={40}
           />

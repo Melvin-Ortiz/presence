@@ -2,6 +2,8 @@ export type Profile = {
   id: string;
   display_name: string;
   avatar_url: string | null;
+  avatar_emoji: string | null;
+  status_text: string | null;
   color: string;
   sharing_paused_until: string | null;
   permission_status: Record<string, unknown>;
@@ -18,5 +20,5 @@ export type CircleMember = {
   user_id: string;
   role: CircleRole;
   joined_at: string;
-  profile: Pick<Profile, 'id' | 'display_name' | 'avatar_url' | 'color'> | null;
+  profile: Pick<Profile, 'id' | 'display_name' | 'avatar_url' | 'avatar_emoji' | 'color'> | null;
 };

@@ -18,7 +18,7 @@ profiles  1─1 notification_settings
 
 | Tabla | Propósito | Columnas clave |
 |---|---|---|
-| `profiles` | Datos públicos de cada usuario | `id` (= auth.users.id), `display_name`, `avatar_url`, `color`, `sharing_paused_until` (null = compartiendo; `'infinity'` = pausa indefinida), `permission_status` jsonb, `created_at` |
+| `profiles` | Datos públicos de cada usuario | `id` (= auth.users.id), `display_name`, `avatar_url`, `avatar_emoji` (v2, máx. 16), `status_text` (v2, 1-60 caracteres o null), `color`, `sharing_paused_until` (null = compartiendo; `'infinity'` = pausa indefinida), `permission_status` jsonb, `created_at` |
 | `circles` | Grupos que comparten ubicación | `id`, `name`, `created_by`, `created_at` |
 | `circle_members` | Quién está en cada círculo | `circle_id`, `user_id`, `role` (`admin`/`member`), `joined_at`. PK (`circle_id`, `user_id`) |
 | `circle_invites` | Códigos de invitación | `id`, `circle_id`, `code` (6 caracteres, único), `created_by`, `expires_at`, `used_by`, `used_at` |

@@ -42,6 +42,7 @@ export function AvatarRow({
             <Avatar
               name={m.display_name}
               url={m.avatar_url}
+              emoji={m.avatar_emoji}
               color={m.color}
               size={52}
               ring
@@ -100,6 +101,7 @@ export function MemberList({
               <Avatar
                 name={m.display_name}
                 url={m.avatar_url}
+                emoji={m.avatar_emoji}
                 color={m.color}
                 size={44}
                 status={status}
@@ -109,7 +111,7 @@ export function MemberList({
                   {m.user_id === myId ? `${m.display_name} (tú)` : m.display_name}
                 </Text>
                 <Text variant="caption" tone="muted" numberOfLines={1}>
-                  {when}
+                  {m.status_text ? `${m.status_text} · ${when}` : when}
                 </Text>
               </View>
               <View style={styles.meta}>
