@@ -8,7 +8,7 @@
 | Ubicación | `expo-location` (API estable) + `expo-task-manager` | Tarea en segundo plano con servicio en primer plano en Android y modo `location` en iOS |
 | Mapa | **MapLibre** (`@maplibre/maplibre-react-native`) con teselas gratuitas de **OpenFreeMap** | Sin clave, sin tarjeta y sin cuenta; mismo mapa en Android e iPhone. Google Maps exige activar facturación, por eso se descarta |
 | Backend | **Supabase** (Postgres + Auth + Realtime + Storage + Edge Functions) | Login, base de datos con seguridad por filas, tiempo real y archivos sin administrar servidores |
-| Notificaciones | **ntfy** publicado desde una Edge Function (+ notificaciones locales con `expo-notifications`) | Apple no da APNs sin cuenta de pago; ntfy funciona en iPhone y Android |
+| Notificaciones | **ntfy** publicado desde una Edge Function (+ notificaciones locales con `expo-notifications`, con `enableRemoteNotifications: false` en su config plugin para que no añada el permiso `aps-environment` que exige cuenta de pago) | Apple no da APNs sin cuenta de pago; ntfy funciona en iPhone y Android |
 | Estado / datos | TanStack Query para datos remotos, Zustand para estado local | Caché y reintentos simples |
 | Builds | Android: Gradle local o GitHub Actions (Linux). iPhone: GitHub Actions macOS sin firmar. Sin EAS de pago | APK y IPA sin firmar, ambos gratis; ver [06-distribucion.md](06-distribucion.md) |
 
@@ -45,11 +45,11 @@
 2. Se inicia con `Location.startLocationUpdatesAsync` tras conceder permisos:
    - `accuracy: Balanced` (cambia a `High` si la app está abierta en el mapa).
    - `distanceInterval: 50`, `timeInterval: 60000` (Android).
-   - `deferredUpdatesInterval: 60000`, `deferredUpdatesDistance: 50`.
+   - `deferredUpdatesInterval: 60000`, `deferredUpdatesDistance: 50` (solo aplican con la app en segundo plano).
    - iOS: `activityType: Other`, `pausesUpdatesAutomatically: false`, `showsBackgroundLocationIndicator: true`.
    - Android: `foregroundService: { notificationTitle: "Presence está activo", notificationBody: "Compartiendo tu ubicación con tu círculo", killServiceOnDestroy: false }`.
-3. En iOS, `expo-location` no expone directamente el monitoreo de **cambios significativos de ubicación** (`startMonitoringSignificantLocationChanges`), que es lo que permite a iOS relanzar la app tras suspenderla o cerrarla. En la fase 3, medir primero el comportamiento con la API estándar; si la ubicación se pierde por horas, crear un pequeño módulo local con Expo Modules API (`modules/significant-location`) que active ese monitoreo y entregue los puntos a la misma lógica de subida.
-4. Cada lote de ubicaciones recibido: se toma la más reciente y se hace **upsert** en `live_locations` (una fila por usuario) con lat, lng, precisión, velocidad, rumbo, batería y `recorded_at`. Se insertan todas en `location_history`.
+3. En iOS, la API estable de `expo-location` (SDK 58) **ya activa** el monitoreo de **cambios significativos de ubicación**: su `EXLocationTaskConsumer` llama a `startUpdatingLocation` y a `startMonitoringSignificantLocationChanges` a la vez (verificado en el código de `expo-location@58.0.24`, ver [09-decisiones.md](09-decisiones.md)). Por eso **no** se planea un módulo nativo propio para esto. En la fase 3 se mide el comportamiento real; solo si la ubicación se pierde por horas se reabre la decisión.
+4. Cada lote de ubicaciones recibido: se toma la más reciente y se hace **upsert** en `live_locations` (una fila por usuario) con lat, lng, precisión, velocidad, rumbo, batería y `recorded_at`. Se insertan todas en `location_history`. La regla "nunca reemplazar una ubicación más nueva por una más vieja" se aplica **también en el servidor** con un trigger `before update` en `live_locations` (si `new.recorded_at <= old.recorded_at`, se conserva la fila vieja), porque `upsert` de supabase-js no admite una condición `where`.
 5. Si no hay red, se guardan en una cola local (AsyncStorage) y se envían al recuperar conexión. No reenviar ubicaciones más viejas que la última ya subida a `live_locations`.
 6. Los demás miembros reciben el cambio por Supabase Realtime (`postgres_changes` sobre `live_locations`, filtrado por RLS) y mueven el marcador.
 
@@ -59,16 +59,17 @@ La sesión de Supabase en la tarea de fondo se restaura desde AsyncStorage; la t
 
 ### Android
 - Requiere servicio en primer plano de tipo `location`, con **notificación fija** que no se puede ocultar. Sin él, Android entrega ubicación solo unas pocas veces por hora.
+- **Reinicio del teléfono y cierre forzado:** la documentación de `expo-location` 58 dice que la ubicación en segundo plano se detiene si la persona termina la app y que una app terminada no se relanza sola en Android. El plugin declara `RECEIVE_BOOT_COMPLETED`, pero la API estable no trae un receptor de arranque. Para cumplir "tras reiniciar, el servicio vuelve solo" (fase 3) hace falta un **módulo local pequeño** (`modules/boot-restart`, Expo Modules API + config plugin) con un `BroadcastReceiver` de `BOOT_COMPLETED` que relance la tarea. Android 15 prohíbe iniciar ciertos servicios en primer plano desde `BOOT_COMPLETED` (cámara, sincronización de datos, multimedia, micrófono, llamadas); `location` no está en esa lista, pero hay que comprobarlo en el teléfono real.
 - Android 10+: el permiso "Permitir todo el tiempo" se concede en una pantalla de ajustes aparte; Android 11+ abre los ajustes directamente.
 - Android 13+: permiso de notificaciones necesario para ver la notificación del servicio y los mensajes.
-- Optimización de batería: pedir exclusión (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` o abrir ajustes). En Samsung, Xiaomi, Huawei, OnePlus hay ajustes extra ("Sin restricciones", "Inicio automático"); la pantalla de permisos debe dar instrucciones por fabricante (ver dontkillmyapp.com).
+- Optimización de batería: pedir exclusión (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` con `expo-intent-launcher`, o abrir ajustes). Expo no expone `PowerManager.isIgnoringBatteryOptimizations`, así que el semáforo de este permiso necesita una función nativa mínima (en el mismo módulo local de Android). En Samsung, Xiaomi, Huawei, OnePlus hay ajustes extra ("Sin restricciones", "Inicio automático"); la pantalla de permisos debe dar instrucciones por fabricante (ver dontkillmyapp.com).
 - Google Play exige justificar la ubicación en segundo plano con video; **no aplica** mientras se distribuya por APK.
 
 ### iOS
 - La persona debe elegir **"Permitir siempre"**. iOS a veces primero concede "Mientras se usa" y más tarde pregunta si se mantiene "Siempre"; la app debe detectarlo y guiar a Ajustes.
 - Debe estar activa la **Actualización en segundo plano** y no estar en **Modo de bajo consumo** (este reduce la frecuencia).
-- iOS puede suspender la app; los cambios significativos de ubicación (~500 m) la despiertan (requiere el módulo descrito arriba si la API estándar no alcanza).
-- Si la persona **cierra la app deslizándola** en el selector, iOS detiene las actualizaciones normales hasta que la vuelva a abrir; los cambios significativos pueden relanzarla, pero no está garantizado. Es una limitación del sistema que ninguna app evita. La app debe mostrar a los demás "Sin actualizar desde…" y enviar una notificación local a la persona pidiéndole que la abra si su ubicación lleva más de 1 h sin subir (la Edge Function avisa por ntfy).
+- iOS puede suspender la app; los cambios significativos de ubicación (~500 m) la despiertan (`expo-location` ya los activa; ver punto 3 del flujo).
+- Si la persona **cierra la app deslizándola** en el selector, iOS detiene las actualizaciones normales hasta que la vuelva a abrir; los cambios significativos pueden relanzarla, pero no está garantizado. Es una limitación del sistema que ninguna app evita. La app debe mostrar a los demás "Sin actualizar desde…" y avisar a la persona si su ubicación lleva más de 1 h sin subir. Como una app cerrada no puede reaccionar, el aviso se hace con una **notificación local programada por adelantado**: cada subida exitosa reprograma una notificación para dentro de 1 h; si no hay más subidas, se dispara sola. Una tarea `pg_cron` + ntfy queda como refuerzo.
 - La flecha de ubicación y el indicador azul en la barra de estado son normales y deben explicarse.
 
 ## Chat
@@ -77,13 +78,13 @@ La sesión de Supabase en la tarea de fondo se restaura desde AsyncStorage; la t
 - Recepción en vivo con Realtime `postgres_changes` (INSERT en `messages` filtrado por `conversation_id`).
 - "Escribiendo…" con Realtime **Broadcast** (sin escribir en base de datos) y presencia en línea con Realtime **Presence**.
 - Leído: `conversation_members.last_read_at`.
-- Push: trigger de base de datos → Edge Function `notify-message` → ntfy a los otros miembros (no al autor, ni a quien tenga la conversación abierta).
+- Push: trigger de base de datos → Edge Function `notify-message` → ntfy a los otros miembros (no al autor, ni a quien tenga la conversación abierta). El tema ntfy de cada persona vive en `notification_settings` (solo su dueño lo lee).
 
 ## Seguridad y privacidad
 
 - RLS activo en **todas** las tablas. Ninguna tabla sin políticas.
 - Una persona ve la ubicación de otra solo si comparten al menos un círculo y la otra no está en pausa.
-- Claves: solo la *anon/publishable key* en la app. La *service role key* solo en Edge Functions.
+- Claves: solo la *publishable key* (`sb_publishable_…`) en la app. La *secret key* (`sb_secret_…`) solo en Edge Functions. Las claves heredadas `anon` y `service_role` dejan de existir a principios de 2027, por eso no se usan.
 - `location_history` se purga a los 7 días con `pg_cron`.
 - Eliminar cuenta: Edge Function `delete-account` que borra datos y el usuario de Auth.
 
@@ -91,7 +92,7 @@ La sesión de Supabase en la tarea de fondo se restaura desde AsyncStorage; la t
 
 ```
 app.config.ts             # config Expo, plugins, permisos, lee .env
-eas.json                  # perfiles development / preview / production
+modules/boot-restart/     # módulo local Android (fase 3): relanzar tras reinicio y estado de batería
 src/
   app/                    # rutas Expo Router
     _layout.tsx           # importa src/location/task.ts, provee sesión
