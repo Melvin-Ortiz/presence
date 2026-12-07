@@ -1,10 +1,11 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { signIn } from '@/features/auth/api';
+import { AuthLayout } from '@/features/auth/AuthLayout';
 import { validateEmail, validatePassword } from '@/features/auth/validation';
 import { toUserMessage } from '@/lib/errors';
-import { Body, Button, ErrorText, Field, Screen, Title } from '@/ui/components';
+import { Button, ErrorText, Field } from '@/ui/components';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
@@ -28,31 +29,42 @@ export default function SignIn() {
   }
 
   return (
-    <Screen>
-      <Title>Presence</Title>
-      <Body muted>Comparte tu ubicación y conversa con tu círculo.</Body>
+    <AuthLayout
+      title="Presence"
+      subtitle="Comparte tu ubicación y conversa con tu círculo, en tiempo real."
+      footer={
+        <Button
+          variant="ghost"
+          label="¿No tienes cuenta? Crear una"
+          onPress={() => router.push('/register')}
+        />
+      }
+    >
       <Field
         label="Correo"
+        icon="mail-outline"
+        placeholder="tu@correo.com"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
+        returnKeyType="next"
       />
       <Field
         label="Contraseña"
+        icon="lock-closed-outline"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
         autoComplete="current-password"
         textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={onSubmit}
       />
       <ErrorText>{error}</ErrorText>
-      <Button label="Entrar" onPress={onSubmit} loading={busy} />
-      <Link href="/register" style={{ fontSize: 16, padding: 8, textAlign: 'center' }}>
-        ¿No tienes cuenta? Crear una
-      </Link>
-    </Screen>
+      <Button label="Entrar" icon="arrow-forward" onPress={onSubmit} loading={busy} />
+    </AuthLayout>
   );
 }

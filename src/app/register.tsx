@@ -1,9 +1,10 @@
 import { useState } from 'react';
 
 import { signUp } from '@/features/auth/api';
+import { AuthLayout } from '@/features/auth/AuthLayout';
 import { validateDisplayName, validateEmail, validatePassword } from '@/features/auth/validation';
 import { toUserMessage } from '@/lib/errors';
-import { Body, Button, ErrorText, Field, Screen, Title } from '@/ui/components';
+import { Button, ErrorText, Field } from '@/ui/components';
 
 export default function Register() {
   const [displayName, setDisplayName] = useState('');
@@ -28,11 +29,15 @@ export default function Register() {
   }
 
   return (
-    <Screen>
-      <Title>Crear cuenta</Title>
-      <Body muted>Tu nombre lo verán solo las personas de tus círculos.</Body>
+    <AuthLayout
+      icon="person-add"
+      title="Crear cuenta"
+      subtitle="Tu nombre lo verán solo las personas de tus círculos."
+    >
       <Field
         label="Nombre"
+        icon="person-outline"
+        placeholder="Cómo te verán en el mapa"
         value={displayName}
         onChangeText={setDisplayName}
         autoComplete="name"
@@ -40,6 +45,8 @@ export default function Register() {
       />
       <Field
         label="Correo"
+        icon="mail-outline"
+        placeholder="tu@correo.com"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -48,7 +55,9 @@ export default function Register() {
         textContentType="emailAddress"
       />
       <Field
-        label="Contraseña (mínimo 8 caracteres)"
+        label="Contraseña"
+        icon="lock-closed-outline"
+        hint="Mínimo 8 caracteres."
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -56,7 +65,7 @@ export default function Register() {
         textContentType="newPassword"
       />
       <ErrorText>{error}</ErrorText>
-      <Button label="Crear cuenta" onPress={onSubmit} loading={busy} />
-    </Screen>
+      <Button label="Crear cuenta" icon="checkmark" onPress={onSubmit} loading={busy} />
+    </AuthLayout>
   );
 }

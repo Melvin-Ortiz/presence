@@ -1,16 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ManufacturerSteps, StatusLight } from '@/features/permissions/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { permissionsFor, type PermissionEntry } from '@/permissions/catalog';
-import { fixAction, stateLabel, type PermissionState } from '@/permissions/status';
+import { fixAction, type PermissionState } from '@/permissions/status';
 import { currentPlatform, fixPermission } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
-import { Body, Button, ErrorText, Loading, Screen } from '@/ui/components';
-import { colors, spacing } from '@/ui/theme';
+import { Badge, Button, Card, ErrorText, Loading, Screen, Text } from '@/ui/components';
+import { spacing } from '@/ui/theme';
 
 const REQUIREMENT_LABEL = {
   required: 'Obligatorio',
@@ -40,10 +40,10 @@ export default function PermissionStatus() {
 
   return (
     <Screen>
-      <Body muted>
+      <Text tone="muted">
         Se revisan cada vez que vuelves a Presence. Si quitas un permiso desde los Ajustes del
         teléfono, aquí lo verás al regresar.
-      </Body>
+      </Text>
       {permissions.error ? <ErrorText>{toUserMessage(permissions.error)}</ErrorText> : null}
       <ErrorText>{error}</ErrorText>
       {permissionsFor(currentPlatform).map((entry) => (
@@ -69,34 +69,40 @@ function PermissionRow({
 }) {
   const action = fixAction(state);
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>{entry.title}</Text>
-      <Body muted>{`${REQUIREMENT_LABEL[entry.requirement]} · ${stateLabel(state)}`}</Body>
+    <Card>
+      <View style={styles.head}>
+        <Text variant="subheading" style={styles.flex}>
+          {entry.title}
+        </Text>
+        <Badge
+          label={REQUIREMENT_LABEL[entry.requirement]}
+          tone={entry.requirement === 'required' ? 'primary' : 'neutral'}
+        />
+      </View>
       <StatusLight id={entry.id} state={state} />
       {action === 'none' ? null : (
         <>
-          <Body>{entry.ifDenied}</Body>
-          {entry.how?.[currentPlatform] ? <Body>{entry.how[currentPlatform]}</Body> : null}
+          <Text tone="muted">{entry.ifDenied}</Text>
+          {entry.how?.[currentPlatform] ? (
+            <Text variant="caption" tone="muted">
+              {entry.how[currentPlatform]}
+            </Text>
+          ) : null}
           <Button
             label={action === 'settings' ? 'Arreglar en Ajustes' : 'Arreglar'}
+            icon={action === 'settings' ? 'settings-outline' : 'build-outline'}
+            size="md"
             onPress={onFix}
           />
         </>
       )}
       {/* Manufacturer steps cannot be detected from code: always show them for battery. */}
       {entry.id === 'battery' ? <ManufacturerSteps /> : null}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  title: { fontSize: 18, fontWeight: '600', color: colors.text },
+  flex: { flex: 1 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

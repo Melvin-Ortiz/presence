@@ -2,15 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { openDirectChat } from '@/features/chat/api';
 import { toUserMessage } from '@/lib/errors';
-
 import { pauseLabel } from '@/location/pause';
 import { formatAgo, isStale } from '@/location/time';
-import { Avatar, Body, Button, ErrorText } from '@/ui/components';
-import { colors, spacing } from '@/ui/theme';
+import { Avatar, Badge, ErrorText, Icon, IconButton, Text, type IconName } from '@/ui/components';
+import { haptics } from '@/ui/haptics';
+import { fontFamily, radius, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
 
 import {
   accuracyText,
@@ -46,6 +47,7 @@ export function MemberCard({
   onCenter: () => void;
   onClose: () => void;
 }) {
+  const t = useTheme();
   const l = member.location;
   const [chatError, setChatError] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
@@ -85,53 +87,139 @@ export function MemberCard({
         .join(' · ')
     : '';
 
+  const stale = l ? isStale(l.recorded_at) : false;
+  const status = paused
+    ? paused
+    : l
+      ? stale
+        ? `Sin actualizar desde las ${clockTime(l.recorded_at)} (${formatAgo(l.recorded_at)})`
+        : `Actualizado ${formatAgo(l.recorded_at)}`
+      : 'Todavía no ha compartido su ubicación.';
+
   return (
-    <View style={styles.card} accessibilityViewIsModal>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: t.colors.elevated, borderColor: t.colors.border },
+        t.shadows.lg,
+      ]}
+      accessibilityViewIsModal
+    >
       <View style={styles.header}>
-        <Avatar name={member.display_name} url={member.avatar_url} color={member.color} size={48} />
+        <Avatar
+          name={member.display_name}
+          url={member.avatar_url}
+          color={member.color}
+          size={52}
+          ring
+          status={paused || !l ? 'off' : stale ? 'stale' : 'live'}
+        />
         <View style={styles.headerText}>
-          <Text style={styles.name} accessibilityRole="header">
+          <Text variant="heading" numberOfLines={1} accessibilityRole="header">
             {isMe ? `${member.display_name} (tú)` : member.display_name}
           </Text>
-          {paused ? <Body muted>{paused}</Body> : null}
-          {!paused && l ? (
-            <Body muted>
-              {isStale(l.recorded_at)
-                ? `Sin actualizar desde las ${clockTime(l.recorded_at)} (${formatAgo(l.recorded_at)})`
-                : `Actualizado ${formatAgo(l.recorded_at)}`}
-            </Body>
-          ) : null}
-          {!paused && !l ? <Body muted>Todavía no ha compartido su ubicación.</Body> : null}
+          <Text variant="caption" tone="muted">
+            {status}
+          </Text>
         </View>
+        <IconButton icon="close" label="Cerrar" size={36} onPress={onClose} />
       </View>
-      {address.data && !paused ? <Body>{address.data}</Body> : null}
-      {details ? <Body>{details}</Body> : null}
-      {limited ? <Text style={styles.limited}>{limited}</Text> : null}
+      {address.data && !paused ? (
+        <View style={styles.infoRow}>
+          <Icon name="location-outline" size={16} color={t.colors.muted} />
+          <Text variant="label" style={styles.flex}>
+            {address.data}
+          </Text>
+        </View>
+      ) : null}
+      {details ? (
+        <View style={styles.infoRow}>
+          <Icon name="information-circle-outline" size={16} color={t.colors.muted} />
+          <Text variant="caption" tone="muted" style={styles.flex}>
+            {details}
+          </Text>
+        </View>
+      ) : null}
+      {limited ? <Badge tone="warn" icon="warning-outline" label={limited} /> : null}
       <ErrorText>{chatError}</ErrorText>
       <View style={styles.actions}>
-        {!isMe ? <Button label="Escribir" onPress={onWrite} loading={opening} /> : null}
-        {l && !isMe ? (
-          <Button label="Cómo llegar" variant="secondary" onPress={() => openDirections(member)} />
+        {!isMe ? (
+          <ActionTile
+            icon="chatbubble-ellipses"
+            label="Escribir"
+            onPress={onWrite}
+            busy={opening}
+          />
         ) : null}
-        {l ? <Button label="Centrar en el mapa" variant="secondary" onPress={onCenter} /> : null}
-        <Button label="Cerrar" variant="secondary" onPress={onClose} />
+        {l && !isMe ? (
+          <ActionTile icon="navigate" label="Cómo llegar" onPress={() => openDirections(member)} />
+        ) : null}
+        {l ? <ActionTile icon="locate" label="Centrar" onPress={onCenter} /> : null}
       </View>
     </View>
   );
 }
 
+function ActionTile({
+  icon,
+  label,
+  onPress,
+  busy,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  busy?: boolean;
+}) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ busy: !!busy }}
+      disabled={busy}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
+      style={({ pressed }) => [
+        styles.tile,
+        { backgroundColor: t.colors.primarySoft },
+        pressed && styles.pressed,
+      ]}
+    >
+      {busy ? (
+        <ActivityIndicator color={t.colors.primary} />
+      ) : (
+        <Icon name={icon} size={22} color={t.colors.primary} />
+      )}
+      <Text variant="caption" tone="primary" style={styles.tileLabel}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   card: {
-    gap: spacing.sm,
+    gap: spacing.sm + 4,
     padding: spacing.md,
-    borderRadius: 16,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   header: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
-  headerText: { flex: 1, gap: spacing.xs },
-  name: { fontSize: 20, fontWeight: '700', color: colors.text },
-  limited: { color: colors.warn, fontWeight: '600' },
-  actions: { gap: spacing.sm },
+  headerText: { flex: 1, gap: 2 },
+  infoRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
+  actions: { flexDirection: 'row', gap: spacing.sm },
+  tile: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    minHeight: 64,
+    borderRadius: radius.md,
+  },
+  tileLabel: { fontFamily: fontFamily.semibold },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
 });

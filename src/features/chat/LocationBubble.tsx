@@ -2,9 +2,9 @@ import { Camera, Map, Marker } from '@maplibre/maplibre-react-native';
 import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { accuracyText, directionsFallbackUrl, directionsUrl } from '@/features/map/model';
-import { colors, spacing } from '@/ui/theme';
-
-const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+import { mapStyleUrl } from '@/features/map/style';
+import { fontFamily, spacing } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/ThemeProvider';
 
 /** "Mi ubicación ahora" message: a small non-interactive map; tap opens directions. */
 export function LocationBubble({
@@ -18,6 +18,8 @@ export function LocationBubble({
   accuracy: number | null | undefined;
   label: string;
 }) {
+  const styles = useStyles();
+  const { scheme } = useTheme();
   async function open() {
     try {
       await Linking.openURL(directionsUrl(Platform.OS === 'ios' ? 'ios' : 'android', lat, lng));
@@ -36,7 +38,7 @@ export function LocationBubble({
       <View pointerEvents="none" style={styles.map}>
         <Map
           style={StyleSheet.absoluteFill}
-          mapStyle={MAP_STYLE}
+          mapStyle={mapStyleUrl(scheme)}
           attribution={false}
           logo={false}
           compass={false}
@@ -55,17 +57,17 @@ export function LocationBubble({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   wrap: { gap: spacing.xs, width: 240 },
   map: { height: 140, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.surface },
   pin: {
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: colors.danger,
+    backgroundColor: colors.primary,
     borderWidth: 3,
-    borderColor: colors.background,
+    borderColor: '#FFFFFF',
   },
-  caption: { fontSize: 14, color: colors.text },
-  attribution: { fontSize: 11, color: colors.muted },
-});
+  caption: { fontSize: 14, fontFamily: fontFamily.medium, color: colors.text },
+  attribution: { fontSize: 11, fontFamily: fontFamily.regular, color: colors.subtle },
+}));

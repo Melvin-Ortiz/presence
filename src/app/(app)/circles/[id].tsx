@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Share, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
 import {
@@ -14,12 +14,29 @@ import {
 import { formatInviteCode } from '@/features/circles/invite-code';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { Avatar, Body, Button, ErrorText, Loading, Screen, Title } from '@/ui/components';
-import { colors, spacing } from '@/ui/theme';
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Divider,
+  ErrorText,
+  Icon,
+  IconButton,
+  ListRow,
+  Loading,
+  Screen,
+  Section,
+  Text,
+  Title,
+} from '@/ui/components';
+import { spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
 
 export default function CircleDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const me = useUserId();
+  const t = useTheme();
   const queryClient = useQueryClient();
   const circle = useQuery({ queryKey: queryKeys.circle(id), queryFn: () => fetchCircle(id) });
   const members = useQuery({ queryKey: queryKeys.members(id), queryFn: () => fetchMembers(id) });
@@ -98,61 +115,87 @@ export default function CircleDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: circle.data.name }} />
-      <Title>{circle.data.name}</Title>
-      <Body muted>
-        {members.data.length === 1 ? '1 persona' : `${members.data.length} personas`}
-      </Body>
+      <View style={styles.header}>
+        <View style={[styles.headerIcon, { backgroundColor: t.colors.primarySoft }]}>
+          <Icon name="people" size={30} color={t.colors.primary} />
+        </View>
+        <Title>{circle.data.name}</Title>
+        <Badge
+          icon="person"
+          label={members.data.length === 1 ? '1 persona' : `${members.data.length} personas`}
+        />
+      </View>
 
-      {members.data.map((m) => {
-        const name = m.profile?.display_name ?? 'Persona';
-        return (
-          <View key={m.user_id} style={styles.member}>
-            <Avatar
-              name={name}
-              url={m.profile?.avatar_url ?? null}
-              color={m.profile?.color ?? colors.primary}
-            />
-            <View style={styles.memberText}>
-              <Text style={styles.memberName}>
-                {name}
-                {m.user_id === me ? ' (tú)' : ''}
+      {isAdmin ? (
+        <Card>
+          <Text variant="subheading">Invita a alguien</Text>
+          <Text tone="muted" variant="caption">
+            El código caduca en 48 horas y sirve una sola vez.
+          </Text>
+          {code ? (
+            <View style={[styles.codeBox, { backgroundColor: t.colors.primarySoft }]}>
+              <Text variant="title" tone="primary" style={styles.code} align="center">
+                {formatInviteCode(code)}
               </Text>
-              {m.role === 'admin' ? (
-                <Text style={styles.memberRole}>Administra el círculo</Text>
-              ) : null}
             </View>
-            {isAdmin && m.user_id !== me ? (
-              <Button
-                label="Quitar"
-                variant="secondary"
-                onPress={() => onRemove(m.user_id, name)}
+          ) : null}
+          <Button
+            label={code ? 'Compartir otro código' : 'Crear código de invitación'}
+            icon="share-outline"
+            onPress={onInvite}
+            loading={busy}
+          />
+        </Card>
+      ) : null}
+
+      <Section title="Miembros">
+        {members.data.map((m, i) => {
+          const name = m.profile?.display_name ?? 'Persona';
+          return (
+            <View key={m.user_id}>
+              {i > 0 ? <Divider inset={72} /> : null}
+              <ListRow
+                title={m.user_id === me ? `${name} (tú)` : name}
+                subtitle={m.role === 'admin' ? 'Administra el círculo' : 'Miembro'}
+                left={
+                  <Avatar
+                    name={name}
+                    url={m.profile?.avatar_url ?? null}
+                    color={m.profile?.color ?? t.colors.primary}
+                  />
+                }
+                right={
+                  isAdmin && m.user_id !== me ? (
+                    <IconButton
+                      icon="person-remove-outline"
+                      label={`Quitar a ${name}`}
+                      tone="danger"
+                      size={38}
+                      onPress={() => onRemove(m.user_id, name)}
+                    />
+                  ) : undefined
+                }
               />
-            ) : null}
-          </View>
-        );
-      })}
+            </View>
+          );
+        })}
+      </Section>
 
       <ErrorText>{error}</ErrorText>
-      {isAdmin ? (
-        <>
-          <Button label="Invitar con un código" onPress={onInvite} loading={busy} />
-          {code ? (
-            <Body>
-              Código: <Text style={styles.code}>{formatInviteCode(code)}</Text> (caduca en 48 horas,
-              sirve una vez)
-            </Body>
-          ) : null}
-        </>
-      ) : null}
-      <Button label="Salir del círculo" variant="danger" onPress={onLeave} />
+      <Button label="Salir del círculo" icon="exit-outline" variant="ghost" onPress={onLeave} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  member: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  memberText: { flex: 1 },
-  memberName: { fontSize: 17, fontWeight: '600', color: colors.text },
-  memberRole: { fontSize: 14, color: colors.muted },
-  code: { fontWeight: '700', letterSpacing: 2 },
+  header: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
+  headerIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  codeBox: { borderRadius: 12, paddingVertical: spacing.md },
+  code: { letterSpacing: 4 },
 });

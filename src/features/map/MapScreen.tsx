@@ -2,7 +2,7 @@ import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-na
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
@@ -14,18 +14,32 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { isPaused } from '@/location/pause';
 import { setMapPrecision } from '@/location/service';
+import { isStale } from '@/location/time';
 import { pendingCount } from '@/location/upload';
-import { Body, Button, ErrorText, Loading, Screen } from '@/ui/components';
-import { colors, spacing } from '@/ui/theme';
+import {
+  Avatar,
+  Badge,
+  Button,
+  EmptyState,
+  ErrorText,
+  Icon,
+  IconButton,
+  ListRow,
+  Loading,
+  Screen,
+  Text,
+  type IconName,
+} from '@/ui/components';
+import { haptics } from '@/ui/haptics';
+import { radius, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
 
 import { useCircleMap } from './api';
 import { MemberCard } from './MemberCard';
 import { MemberMarker } from './MemberMarker';
 import { boundsFor } from './model';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
-
-// Free vector tiles, no key or card (docs/07-costo-cero.md). Attribution stays visible.
-const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+import { mapStyleUrl } from './style';
 
 export function MapScreen() {
   const circles = useQuery({ queryKey: queryKeys.circles, queryFn: fetchMyCircles });
@@ -61,17 +75,24 @@ function NoCircle() {
   return (
     <Screen>
       <PermissionBanner />
-      <Body>
-        Aún no estás en ningún círculo. Crea uno e invita a quien quieras, o únete con el código que
-        te compartieron.
-      </Body>
-      <Button label="Crear círculo" onPress={() => router.push('/circles/new')} />
+      <EmptyState
+        icon="map-outline"
+        title="Tu mapa está listo"
+        body="Crea un círculo e invita a quien quieras, o únete con el código que te compartieron."
+      />
+      <Button label="Crear círculo" icon="add" onPress={() => router.push('/circles/new')} />
       <Button
         label="Unirme con un código"
+        icon="key-outline"
         variant="secondary"
         onPress={() => router.push('/circles/join')}
       />
-      <Button label="Ajustes" variant="secondary" onPress={() => router.push('/settings')} />
+      <Button
+        label="Ajustes"
+        icon="settings-outline"
+        variant="ghost"
+        onPress={() => router.push('/settings')}
+      />
     </Screen>
   );
 }
@@ -85,8 +106,10 @@ function LiveMap({
   circles: { id: string; name: string }[];
   onChooseCircle: (id: string) => void;
 }) {
+  const t = useTheme();
   const userId = useUserId();
   const map = useCircleMap(circleId);
+  const [picking, setPicking] = useState(false);
   const camera = useRef<CameraRef>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const fittedFor = useRef<string | null>(null);
@@ -108,7 +131,7 @@ function LiveMap({
   useEffect(() => {
     if (!bounds || fittedFor.current === circleId) return;
     fittedFor.current = circleId;
-    camera.current?.fitBounds(bounds, { padding: { top: 120, bottom: 120, left: 60, right: 60 } });
+    camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
   }, [bounds, circleId]);
 
   const pending = useQuery({
@@ -122,11 +145,16 @@ function LiveMap({
   const paused = isPaused(me?.sharing_paused_until);
   const selectedMember = members.find((m) => m.user_id === selected) ?? null;
 
+  const fitAll = () => {
+    if (bounds) camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
+  };
+  const circleName = circles.find((c) => c.id === circleId)?.name ?? 'Círculo';
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: t.colors.surfaceAlt }]}>
       <Map
         style={StyleSheet.absoluteFill}
-        mapStyle={MAP_STYLE}
+        mapStyle={mapStyleUrl(t.scheme)}
         attribution
         logo={false}
         onPress={() => setSelected(null)}
@@ -139,9 +167,12 @@ function LiveMap({
               key={m.user_id}
               id={m.user_id}
               lngLat={[m.location.lng, m.location.lat]}
-              anchor="center"
+              anchor="bottom"
               selected={m.user_id === selected}
-              onPress={() => setSelected(m.user_id)}
+              onPress={() => {
+                haptics.tap();
+                setSelected(m.user_id);
+              }}
               accessibilityLabel={`Ubicación de ${m.display_name}`}
             >
               <MemberMarker member={m} selected={m.user_id === selected} />
@@ -151,45 +182,73 @@ function LiveMap({
       </Map>
 
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
-        <PermissionBanner />
-        <ErrorText>{map.error ? toUserMessage(map.error) : null}</ErrorText>
-        {pending.data ? (
-          <Text style={styles.notice} accessibilityLiveRegion="polite">
-            {`Sin conexión: ${pending.data} ${pending.data === 1 ? 'ubicación espera' : 'ubicaciones esperan'} para enviarse.`}
-          </Text>
-        ) : null}
-        {circles.length > 1 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View style={styles.chips} accessibilityRole="tablist">
-              {circles.map((c) => (
-                <Chip
-                  key={c.id}
-                  label={c.name}
-                  active={c.id === circleId}
-                  onPress={() => {
-                    fittedFor.current = null;
-                    setSelected(null);
-                    onChooseCircle(c.id);
-                  }}
-                />
-              ))}
-            </View>
-          </ScrollView>
-        ) : null}
-        <View style={styles.toolbar}>
-          <Chip
-            label={paused ? 'En pausa' : 'Compartiendo'}
-            active={!paused}
+        <View style={styles.topRow} pointerEvents="box-none">
+          <Pill
+            icon="people"
+            label={circleName}
+            trailing={circles.length > 1 ? 'chevron-down' : undefined}
+            onPress={() => (circles.length > 1 ? setPicking((v) => !v) : router.push('/circles'))}
+            hint={circles.length > 1 ? 'Cambiar de círculo' : 'Ver el círculo'}
+          />
+          <View style={styles.flex} />
+          <Pill
+            icon={paused ? 'pause' : 'radio'}
+            label={paused ? 'En pausa' : 'En vivo'}
+            tone={paused ? 'warn' : 'ok'}
             onPress={() => router.push('/pause')}
             hint="Cambiar si compartes tu ubicación"
           />
-          <Chip
-            label={unread > 0 ? `Chats (${unread})` : 'Chats'}
-            onPress={() => router.push('/chats')}
-            hint={unread > 0 ? `${unread} mensajes sin leer` : undefined}
+        </View>
+        {picking ? (
+          <View
+            style={[styles.picker, { backgroundColor: t.colors.elevated }, t.shadows.lg]}
+            accessibilityRole="menu"
+          >
+            {circles.map((c) => (
+              <ListRow
+                key={c.id}
+                title={c.name}
+                icon={c.id === circleId ? 'checkmark-circle' : 'ellipse-outline'}
+                chevron={false}
+                onPress={() => {
+                  fittedFor.current = null;
+                  setSelected(null);
+                  setPicking(false);
+                  onChooseCircle(c.id);
+                }}
+              />
+            ))}
+          </View>
+        ) : null}
+        <PermissionBanner />
+        <ErrorText>{map.error ? toUserMessage(map.error) : null}</ErrorText>
+        {pending.data ? (
+          <Badge
+            tone="warn"
+            icon="cloud-offline-outline"
+            label={`Sin conexión: ${pending.data} ${pending.data === 1 ? 'ubicación espera' : 'ubicaciones esperan'}`}
           />
-          <Chip label="Círculos" onPress={() => router.push('/circles')} />
-          <Chip label="Ajustes" onPress={() => router.push('/settings')} />
+        ) : null}
+        <View style={styles.fabs} pointerEvents="box-none">
+          <IconButton
+            floating
+            icon="chatbubbles"
+            label={unread > 0 ? `Chats, ${unread} sin leer` : 'Chats'}
+            badge={unread}
+            onPress={() => router.push('/chats')}
+          />
+          <IconButton
+            floating
+            icon="people-circle"
+            label="Círculos"
+            onPress={() => router.push('/circles')}
+          />
+          <IconButton
+            floating
+            icon="settings-sharp"
+            label="Ajustes"
+            onPress={() => router.push('/settings')}
+          />
         </View>
       </SafeAreaView>
 
@@ -198,11 +257,6 @@ function LiveMap({
         style={styles.bottom}
         pointerEvents="box-none"
       >
-        {!selectedMember && !map.isPending && !bounds ? (
-          <Text style={styles.notice}>
-            Aún nadie de este círculo comparte su ubicación. Aparecerán aquí en cuanto lo hagan.
-          </Text>
-        ) : null}
         {selectedMember ? (
           <MemberCard
             member={selectedMember}
@@ -210,88 +264,151 @@ function LiveMap({
             onClose={() => setSelected(null)}
             onCenter={() => {
               const l = selectedMember.location;
-              if (l) camera.current?.flyTo({ center: [l.lng, l.lat], zoom: 15 });
+              if (l) camera.current?.flyTo({ center: [l.lng, l.lat], zoom: 16 });
             }}
           />
         ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <View style={styles.chips}>
-              {members.map((m) => (
-                <Chip
-                  key={m.user_id}
-                  label={m.user_id === userId ? 'Tú' : m.display_name}
-                  onPress={() => setSelected(m.user_id)}
-                  hint="Ver detalles"
-                />
-              ))}
+          <View style={[styles.tray, { backgroundColor: t.colors.elevated }, t.shadows.lg]}>
+            <View style={styles.trayHead}>
+              <Text variant="subheading" style={styles.flex}>
+                {members.length === 1 ? '1 persona' : `${members.length} personas`}
+              </Text>
               {bounds ? (
-                <Chip
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon="scan-outline"
                   label="Ver a todos"
-                  onPress={() =>
-                    camera.current?.fitBounds(bounds, {
-                      padding: { top: 120, bottom: 120, left: 60, right: 60 },
-                    })
-                  }
+                  fullWidth={false}
+                  onPress={fitAll}
                 />
               ) : null}
             </View>
-          </ScrollView>
+            {!map.isPending && !bounds ? (
+              <Text variant="caption" tone="muted">
+                Aún nadie de este círculo comparte su ubicación. Aparecerán aquí en cuanto lo hagan.
+              </Text>
+            ) : null}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.people}>
+                {members.map((m) => {
+                  const live = m.location && !isStale(m.location.recorded_at);
+                  return (
+                    <Pressable
+                      key={m.user_id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${m.user_id === userId ? 'Tú' : m.display_name}. Ver detalles`}
+                      onPress={() => {
+                        haptics.tap();
+                        setSelected(m.user_id);
+                        const l = m.location;
+                        if (l) camera.current?.flyTo({ center: [l.lng, l.lat], zoom: 15 });
+                      }}
+                      style={({ pressed }) => [styles.person, pressed && styles.pressed]}
+                    >
+                      <Avatar
+                        name={m.display_name}
+                        url={m.avatar_url}
+                        color={m.color}
+                        size={52}
+                        ring
+                        status={
+                          isPaused(m.sharing_paused_until) || !m.location
+                            ? 'off'
+                            : live
+                              ? 'live'
+                              : 'stale'
+                        }
+                      />
+                      <Text variant="caption" numberOfLines={1} style={styles.personName}>
+                        {m.user_id === userId ? 'Tú' : m.display_name.split(' ')[0]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </ScrollView>
+          </View>
         )}
       </SafeAreaView>
     </View>
   );
 }
 
-function Chip({
+function Pill({
+  icon,
   label,
   onPress,
-  active,
   hint,
+  trailing,
+  tone = 'default',
 }: {
+  icon: IconName;
   label: string;
   onPress: () => void;
-  active?: boolean;
   hint?: string;
+  trailing?: IconName;
+  tone?: 'default' | 'ok' | 'warn';
 }) {
+  const t = useTheme();
+  const fg = tone === 'ok' ? t.colors.ok : tone === 'warn' ? t.colors.warn : t.colors.text;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ selected: !!active }}
-      onPress={onPress}
-      style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && styles.pressed]}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
+      style={({ pressed }) => [
+        styles.pill,
+        { backgroundColor: t.colors.elevated },
+        t.shadows.md,
+        pressed && styles.pressed,
+      ]}
     >
-      <Text style={[styles.chipLabel, active && styles.chipLabelActive]}>{label}</Text>
+      <Icon name={icon} size={16} color={fg} />
+      <Text variant="label" color={fg} numberOfLines={1} style={styles.pillLabel}>
+        {label}
+      </Text>
+      {trailing ? <Icon name={trailing} size={14} color={t.colors.muted} /> : null}
     </Pressable>
   );
 }
 
+const FIT_PADDING = { top: 160, bottom: 220, left: 60, right: 80 };
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
-  top: { position: 'absolute', top: 0, left: 0, right: 0, padding: spacing.sm, gap: spacing.sm },
-  bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: spacing.sm },
-  toolbar: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
-  chips: { flexDirection: 'row', gap: spacing.sm },
-  chip: {
-    minHeight: 44,
-    justifyContent: 'center',
+  flex: { flex: 1 },
+  container: { flex: 1 },
+  top: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     paddingHorizontal: spacing.md,
-    borderRadius: 22,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
+    paddingTop: spacing.sm,
+    gap: spacing.sm,
   },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipLabel: { fontSize: 16, fontWeight: '600', color: colors.text },
-  chipLabelActive: { color: colors.onPrimary },
-  pressed: { opacity: 0.7 },
-  notice: {
-    alignSelf: 'flex-start',
-    padding: spacing.sm,
-    borderRadius: 8,
-    backgroundColor: colors.background,
-    color: colors.warn,
-    fontWeight: '600',
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: spacing.md - 2,
+    borderRadius: radius.pill,
+    maxWidth: 220,
   },
+  pillLabel: { flexShrink: 1 },
+  picker: { borderRadius: radius.lg, overflow: 'hidden', alignSelf: 'flex-start', minWidth: 220 },
+  fabs: { alignSelf: 'flex-end', gap: spacing.sm + 2 },
+  bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: spacing.md },
+  tray: { borderRadius: radius.xl, padding: spacing.md, gap: spacing.sm },
+  trayHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  people: { flexDirection: 'row', gap: spacing.md, paddingTop: spacing.xs },
+  person: { alignItems: 'center', gap: 4, width: 64 },
+  personName: { maxWidth: 64 },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
 });

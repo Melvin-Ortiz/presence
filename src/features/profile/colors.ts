@@ -35,3 +35,10 @@ export function avatarPath(userId: string, mimeType: string, now = Date.now()): 
   const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
   return `${userId}/avatar-${now}.${ext}`;
 }
+
+/** Stable color for things without one of their own (group chats): same id, same color. */
+export function colorFor(id: string): string {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return PROFILE_COLORS[h % PROFILE_COLORS.length];
+}

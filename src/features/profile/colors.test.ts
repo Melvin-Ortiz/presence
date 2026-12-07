@@ -1,4 +1,4 @@
-import { COLOR_NAMES, PROFILE_COLORS, avatarPath, initials } from './colors';
+import { COLOR_NAMES, PROFILE_COLORS, avatarPath, colorFor, initials } from './colors';
 
 describe('profile helpers', () => {
   it('computes initials', () => {
@@ -17,5 +17,14 @@ describe('profile helpers', () => {
   it('builds avatar paths inside the user folder', () => {
     expect(avatarPath('u1', 'image/png', 5)).toBe('u1/avatar-5.png');
     expect(avatarPath('u1', 'image/jpeg', 5)).toBe('u1/avatar-5.jpg');
+  });
+});
+
+describe('colorFor', () => {
+  it('is stable and always one of the profile colors', () => {
+    expect(colorFor('abc')).toBe(colorFor('abc'));
+    for (const id of ['a', 'b', 'conv-1', 'conv-2', '']) {
+      expect(PROFILE_COLORS).toContain(colorFor(id));
+    }
   });
 });

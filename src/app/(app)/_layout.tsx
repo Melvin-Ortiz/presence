@@ -3,13 +3,15 @@ import { Stack } from 'expo-router';
 import { useUserId } from '@/features/auth/session';
 import { useSharingLifecycle } from '@/location/lifecycle';
 import { useSyncPermissionStatus } from '@/permissions/use-permissions';
+import { useStackOptions } from '@/ui/navigation';
 
 export default function AppLayout() {
   const userId = useUserId();
   useSyncPermissionStatus(userId);
   useSharingLifecycle(userId);
+  const stackOptions = useStackOptions();
   return (
-    <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+    <Stack screenOptions={stackOptions}>
       <Stack.Screen name="index" options={{ title: 'Mapa', headerShown: false }} />
       <Stack.Screen name="circles/index" options={{ title: 'Mis círculos' }} />
       <Stack.Screen name="pause" options={{ title: 'Pausa', presentation: 'modal' }} />

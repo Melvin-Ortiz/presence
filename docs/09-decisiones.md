@@ -130,6 +130,9 @@ Límites del sistema que la app no controla: Android puede espaciar las ubicacio
 
 Costo cero: la ubicación en vivo (`live_locations`) se actualiza en cada subida, pero el historial de 7 días guarda como mucho un punto cada 30 s (`thinHistory`). Para 3 personas son unas 60 000 filas por semana, muy por debajo del límite de 500 MB del plan Free. Con muchos usuarios habrá que revisar este ritmo y el cupo de mensajes de Realtime (2 millones al mes en Free).
 
+## D27. Modo oscuro siguiendo al sistema (v2, bloque 3)
+`userInterfaceStyle: 'automatic'` con `expo-system-ui`. Los colores salen siempre del tema activo (`useTheme`/`makeStyles`), y el mapa cambia a la variante `dark` de OpenFreeMap, también gratuita y sin clave. Las pruebas de contraste de D25 cubren las dos paletas.
+
 ## Preguntas abiertas para el dueño
 1. *Provisional (D15): ninguna ubicación.* **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
 2. **Texto en notificaciones:** ¿"Nuevo mensaje de Ana" (recomendado) o "Ana: texto del mensaje" pasando por ntfy.sh? *Implementado provisionalmente: "Nuevo mensaje de Ana" (fase 4).*

@@ -8,10 +8,26 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { pauseSharing, resumeSharing } from '@/location/lifecycle';
 import { PAUSE_OPTIONS, pauseLabel, type PauseOption } from '@/location/pause';
-import { Body, Button, ErrorText, Loading, Screen, Title } from '@/ui/components';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+
+import {
+  Button,
+  Divider,
+  ErrorText,
+  Icon,
+  ListRow,
+  Loading,
+  Screen,
+  Section,
+  Text,
+  type IconName,
+} from '@/ui/components';
+import { spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
 
 export default function PauseScreen() {
   const userId = useUserId();
+  const t = useTheme();
   const queryClient = useQueryClient();
   const profile = useQuery({
     queryKey: queryKeys.profile(userId),
@@ -38,31 +54,68 @@ export default function PauseScreen() {
     }
   }
 
+  const icons: Record<PauseOption, IconName> = {
+    '1h': 'time-outline',
+    '8h': 'moon-outline',
+    tomorrow: 'sunny-outline',
+    indefinite: 'infinite-outline',
+  };
+
   return (
     <Screen>
-      <Title>{label ?? 'Estás compartiendo tu ubicación'}</Title>
-      <Body>
-        Mientras está en pausa, tu círculo ve “En pausa” en lugar de tu ubicación, y Presence no
-        guarda ni envía dónde estás.
-      </Body>
+      <View style={styles.header}>
+        <View
+          style={[styles.status, { backgroundColor: label ? t.colors.warnSoft : t.colors.okSoft }]}
+        >
+          <Icon
+            name={label ? 'pause' : 'radio-outline'}
+            size={34}
+            color={label ? t.colors.warn : t.colors.ok}
+          />
+        </View>
+        <Text variant="title" align="center" accessibilityRole="header">
+          {label ?? 'Estás compartiendo tu ubicación'}
+        </Text>
+        <Text tone="muted" align="center">
+          En pausa, tu círculo ve “En pausa” en lugar de tu ubicación, y Presence no guarda ni envía
+          dónde estás.
+        </Text>
+      </View>
       <ErrorText>{error}</ErrorText>
       {label ? (
         <Button
           label="Reanudar ahora"
+          icon="play"
           onPress={() => run('resume', () => resumeSharing(userId))}
           loading={busy === 'resume'}
         />
       ) : null}
-      {PAUSE_OPTIONS.map((o) => (
-        <Button
-          key={o.id}
-          label={`Pausar: ${o.label}`}
-          variant="secondary"
-          onPress={() => run(o.id, () => pauseSharing(userId, o.id as PauseOption))}
-          loading={busy === o.id}
-          disabled={busy !== null && busy !== o.id}
-        />
-      ))}
+      <Section title="Pausar durante">
+        {PAUSE_OPTIONS.map((o, i) => (
+          <View key={o.id}>
+            {i > 0 ? <Divider inset={60} /> : null}
+            <ListRow
+              title={o.label}
+              icon={icons[o.id]}
+              right={busy === o.id ? <ActivityIndicator color={t.colors.primary} /> : undefined}
+              onPress={
+                busy === null ? () => run(o.id, () => pauseSharing(userId, o.id)) : undefined
+              }
+            />
+          </View>
+        ))}
+      </Section>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
+  status: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
