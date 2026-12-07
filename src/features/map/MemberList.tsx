@@ -58,7 +58,7 @@ export function AvatarRow({
   );
 }
 
-/** Full list shown when the sheet is expanded: status, distance and battery per person. */
+/** Full list shown when the sheet is open: status, distance and battery per person. */
 export function MemberList({
   members,
   myId,
@@ -71,7 +71,7 @@ export function MemberList({
   const t = useTheme();
   const me = members.find((m) => m.user_id === myId)?.location ?? null;
   return (
-    <ScrollView contentContainerStyle={styles.list}>
+    <View style={styles.list}>
       {members.map((m, i) => {
         const l = m.location;
         const status = memberStatus(m);
@@ -83,7 +83,7 @@ export function MemberList({
         const battery = l ? batteryText(l.battery_level, l.is_charging) : null;
         return (
           <View key={m.user_id}>
-            {i > 0 ? <Divider inset={64} /> : null}
+            {i > 0 ? <Divider inset={60} /> : null}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={[m.display_name, when, distance, battery]
@@ -103,11 +103,11 @@ export function MemberList({
                 url={m.avatar_url}
                 emoji={m.avatar_emoji}
                 color={m.color}
-                size={44}
+                size={48}
                 status={status}
               />
               <View style={styles.flex}>
-                <Text variant="label" numberOfLines={1}>
+                <Text variant="bodyStrong" numberOfLines={1}>
                   {m.user_id === myId ? `${m.display_name} (tú)` : m.display_name}
                 </Text>
                 <Text variant="caption" tone="muted" numberOfLines={1}>
@@ -126,7 +126,7 @@ export function MemberList({
           </View>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -141,8 +141,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md - 4,
-    minHeight: 60,
-    paddingVertical: spacing.xs,
+    minHeight: 72,
+    paddingVertical: spacing.sm,
     borderRadius: 12,
   },
   meta: { alignItems: 'flex-end', gap: 4 },

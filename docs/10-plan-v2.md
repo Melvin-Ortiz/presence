@@ -136,6 +136,41 @@ Lista para probar en los dos teléfonos:
 4. Registro e inicio de sesión con el teclado abierto: el botón se puede alcanzar.
 5. Enviar una foto con mala cobertura: termina o muestra un error en menos de 90 s.
 
+## Rediseño del mapa (pantalla principal)
+
+Primera entrega de los rediseños por pantalla. El mapa ocupa toda la pantalla y todo lo demás
+flota encima sin taparse entre sí.
+
+- **Encabezado** (`MapHeader`): a la izquierda está la píldora del círculo, que abre un selector con
+  los círculos y "Gestionar círculos". A la derecha, la píldora "En vivo" o "En pausa", con texto
+  e icono además del color; abre la pantalla de pausa.
+- **Avisos en el mapa** (`MapBanners`): las tarjetas forman parte del diseño de la pantalla, así
+  que empujan los controles hacia abajo en vez de tapar la interfaz.
+  - "Sin conexión · N ubicaciones pendientes" o "Enviando…".
+  - "Nueva versión lista", que reinicia la app al tocarla.
+  - En `/` se ocultan los avisos globales `OfflineBanner` y `UpdateBanner`, para no duplicarlos.
+- **Controles laterales** (`MapControl`): Chats (con el contador de no leídos), Miembros (abre o
+  cierra el panel) y Ajustes. Llevan icono y palabra, y el tamaño de letra tiene un máximo para que
+  no se corten.
+- **Centrar en mí / Ver a todos** (`MapFab`): suben con el panel y desaparecen cuando el panel
+  cubre el mapa.
+- **Panel de miembros** (`MemberSheet`): sustituye a la hoja anterior y a la tarjeta flotante.
+  - Tiene tres alturas (recogido, media y completa), calculadas con `sheetSnaps` a partir de su
+    contenido. Un círculo de una persona no abre un panel vacío a pantalla completa.
+  - Se arrastra desde la parte superior, con impulso y vibración al soltarlo.
+  - Recogido, muestra "N miembros", "Ver todos", los avatares y la fila de la persona en foco
+    (la seleccionada o tú).
+  - Esa fila incluye estado, lugar o dirección, la hora de la última actualización y los chips de
+    presencia y batería.
+  - Al seleccionar a alguien se añaden sus detalles y sus acciones:
+    - Centrar, Seguir, Chat y Ruta para otro miembro.
+    - Centrar, Pausar y Perfil para ti.
+  - Desplegado, muestra "Miembros del círculo" con el resumen de quién comparte y filas de 72 px.
+- **Marcadores**: solo tu marcador late, para que el mapa no se llene de animaciones. El
+  seleccionado crece un 12 % y lleva un halo con su color.
+- **Lógica pura y probada** en `presentation.ts`: etiquetas, presencia, batería, alturas del panel
+  y ajuste al soltar.
+
 ## Costos
 
 Todo lo usado es gratuito y de código abierto: las fuentes con licencia OFL e iconos y librerías de Expo. Publicar en tiendas sí cuesta (Apple 99 USD al año, Google Play 25 USD una vez). Es decisión del dueño y no hace falta para la v2, que se sigue instalando como APK e instalación lateral (docs/06).
