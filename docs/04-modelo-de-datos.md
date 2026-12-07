@@ -205,13 +205,24 @@ Implementadas en la fase 1 (`20261207010000_circles_and_avatars.sql`): `create_c
 - `get_or_create_direct(other uuid) returns uuid`: exige `shares_circle_with(other)`; devuelve el chat 1:1 existente o lo crea.
 - `create_group(title text, members uuid[]) returns uuid`: todos deben compartir círculo con el creador.
 
+Implementadas en la fase 4 (`20261207030000_chats.sql`):
+- `conversations.direct_key` (único, `uuidMenor:uuidMayor`): un solo chat 1:1 por pareja, aunque las dos personas lo abran a la vez.
+- `get_or_create_direct(other)`: rechaza a uno mismo y a quien no comparte círculo; vuelve a añadir a ambos si habían salido.
+- `create_group(title, members)` y `leave_group(conversation)` (solo grupos manuales; el chat del círculo se deja saliendo del círculo).
+- `list_conversations()` (`security invoker`, aplica RLS): lista con último mensaje, número de no leídos y nombres de los miembros.
+- `rotate_ntfy_topic()`: nuevo tema secreto si el anterior se filtró.
+- `messages.notified_at`: lo marca solo la Edge Function (el cliente no tiene permiso de columna), así cada mensaje avisa una vez.
+- Restricción `messages_content_check`: texto no vacío, o ubicación con `lat` y `lng`.
+- Trigger `circle_members_after_delete_directs`: si dos personas dejan de compartir círculo, ambas salen de su chat 1:1.
+
 ## Triggers y tareas
 
 - `on_auth_user_created`: crea `profiles` con `display_name` de los metadatos del registro y su fila en `notification_settings`.
-- `messages_after_insert`: actualiza `conversations.last_message_at` y llama a la Edge Function `notify-message` (vía `pg_net` o Database Webhook).
+- `messages_before_insert`: el servidor pone `created_at = clock_timestamp()` (nadie puede antedatar mensajes) y limpia `notified_at`.
+- `messages_after_insert`: actualiza `conversations.last_message_at` y el `last_read_at` del autor. **No** llama a `notify-message`: lo hace la app del autor (ver [09-decisiones.md](09-decisiones.md), D18), así no hace falta `pg_net` ni guardar secretos en la base.
 - `pg_cron` diario: `delete from location_history where recorded_at < now() - interval '7 days'` y borrar invitaciones caducadas.
 
-> Disponibilidad de `pg_cron` y `pg_net` en el plan Free: comprobar en la fase 0 (Database > Extensions). Si faltara alguna, usar Database Webhooks para `notify-message` y una tarea programada de GitHub Actions (Linux, gratis) que llame a una Edge Function de purga.
+> Disponibilidad de `pg_cron` y `pg_net` en el plan Free: comprobar en la fase 0 (Database > Extensions). `notify-message` ya no depende de `pg_net` (D18). Si faltara `pg_cron`, usar una tarea programada de GitHub Actions (Linux, gratis) que llame a una Edge Function de purga.
 
 ## Realtime
 

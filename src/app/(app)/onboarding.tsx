@@ -78,6 +78,10 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
             <StatusLight id={p.id} state={snapshot[p.id]} />
           </View>
         ))}
+        <Body>
+          Para recibir avisos de mensajes con la app cerrada, configura ntfy en Ajustes &gt; Avisos
+          de mensajes.
+        </Body>
         <Button label="Empezar" onPress={onFinish} />
       </Screen>
     );

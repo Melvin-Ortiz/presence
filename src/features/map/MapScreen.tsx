@@ -6,6 +6,8 @@ import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
+import { useConversations } from '@/features/chat/hooks';
+import { totalUnread } from '@/features/chat/model';
 import { fetchMyCircles } from '@/features/circles/api';
 import { PermissionBanner } from '@/features/permissions/components';
 import { toUserMessage } from '@/lib/errors';
@@ -108,6 +110,8 @@ function LiveMap({
     camera.current?.fitBounds(bounds, { padding: { top: 120, bottom: 120, left: 60, right: 60 } });
   }, [bounds, circleId]);
 
+  const conversations = useConversations();
+  const unread = totalUnread(conversations.data ?? []);
   const me = members.find((m) => m.user_id === userId);
   const paused = isPaused(me?.sharing_paused_until);
   const selectedMember = members.find((m) => m.user_id === selected) ?? null;
@@ -167,6 +171,11 @@ function LiveMap({
             active={!paused}
             onPress={() => router.push('/pause')}
             hint="Cambiar si compartes tu ubicación"
+          />
+          <Chip
+            label={unread > 0 ? `Chats (${unread})` : 'Chats'}
+            onPress={() => router.push('/chats')}
+            hint={unread > 0 ? `${unread} mensajes sin leer` : undefined}
           />
           <Chip label="Círculos" onPress={() => router.push('/circles')} />
           <Chip label="Ajustes" onPress={() => router.push('/settings')} />

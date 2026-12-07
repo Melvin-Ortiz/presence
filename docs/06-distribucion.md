@@ -61,6 +61,21 @@ Apple reserva las notificaciones push a cuentas de pago. Diseño:
 5. Variables en `.env` y secretos de GitHub: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NTFY_BASE_URL` (este último solo para Edge Functions).
 6. Un keystore de Android generado por el dueño (ver "Crear el keystore" abajo) y guardado como secretos de GitHub (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
 
+## Poner en marcha Supabase (una vez, en tu computador)
+
+1. Crea el proyecto en supabase.com, plan **Free** (no pide tarjeta). Región cercana (por ejemplo, São Paulo).
+2. En una terminal, dentro del repositorio:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <ref-del-proyecto>
+   npx supabase db push
+   npx supabase functions deploy delete-account notify-message
+   ```
+   `db push` aplica todas las migraciones de `supabase/migrations/`. Las funciones usan la *secret key* que Supabase les da automáticamente: no hay que copiarla en ningún sitio.
+3. Opcional: `npx supabase secrets set NTFY_BASE_URL=https://ntfy.sh` (es el valor por defecto; solo cambia si usas otro servidor ntfy).
+4. Dashboard > Advisors > Security Advisor: debe quedar sin avisos de RLS.
+5. Copia la URL del proyecto y la *publishable key* (Settings > API Keys) a los secretos de GitHub `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, y a tu `.env` local.
+
 ## Crear el keystore de Android (una vez, en tu computador)
 
 Necesitas Java (JDK 17) para tener `keytool`. Guarda el archivo y las contraseñas en un gestor de contraseñas: si se pierden, habrá que desinstalar la app para instalar versiones nuevas.

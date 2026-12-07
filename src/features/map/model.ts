@@ -97,3 +97,22 @@ export function mergeLocation(
   }
   return [...current.filter((l) => l.user_id !== incoming.user_id), incoming];
 }
+
+type Address = {
+  name?: string | null;
+  street?: string | null;
+  streetNumber?: string | null;
+  district?: string | null;
+  city?: string | null;
+  subregion?: string | null;
+};
+
+/** Short approximate address from the phone's own geocoder (free, no API key). */
+export function formatAddress(a: Address | null | undefined): string | null {
+  if (!a) return null;
+  const street = a.street ? [a.street, a.streetNumber].filter(Boolean).join(' ') : null;
+  const place = street ?? a.name ?? a.district ?? null;
+  const city = a.city ?? a.subregion ?? null;
+  const parts = [place, city].filter((p, i, arr) => p && arr.indexOf(p) === i);
+  return parts.length ? `Cerca de ${parts.join(', ')}` : null;
+}

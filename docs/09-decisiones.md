@@ -84,7 +84,16 @@ Supabase Realtime aplica RLS a INSERT y UPDATE, pero los DELETE llegan a todos l
 ## D17. "Cómo llegar" sin API
 El botón abre la app de mapas del teléfono: `maps://?daddr=lat,lng` (Apple Maps) en iOS y `google.navigation:q=lat,lng` en Android, con `geo:` de respaldo. No usa ninguna API ni clave.
 
+## D18. `notify-message` la llama la app del autor, no un trigger (fase 4)
+Antes: trigger en `messages` → `pg_net`/Database Webhook → Edge Function. Problemas: no está confirmado que `pg_net` exista en el plan Free de este proyecto, y el trigger necesitaría guardar en la base una clave para llamar a la función. Ahora: tras insertar, la app invoca `notify-message` con su JWT y el id del mensaje. La función solo avisa si quien llama es el autor, si el mensaje tiene menos de 5 min y si no se avisó antes (`notified_at`, que el cliente no puede escribir). Así nadie puede repetir un id para enviar avisos sin parar. Contrapartida: si la app del autor muere justo después de enviar, ese mensaje no genera aviso; el mensaje sí llega y aparece como no leído.
+
+## D19. Sin pestañas por ahora (fase 4)
+02-arquitectura proponía pestañas Mapa/Chats/Ajustes. El mapa ocupa toda la pantalla, con botones flotantes a Chats (con el número de no leídos), Círculos y Ajustes. Así se ahorra una barra que tapa el mapa y una reestructuración de rutas. Se puede revisar en la fase 5 si en la prueba real resulta incómodo.
+
+## D20. Los chats 1:1 se cierran al dejar de compartir círculo (fase 4)
+01-producto define el chat 1:1 "entre dos personas que comparten al menos un círculo". Si alguien sale o es expulsado del último círculo en común, ambas personas salen de su chat 1:1 (trigger). Si vuelven a coincidir en un círculo, "Escribir" las añade de nuevo con el historial intacto. Los grupos manuales no se tocan: cada quien puede salir con "Salir del grupo".
+
 ## Preguntas abiertas para el dueño
-1. **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
-2. **Texto en notificaciones:** ¿"Nuevo mensaje de Ana" (recomendado) o "Ana: texto del mensaje" pasando por ntfy.sh?
+1. *Provisional (D15): ninguna ubicación.* **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
+2. **Texto en notificaciones:** ¿"Nuevo mensaje de Ana" (recomendado) o "Ana: texto del mensaje" pasando por ntfy.sh? *Implementado provisionalmente: "Nuevo mensaje de Ana" (fase 4).*
 3. **Repo público o privado:** público = builds de iOS ilimitados y gratis; privado ≈ 5-8 builds de iOS al mes.
