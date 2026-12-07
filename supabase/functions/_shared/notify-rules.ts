@@ -43,11 +43,20 @@ export function notificationFor(input: {
 }): { title: string; message: string; click: string; tags: string[] } {
   const name = input.senderName.trim() || 'Alguien';
   const message =
-    input.kind === 'location' ? `${name} compartió su ubicación` : `Nuevo mensaje de ${name}`;
+    input.kind === 'location'
+      ? `${name} compartió su ubicación`
+      : input.kind === 'image'
+        ? `${name} envió una foto`
+        : `Nuevo mensaje de ${name}`;
   return {
     title: input.conversationTitle ? `Presence · ${input.conversationTitle}` : 'Presence',
     message,
     click: `presence://chats/${input.conversationId}`,
-    tags: input.kind === 'location' ? ['round_pushpin'] : ['speech_balloon'],
+    tags:
+      input.kind === 'location'
+        ? ['round_pushpin']
+        : input.kind === 'image'
+          ? ['camera']
+          : ['speech_balloon'],
   };
 }

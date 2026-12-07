@@ -72,7 +72,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-image-picker',
       {
         // Only the system photo picker is used: no camera, no microphone.
-        photosPermission: 'Presence usa tus fotos solo para que elijas tu foto de perfil.',
+        photosPermission:
+          'Presence usa tus fotos solo cuando eliges una para tu perfil o para enviarla en un chat.',
         cameraPermission: false,
         microphonePermission: false,
       },

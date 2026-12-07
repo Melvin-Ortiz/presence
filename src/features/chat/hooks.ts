@@ -6,12 +6,15 @@ import { supabase } from '@/lib/supabase';
 
 import {
   chatKeys,
+  chatMediaUrl,
   fetchChatMembers,
   fetchConversations,
   fetchMessages,
+  fetchReactions,
+  SIGNED_URL_TTL_S,
   type ChatMember,
 } from './api';
-import { upsertMessage, type Message } from './model';
+import { addReaction, removeReaction, upsertMessage, type Message, type Reaction } from './model';
 
 const TYPING_SEND_EVERY_MS = 2_000;
 const TYPING_SHOW_FOR_MS = 4_000;
@@ -51,6 +54,10 @@ export function useChat(conversationId: string, myId: string, myName: string) {
     queryKey: chatKeys.members(conversationId),
     queryFn: () => fetchChatMembers(conversationId),
   });
+  const reactions = useQuery({
+    queryKey: chatKeys.reactions(conversationId),
+    queryFn: () => fetchReactions(conversationId),
+  });
   const [typing, setTyping] = useState<Record<string, { name: string; until: number }>>({});
   const [online, setOnline] = useState<string[]>([]);
   const channelRef = useRef<RealtimeChannel | null>(null);
@@ -58,6 +65,17 @@ export function useChat(conversationId: string, myId: string, myName: string) {
 
   useEffect(() => {
     const filter = `conversation_id=eq.${conversationId}`;
+    const applyReaction = (r: Reaction | undefined, op: 'add' | 'remove') => {
+      if (!r?.message_id || !r.user_id || !r.emoji) return;
+      const shown = queryClient
+        .getQueryData<Message[]>(chatKeys.messages(conversationId))
+        ?.some((m) => m.id === r.message_id);
+      if (!shown) return;
+      const clean = { message_id: r.message_id, user_id: r.user_id, emoji: r.emoji };
+      queryClient.setQueryData<Reaction[]>(chatKeys.reactions(conversationId), (old) =>
+        op === 'add' ? addReaction(old ?? [], clean) : removeReaction(old ?? [], clean),
+      );
+    };
     const channel = supabase.channel(`chat:${conversationId}`, {
       config: { presence: { key: myId }, broadcast: { self: false } },
     });
@@ -75,6 +93,27 @@ export function useChat(conversationId: string, myId: string, myName: string) {
             return rest;
           });
         },
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'messages', filter },
+        (p) => {
+          const m = p.new as Message;
+          queryClient.setQueryData<Message[]>(chatKeys.messages(conversationId), (old) =>
+            m.deleted_at ? (old ?? []).filter((x) => x.id !== m.id) : upsertMessage(old ?? [], m),
+          );
+        },
+      )
+      // message_reactions has no conversation column to filter on: RLS limits INSERTs to
+      // chats I am in, and only reactions to messages on screen are applied. DELETE events
+      // skip RLS (docs/04, Realtime), so removals travel by Broadcast on this channel.
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'message_reactions' },
+        (p) => applyReaction(p.new as Reaction, 'add'),
+      )
+      .on('broadcast', { event: 'unreact' }, ({ payload }) =>
+        applyReaction(payload as Reaction, 'remove'),
       )
       .on(
         'postgres_changes',
@@ -136,12 +175,48 @@ export function useChat(conversationId: string, myId: string, myName: string) {
     [conversationId, queryClient],
   );
 
+  const setReactions = useCallback(
+    (update: (old: Reaction[]) => Reaction[]) =>
+      queryClient.setQueryData<Reaction[]>(chatKeys.reactions(conversationId), (old) =>
+        update(old ?? []),
+      ),
+    [conversationId, queryClient],
+  );
+
+  /** Tells the others in the chat that I removed a reaction (see the channel above). */
+  const announceUnreact = useCallback((r: Reaction) => {
+    void channelRef.current?.send({ type: 'broadcast', event: 'unreact', payload: r });
+  }, []);
+
+  const removeLocal = useCallback(
+    (id: string) =>
+      queryClient.setQueryData<Message[]>(chatKeys.messages(conversationId), (old) =>
+        (old ?? []).filter((m) => m.id !== id),
+      ),
+    [conversationId, queryClient],
+  );
+
   return {
     messages,
     members,
+    reactions,
+    setReactions,
+    announceUnreact,
+    removeLocal,
     typingNames: Object.values(typing).map((t) => t.name),
     online,
     sendTyping,
     addLocal,
   };
+}
+
+/** Signed URL for a chat photo, renewed before it expires. */
+export function useChatMedia(path: string | undefined) {
+  return useQuery({
+    queryKey: chatKeys.media(path ?? ''),
+    queryFn: () => chatMediaUrl(path as string),
+    enabled: !!path,
+    staleTime: (SIGNED_URL_TTL_S - 300) * 1000,
+    gcTime: (SIGNED_URL_TTL_S - 300) * 1000,
+  });
 }

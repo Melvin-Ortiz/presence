@@ -21,10 +21,57 @@ export type Message = {
   sender_id: string;
   kind: 'text' | 'location' | 'image';
   body: string | null;
-  payload: { lat?: number; lng?: number; accuracy_m?: number | null } | null;
+  payload: {
+    lat?: number;
+    lng?: number;
+    accuracy_m?: number | null;
+    path?: string;
+    width?: number;
+    height?: number;
+  } | null;
   created_at: string;
   deleted_at: string | null;
+  reply_to: string | null;
 };
+
+export type Reaction = { message_id: string; user_id: string; emoji: string };
+
+/** One-tap reactions in the long-press menu. */
+export const QUICK_REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '🙏'] as const;
+
+/** Emojis offered above the keyboard (the system keyboard has the rest). */
+export const COMPOSER_EMOJIS = [
+  '😀',
+  '😂',
+  '😍',
+  '🥰',
+  '😘',
+  '😎',
+  '🤔',
+  '😅',
+  '😭',
+  '😡',
+  '👍',
+  '👏',
+  '🙌',
+  '🙏',
+  '💪',
+  '❤️',
+  '🔥',
+  '🎉',
+  '✅',
+  '📍',
+  '🏠',
+  '🚗',
+  '🏃',
+  '⏰',
+  '👀',
+  '😴',
+  '🍕',
+  '☕',
+  '🤗',
+  '👋',
+] as const;
 
 export type ReadMarker = { user_id: string; last_read_at: string | null };
 
@@ -38,6 +85,7 @@ export function previewText(c: ConversationRow, myId: string): string {
   if (!c.last_kind) return 'Sin mensajes todavía';
   const who = c.last_sender === myId ? 'Tú: ' : '';
   if (c.last_kind === 'location') return `${who}Ubicación compartida`;
+  if (c.last_kind === 'image') return `${who}📷 Foto`;
   return `${who}${(c.last_body ?? '').replace(/\s+/g, ' ').trim()}`;
 }
 
@@ -79,4 +127,73 @@ export function validateMessage(body: string): string | null {
 
 export function totalUnread(list: readonly Pick<ConversationRow, 'unread_count'>[]): number {
   return list.reduce((n, c) => n + Number(c.unread_count || 0), 0);
+}
+
+/** Short text for a message (reply quotes, accessibility labels). */
+export function messageSummary(m: Pick<Message, 'kind' | 'body' | 'deleted_at'>): string {
+  if (m.deleted_at) return 'Mensaje eliminado';
+  if (m.kind === 'location') return '📍 Ubicación';
+  if (m.kind === 'image') return '📷 Foto';
+  const t = (m.body ?? '').replace(/\s+/g, ' ').trim();
+  return t.length > 80 ? `${t.slice(0, 79)}…` : t;
+}
+
+export type ReactionGroup = { emoji: string; count: number; mine: boolean; names: string[] };
+
+/** Reactions grouped per message, then per emoji (first reacted first). */
+export function groupReactions(
+  reactions: readonly Reaction[],
+  myId: string,
+  nameOf: (userId: string) => string = () => '',
+): Map<string, ReactionGroup[]> {
+  const out = new Map<string, ReactionGroup[]>();
+  for (const r of reactions) {
+    const groups = out.get(r.message_id) ?? [];
+    let g = groups.find((x) => x.emoji === r.emoji);
+    if (!g) {
+      g = { emoji: r.emoji, count: 0, mine: false, names: [] };
+      groups.push(g);
+    }
+    g.count += 1;
+    g.mine ||= r.user_id === myId;
+    g.names.push(r.user_id === myId ? 'Tú' : nameOf(r.user_id));
+    out.set(r.message_id, groups);
+  }
+  return out;
+}
+
+const sameReaction = (a: Reaction, b: Reaction) =>
+  a.message_id === b.message_id && a.user_id === b.user_id && a.emoji === b.emoji;
+
+/** Adds a reaction once (the realtime echo and the local update can both arrive). */
+export function addReaction(list: readonly Reaction[], r: Reaction): Reaction[] {
+  return list.some((x) => sameReaction(x, r)) ? [...list] : [...list, r];
+}
+
+export function removeReaction(list: readonly Reaction[], r: Reaction): Reaction[] {
+  return list.filter((x) => !sameReaction(x, r));
+}
+
+/** Fits a photo inside a max box keeping its aspect ratio; square fallback when unknown. */
+export function fitImage(
+  width: number | undefined,
+  height: number | undefined,
+  max: number,
+): { width: number; height: number } {
+  if (!width || !height || width <= 0 || height <= 0) return { width: max, height: max };
+  const scale = Math.min(max / width, max / height, 1);
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+}
+
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+/** Storage path for a chat photo: <conversation>/<sender>-<time>.<ext> (see chat_v2 policies). */
+export function chatImagePath(
+  conversationId: string,
+  senderId: string,
+  mimeType: string,
+  now: number,
+): string {
+  const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+  return `${conversationId}/${senderId}-${now}.${ext}`;
 }

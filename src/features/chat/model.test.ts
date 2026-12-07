@@ -1,5 +1,11 @@
 import {
+  addReaction,
+  chatImagePath,
   conversationTitle,
+  fitImage,
+  groupReactions,
+  messageSummary,
+  removeReaction,
   messageStatus,
   previewText,
   totalUnread,
@@ -35,6 +41,7 @@ const msg = (id: string, created_at: string, sender_id = 'me'): Message => ({
   payload: null,
   created_at,
   deleted_at: null,
+  reply_to: null,
 });
 
 describe('conversation list', () => {
@@ -116,5 +123,62 @@ describe('typing and messages', () => {
     expect(validateMessage('  ')).toBe('Escribe un mensaje.');
     expect(validateMessage('x'.repeat(4001))).toBe('Máximo 4000 caracteres.');
     expect(validateMessage(' hola ')).toBeNull();
+  });
+});
+
+describe('v2 chat helpers', () => {
+  it('previews photos in the conversation list', () => {
+    expect(previewText(conv({ last_kind: 'image', last_sender: 'me' }), 'me')).toBe('Tú: 📷 Foto');
+  });
+
+  it('summarizes each kind of message for quotes', () => {
+    expect(messageSummary({ kind: 'text', body: ' hola\n  qué tal ', deleted_at: null })).toBe(
+      'hola qué tal',
+    );
+    expect(messageSummary({ kind: 'image', body: null, deleted_at: null })).toBe('📷 Foto');
+    expect(messageSummary({ kind: 'location', body: null, deleted_at: null })).toBe('📍 Ubicación');
+    expect(messageSummary({ kind: 'text', body: 'x', deleted_at: '2026-12-08' })).toBe(
+      'Mensaje eliminado',
+    );
+    expect(messageSummary({ kind: 'text', body: 'a'.repeat(200), deleted_at: null })).toHaveLength(
+      80,
+    );
+  });
+
+  it('groups reactions per message and emoji, marking mine', () => {
+    const groups = groupReactions(
+      [
+        { message_id: 'm1', user_id: 'ana', emoji: '❤️' },
+        { message_id: 'm1', user_id: 'me', emoji: '❤️' },
+        { message_id: 'm1', user_id: 'beto', emoji: '😂' },
+        { message_id: 'm2', user_id: 'beto', emoji: '👍' },
+      ],
+      'me',
+      (u) => u.toUpperCase(),
+    );
+    expect(groups.get('m1')).toEqual([
+      { emoji: '❤️', count: 2, mine: true, names: ['ANA', 'Tú'] },
+      { emoji: '😂', count: 1, mine: false, names: ['BETO'] },
+    ]);
+    expect(groups.get('m2')?.[0]?.count).toBe(1);
+  });
+
+  it('adds a reaction once and removes it', () => {
+    const r = { message_id: 'm1', user_id: 'me', emoji: '👍' };
+    const once = addReaction(addReaction([], r), { ...r });
+    expect(once).toHaveLength(1);
+    expect(removeReaction(once, r)).toEqual([]);
+  });
+
+  it('fits photos inside the bubble keeping the aspect ratio', () => {
+    expect(fitImage(4000, 3000, 240)).toEqual({ width: 240, height: 180 });
+    expect(fitImage(1000, 2000, 240)).toEqual({ width: 120, height: 240 });
+    expect(fitImage(100, 50, 240)).toEqual({ width: 100, height: 50 });
+    expect(fitImage(undefined, 10, 240)).toEqual({ width: 240, height: 240 });
+  });
+
+  it('stores photos under the conversation folder', () => {
+    expect(chatImagePath('c1', 'u1', 'image/png', 5)).toBe('c1/u1-5.png');
+    expect(chatImagePath('c1', 'u1', 'image/heic', 5)).toBe('c1/u1-5.jpg');
   });
 });
