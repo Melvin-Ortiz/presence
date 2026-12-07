@@ -94,8 +94,8 @@ Antes: trigger en `messages` → `pg_net`/Database Webhook → Edge Function. Pr
 01-producto define el chat 1:1 "entre dos personas que comparten al menos un círculo". Si alguien sale o es expulsado del último círculo en común, ambas personas salen de su chat 1:1 (trigger). Si vuelven a coincidir en un círculo, "Escribir" las añade de nuevo con el historial intacto. Los grupos manuales no se tocan: cada quien puede salir con "Salir del grupo".
 
 ## D21. Modo ahorro de batería (fase 5)
-- Normal: Balanced, cada ~1 min o 50 m; precisión alta solo con el mapa abierto.
-- Ahorro: Low, cada ~5 min o 250 m.
+- Normal: Balanced, cada ~1 min (lotes de 2 min en segundo plano); precisión alta solo con el mapa abierto.
+- Ahorro: Low, cada ~5 min (lotes de 10 min). Detalle en D24.
 - El ahorro se activa a mano en Ajustes, y solo cuando la batería baja del 15 % y el teléfono no está cargando. La propia tarea revisa la batería en cada lote y cambia sus opciones.
 
 ## D22. Aviso "1 h sin subir" con notificación local programada (fase 5)
@@ -103,6 +103,13 @@ Cada subida correcta cancela y vuelve a programar una notificación local para d
 
 ## D23. Versiones y número de build (fase 5)
 `version` sale de `package.json` (1.0.0 para la primera entrega). `versionCode` (Android) y `buildNumber` (iOS) son los minutos desde 2026-01-01 UTC, calculados en el workflow. Así siempre crecen, también entre builds de PR y de release; el `run_number` de GitHub no sirve porque cada workflow lleva su propio contador.
+
+## D24. Ubicación por tiempo y no por distancia (v1.0.1)
+Prueba real en Android: la persona no aparecía en el mapa y no se subió ninguna ubicación. Causa, leyendo `LocationTaskConsumer.kt` de `expo-location@58`: en segundo plano guarda las ubicaciones y solo las entrega cuando se cumplen **a la vez** `deferredUpdatesInterval` y `deferredUpdatesDistance` (60 s **y** 50 m recorridos); quieto en casa nunca se cumple. Además `distanceInterval: 50` pedía al sistema una ubicación cada 50 m, así que quieto tampoco llegaban nuevas con la app abierta. Ahora:
+- `deferredUpdatesDistance: 0` en todos los modos.
+- Android va por tiempo (`distanceInterval: 0`, cada ~1 min, entregado en lotes de 2 min). iOS ignora `timeInterval`, así que conserva un filtro de 20 m (100 m en ahorro).
+- Al abrir la app se envía una ubicación al momento.
+- Si el interruptor de ubicación del teléfono está apagado, se pide encenderlo (Android con el diálogo del sistema, iPhone abriendo Ajustes) y hay banner mientras siga apagado.
 
 ## Preguntas abiertas para el dueño
 1. *Provisional (D15): ninguna ubicación.* **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.

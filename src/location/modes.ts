@@ -25,23 +25,34 @@ export function effectiveMode(
   return 'normal';
 }
 
-export function modeOptions(mode: SharingMode, mapOpen: boolean): ModeOptions {
-  if (mode === 'saver') {
-    // ~5 min or 250 m: still useful to see where someone is, far fewer GPS fixes.
+export type Os = 'android' | 'ios';
+
+/**
+ * Task options. Updates must keep arriving while the person stands still: the map treats a
+ * location older than 15 min as stale, and expo-location on Android only hands over a
+ * background batch once BOTH deferredUpdatesInterval and deferredUpdatesDistance are reached.
+ * So the deferred distance is always 0. Android paces by time (distanceInterval 0); iOS
+ * ignores timeInterval, so a short distance filter keeps it from firing every second.
+ */
+export function modeOptions(mode: SharingMode, mapOpen: boolean, os: Os = 'android'): ModeOptions {
+  const saver = mode === 'saver';
+  const distanceInterval = os === 'ios' ? (saver ? 100 : 20) : 0;
+  if (saver) {
+    // ~5-10 min: still useful to see where someone is, far fewer fixes.
     return {
       accuracy: mapOpen ? 'balanced' : 'low',
-      distanceInterval: 250,
+      distanceInterval,
       timeInterval: 300_000,
-      deferredUpdatesInterval: 300_000,
-      deferredUpdatesDistance: 250,
+      deferredUpdatesInterval: 600_000,
+      deferredUpdatesDistance: 0,
     };
   }
   return {
     accuracy: mapOpen ? 'high' : 'balanced',
-    distanceInterval: 50,
+    distanceInterval,
     timeInterval: 60_000,
-    deferredUpdatesInterval: 60_000,
-    deferredUpdatesDistance: 50,
+    deferredUpdatesInterval: 120_000,
+    deferredUpdatesDistance: 0,
   };
 }
 

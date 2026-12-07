@@ -7,6 +7,7 @@ import { fetchProfile, updateProfile } from '@/features/profile/api';
 import { pauseUntil, type PauseOption } from './pause';
 import { clearQueue } from './queue';
 import { ensureSharing, refreshSharingOptions, stopSharing } from './service';
+import { reportCurrentPosition } from './services';
 import { cancelStaleAlarm } from './stale-alarm';
 import { cachePause, retryQueue } from './upload';
 
@@ -21,6 +22,8 @@ async function syncOnce(userId: string) {
   // Battery may have crossed the auto-saver limit since last time.
   await refreshSharingOptions().catch(() => undefined);
   await retryQueue().catch(() => undefined);
+  // Appear on the map right away instead of after the next background batch.
+  await reportCurrentPosition();
 }
 
 /** Mounted once in the signed-in layout: starts sharing and retries the offline queue. */
@@ -45,6 +48,7 @@ export async function resumeSharing(userId: string): Promise<void> {
   await updateProfile(userId, { sharing_paused_until: null });
   cachePause(null);
   await ensureSharing().catch(() => false);
+  await reportCurrentPosition();
 }
 
 /** Sign-out and account deletion: stop the task and forget queued points and the pause. */

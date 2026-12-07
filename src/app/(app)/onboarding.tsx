@@ -7,6 +7,7 @@ import { PermissionExplainer, StatusLight } from '@/features/permissions/compone
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { PERMISSIONS, permissionsFor, type PermissionId } from '@/permissions/catalog';
+import { askToEnableLocation, locationServicesEnabled } from '@/location/services';
 import { markOnboardingDone } from '@/permissions/onboarding';
 import { pendingSteps, type Snapshot } from '@/permissions/status';
 import { currentPlatform, fixPermission, readSnapshot } from '@/permissions/system';
@@ -59,8 +60,11 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
     await advance(await readSnapshot().catch(() => snapshot));
   }
 
-  function onFinish() {
+  async function onFinish() {
     markOnboardingDone();
+    // Permissions are useless with the phone's location switch off (docs/03).
+    if (!(await locationServicesEnabled())) await askToEnableLocation().catch(() => false);
+    void queryClient.invalidateQueries({ queryKey: queryKeys.locationServices });
     router.replace('/');
   }
 
@@ -82,7 +86,7 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
           Para recibir avisos de mensajes con la app cerrada, configura ntfy en Ajustes &gt; Avisos
           de mensajes.
         </Body>
-        <Button label="Empezar" onPress={onFinish} />
+        <Button label="Empezar" onPress={() => void onFinish()} />
       </Screen>
     );
   }
