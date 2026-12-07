@@ -47,7 +47,7 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 - **Qué es:** Permite que Presence te muestre notificaciones.
 - **Para qué:** Para avisarte de mensajes nuevos y, en Android, mostrar el aviso fijo "Presence está activo" que el sistema exige para compartir ubicación en segundo plano.
 - **Si no lo das:** No sabrás de mensajes nuevos hasta abrir la app.
-- **Nota (sin cuenta de Apple Developer):** los avisos de mensajes llegan por la app **ntfy**, que pide su propio permiso de notificaciones. La guía para instalar ntfy y suscribirse al tema privado se añade en la fase 4, cuando existan los mensajes; en la fase 2 esta pantalla solo pide el permiso de Presence.
+- **Nota (sin cuenta de Apple Developer):** los avisos de mensajes llegan por la app **ntfy**, que pide su propio permiso de notificaciones. Esta pantalla pide el permiso de Presence; la guía para instalar ntfy, suscribirse al tema privado, conceder su permiso y enviar un aviso de prueba está en **Ajustes > Avisos de mensajes** (fase 4), y el resumen final del onboarding la menciona.
 
 ### 5. Batería sin restricciones (Android)
 - **Título:** Que Android no apague Presence

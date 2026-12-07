@@ -48,6 +48,11 @@ export default function Settings() {
     <Screen>
       <Button label="Perfil" variant="secondary" onPress={() => router.push('/settings/profile')} />
       <Button
+        label="Avisos de mensajes (ntfy)"
+        variant="secondary"
+        onPress={() => router.push('/settings/notifications')}
+      />
+      <Button
         label="Estado de permisos"
         variant="secondary"
         onPress={() => router.push('/settings/permissions')}
