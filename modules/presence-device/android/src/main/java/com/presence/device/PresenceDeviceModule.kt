@@ -17,6 +17,13 @@ class PresenceDeviceModule : Module() {
       power.isIgnoringBatteryOptimizations(context.packageName)
     }
 
+    // Remembers whether sharing is on, so BootReceiver can restart it after a reboot.
+    Function("setRestartOnBoot") { enabled: Boolean, taskName: String, title: String, body: String ->
+      val context = appContext.reactContext ?: return@Function false
+      BootRestart.configure(context.applicationContext, enabled, taskName, title, body)
+      true
+    }
+
     // iOS-only setting; Android has no equivalent.
     AsyncFunction("getBackgroundRefreshStatus") {
       "available"

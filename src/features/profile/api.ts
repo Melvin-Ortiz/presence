@@ -17,7 +17,12 @@ export async function fetchProfile(userId: string): Promise<Profile> {
 
 export async function updateProfile(
   userId: string,
-  changes: Partial<Pick<Profile, 'display_name' | 'color' | 'avatar_url' | 'permission_status'>>,
+  changes: Partial<
+    Pick<
+      Profile,
+      'display_name' | 'color' | 'avatar_url' | 'permission_status' | 'sharing_paused_until'
+    >
+  >,
 ) {
   const { error } = await supabase.from('profiles').update(changes).eq('id', userId);
   if (error) throw error;

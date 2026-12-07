@@ -1,0 +1,57 @@
+import { newerThan, pickLatest, toHistoryRow, toLiveRow, type RawLocation } from './batch';
+
+const loc = (timestamp: number, lat = 4.6, lng = -74.08, extra = {}): RawLocation => ({
+  timestamp,
+  coords: { latitude: lat, longitude: lng, accuracy: 12, speed: 1.5, heading: 90, ...extra },
+});
+
+describe('pickLatest', () => {
+  it('picks the most recent location of an unsorted batch', () => {
+    expect(pickLatest([loc(3000), loc(1000), loc(5000), loc(2000)])?.timestamp).toBe(5000);
+  });
+  it('ignores invalid points', () => {
+    expect(pickLatest([loc(1000), loc(9000, 200, 0)])?.timestamp).toBe(1000);
+    expect(pickLatest([loc(NaN)])).toBeNull();
+    expect(pickLatest([])).toBeNull();
+  });
+});
+
+describe('rows', () => {
+  it('builds the live row with battery and unknown values as null', () => {
+    const row = toLiveRow('u1', loc(Date.UTC(2026, 11, 7), 1, 2, { speed: -1, heading: -1 }), {
+      level: 0.8,
+      charging: false,
+    });
+    expect(row).toEqual({
+      user_id: 'u1',
+      lat: 1,
+      lng: 2,
+      accuracy_m: 12,
+      recorded_at: '2026-12-07T00:00:00.000Z',
+      speed_mps: null,
+      heading: null,
+      battery_level: 0.8,
+      is_charging: false,
+      activity: null,
+    });
+  });
+  it('drops impossible battery levels', () => {
+    expect(toLiveRow('u1', loc(1), { level: -1, charging: null }).battery_level).toBeNull();
+  });
+  it('builds history rows', () => {
+    expect(toHistoryRow('u1', loc(0, 1, 2, { accuracy: null }))).toEqual({
+      user_id: 'u1',
+      lat: 1,
+      lng: 2,
+      accuracy_m: null,
+      recorded_at: '1970-01-01T00:00:00.000Z',
+    });
+  });
+});
+
+describe('newerThan', () => {
+  it('keeps newer points, sorted, without duplicates', () => {
+    const out = newerThan([loc(3), loc(1), loc(2), loc(3), loc(5, 999)], 1);
+    expect(out.map((l) => l.timestamp)).toEqual([2, 3]);
+  });
+});
