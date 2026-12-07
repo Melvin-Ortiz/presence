@@ -64,3 +64,23 @@ export async function removeMember(circleId: string, userId: string) {
     .eq('user_id', userId);
   if (error) throw error;
 }
+
+export type ActiveInvite = { code: string; expires_at: string };
+
+/**
+ * The newest invite that can still be used (admins only: RLS hides invites from members).
+ * Null when every code was used or expired.
+ */
+export async function fetchActiveInvite(circleId: string): Promise<ActiveInvite | null> {
+  const { data, error } = await supabase
+    .from('circle_invites')
+    .select('code, expires_at')
+    .eq('circle_id', circleId)
+    .is('used_at', null)
+    .gt('expires_at', new Date().toISOString())
+    .order('expires_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}

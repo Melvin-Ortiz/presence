@@ -204,6 +204,45 @@ Segunda entrega. Es una pantalla independiente del mapa: sus componentes están 
   seguridad, invitar amigos y una campana en la cabecera. No se añadieron porque no existen en
   la app y no se debe inventar funciones.
 
+## Rediseño del detalle de círculo
+
+Tercera entrega. Combina lo mejor de los dos prototipos con los datos y las reglas reales.
+
+- **Identidad del círculo**:
+  - Icono con el color de marca, el nombre y "Compartiendo ubicación y chats".
+  - Contador de personas con singular y plural correctos.
+  - No incluye el lápiz de editar, la descripción ni el menú "…", porque no existen ni en el
+    backend ni en la app.
+- **Tarjeta de invitación** (solo para administradores; el resto ve una nota):
+  - Al abrir la pantalla lee el código vigente de la base de datos con `fetchActiveInvite`. La
+    política de RLS de `circle_invites` solo permite leerlo a quien administra el círculo.
+  - Si hay un código vigente, la tarjeta muestra:
+    - el código en grande y el botón de copiar;
+    - la caducidad real ("Caduca en 47 h · sirve una sola vez");
+    - "Compartir código", que abre la hoja nativa;
+    - "Crear otro código".
+  - Si no hay ninguno, explica las reglas y ofrece "Crear código de invitación".
+  - Las reglas son las de `create_invite` y `join_circle`: 48 horas y un solo uso. No se
+    cambiaron.
+  - Se vuelve a consultar cada minuto, para que un código usado o caducado nunca aparezca como
+    vigente.
+- **Miembros**:
+  - Se muestran en el orden de llegada de la base de datos.
+  - Cada fila tiene la foto, el nombre con "· Tú", el rol real en una etiqueta
+    ("Administrador" o "Miembro", tomado de `circle_members.role`) y la fecha de unión.
+  - No hay estado "En línea": esta pantalla no tiene una fuente fiable para ese dato.
+  - "Administrar" solo aparece para administradores y muestra el botón para quitar a cada
+    miembro, que antes era la acción de `removeMember`.
+- **Nota de privacidad**: es informativa y se ajusta a la RLS: solo los miembros ven la ubicación
+  y el chat, y nadie la ve en pausa.
+- **Salir del círculo**: está en una tarjeta aparte en tono de peligro. La confirmación
+  "¿Salir de este círculo?" explica el efecto real de `after_circle_member_deleted`:
+  - si eres la última persona, el círculo y su chat se eliminan;
+  - si eres el último administrador, pasa a administrarlo el miembro más antiguo, y se dice
+    su nombre.
+- **"Eliminar círculo"** no se añadió porque no existe en el backend. Un círculo se elimina solo
+  cuando sale la última persona.
+
 ## Costos
 
 Todo lo usado es gratuito y de código abierto: las fuentes con licencia OFL e iconos y librerías de Expo. Publicar en tiendas sí cuesta (Apple 99 USD al año, Google Play 25 USD una vez). Es decisión del dueño y no hace falta para la v2, que se sigue instalando como APK e instalación lateral (docs/06).
