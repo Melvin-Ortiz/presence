@@ -220,7 +220,7 @@ Implementadas en la fase 4 (`20261207030000_chats.sql`):
 - `on_auth_user_created`: crea `profiles` con `display_name` de los metadatos del registro y su fila en `notification_settings`.
 - `messages_before_insert`: el servidor pone `created_at = clock_timestamp()` (nadie puede antedatar mensajes) y limpia `notified_at`.
 - `messages_after_insert`: actualiza `conversations.last_message_at` y el `last_read_at` del autor. **No** llama a `notify-message`: lo hace la app del autor (ver [09-decisiones.md](09-decisiones.md), D18), así no hace falta `pg_net` ni guardar secretos en la base.
-- `pg_cron` diario: `delete from location_history where recorded_at < now() - interval '7 days'` y borrar invitaciones caducadas.
+- `pg_cron` diario (fase 5, `20261207040000_purge.sql`): a las 04:17 UTC ejecuta `private.purge_old_data()`, que borra el historial de más de 7 días y las invitaciones caducadas hace más de un día. La migración solo programa la tarea si `pg_cron` existe (en la base de pruebas local no está); la función se prueba directamente.
 
 > Disponibilidad de `pg_cron` y `pg_net` en el plan Free: comprobar en la fase 0 (Database > Extensions). `notify-message` ya no depende de `pg_net` (D18). Si faltara `pg_cron`, usar una tarea programada de GitHub Actions (Linux, gratis) que llame a una Edge Function de purga.
 

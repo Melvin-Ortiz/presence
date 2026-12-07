@@ -1,17 +1,11 @@
 // Sends queued locations to Supabase. Used by the background task (no React here).
-import * as Battery from 'expo-battery';
-
 import { supabase } from '@/lib/supabase';
 
-import {
-  pickLatest,
-  toHistoryRow,
-  toLiveRow,
-  type Battery as BatteryInfo,
-  type RawLocation,
-} from './batch';
+import { readBattery } from './battery';
+import { pickLatest, toHistoryRow, toLiveRow, type RawLocation } from './batch';
 import { isPaused } from './pause';
-import { enqueue, flush, type KeyValue } from './queue';
+import { enqueue, flush, pending, type KeyValue } from './queue';
+import { cancelStaleAlarm, rescheduleStaleAlarm } from './stale-alarm';
 
 const PAUSE_KEY = 'presence.pause_until.v1';
 
@@ -23,22 +17,11 @@ function storage(): KeyValue {
 export function cachePause(until: string | null): void {
   if (until) storage().setItem(PAUSE_KEY, until);
   else storage().removeItem(PAUSE_KEY);
+  if (isPaused(until)) void cancelStaleAlarm();
 }
 
 export function cachedPause(): string | null {
   return storage().getItem(PAUSE_KEY);
-}
-
-async function readBattery(): Promise<BatteryInfo> {
-  try {
-    const p = await Battery.getPowerStateAsync();
-    const charging =
-      p.batteryState === Battery.BatteryState.CHARGING ||
-      p.batteryState === Battery.BatteryState.FULL;
-    return { level: p.batteryLevel, charging };
-  } catch {
-    return { level: null, charging: null };
-  }
 }
 
 async function send(userId: string, locations: RawLocation[]): Promise<void> {
@@ -68,6 +51,7 @@ export async function handleBatch(
   if (!userId) return 'skipped';
   enqueue(storage(), locations);
   const result = await flush(storage(), (batch) => send(userId, batch));
+  if (result === 'sent') await rescheduleStaleAlarm().catch(() => undefined);
   return result === 'failed' ? 'queued' : 'sent';
 }
 
@@ -76,5 +60,11 @@ export async function retryQueue(): Promise<void> {
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id;
   if (!userId || isPaused(cachedPause())) return;
-  await flush(storage(), (batch) => send(userId, batch));
+  const result = await flush(storage(), (batch) => send(userId, batch));
+  if (result === 'sent') await rescheduleStaleAlarm().catch(() => undefined);
+}
+
+/** Number of locations waiting for network (shown on the map). */
+export function pendingCount(): number {
+  return pending(storage()).length;
 }
