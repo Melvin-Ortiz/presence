@@ -111,12 +111,18 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
 
   async function onPickPhoto() {
     // The system photo picker needs no permission for images (expo-image-picker docs, SDK 58).
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.6,
-    });
+    let result: ImagePicker.ImagePickerResult;
+    try {
+      result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.6,
+      });
+    } catch (e) {
+      setError(toUserMessage(e));
+      return;
+    }
     if (result.canceled || !result.assets[0]) return;
     setBusy('avatar');
     setError(null);

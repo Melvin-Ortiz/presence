@@ -87,6 +87,16 @@ La sesión de Supabase en la tarea de fondo se restaura desde `localStorage` de 
 - Push: la app del autor, después de insertar el mensaje, llama a la Edge Function `notify-message` con el id del mensaje (D18). La función comprueba con el JWT que el autor es quien llama, marca el mensaje como avisado (`notified_at`, una sola vez) y publica en ntfy a los otros miembros: no al autor, ni a quien silenció el chat, ni a quien lo tiene abierto. "Abierto" = su `last_read_at` tiene menos de 30 s; la pantalla del chat lo renueva cada 20 s. El tema ntfy de cada persona vive en `notification_settings` (solo su dueño lo lee). El aviso dice "Nuevo mensaje de Nombre", sin el texto.
 - Navegación: no hay pestañas. El mapa ocupa toda la pantalla y tiene accesos a Chats (con el número de no leídos), Círculos y Ajustes (D19). El aviso de ntfy abre `presence://chats/<id>`.
 
+## Sin conexión y errores (v2, bloque 8)
+
+- **Detección**: `@react-native-community/netinfo` alimenta el `onlineManager` de React Query (`src/lib/network.ts`). Sin red, las consultas se pausan y se reanudan solas al volver, y arriba aparece el aviso "Sin conexión · se enviará al volver" (`src/ui/OfflineBanner.tsx`).
+- **Reintentos**: solo para fallos pasajeros (sin red, tiempo agotado, 408, 429, 5xx y caída de conexión de PostgREST), como mucho 3, con espera de 1, 2 y 4 s (máximo 15 s). Los errores de permisos (RLS), de validación y de sesión no se reintentan: fallarían igual.
+- **Tiempo máximo por petición**: 20 s, y 90 s para subir fotos (`src/lib/fetch-timeout.ts`, pasado a `createClient` como `global.fetch`). Así no queda un indicador de carga girando para siempre con mala cobertura.
+- **Cola de ubicaciones**: además de al volver a la app, se vacía en cuanto vuelve la conexión.
+- **Pantalla de error**: si una pantalla falla, `ErrorBoundary` de expo-router muestra "Algo no salió bien" con **Reintentar** en lugar de cerrar la app (`src/ui/ErrorScreen.tsx`). No depende del tema ni de las fuentes, porque puede mostrarse antes de que carguen.
+- **Teclado**: Android es *edge-to-edge* desde el SDK 58 y la ventana ya no se encoge con el teclado. Todas las pantallas con campos usan `KeyboardAvoidingView` con `behavior="padding"` en las dos plataformas, y como desplazamiento la altura de la cabecera (`src/ui/keyboard.tsx`), según la guía de teclado de Expo.
+- **Arranque**: si leer la sesión guardada falla, la app arranca sin sesión en vez de quedarse en la pantalla de carga.
+
 ## Seguridad y privacidad
 
 - RLS activo en **todas** las tablas. Ninguna tabla sin políticas.

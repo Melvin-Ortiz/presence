@@ -7,9 +7,7 @@ import {
   ActivityIndicator,
   AppState,
   FlatList,
-  KeyboardAvoidingView,
   Alert,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -55,6 +53,7 @@ import { queryKeys } from '@/lib/query';
 import { clockTime } from '@/features/map/model';
 import { ErrorText, Icon, IconButton, Loading } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { KeyboardAware } from '@/ui/keyboard';
 import { fontFamily, spacing } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
 
@@ -164,11 +163,17 @@ function Chat({
   async function onPickImage() {
     setShowAttach(false);
     // The system photo picker needs no permission for images (expo-image-picker docs, SDK 58).
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.7,
-      exif: false,
-    });
+    let result: ImagePicker.ImagePickerResult;
+    try {
+      result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+        exif: false,
+      });
+    } catch (e) {
+      setError(toUserMessage(e));
+      return;
+    }
     if (result.canceled || !result.assets[0]) return;
     setSending('image');
     setError(null);
@@ -264,11 +269,7 @@ function Chat({
           ),
         }}
       />
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
-      >
+      <KeyboardAware>
         {subtitle ? (
           <Text style={styles.subtitle} accessibilityLiveRegion="polite">
             {subtitle}
@@ -445,7 +446,7 @@ function Chat({
             )}
           </Pressable>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAware>
       <MessageActions
         message={actionFor}
         mine={actionFor?.sender_id === myId}

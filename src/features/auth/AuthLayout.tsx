@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/ui/components';
@@ -27,7 +27,9 @@ export function AuthLayout({
   return (
     <KeyboardAvoidingView
       style={[styles.flex, { backgroundColor: t.colors.background }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      // Both platforms: Android is edge-to-edge and no longer resizes for the keyboard.
+      // Offset 0: these screens have no header, or a transparent one over the content.
+      behavior="padding"
     >
       <ScrollView
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + spacing.lg }]}

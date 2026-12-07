@@ -118,6 +118,24 @@ Toda la geometría (distancias, interpolación, orden) es pura y tiene pruebas e
 - **Copiar** texto y **Eliminar para todos** (solo mensajes propios; borrado suave, que también borra el archivo de la foto).
 - Migración `20261208010000_chat_v2.sql`: `messages.reply_to` (el trigger comprueba que sea del mismo chat), foto con `path` obligatorio, bucket privado `chat-media` y tabla `message_reactions`, todo con RLS. Pruebas en `supabase/tests/80_chat_v2_test.sql`.
 
+## Robustez en Android e iPhone (bloque 8)
+
+Detalle técnico en [02-arquitectura.md](02-arquitectura.md), "Sin conexión y errores".
+
+- Aviso flotante **sin conexión**. Al volver la red, todo se reanuda solo y se envían las ubicaciones guardadas.
+- **Reintentos inteligentes**: solo cuando el fallo es pasajero, como mucho 3, cada vez más espaciados.
+- **Ninguna petición se queda colgada**: máximo 20 s, o 90 s para subir una foto, y después un mensaje claro.
+- **Pantalla de error con Reintentar** en lugar de que la app se cierre.
+- **Teclado en Android**: el cuadro del chat y los formularios ya no quedan tapados por el teclado (Android es *edge-to-edge* desde el SDK 58).
+- Si el selector de fotos falla, se muestra el error en vez de no hacer nada. Si falla la sesión guardada, la app no se queda en la pantalla de carga.
+
+Lista para probar en los dos teléfonos:
+1. Modo avión con el mapa abierto: aparece el aviso; al quitarlo, desaparece y el mapa se actualiza.
+2. Modo avión, caminar un poco y quitarlo: tus puntos llegan sin abrir otra pantalla.
+3. Escribir en el chat en Android: el cuadro de texto queda justo encima del teclado.
+4. Registro e inicio de sesión con el teclado abierto: el botón se puede alcanzar.
+5. Enviar una foto con mala cobertura: termina o muestra un error en menos de 90 s.
+
 ## Costos
 
 Todo lo usado es gratuito y de código abierto: las fuentes con licencia OFL e iconos y librerías de Expo. Publicar en tiendas sí cuesta (Apple 99 USD al año, Google Play 25 USD una vez). Es decisión del dueño y no hace falta para la v2, que se sigue instalando como APK e instalación lateral (docs/06).

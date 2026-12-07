@@ -1,5 +1,6 @@
 // Keeps background sharing in step with the session, the pause and the app state.
 import { useEffect } from 'react';
+import { onlineManager } from '@tanstack/react-query';
 import { AppState } from 'react-native';
 
 import { fetchProfile, updateProfile } from '@/features/profile/api';
@@ -26,14 +27,25 @@ async function syncOnce(userId: string) {
   await reportCurrentPosition();
 }
 
-/** Mounted once in the signed-in layout: starts sharing and retries the offline queue. */
+/**
+ * Mounted once in the signed-in layout: starts sharing and retries the offline queue when
+ * the app returns to the foreground and as soon as the connection comes back.
+ */
 export function useSharingLifecycle(userId: string) {
   useEffect(() => {
     void syncOnce(userId);
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') void syncOnce(userId);
     });
-    return () => sub.remove();
+    let wasOnline = onlineManager.isOnline();
+    const unsubscribe = onlineManager.subscribe((online) => {
+      if (online && !wasOnline && AppState.currentState === 'active') void syncOnce(userId);
+      wasOnline = online;
+    });
+    return () => {
+      sub.remove();
+      unsubscribe();
+    };
   }, [userId]);
 }
 

@@ -27,6 +27,7 @@ import { initials } from '@/features/profile/colors';
 
 import { haptics } from './haptics';
 import { fontFamily, radius, spacing, type TextVariant } from './theme';
+import { KeyboardAware } from './keyboard';
 import { useTheme } from './ThemeProvider';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -123,9 +124,15 @@ export function Screen({
       edges={['bottom', 'left', 'right']}
     >
       {scroll ? (
-        <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
+        <KeyboardAware>
+          <ScrollView
+            contentContainerStyle={content}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+          >
+            {children}
+          </ScrollView>
+        </KeyboardAware>
       ) : (
         <View style={[styles.flex, ...content]}>{children}</View>
       )}
