@@ -38,4 +38,5 @@ Comprobaciones: `npx tsc --noEmit`, `npx expo lint`, `npx prettier --check .`, `
 | [docs/06-distribucion.md](docs/06-distribucion.md) | Cómo instalarla en los dos teléfonos (APK y instalación lateral en iPhone, sin cuenta de Apple Developer) |
 | [docs/07-costo-cero.md](docs/07-costo-cero.md) | Qué servicios gratuitos se usan y sus límites |
 | [docs/09-decisiones.md](docs/09-decisiones.md) | Registro de decisiones y verificaciones con fuentes |
+| [docs/10-plan-v2.md](docs/10-plan-v2.md) | Plan de la v2 comercial y sistema de diseño |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Instrucciones para quien desarrolle |
