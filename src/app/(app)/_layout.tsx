@@ -19,6 +19,10 @@ export default function AppLayout() {
       <Stack.Screen name="settings/index" options={{ title: 'Ajustes' }} />
       <Stack.Screen name="settings/profile" options={{ title: 'Perfil' }} />
       <Stack.Screen name="settings/permissions" options={{ title: 'Estado de permisos' }} />
+      <Stack.Screen name="settings/notifications" options={{ title: 'Avisos de mensajes' }} />
+      <Stack.Screen name="chats/index" options={{ title: 'Chats' }} />
+      <Stack.Screen name="chats/[id]" options={{ title: 'Chat' }} />
+      <Stack.Screen name="chats/new-group" options={{ title: 'Nuevo grupo' }} />
       <Stack.Screen
         name="onboarding"
         options={{ title: 'Permisos', headerShown: false, gestureEnabled: false }}

@@ -1,0 +1,62 @@
+import {
+  isFresh,
+  notificationFor,
+  pickRecipients,
+  type Recipient,
+} from '../../../supabase/functions/_shared/notify-rules';
+
+const now = new Date('2026-12-07T12:00:00Z');
+const r = (user_id: string, over: Partial<Recipient> = {}): Recipient => ({
+  user_id,
+  muted: false,
+  last_read_at: null,
+  ntfy_topic: `presence-${user_id}`,
+  ...over,
+});
+
+describe('notify-message rules', () => {
+  it('skips the sender, muted people, people without topic and open chats', () => {
+    const out = pickRecipients(
+      [
+        r('sender'),
+        r('muted', { muted: true }),
+        r('notopic', { ntfy_topic: null }),
+        r('open', { last_read_at: '2026-12-07T11:59:50Z' }),
+        r('away', { last_read_at: '2026-12-07T11:00:00Z' }),
+        r('never'),
+      ],
+      'sender',
+      now,
+    );
+    expect(out.map((x) => x.user_id)).toEqual(['away', 'never']);
+  });
+
+  it('refuses to notify old messages', () => {
+    expect(isFresh('2026-12-07T11:58:00Z', now)).toBe(true);
+    expect(isFresh('2026-12-07T11:50:00Z', now)).toBe(false);
+  });
+
+  it('never includes the message text', () => {
+    expect(
+      notificationFor({
+        kind: 'text',
+        senderName: 'Ana',
+        conversationId: 'c1',
+        conversationTitle: null,
+      }),
+    ).toEqual({
+      title: 'Presence',
+      message: 'Nuevo mensaje de Ana',
+      click: 'presence://chats/c1',
+      tags: ['speech_balloon'],
+    });
+    expect(
+      notificationFor({
+        kind: 'location',
+        senderName: ' ',
+        conversationId: 'c1',
+        conversationTitle: 'Casa',
+      }),
+    ).toMatchObject({ title: 'Presence · Casa', message: 'Alguien compartió su ubicación' });
+  });
+});

@@ -1,8 +1,15 @@
+import { useQuery } from '@tanstack/react-query';
+import * as Location from 'expo-location';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
+
+import { openDirectChat } from '@/features/chat/api';
+import { toUserMessage } from '@/lib/errors';
 
 import { pauseLabel } from '@/location/pause';
 import { formatAgo, isStale } from '@/location/time';
-import { Avatar, Body, Button } from '@/ui/components';
+import { Avatar, Body, Button, ErrorText } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 
 import {
@@ -11,6 +18,7 @@ import {
   clockTime,
   directionsFallbackUrl,
   directionsUrl,
+  formatAddress,
   limitedReason,
   speedText,
   type MapMember,
@@ -39,6 +47,32 @@ export function MemberCard({
   onClose: () => void;
 }) {
   const l = member.location;
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
+  // Rounded so small GPS jitter does not re-query the geocoder.
+  const lat3 = l ? Math.round(l.lat * 1000) / 1000 : null;
+  const lng3 = l ? Math.round(l.lng * 1000) / 1000 : null;
+  const address = useQuery({
+    queryKey: ['address', lat3, lng3],
+    queryFn: async () =>
+      formatAddress((await Location.reverseGeocodeAsync({ latitude: lat3!, longitude: lng3! }))[0]),
+    enabled: lat3 != null && lng3 != null,
+    staleTime: Infinity,
+    retry: false,
+  });
+
+  async function onWrite() {
+    setOpening(true);
+    setChatError(null);
+    try {
+      const id = await openDirectChat(member.user_id);
+      router.push({ pathname: '/chats/[id]', params: { id } });
+    } catch (e) {
+      setChatError(toUserMessage(e));
+    } finally {
+      setOpening(false);
+    }
+  }
   const paused = pauseLabel(member.sharing_paused_until);
   const limited = limitedReason(member.permission_status);
   const details = l
@@ -70,10 +104,15 @@ export function MemberCard({
           {!paused && !l ? <Body muted>Todavía no ha compartido su ubicación.</Body> : null}
         </View>
       </View>
+      {address.data && !paused ? <Body>{address.data}</Body> : null}
       {details ? <Body>{details}</Body> : null}
       {limited ? <Text style={styles.limited}>{limited}</Text> : null}
+      <ErrorText>{chatError}</ErrorText>
       <View style={styles.actions}>
-        {l && !isMe ? <Button label="Cómo llegar" onPress={() => openDirections(member)} /> : null}
+        {!isMe ? <Button label="Escribir" onPress={onWrite} loading={opening} /> : null}
+        {l && !isMe ? (
+          <Button label="Cómo llegar" variant="secondary" onPress={() => openDirections(member)} />
+        ) : null}
         {l ? <Button label="Centrar en el mapa" variant="secondary" onPress={onCenter} /> : null}
         <Button label="Cerrar" variant="secondary" onPress={onClose} />
       </View>

@@ -80,7 +80,8 @@ La sesión de Supabase en la tarea de fondo se restaura desde `localStorage` de 
 - Recepción en vivo con Realtime `postgres_changes` (INSERT en `messages` filtrado por `conversation_id`).
 - "Escribiendo…" con Realtime **Broadcast** (sin escribir en base de datos) y presencia en línea con Realtime **Presence**.
 - Leído: `conversation_members.last_read_at`.
-- Push: trigger de base de datos → Edge Function `notify-message` → ntfy a los otros miembros (no al autor, ni a quien tenga la conversación abierta). El tema ntfy de cada persona vive en `notification_settings` (solo su dueño lo lee).
+- Push: la app del autor, después de insertar el mensaje, llama a la Edge Function `notify-message` con el id del mensaje (D18). La función comprueba con el JWT que el autor es quien llama, marca el mensaje como avisado (`notified_at`, una sola vez) y publica en ntfy a los otros miembros: no al autor, ni a quien silenció el chat, ni a quien lo tiene abierto. "Abierto" = su `last_read_at` tiene menos de 30 s; la pantalla del chat lo renueva cada 20 s. El tema ntfy de cada persona vive en `notification_settings` (solo su dueño lo lee). El aviso dice "Nuevo mensaje de Nombre", sin el texto.
+- Navegación: no hay pestañas. El mapa ocupa toda la pantalla y tiene accesos a Chats (con el número de no leídos), Círculos y Ajustes (D19). El aviso de ntfy abre `presence://chats/<id>`.
 
 ## Seguridad y privacidad
 
@@ -114,6 +115,6 @@ supabase/
   config.jsonc            # configuración de la CLI de Supabase
   migrations/             # SQL del modelo de datos
   tests/                  # pruebas de RLS (Postgres local, sin Docker)
-  functions/notify-message, delete-account
+  functions/notify-message, delete-account, _shared/notify-rules.ts (reglas puras con pruebas)
 .github/workflows/        # ci.yml, android-apk.yml, ios-unsigned.yml
 ```

@@ -4,6 +4,7 @@ import {
   boundsFor,
   directionsFallbackUrl,
   directionsUrl,
+  formatAddress,
   limitedReason,
   mergeLocation,
   speedText,
@@ -98,5 +99,19 @@ describe('mergeLocation', () => {
     expect(mergeLocation(base, loc('a', 2, 2, '2026-12-07T10:01:00Z'))[0].lat).toBe(2);
     expect(mergeLocation(base, loc('a', 3, 3, '2026-12-07T09:00:00Z'))).toBe(base);
     expect(mergeLocation(base, loc('b', 5, 5))).toHaveLength(2);
+  });
+});
+
+describe('formatAddress', () => {
+  it('builds a short approximate address', () => {
+    expect(formatAddress({ street: 'Calle 26', streetNumber: '13-19', city: 'Bogotá' })).toBe(
+      'Cerca de Calle 26 13-19, Bogotá',
+    );
+    expect(formatAddress({ name: 'Parque', city: 'Parque' })).toBe('Cerca de Parque');
+    expect(formatAddress({ district: 'Chapinero', subregion: 'Bogotá' })).toBe(
+      'Cerca de Chapinero, Bogotá',
+    );
+    expect(formatAddress({})).toBeNull();
+    expect(formatAddress(null)).toBeNull();
   });
 });
