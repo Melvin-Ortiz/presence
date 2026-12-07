@@ -191,6 +191,12 @@ Activar `alter table … enable row level security` en todas.
 
 ## RPC (funciones SQL `security definer`)
 
+Implementadas en la fase 1 (`20261207010000_circles_and_avatars.sql`): `create_circle`, `create_invite`, `join_circle` y `leave_circle`. Detalles:
+- `join_circle` normaliza el código (mayúsculas, sin espacios) y, si la persona ya es miembro, no gasta el código.
+- Los círculos solo se crean con `create_circle` (se quitó la política de inserción directa).
+- Trigger `circle_members_after_delete` (salir, expulsar o borrar cuenta): quita también la membresía del chat del círculo, asciende a admin al miembro más antiguo si no queda ninguno y borra el círculo cuando queda vacío.
+- `circles.created_by` pasa a `on delete set null`: borrar la cuenta de quien creó el círculo **no** borra el círculo para los demás (con `cascade` sí lo borraba).
+
 - `create_circle(name text) returns uuid`: crea círculo, agrega al creador como admin, crea su conversación `circle` y la membresía.
 - `create_invite(circle uuid) returns text`: genera código de 6 caracteres sin ambiguos (sin 0/O/1/I).
 - `join_circle(code text) returns uuid`: valida caducidad y uso, agrega miembro al círculo y a la conversación del círculo.
@@ -215,5 +221,5 @@ Activar `alter table … enable row level security` en todas.
 
 ## Storage
 
-- Bucket `avatars` (público de lectura, escritura solo en `avatars/<auth.uid()>/…`).
+- Bucket `avatars` (público de lectura, escritura solo en `avatars/<auth.uid()>/…`; máximo 2 MB; JPEG, PNG o WebP). La URL es pública pero impredecible (incluye el id del usuario y una marca de tiempo).
 - Bucket `chat-media` privado (fase posterior), lectura con URL firmada si es miembro de la conversación.

@@ -1,0 +1,26 @@
+/** Maps Supabase / network errors to short Spanish messages for the UI. */
+export function toUserMessage(error: unknown): string {
+  const raw =
+    typeof error === 'object' && error !== null && 'message' in error
+      ? String((error as { message: unknown }).message)
+      : String(error ?? '');
+  const message = raw.toLowerCase();
+
+  if (message.includes('invalid_invite')) return 'El código no existe, ya se usó o caducó.';
+  if (message.includes('not_circle_admin'))
+    return 'Solo quien administra el círculo puede hacer esto.';
+  if (message.includes('invalid login credentials')) return 'Correo o contraseña incorrectos.';
+  if (message.includes('user already registered') || message.includes('already been registered')) {
+    return 'Ya existe una cuenta con ese correo.';
+  }
+  if (message.includes('password should be') || message.includes('weak password')) {
+    return 'La contraseña es demasiado débil.';
+  }
+  if (message.includes('rate limit') || message.includes('too many requests')) {
+    return 'Demasiados intentos. Espera un momento y vuelve a probar.';
+  }
+  if (message.includes('network request failed') || message.includes('failed to fetch')) {
+    return 'Sin conexión. Revisa tu internet y vuelve a intentarlo.';
+  }
+  return 'Algo salió mal. Vuelve a intentarlo.';
+}

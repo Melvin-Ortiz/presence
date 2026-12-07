@@ -1,0 +1,64 @@
+import { supabase } from '@/lib/supabase';
+import type { Circle, CircleMember } from '@/lib/types';
+
+import { normalizeInviteCode } from './invite-code';
+
+export async function fetchMyCircles(): Promise<Circle[]> {
+  // RLS only returns circles the caller belongs to.
+  const { data, error } = await supabase.from('circles').select('id, name').order('created_at');
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchCircle(circleId: string): Promise<Circle> {
+  const { data, error } = await supabase
+    .from('circles')
+    .select('id, name')
+    .eq('id', circleId)
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchMembers(circleId: string): Promise<CircleMember[]> {
+  const { data, error } = await supabase
+    .from('circle_members')
+    .select('user_id, role, joined_at, profile:profiles(id, display_name, avatar_url, color)')
+    .eq('circle_id', circleId)
+    .order('joined_at');
+  if (error) throw error;
+  return data as unknown as CircleMember[];
+}
+
+export async function createCircle(name: string): Promise<string> {
+  const { data, error } = await supabase.rpc('create_circle', { name: name.trim() });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function createInvite(circleId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('create_invite', { circle: circleId });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function joinCircle(code: string): Promise<string> {
+  const { data, error } = await supabase.rpc('join_circle', { code: normalizeInviteCode(code) });
+  if (error) throw error;
+  return data as string;
+}
+
+export async function leaveCircle(circleId: string) {
+  const { error } = await supabase.rpc('leave_circle', { circle: circleId });
+  if (error) throw error;
+}
+
+/** Admins only (enforced by RLS); the database also removes the chat membership. */
+export async function removeMember(circleId: string, userId: string) {
+  const { error } = await supabase
+    .from('circle_members')
+    .delete()
+    .eq('circle_id', circleId)
+    .eq('user_id', userId);
+  if (error) throw error;
+}

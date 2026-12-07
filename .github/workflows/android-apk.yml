@@ -25,7 +25,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
@@ -79,7 +79,8 @@ jobs:
               "-PPRESENCE_UPLOAD_KEY_PASSWORD=$KEY_PASSWORD"
             )
           fi
-          ./gradlew assembleRelease --no-daemon "${SIGNING[@]}"
+          # Both target phones are arm64; building one ABI cuts the build time to roughly a quarter.
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a "${SIGNING[@]}"
 
       - uses: actions/upload-artifact@v5
         with:

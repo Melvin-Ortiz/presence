@@ -16,11 +16,15 @@ run tests/00_supabase_stub.sql
 for f in migrations/*.sql; do run "$f"; done
 run tests/10_fixtures.sql
 out=$(mktemp)
-if run tests/20_rls_test.sql >"$out" 2>&1; then
-  sed -n 's/^.*NOTICE:  //p' "$out"
-  echo "RLS tests passed."
-else
-  sed -e 's/^.*NOTICE:  //' "$out"
-  echo "RLS tests FAILED." >&2
-  exit 1
-fi
+for t in tests/[2-9]*_test.sql; do
+  echo "# $t"
+  if run "$t" >"$out" 2>&1; then
+    sed -n 's/^.*NOTICE:  //p' "$out"
+  else
+    sed -e 's/^.*NOTICE:  //' "$out"
+    echo "RLS tests FAILED in $t." >&2
+    exit 1
+  fi
+done
+echo "RLS tests passed."
+

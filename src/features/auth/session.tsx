@@ -1,0 +1,41 @@
+import type { Session } from '@supabase/supabase-js';
+import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
+
+import { supabase } from '@/lib/supabase';
+
+type SessionState = { session: Session | null; isLoading: boolean };
+
+const SessionContext = createContext<SessionState | null>(null);
+
+export function SessionProvider({ children }: PropsWithChildren) {
+  const [state, setState] = useState<SessionState>({ session: null, isLoading: true });
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (active) setState({ session: data.session, isLoading: false });
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setState({ session, isLoading: false });
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
+  return <SessionContext.Provider value={state}>{children}</SessionContext.Provider>;
+}
+
+export function useSession(): SessionState {
+  const value = use(SessionContext);
+  if (!value) throw new Error('useSession must be used inside <SessionProvider>');
+  return value;
+}
+
+/** For screens inside the protected (app) group, where a session always exists. */
+export function useUserId(): string {
+  const { session } = useSession();
+  if (!session) throw new Error('useUserId used without a session');
+  return session.user.id;
+}
