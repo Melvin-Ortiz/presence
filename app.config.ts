@@ -27,12 +27,39 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // Not added by any plugin: battery exclusion request and optional activity detection.
+    permissions: [
+      'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
+      'android.permission.ACTIVITY_RECOGNITION',
+    ],
   },
   plugins: [
     'expo-router',
     'expo-dev-client',
     './plugins/with-android-release-signing',
     'expo-sqlite',
+    [
+      'expo-location',
+      {
+        // System texts: docs/03-permisos.md ("Textos del sistema").
+        locationWhenInUsePermission:
+          'Presence usa tu ubicación para mostrarte en el mapa a las personas de tu círculo.',
+        locationAlwaysAndWhenInUsePermission:
+          'Presence usa tu ubicación en segundo plano para que tu círculo vea dónde estás aunque la app esté cerrada. Puedes pausarlo cuando quieras.',
+        motionUsagePermission:
+          'Presence detecta si caminas o vas en vehículo para ahorrar batería y mostrar tu estado a tu círculo.',
+        isIosBackgroundLocationEnabled: true,
+        isAndroidBackgroundLocationEnabled: true,
+        isAndroidForegroundServiceEnabled: true,
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        // No APNs without a paid Apple account: keep aps-environment out (docs/09-decisiones.md, D5).
+        enableRemoteNotifications: false,
+      },
+    ],
     [
       'expo-image-picker',
       {
