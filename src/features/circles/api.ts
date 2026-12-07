@@ -23,7 +23,9 @@ export async function fetchCircle(circleId: string): Promise<Circle> {
 export async function fetchMembers(circleId: string): Promise<CircleMember[]> {
   const { data, error } = await supabase
     .from('circle_members')
-    .select('user_id, role, joined_at, profile:profiles(id, display_name, avatar_url, color)')
+    .select(
+      'user_id, role, joined_at, profile:profiles(id, display_name, avatar_url, avatar_emoji, color)',
+    )
     .eq('circle_id', circleId)
     .order('joined_at');
   if (error) throw error;

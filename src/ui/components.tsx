@@ -600,6 +600,7 @@ export function Field({
 export function Avatar({
   name,
   url,
+  emoji,
   color,
   size = 44,
   ring,
@@ -607,6 +608,8 @@ export function Avatar({
 }: {
   name: string;
   url: string | null;
+  /** Shown on the member color when there is no photo (v2 profile). */
+  emoji?: string | null;
   color: string;
   size?: number;
   /** Draws a colored ring around the photo (member color). */
@@ -628,9 +631,18 @@ export function Avatar({
         <Image source={{ uri: url }} style={styles.fill} contentFit="cover" transition={150} />
       ) : (
         <View style={[styles.fill, styles.center, { backgroundColor: color }]}>
-          <RNText style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: size * 0.38 }}>
-            {initials(name)}
-          </RNText>
+          {emoji ? (
+            <RNText style={{ fontSize: size * 0.5 }} allowFontScaling={false}>
+              {emoji}
+            </RNText>
+          ) : (
+            <RNText
+              style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: size * 0.38 }}
+              allowFontScaling={false}
+            >
+              {initials(name)}
+            </RNText>
+          )}
         </View>
       )}
       {status ? (

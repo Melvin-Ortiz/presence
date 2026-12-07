@@ -22,7 +22,7 @@ export async function fetchMapMembers(circleId: string): Promise<Omit<MapMember,
   const { data, error } = await supabase
     .from('circle_members')
     .select(
-      'user_id, profile:profiles(id, display_name, avatar_url, color, sharing_paused_until, permission_status)',
+      'user_id, profile:profiles(id, display_name, avatar_url, avatar_emoji, status_text, color, sharing_paused_until, permission_status)',
     )
     .eq('circle_id', circleId)
     .order('joined_at');
@@ -33,6 +33,8 @@ export async function fetchMapMembers(circleId: string): Promise<Omit<MapMember,
       user_id,
       display_name: profile.display_name,
       avatar_url: profile.avatar_url,
+      avatar_emoji: profile.avatar_emoji,
+      status_text: profile.status_text,
       color: profile.color,
       sharing_paused_until: profile.sharing_paused_until,
       permission_status: profile.permission_status,

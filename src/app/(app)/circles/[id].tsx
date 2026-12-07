@@ -161,6 +161,7 @@ export default function CircleDetail() {
                   <Avatar
                     name={name}
                     url={m.profile?.avatar_url ?? null}
+                    emoji={m.profile?.avatar_emoji}
                     color={m.profile?.color ?? t.colors.primary}
                   />
                 }

@@ -28,6 +28,8 @@ const member = (user_id: string, location: LiveLocation | null): MapMember => ({
   user_id,
   display_name: user_id,
   avatar_url: null,
+  avatar_emoji: null,
+  status_text: null,
   color: '#4F46E5',
   sharing_paused_until: null,
   permission_status: null,

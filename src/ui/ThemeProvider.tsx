@@ -1,11 +1,16 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 
+import { readThemePreference, saveThemePreference, type ThemePreference } from './preferences';
 import { makeTheme, type Theme } from './theme';
 
-export type ThemePreference = 'system' | 'light' | 'dark';
+export type { ThemePreference };
 
 const ThemeContext = createContext<Theme>(makeTheme('light'));
+const PreferenceContext = createContext<{
+  preference: ThemePreference;
+  setPreference: (p: ThemePreference) => void;
+}>({ preference: 'system', setPreference: () => {} });
 
 export function resolveScheme(
   preference: ThemePreference,
@@ -15,17 +20,26 @@ export function resolveScheme(
   return system === 'dark' ? 'dark' : 'light';
 }
 
-export function ThemeProvider({
-  children,
-  preference = 'system',
-}: {
-  children: ReactNode;
-  preference?: ThemePreference;
-}) {
+export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
+  const [preference, setState] = useState<ThemePreference>(() => readThemePreference());
+  const setPreference = useCallback((p: ThemePreference) => {
+    saveThemePreference(p);
+    setState(p);
+  }, []);
   const scheme = resolveScheme(preference, system);
   const theme = useMemo(() => makeTheme(scheme), [scheme]);
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+  const pref = useMemo(() => ({ preference, setPreference }), [preference, setPreference]);
+  return (
+    <PreferenceContext.Provider value={pref}>
+      <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>
+    </PreferenceContext.Provider>
+  );
+}
+
+/** The person's choice (Sistema / Claro / Oscuro) and a setter, for Ajustes. */
+export function useThemePreference() {
+  return useContext(PreferenceContext);
 }
 
 export function useTheme(): Theme {

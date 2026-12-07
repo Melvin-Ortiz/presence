@@ -12,8 +12,8 @@ Cada bloque va en su propia rama y su propio PR, con pruebas, `tsc`, lint y docu
 | 2 | Sistema de diseño | Tokens claro/oscuro, tipografía Inter, iconos, componentes base, hápticos | PR abierto |
 | 3 | Rediseño de pantallas | Todas las pantallas con el sistema de diseño; modo oscuro activado | PR abierto |
 | 4 | Onboarding guiado | Bienvenida en pasos con ilustraciones, progreso y permisos explicados uno a uno | PR abierto |
-| 5 | Mapa interactivo | Botones flotantes, centrar en mí y en el círculo, hoja inferior deslizable con miembros, marcadores animados, selector de círculo | Este PR |
-| 6 | Perfil y ajustes | Avatar (foto o emoji), estado, tema claro/oscuro/sistema, panel de ajustes completo | Pendiente |
+| 5 | Mapa interactivo | Botones flotantes, centrar en mí y en el círculo, hoja inferior deslizable con miembros, marcadores animados, selector de círculo | PR abierto |
+| 6 | Perfil y ajustes | Avatar (foto o emoji), estado, tema claro/oscuro/sistema, panel de ajustes completo | Este PR |
 | 7 | Chats avanzados | Emojis, reacciones, responder a un mensaje, fotos, indicador de escritura y de leído | Pendiente |
 | 8 | Robustez | Errores de red, reintentos, sin conexión, diferencias Android/iPhone, pruebas en dispositivos | Pendiente |
 
@@ -95,6 +95,19 @@ Arriba hay una barra de progreso animada que cubre todo el recorrido. Las transi
 | Selector de círculo | Menú animado desde la píldora superior |
 
 Toda la geometría (distancias, interpolación, orden) es pura y tiene pruebas en `src/features/map/geo.test.ts`. Gestos con `react-native-gesture-handler` 3 (`usePanGesture`) y animaciones con Reanimated 4, ya incluidos en Expo 58.
+
+## Perfil y ajustes (bloque 6)
+
+**Perfil.**
+- Avatar de tres tipos: **Foto** de la galería, **Emoji** (32 opciones sobre tu color) o **Iniciales**.
+- **Estado** visible para tu círculo, de hasta 60 caracteres, con atajos: En casa, En el trabajo, Estudiando, Manejando, Haciendo ejercicio, Durmiendo y No molestar.
+- El estado aparece en la tarjeta y en la lista del mapa, y el emoji en todos los avatares.
+- Migración `20261208000000_profile_v2.sql`: añade `avatar_emoji` y `status_text` a `profiles`, con límites. Valen las mismas políticas RLS (cada quien edita solo su fila y solo los compañeros de círculo la leen). Pruebas en `supabase/tests/70_profile_v2_test.sql`.
+
+**Ajustes.**
+- **Apariencia**: tema Sistema, Claro u Oscuro, y vibración al tocar. Las dos preferencias se guardan solo en el teléfono (`src/ui/preferences.ts`).
+- **Cuenta**: correo, **Cambiar contraseña** (con `supabase.auth.updateUser`, sin cerrar la sesión), Cerrar sesión y Eliminar cuenta.
+- **Acerca de**: versión, resumen de privacidad y créditos (OpenStreetMap, OpenFreeMap, Inter y ntfy).
 
 ## Costos
 

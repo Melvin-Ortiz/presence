@@ -60,6 +60,8 @@ describe('trayOrder', () => {
     user_id: id,
     display_name: name,
     avatar_url: null,
+    avatar_emoji: null,
+    status_text: null,
     color: '#4F46E5',
     sharing_paused_until: null,
     permission_status: null,

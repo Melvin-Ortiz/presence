@@ -113,6 +113,7 @@ export function MemberCard({
         <Avatar
           name={member.display_name}
           url={member.avatar_url}
+          emoji={member.avatar_emoji}
           color={member.color}
           size={52}
           ring
@@ -122,6 +123,11 @@ export function MemberCard({
           <Text variant="heading" numberOfLines={1} accessibilityRole="header">
             {isMe ? `${member.display_name} (tú)` : member.display_name}
           </Text>
+          {member.status_text ? (
+            <Text variant="caption" tone="primary" numberOfLines={1}>
+              {member.status_text}
+            </Text>
+          ) : null}
           <Text variant="caption" tone="muted">
             {status}
           </Text>
