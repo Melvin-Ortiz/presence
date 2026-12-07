@@ -12,7 +12,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'presence',
-  userInterfaceStyle: 'automatic',
+  userInterfaceStyle: 'light',
   ios: {
     bundleIdentifier: BUNDLE_ID,
     icon: './assets/expo.icon',
@@ -32,6 +32,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-dev-client',
     './plugins/with-android-release-signing',
+    'expo-sqlite',
+    [
+      'expo-image-picker',
+      {
+        // Only the system photo picker is used: no camera, no microphone.
+        photosPermission: 'Presence usa tus fotos solo para que elijas tu foto de perfil.',
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
     [
       'expo-splash-screen',
       {

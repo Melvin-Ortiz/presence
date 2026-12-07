@@ -1,0 +1,23 @@
+import { supabase } from '@/lib/supabase';
+
+export async function signUp(input: { email: string; password: string; displayName: string }) {
+  const { error } = await supabase.auth.signUp({
+    email: input.email.trim(),
+    password: input.password,
+    options: { data: { display_name: input.displayName.trim() } },
+  });
+  if (error) throw error;
+}
+
+export async function signIn(input: { email: string; password: string }) {
+  const { error } = await supabase.auth.signInWithPassword({
+    email: input.email.trim(),
+    password: input.password,
+  });
+  if (error) throw error;
+}
+
+export async function signOut() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}

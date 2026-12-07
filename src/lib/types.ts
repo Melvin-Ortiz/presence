@@ -1,0 +1,21 @@
+export type Profile = {
+  id: string;
+  display_name: string;
+  avatar_url: string | null;
+  color: string;
+  sharing_paused_until: string | null;
+};
+
+export type CircleRole = 'admin' | 'member';
+
+export type Circle = {
+  id: string;
+  name: string;
+};
+
+export type CircleMember = {
+  user_id: string;
+  role: CircleRole;
+  joined_at: string;
+  profile: Pick<Profile, 'id' | 'display_name' | 'avatar_url' | 'color'> | null;
+};
