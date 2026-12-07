@@ -106,7 +106,11 @@ src/
   permissions/catalog.ts  # catálogo de permisos con textos (ver 03-permisos.md)
   lib/supabase.ts
   features/…              # hooks y componentes por dominio
+plugins/                  # config plugins locales (firma del APK)
 supabase/
+  config.jsonc            # configuración de la CLI de Supabase
   migrations/             # SQL del modelo de datos
+  tests/                  # pruebas de RLS (Postgres local, sin Docker)
   functions/notify-message, delete-account
+.github/workflows/        # ci.yml, android-apk.yml, ios-unsigned.yml
 ```
