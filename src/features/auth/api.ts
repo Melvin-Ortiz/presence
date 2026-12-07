@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { stopSharingAndForget } from '@/location/lifecycle';
 
 export async function signUp(input: { email: string; password: string; displayName: string }) {
   const { error } = await supabase.auth.signUp({
@@ -18,6 +19,7 @@ export async function signIn(input: { email: string; password: string }) {
 }
 
 export async function signOut() {
+  await stopSharingAndForget();
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }

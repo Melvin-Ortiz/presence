@@ -11,6 +11,11 @@ public class PresenceDeviceModule: Module {
       return true
     }
 
+    // Android-only: iOS relaunches location apps itself (significant location changes).
+    Function("setRestartOnBoot") { (_: Bool, _: String, _: String, _: String) -> Bool in
+      return false
+    }
+
     // Settings > General > Background App Refresh.
     AsyncFunction("getBackgroundRefreshStatus") { () -> String in
       switch UIApplication.shared.backgroundRefreshStatus {

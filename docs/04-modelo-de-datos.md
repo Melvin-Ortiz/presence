@@ -23,7 +23,7 @@ profiles  1─1 notification_settings
 | `circle_members` | Quién está en cada círculo | `circle_id`, `user_id`, `role` (`admin`/`member`), `joined_at`. PK (`circle_id`, `user_id`) |
 | `circle_invites` | Códigos de invitación | `id`, `circle_id`, `code` (6 caracteres, único), `created_by`, `expires_at`, `used_by`, `used_at` |
 | `live_locations` | Última ubicación de cada usuario (una fila) | `user_id` PK, `lat`, `lng`, `accuracy_m`, `speed_mps`, `heading`, `battery_level` (0-1), `is_charging`, `activity`, `recorded_at`, `updated_at` |
-| `location_history` | Puntos de los últimos 7 días | `id` bigserial, `user_id`, `lat`, `lng`, `accuracy_m`, `recorded_at`. Índice (`user_id`, `recorded_at desc`) |
+| `location_history` | Puntos de los últimos 7 días | `id` bigserial, `user_id`, `lat`, `lng`, `accuracy_m`, `recorded_at`. Único (`user_id`, `recorded_at`) desde la fase 3: un reintento no duplica puntos |
 | `conversations` | Chats | `id`, `kind` (`direct`/`group`/`circle`), `circle_id` (si `circle`), `title`, `created_by`, `created_at`, `last_message_at` |
 | `conversation_members` | Participantes | `conversation_id`, `user_id`, `last_read_at`, `muted`. PK compuesta |
 | `messages` | Mensajes | `id` uuid, `conversation_id`, `sender_id`, `kind` (`text`/`location`/`image`), `body`, `payload` jsonb (ej. lat/lng), `created_at`, `edited_at`, `deleted_at`. Índice (`conversation_id`, `created_at desc`) |
@@ -90,7 +90,8 @@ create table public.location_history (
   accuracy_m real,
   recorded_at timestamptz not null
 );
-create index on public.location_history (user_id, recorded_at desc);
+alter table public.location_history
+  add constraint location_history_user_recorded_key unique (user_id, recorded_at); -- fase 3
 
 create table public.conversations (
   id uuid primary key default gen_random_uuid(),
@@ -214,9 +215,10 @@ Implementadas en la fase 1 (`20261207010000_circles_and_avatars.sql`): `create_c
 
 ## Realtime
 
-- Publicación `supabase_realtime` incluye `live_locations`, `messages`, `conversation_members`.
-- Los cambios llegan filtrados por RLS. Suscribir por canal:
-  - `locations:circle:<id>` → `postgres_changes` en `live_locations` (sin filtro de columna; RLS limita).
+- Publicación `supabase_realtime` incluye `live_locations`, `messages`, `conversation_members` y, desde la fase 3, `profiles` (para ver pausas y "Ubicación limitada" al momento).
+- Los cambios llegan filtrados por RLS. **Solo se escuchan INSERT y UPDATE**: Supabase no filtra con RLS los eventos DELETE, que revelarían ids de personas ajenas al círculo.
+- Suscribir por canal:
+  - `map:<circle_id>` → `postgres_changes` INSERT/UPDATE en `live_locations` (sin filtro de columna; RLS limita) y UPDATE en `profiles`.
   - `chat:<conversation_id>` → `postgres_changes` INSERT en `messages` con `filter: conversation_id=eq.<id>`, más Broadcast `typing` y Presence.
 
 ## Storage
