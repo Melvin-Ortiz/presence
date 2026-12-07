@@ -31,10 +31,7 @@ function RootNavigator() {
     <Stack screenOptions={stackOptions}>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" options={{ title: 'Iniciar sesión', headerShown: false }} />
-        <Stack.Screen
-          name="register"
-          options={{ title: '', headerTransparent: true, headerStyle: undefined }}
-        />
+        <Stack.Screen name="register" options={{ title: 'Crear cuenta', headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />

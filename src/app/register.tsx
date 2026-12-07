@@ -1,71 +1,136 @@
-import { useState } from 'react';
+import { router } from 'expo-router';
+import { useRef, useState } from 'react';
+import type { TextInputInstance } from 'react-native';
 
 import { signUp } from '@/features/auth/api';
-import { AuthLayout } from '@/features/auth/AuthLayout';
-import { validateDisplayName, validateEmail, validatePassword } from '@/features/auth/validation';
+import { AuthField } from '@/features/auth/AuthField';
+import { AuthLayout, AuthSwitchLink } from '@/features/auth/AuthLayout';
+import { registerErrors, type RegisterErrors } from '@/features/auth/form';
+import { MAX_DISPLAY_NAME_LENGTH, MIN_PASSWORD_LENGTH } from '@/features/auth/validation';
 import { toUserMessage } from '@/lib/errors';
-import { Button, ErrorText, Field } from '@/ui/components';
+import { Button, ErrorText } from '@/ui/components';
 
 export default function Register() {
-  const [displayName, setDisplayName] = useState('');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState('');
+  const [errors, setErrors] = useState<RegisterErrors>({});
+  const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const emailRef = useRef<TextInputInstance>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
+  const confirmRef = useRef<TextInputInstance>(null);
+
+  const edit =
+    (key: keyof RegisterErrors, set: (v: string) => void) =>
+    (v: string): void => {
+      set(v);
+      if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+    };
 
   async function onSubmit() {
-    const invalid =
-      validateDisplayName(displayName) ?? validateEmail(email) ?? validatePassword(password);
-    if (invalid) return setError(invalid);
-    setError(null);
+    if (busy) return;
+    const invalid = registerErrors({ name, email, password, confirm });
+    setErrors(invalid ?? {});
+    if (invalid) return;
+    setServerError(null);
     setBusy(true);
     try {
-      await signUp({ email, password, displayName });
+      await signUp({ email, password, displayName: name });
+      // The root layout switches to the app when the session arrives.
     } catch (e) {
-      setError(toUserMessage(e));
-    } finally {
+      setServerError(toUserMessage(e));
       setBusy(false);
     }
   }
 
   return (
     <AuthLayout
-      icon="person-add"
-      title="Crear cuenta"
+      back
+      title="Crea tu cuenta"
       subtitle="Tu nombre lo verán solo las personas de tus círculos."
+      footer={
+        <AuthSwitchLink
+          question="¿Ya tienes cuenta?"
+          action="Inicia sesión"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/sign-in'))}
+        />
+      }
     >
-      <Field
+      <AuthField
         label="Nombre"
         icon="person-outline"
         placeholder="Cómo te verán en el mapa"
-        value={displayName}
-        onChangeText={setDisplayName}
+        value={name}
+        onChangeText={edit('name', setName)}
+        error={errors.name}
+        editable={!busy}
         autoComplete="name"
-        maxLength={40}
+        textContentType="name"
+        maxLength={MAX_DISPLAY_NAME_LENGTH}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => emailRef.current?.focus()}
       />
-      <Field
-        label="Correo"
+      <AuthField
+        ref={emailRef}
+        label="Correo electrónico"
         icon="mail-outline"
         placeholder="tu@correo.com"
         value={email}
-        onChangeText={setEmail}
+        onChangeText={edit('email', setEmail)}
+        error={errors.email}
+        editable={!busy}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
       />
-      <Field
+      <AuthField
+        ref={passwordRef}
         label="Contraseña"
         icon="lock-closed-outline"
-        hint="Mínimo 8 caracteres."
+        placeholder="Crea una contraseña"
+        hint={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`}
+        password
         value={password}
-        onChangeText={setPassword}
-        secureTextEntry
+        onChangeText={edit('password', setPassword)}
+        error={errors.password}
+        editable={!busy}
+        autoCapitalize="none"
         autoComplete="new-password"
         textContentType="newPassword"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => confirmRef.current?.focus()}
       />
-      <ErrorText>{error}</ErrorText>
-      <Button label="Crear cuenta" icon="checkmark" onPress={onSubmit} loading={busy} />
+      <AuthField
+        ref={confirmRef}
+        label="Confirmar contraseña"
+        icon="lock-closed-outline"
+        placeholder="Repite la contraseña"
+        password
+        value={confirm}
+        onChangeText={edit('confirm', setConfirm)}
+        error={errors.confirm}
+        editable={!busy}
+        autoCapitalize="none"
+        autoComplete="new-password"
+        textContentType="newPassword"
+        returnKeyType="go"
+        onSubmitEditing={() => void onSubmit()}
+      />
+      <ErrorText>{serverError}</ErrorText>
+      <Button
+        label="Crear cuenta"
+        icon="person-add-outline"
+        onPress={() => void onSubmit()}
+        loading={busy}
+      />
     </AuthLayout>
   );
 }

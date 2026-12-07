@@ -1,70 +1,90 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { TextInputInstance } from 'react-native';
 
 import { signIn } from '@/features/auth/api';
-import { AuthLayout } from '@/features/auth/AuthLayout';
-import { validateEmail, validatePassword } from '@/features/auth/validation';
+import { AuthField } from '@/features/auth/AuthField';
+import { AuthLayout, AuthSwitchLink } from '@/features/auth/AuthLayout';
+import { signInErrors, type SignInErrors } from '@/features/auth/form';
 import { toUserMessage } from '@/lib/errors';
-import { Button, ErrorText, Field } from '@/ui/components';
+import { Button, ErrorText } from '@/ui/components';
 
 export default function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<SignInErrors>({});
+  const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const passwordRef = useRef<TextInputInstance>(null);
 
   async function onSubmit() {
-    const invalid = validateEmail(email) ?? validatePassword(password);
-    if (invalid) return setError(invalid);
-    setError(null);
+    if (busy) return;
+    const invalid = signInErrors(email, password);
+    setErrors(invalid ?? {});
+    if (invalid) return;
+    setServerError(null);
     setBusy(true);
     try {
       await signIn({ email, password });
       // The root layout switches to the app when the session arrives.
     } catch (e) {
-      setError(toUserMessage(e));
-    } finally {
+      setServerError(toUserMessage(e));
       setBusy(false);
     }
   }
 
   return (
     <AuthLayout
-      title="Presence"
-      subtitle="Comparte tu ubicación y conversa con tu círculo, en tiempo real."
+      title="Bienvenido de nuevo"
+      subtitle="Inicia sesión para continuar en Presence."
       footer={
-        <Button
-          variant="ghost"
-          label="¿No tienes cuenta? Crear una"
+        <AuthSwitchLink
+          question="¿No tienes cuenta?"
+          action="Crear una"
           onPress={() => router.push('/register')}
         />
       }
     >
-      <Field
-        label="Correo"
+      <AuthField
+        label="Correo electrónico"
         icon="mail-outline"
         placeholder="tu@correo.com"
         value={email}
-        onChangeText={setEmail}
+        onChangeText={(v) => {
+          setEmail(v);
+          if (errors.email) setErrors((e) => ({ ...e, email: undefined }));
+        }}
+        error={errors.email}
+        editable={!busy}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
         returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
       />
-      <Field
+      <AuthField
+        ref={passwordRef}
         label="Contraseña"
         icon="lock-closed-outline"
+        placeholder="Tu contraseña"
+        password
         value={password}
-        onChangeText={setPassword}
-        secureTextEntry
+        onChangeText={(v) => {
+          setPassword(v);
+          if (errors.password) setErrors((e) => ({ ...e, password: undefined }));
+        }}
+        error={errors.password}
+        editable={!busy}
+        autoCapitalize="none"
         autoComplete="current-password"
         textContentType="password"
         returnKeyType="go"
-        onSubmitEditing={onSubmit}
+        onSubmitEditing={() => void onSubmit()}
       />
-      <ErrorText>{error}</ErrorText>
-      <Button label="Entrar" icon="arrow-forward" onPress={onSubmit} loading={busy} />
+      <ErrorText>{serverError}</ErrorText>
+      <Button label="Entrar" icon="arrow-forward" onPress={() => void onSubmit()} loading={busy} />
     </AuthLayout>
   );
 }
