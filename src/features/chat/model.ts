@@ -197,3 +197,92 @@ export function chatImagePath(
   const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
   return `${conversationId}/${senderId}-${now}.${ext}`;
 }
+
+/** List time like messaging apps: "14:05" today, "Ayer", "lun" this week, "3/12" before. */
+export function chatTime(iso: string, now = new Date()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86_400_000);
+  if (diff <= 0) {
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  if (diff === 1) return 'Ayer';
+  if (diff < 7) return ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getDay()];
+  return `${d.getDate()}/${d.getMonth() + 1}`;
+}
+
+export type ChatFilter = 'all' | 'unread' | 'circles' | 'groups';
+
+/** Lowercase without accents, so "lucia" finds "Lucía". */
+export function foldText(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+/** Search (title or last message, accents ignored) plus the filter chips of the chat list. */
+export function filterConversations<T extends ConversationRow>(
+  list: readonly T[],
+  query: string,
+  filter: ChatFilter,
+  title: (c: T) => string,
+): T[] {
+  const norm = foldText;
+  const q = norm(query.trim());
+  return list.filter((c) => {
+    if (filter === 'unread' && c.unread_count === 0) return false;
+    if (filter === 'circles' && c.kind !== 'circle') return false;
+    if (filter === 'groups' && c.kind === 'circle') return false;
+    if (!q) return true;
+    return norm(title(c)).includes(q) || norm(c.last_body ?? '').includes(q);
+  });
+}
+
+function startOfDay(d: Date): number {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+/** Day separator text: "Hoy", "Ayer", "lunes 7 dic", or "7 dic 2025" in another year. */
+export function dayLabel(iso: string, now = new Date()): string {
+  const d = new Date(iso);
+  const diff = Math.round((startOfDay(now) - startOfDay(d)) / 86_400_000);
+  if (diff <= 0) return 'Hoy';
+  if (diff === 1) return 'Ayer';
+  const months = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
+  const days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const base = `${d.getDate()} ${months[d.getMonth()]}`;
+  if (d.getFullYear() !== now.getFullYear()) return `${base} ${d.getFullYear()}`;
+  return diff < 7 ? `${days[d.getDay()]} ${base}` : base;
+}
+
+/** True when two messages fall on different calendar days (separator between them). */
+export function differentDay(a: string, b: string): boolean {
+  return startOfDay(new Date(a)) !== startOfDay(new Date(b));
+}
+
+/** Consecutive messages of the same person within 5 minutes read as one block. */
+export function sameBlock(
+  a: Pick<Message, 'sender_id' | 'created_at'> | undefined,
+  b: Pick<Message, 'sender_id' | 'created_at'> | undefined,
+): boolean {
+  if (!a || !b || a.sender_id !== b.sender_id) return false;
+  if (differentDay(a.created_at, b.created_at)) return false;
+  return (
+    Math.abs(new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) <= 5 * 60_000
+  );
+}

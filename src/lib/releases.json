@@ -1,5 +1,21 @@
 [
   {
+    "id": "2.0.13",
+    "title": "Chats, círculos y ajustes renovados",
+    "date": "2026-12-08",
+    "changes": [
+      "Chats: búsqueda sin importar acentos y filtros (No leídos, Círculos, Personas y grupos).",
+      "Conversaciones con separadores por día, mensajes agrupados y avatar de quien escribe en los grupos.",
+      "Nuevo grupo: busca personas y quítalas desde las fichas de arriba.",
+      "Mis círculos: tarjetas con los miembros de cada círculo y accesos rápidos para crear o unirte.",
+      "Unirte con un código: pégalo desde lo que copiaste y comprueba que está completo antes de enviarlo.",
+      "Pausa: ves a qué hora terminaría cada opción antes de elegirla.",
+      "Estado de permisos: resumen de salud y qué falta, con el botón para arreglarlo.",
+      "Contraseña: indicador de seguridad y botón para mostrarla.",
+      "Avisos: copia tu tema con un toque y, en Android, suscríbete en ntfy directamente."
+    ]
+  },
+  {
     "id": "2.0.12",
     "title": "Rediseño completo y actualizaciones automáticas",
     "date": "2026-12-08",

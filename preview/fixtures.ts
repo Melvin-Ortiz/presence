@@ -150,6 +150,21 @@ export function seed(client: QueryClient) {
       },
     })) satisfies CircleMember[],
   );
+  client.setQueryData(
+    queryKeys.members('c2'),
+    [people[0], people[2]].map((p, i) => ({
+      user_id: p.id,
+      role: i === 0 ? 'member' : 'admin',
+      joined_at: ago(60 * 24 * 10),
+      profile: {
+        id: p.id,
+        display_name: p.name,
+        avatar_url: null,
+        avatar_emoji: p.id === 'u3' ? '🦊' : null,
+        color: p.color,
+      },
+    })) satisfies CircleMember[],
+  );
   client.setQueryData(['circle-invite', CIRCLE], {
     code: 'K7QP2X',
     expires_at: new Date(Date.now() + 47 * 3600_000).toISOString(),
@@ -214,15 +229,15 @@ const msg = (id: string, sender: string, min: number, body: string | null, extra
   ...extra,
 });
 
-// Oldest first, as fetchMessages returns them.
+// Newest first, as fetchMessages returns them.
 const messages = [
-  msg('m1', 'u2', 95, '¿Quién llega primero a casa hoy?'),
-  msg('m2', ME, 90, 'Yo salgo de la oficina a las 6'),
-  msg('m3', 'u4', 62, '¡Hice arepas para todos! 🫓'),
+  msg('m6', 'u3', 2, '¡Ya casi llego! Pidan sin mí 🍕'),
+  msg('m5', 'u2', 12, 'Perfecto, te veo en el mapa', { reply_to: 'm4' }),
   msg('m4', ME, 30, null, {
     kind: 'location',
     payload: { lat: 4.657, lng: -74.066, accuracy_m: 8 },
   }),
-  msg('m5', 'u2', 12, 'Perfecto, te veo en el mapa', { reply_to: 'm4' }),
-  msg('m6', 'u3', 2, '¡Ya casi llego! Pidan sin mí 🍕'),
+  msg('m3', 'u4', 62, '¡Hice arepas para todos! 🫓'),
+  msg('m2', ME, 90, 'Yo salgo de la oficina a las 6'),
+  msg('m1', 'u2', 95, '¿Quién llega primero a casa hoy?'),
 ];

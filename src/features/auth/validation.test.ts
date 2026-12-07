@@ -1,4 +1,5 @@
 import {
+  passwordStrength,
   validateCircleName,
   validateDisplayName,
   validateEmail,
@@ -35,5 +36,14 @@ describe('validateNewPassword', () => {
     expect(validateNewPassword('corta', 'corta')).toMatch(/al menos/);
     expect(validateNewPassword('suficiente1', 'suficiente2')).toBe('Las contraseñas no coinciden.');
     expect(validateNewPassword('suficiente1', 'suficiente1')).toBeNull();
+  });
+});
+
+describe('passwordStrength', () => {
+  it('grades length and character variety', () => {
+    expect(passwordStrength('abc').score).toBe(0);
+    expect(passwordStrength('abcdefgh')).toEqual({ score: 1, label: 'Aceptable' });
+    expect(passwordStrength('abcdefgh12')).toEqual({ score: 2, label: 'Buena' });
+    expect(passwordStrength('Abcdefgh12!x')).toEqual({ score: 3, label: 'Fuerte' });
   });
 });

@@ -25,7 +25,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { initials } from '@/features/profile/colors';
 
-import { mix, ringStops } from './color';
+import { mix, ringStops, withAlpha } from './color';
 import { haptics } from './haptics';
 import { fontFamily, radius, spacing, type TextVariant } from './theme';
 import { KeyboardAware } from './keyboard';
@@ -569,6 +569,7 @@ export function Field({
   icon,
   hint,
   error,
+  style,
   ...props
 }: TextInputProps & { label: string; icon?: IconName; hint?: string; error?: string }) {
   const t = useTheme();
@@ -590,7 +591,7 @@ export function Field({
           accessibilityHint={hint}
           placeholderTextColor={t.colors.subtle}
           selectionColor={t.colors.primary}
-          style={[styles.input, { color: t.colors.text }]}
+          style={[styles.input, { color: t.colors.text }, style]}
           {...props}
         />
       </View>
@@ -757,12 +758,9 @@ export function EmptyState({
   body?: string;
   action?: ReactNode;
 }) {
-  const t = useTheme();
   return (
     <View style={styles.empty}>
-      <View style={[styles.emptyIcon, { backgroundColor: t.colors.primarySoft }]}>
-        <Ionicons name={icon} size={34} color={t.colors.primary} />
-      </View>
+      <HeroIcon icon={icon} />
       <Text variant="heading" align="center">
         {title}
       </Text>
@@ -772,6 +770,69 @@ export function EmptyState({
         </Text>
       ) : null}
       {action ? <View style={styles.emptyAction}>{action}</View> : null}
+    </View>
+  );
+}
+
+/**
+ * The badge at the top of a screen or empty state: two soft halos in the primary color around a
+ * gradient disc with a white icon, so every hero reads as part of the same family.
+ */
+export function HeroIcon({ icon, size = 76 }: { icon: IconName; size?: number }) {
+  const t = useTheme();
+  const dark = t.scheme === 'dark';
+  const p = t.colors.primary;
+  const outer = size + 44;
+  const mid = size + 22;
+  return (
+    <View
+      style={[styles.center, { width: outer, height: outer }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <View
+        style={[
+          styles.halo,
+          {
+            width: outer,
+            height: outer,
+            borderRadius: outer / 2,
+            backgroundColor: withAlpha(p, dark ? 0.1 : 0.06),
+          },
+        ]}
+      />
+      <View
+        style={[
+          styles.halo,
+          {
+            width: mid,
+            height: mid,
+            borderRadius: mid / 2,
+            backgroundColor: withAlpha(p, dark ? 0.16 : 0.1),
+            borderColor: withAlpha(p, 0.18),
+          },
+        ]}
+      />
+      <LinearGradient
+        colors={t.colors.gradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.center,
+          {
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            shadowColor: p,
+            shadowOpacity: 0.4,
+            shadowRadius: 14,
+            shadowOffset: { width: 0, height: 6 },
+            elevation: 8,
+          },
+        ]}
+      >
+        <Ionicons name={icon} size={Math.round(size * 0.44)} color="#FFFFFF" />
+      </LinearGradient>
     </View>
   );
 }
@@ -927,13 +988,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xl,
     paddingHorizontal: spacing.lg,
   },
-  emptyIcon: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
+  halo: { position: 'absolute', borderWidth: StyleSheet.hairlineWidth, borderColor: 'transparent' },
   emptyAction: { marginTop: spacing.md, alignSelf: 'stretch' },
 });

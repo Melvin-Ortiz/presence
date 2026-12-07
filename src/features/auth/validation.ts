@@ -40,3 +40,17 @@ export function validateNewPassword(password: string, confirm: string): string |
     validatePassword(password) ?? (password === confirm ? null : 'Las contraseñas no coinciden.')
   );
 }
+
+export type PasswordStrength = { score: 0 | 1 | 2 | 3; label: string };
+
+/**
+ * Rough guide shown while typing a new password: length plus the kinds of characters used
+ * (lowercase, uppercase, digits, symbols). Only the 8-character minimum is enforced.
+ */
+export function passwordStrength(value: string): PasswordStrength {
+  if (value.length < MIN_PASSWORD_LENGTH) return { score: 0, label: 'Muy corta' };
+  const kinds = [/[a-zà-ÿñ]/, /[A-ZÀ-ÝÑ]/, /\d/, /[^\p{L}\d]/u].filter((r) => r.test(value)).length;
+  if (value.length >= 12 && kinds >= 3) return { score: 3, label: 'Fuerte' };
+  if (value.length >= 10 && kinds >= 2) return { score: 2, label: 'Buena' };
+  return { score: 1, label: 'Aceptable' };
+}
