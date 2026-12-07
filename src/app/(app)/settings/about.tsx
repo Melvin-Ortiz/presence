@@ -1,11 +1,38 @@
 import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
+import { useState } from 'react';
 import { Linking } from 'react-native';
 
+import { describeRunning, downloadUpdate } from '@/lib/app-updates';
+import { toUserMessage } from '@/lib/errors';
 import { Divider, EmptyState, ListRow, Screen, Section, Text } from '@/ui/components';
+import { haptics } from '@/ui/haptics';
 
 // Everything here is free and open: no ads, no tracking, no paid services (docs/07).
 export default function About() {
   const version = Constants.expoConfig?.version ?? '';
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onCheck() {
+    setBusy(true);
+    setStatus('Buscando…');
+    try {
+      const ready = await downloadUpdate();
+      if (ready) {
+        haptics.success();
+        setStatus('Descargada. Reiniciando…');
+        await Updates.reloadAsync();
+      } else {
+        setStatus('Ya tienes la última versión.');
+      }
+    } catch (e) {
+      setStatus(toUserMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <Screen>
       <EmptyState
@@ -13,6 +40,22 @@ export default function About() {
         title="Presence"
         body={`Versión ${version}. Ubicación en tiempo real y chat para tus círculos de confianza.`}
       />
+      <Section
+        title="Actualizaciones"
+        footer="Los cambios de pantallas y funciones llegan solos al abrir la app. Los que tocan permisos o partes nativas necesitan instalar un APK o IPA nuevo."
+      >
+        <ListRow
+          icon="cloud-download-outline"
+          title={busy ? 'Buscando…' : 'Buscar actualizaciones'}
+          subtitle={
+            status ??
+            (Updates.isEnabled
+              ? describeRunning(version, Updates.createdAt, Updates.isEmbeddedLaunch)
+              : 'No disponible en modo desarrollo')
+          }
+          onPress={Updates.isEnabled && !busy ? () => void onCheck() : undefined}
+        />
+      </Section>
       <Section
         title="Tu privacidad"
         footer="Puedes pausar cuando quieras y eliminar tu cuenta desde Ajustes; se borran todos tus datos."

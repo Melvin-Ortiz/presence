@@ -14,7 +14,7 @@
 | Mapa | MapLibre + OpenFreeMap | Sin clave. Servicio comunitario gratuito: no abusar y atribuir "© OpenStreetMap" en el mapa |
 | Dirección de un punto | `Location.reverseGeocodeAsync` (geocodificador del teléfono) | Puede limitarse por frecuencia: llamarlo solo al tocar un marcador y cachear |
 | Notificaciones | ntfy.sh público (sin cuenta) | Tema secreto con UUID; sin garantía de servicio, aceptable para 2 personas |
-| Actualizaciones sin reinstalar | Se omite en v1: cada versión se instala de nuevo | `eas update` tiene plan gratuito pero requiere cuenta Expo; opcional y de bajo valor para 2 usuarios |
+| Actualizaciones sin reinstalar | **EAS Update, plan gratuito de Expo** (sin tarjeta) desde la v2.0.0 | Los builds siguen en GitHub Actions. Si alguna vez superara el cupo gratuito, las actualizaciones dejan de publicarse y se vuelve a instalar APK/IPA; la app sigue funcionando |
 | Desarrollo | Android Studio (emulador) y un Android real; el iPhone real solo para pruebas | iOS no tiene simulador gratuito en Linux/Windows: probar iOS en el iPhone de ella con el IPA |
 
 ## Descartado por costo o tarjeta

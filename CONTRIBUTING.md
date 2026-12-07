@@ -24,6 +24,7 @@ Nada de pagos ni tarjeta, ni para desarrollar ni para operar. Lee `docs/07-costo
 - En el plugin de `expo-notifications`, pon `enableRemoteNotifications: false` (si no, añade `aps-environment`, que exige cuenta de pago).
 - Usa la API estable de `expo-location` con `expo-task-manager`. `expo-location/next` está en beta: no usarla salvo que se decida explícitamente.
 - No crees ni edites `android/` ni `ios/` a mano (Continuous Native Generation). Todo cambio nativo va en `app.config.ts` y config plugins.
+- **Todo cambio nativo** (librería con código nativo, permiso, plugin, icono o splash) **sube `version` en `package.json`**. Las actualizaciones de EAS Update solo llegan a instalaciones de la misma versión (`runtimeVersion: appVersion`). Sin ese cambio, un JavaScript nuevo podría llegar a un APK que no tiene el código nativo que necesita y cerrar la app (docs/06, "Actualizaciones de la app").
 - Expo Go no sirve para probar segundo plano ni MapLibre (código nativo): usa un development build (`expo-dev-client`; Android con Gradle local o el workflow de GitHub Actions, iOS con el workflow sin firmar).
 
 ## Comandos

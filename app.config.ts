@@ -8,11 +8,30 @@ const BUNDLE_ID = 'com.presence.app';
 // CI sets PRESENCE_BUILD_NUMBER (minutes since 2026-01-01); local builds use 1.
 const BUILD_NUMBER = Number(process.env.PRESENCE_BUILD_NUMBER ?? '1') || 1;
 
+// EAS Update (free plan): the app downloads JavaScript-only changes on launch, without a
+// new APK/IPA (docs/06-distribucion.md, "Actualizaciones de la app"). Not secret.
+const EAS_PROJECT_ID = '1a866af6-4071-4496-bce3-7f3eac0b5fcd';
+const EXPO_OWNER = 'quisoft-one';
+const UPDATE_CHANNEL = 'production';
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Presence',
   slug: 'presence',
+  owner: EXPO_OWNER,
   version: pkg.version,
+  // An update only reaches installs with the same version. Bump package.json "version"
+  // whenever a native change ships (new library, permission, plugin): that needs a new APK/IPA.
+  runtimeVersion: { policy: 'appVersion' },
+  updates: {
+    url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
+    // No EAS Build here: the channel goes in the request headers (Expo docs, CNG builds).
+    requestHeaders: { 'expo-channel-name': UPDATE_CHANNEL },
+    checkAutomatically: 'ON_LOAD',
+    // Start right away with what is installed; a downloaded update applies on next launch.
+    fallbackToCacheTimeout: 0,
+  },
+  extra: { ...config.extra, eas: { projectId: EAS_PROJECT_ID } },
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'presence',

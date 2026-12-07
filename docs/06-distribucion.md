@@ -51,7 +51,14 @@ Apple reserva las notificaciones push a cuentas de pago. Diseño:
 - **Límite de ntfy.sh:** sin cuenta, ~250 mensajes al día y ráfagas de 60 por IP. Las Edge Functions salen por IPs compartidas con otros proyectos de Supabase, así que ese cupo podría agotarse por terceros. Medirlo en la fase 4; si falla, plan B: que el teléfono del autor publique directamente (cada teléfono tiene su IP), con la contrapartida de que el tema dejaría de ser secreto frente al resto del círculo.
 
 ## Actualizaciones de la app
-- v1: cada versión se instala de nuevo (APK / IPA). `eas update` queda como mejora opcional (ver [07-costo-cero.md](07-costo-cero.md)).
+
+Desde la v2.0.0, la app usa **EAS Update** (plan gratuito de Expo, sin tarjeta). Proyecto `presence` de la cuenta `quisoft-one`; el secreto `EXPO_TOKEN` está en GitHub.
+
+- **Cambios de pantallas y funciones** (JavaScript): al fusionar en `main`, el workflow `eas-update.yml` empaqueta la app con los mismos secretos que los builds y la publica en el canal `production`. También se puede lanzar a mano con *Run workflow*.
+- **En el teléfono**: la app busca actualizaciones al abrirse y al volver a primer plano, como mucho cada 3 horas, porque el servicio de ubicación la mantiene viva durante días. La descarga en segundo plano y muestra "Nueva versión lista · Toca para aplicar"; si no se toca, se aplica al siguiente arranque. En Ajustes › Acerca de › **Buscar actualizaciones** se fuerza a mano.
+- **Cambios nativos** (librería nueva, permiso, plugin, icono): hay que **subir `version` en `package.json`** e instalar un APK o IPA nuevo encima. Una actualización solo llega a las instalaciones con la misma versión (`runtimeVersion: appVersion`), así que nunca se envía código que el binario no sabe ejecutar.
+- **iPhone**: las actualizaciones llegan igual, pero la firma semanal sigue siendo necesaria (ver "Instalar y renovar").
+- **Volver atrás**: en expo.dev, proyecto › Updates, se puede republicar una actualización anterior (*Republish*), o revertir el cambio en `main`.
 
 ## Lo que tiene que preparar el dueño del proyecto
 1. Cuenta de GitHub (ya existe).
