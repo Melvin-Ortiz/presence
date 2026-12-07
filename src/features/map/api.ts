@@ -1,0 +1,113 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+
+import { supabase } from '@/lib/supabase';
+
+import { mergeLocation, type LiveLocation, type MapMember } from './model';
+
+const LOCATION_COLUMNS =
+  'user_id, lat, lng, accuracy_m, speed_mps, battery_level, is_charging, recorded_at';
+
+export const mapKeys = {
+  members: (circleId: string) => ['map-members', circleId] as const,
+  locations: (circleId: string) => ['map-locations', circleId] as const,
+};
+
+type MemberRow = {
+  user_id: string;
+  profile: Omit<MapMember, 'user_id' | 'location'> & { id: string };
+};
+
+export async function fetchMapMembers(circleId: string): Promise<Omit<MapMember, 'location'>[]> {
+  const { data, error } = await supabase
+    .from('circle_members')
+    .select(
+      'user_id, profile:profiles(id, display_name, avatar_url, color, sharing_paused_until, permission_status)',
+    )
+    .eq('circle_id', circleId)
+    .order('joined_at');
+  if (error) throw error;
+  return (data as unknown as MemberRow[])
+    .filter((r) => r.profile)
+    .map(({ user_id, profile }) => ({
+      user_id,
+      display_name: profile.display_name,
+      avatar_url: profile.avatar_url,
+      color: profile.color,
+      sharing_paused_until: profile.sharing_paused_until,
+      permission_status: profile.permission_status,
+    }));
+}
+
+/** RLS returns only circle-mates who are not paused (and the caller). */
+export async function fetchLocations(userIds: string[]): Promise<LiveLocation[]> {
+  if (userIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from('live_locations')
+    .select(LOCATION_COLUMNS)
+    .in('user_id', userIds);
+  if (error) throw error;
+  return data;
+}
+
+/** Members with their latest visible location, kept live with Supabase Realtime. */
+export function useCircleMap(circleId: string | null) {
+  const queryClient = useQueryClient();
+  const members = useQuery({
+    queryKey: mapKeys.members(circleId ?? ''),
+    queryFn: () => fetchMapMembers(circleId!),
+    enabled: !!circleId,
+  });
+  const ids = members.data?.map((m) => m.user_id) ?? [];
+  const locations = useQuery({
+    queryKey: [...mapKeys.locations(circleId ?? ''), ids.join(',')],
+    queryFn: () => fetchLocations(ids),
+    enabled: !!circleId && members.isSuccess,
+    refetchInterval: 120_000, // safety net if a Realtime event is missed
+  });
+
+  useEffect(() => {
+    if (!circleId) return;
+    const locationsKey = mapKeys.locations(circleId);
+    const onLocation = (payload: { new: unknown }) => {
+      const row = payload.new as LiveLocation;
+      queryClient.setQueriesData<LiveLocation[]>({ queryKey: locationsKey }, (old) =>
+        old ? mergeLocation(old, row) : old,
+      );
+    };
+    // Only INSERT/UPDATE: Realtime filters those through RLS, while DELETE events are not
+    // filtered and would reveal ids of people outside the circle.
+    const channel = supabase
+      .channel(`map:${circleId}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'live_locations' },
+        onLocation,
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'live_locations' },
+        onLocation,
+      )
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, () => {
+        // Pause or permission change: profile data and visibility both change.
+        void queryClient.invalidateQueries({ queryKey: mapKeys.members(circleId) });
+        void queryClient.invalidateQueries({ queryKey: locationsKey });
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [circleId, queryClient]);
+
+  const byUser = new Map((locations.data ?? []).map((l) => [l.user_id, l]));
+  const data: MapMember[] | undefined = members.data?.map((m) => ({
+    ...m,
+    location: byUser.get(m.user_id) ?? null,
+  }));
+  return {
+    data,
+    isPending: members.isPending,
+    error: members.error ?? locations.error,
+  };
+}

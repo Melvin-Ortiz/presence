@@ -70,6 +70,20 @@ Ni Expo ni `expo-location` exponen dos datos que la pantalla "Estado de permisos
 - https://docs.expo.dev/versions/v58.0.0/sdk/location/
 - https://developer.android.com/training/monitoring-device-state/doze-standby
 
+## D14. Reinicio en Android: qué hace Expo y qué añade el módulo (fase 3)
+Revisando el código de `expo-task-manager@58.0.15`: su `TaskBroadcastReceiver` ya escucha `BOOT_COMPLETED` y `MY_PACKAGE_REPLACED` y vuelve a registrar la tarea, así que las peticiones de ubicación se reanudan. Pero `LocationTaskConsumer` (`expo-location@58.0.24`) **no** arranca el servicio en primer plano si la app no está abierta ("Foreground location task cannot be started while the app is in the background"). Sin ese servicio, Android entrega ubicación solo unas pocas veces por hora. Por eso `modules/presence-device` añade un `BootReceiver` que, si compartir estaba activo y hay permiso de ubicación en segundo plano, arranca el mismo servicio de `expo-location` (`LocationTaskService`, por nombre de clase) con la notificación "Presence está activo". La app guarda si compartir está activo con `setRestartOnBoot` al iniciar y al detener la tarea. Riesgo: depende de una clase interna de `expo-location`; si cambia de nombre, el arranque falla en silencio (con un log) y la ubicación vuelve al abrir la app. Se confirma en el Android real.
+- https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start#background-start-restriction-exemptions
+
+## D15. Pausa: ninguna ubicación (decisión provisional, pregunta abierta 1)
+Mientras el dueño responde la pregunta 1, se mantiene lo más privado, que es lo que ya hacía la RLS: con la pausa activa, el círculo ve "En pausa hasta…" y **ninguna** ubicación, y el teléfono no guarda ni envía puntos. Si el dueño prefiere "última ubicación en gris", basta con cambiar la política `live_locations_select` y dejar de filtrar en la tarea.
+
+## D16. Realtime solo con INSERT y UPDATE (fase 3)
+Supabase Realtime aplica RLS a INSERT y UPDATE, pero los DELETE llegan a todos los suscriptores con la clave primaria. Escuchar solo INSERT y UPDATE evita filtrar ids de personas ajenas. Las bajas de miembros se ven al recargar (al volver a la app o cada 2 min).
+- https://supabase.com/docs/guides/realtime/postgres-changes#delete-events-are-not-filterable
+
+## D17. "Cómo llegar" sin API
+El botón abre la app de mapas del teléfono: `maps://?daddr=lat,lng` (Apple Maps) en iOS y `google.navigation:q=lat,lng` en Android, con `geo:` de respaldo. No usa ninguna API ni clave.
+
 ## Preguntas abiertas para el dueño
 1. **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
 2. **Texto en notificaciones:** ¿"Nuevo mensaje de Ana" (recomendado) o "Ana: texto del mensaje" pasando por ntfy.sh?

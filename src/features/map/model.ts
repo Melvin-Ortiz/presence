@@ -1,0 +1,99 @@
+// Pure map helpers (tested): who is shown where, camera bounds, directions links, status texts.
+
+export type LiveLocation = {
+  user_id: string;
+  lat: number;
+  lng: number;
+  accuracy_m: number | null;
+  speed_mps: number | null;
+  battery_level: number | null;
+  is_charging: boolean | null;
+  recorded_at: string;
+};
+
+export type MapMember = {
+  user_id: string;
+  display_name: string;
+  avatar_url: string | null;
+  color: string;
+  sharing_paused_until: string | null;
+  permission_status: Record<string, unknown> | null;
+  location: LiveLocation | null;
+};
+
+/** [west, south, east, north] around every located member, with a minimum span. */
+export function boundsFor(
+  members: readonly MapMember[],
+  minSpanDeg = 0.01,
+): [number, number, number, number] | null {
+  const located = members.flatMap((m) => (m.location ? [m.location] : []));
+  if (located.length === 0) return null;
+  let w = Infinity;
+  let s = Infinity;
+  let e = -Infinity;
+  let n = -Infinity;
+  for (const l of located) {
+    w = Math.min(w, l.lng);
+    e = Math.max(e, l.lng);
+    s = Math.min(s, l.lat);
+    n = Math.max(n, l.lat);
+  }
+  const padLng = Math.max(0, (minSpanDeg - (e - w)) / 2);
+  const padLat = Math.max(0, (minSpanDeg - (n - s)) / 2);
+  return [w - padLng, s - padLat, e + padLng, n + padLat];
+}
+
+/** Free directions without any API key: Apple Maps on iOS, the default maps app on Android. */
+export function directionsUrl(platform: 'ios' | 'android', lat: number, lng: number): string {
+  const ll = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+  return platform === 'ios' ? `maps://?daddr=${ll}` : `google.navigation:q=${ll}`;
+}
+
+/** Fallback when no navigation app handles the first link. */
+export function directionsFallbackUrl(lat: number, lng: number, label: string): string {
+  const ll = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+  return `geo:${ll}?q=${ll}(${encodeURIComponent(label)})`;
+}
+
+/** "Ubicación limitada": the person's phone is not allowed to share in the background or precisely. */
+export function limitedReason(status: Record<string, unknown> | null | undefined): string | null {
+  if (!status || Object.keys(status).length === 0) return null;
+  if (status.location_foreground !== 'granted') return 'Ubicación desactivada en su teléfono';
+  if (status.location_background !== 'granted')
+    return 'Ubicación limitada: solo con la app abierta';
+  if (status.location_precise !== 'granted') return 'Ubicación aproximada';
+  return null;
+}
+
+export function batteryText(level: number | null, charging: boolean | null): string | null {
+  if (level == null) return null;
+  const pct = `${Math.round(level * 100)} %`;
+  return charging ? `Batería ${pct} (cargando)` : `Batería ${pct}`;
+}
+
+export function speedText(speedMps: number | null): string | null {
+  if (speedMps == null || speedMps < 1) return null; // under ~4 km/h: walking pace or still
+  return `${Math.round(speedMps * 3.6)} km/h`;
+}
+
+export function accuracyText(accuracy: number | null): string | null {
+  if (accuracy == null) return null;
+  return accuracy >= 1000 ? `±${(accuracy / 1000).toFixed(1)} km` : `±${Math.round(accuracy)} m`;
+}
+
+export function clockTime(iso: string): string {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+/** Applies a Realtime change to the cached locations, never moving a marker back in time. */
+export function mergeLocation(
+  current: readonly LiveLocation[],
+  incoming: LiveLocation,
+): LiveLocation[] {
+  const existing = current.find((l) => l.user_id === incoming.user_id);
+  if (existing && new Date(existing.recorded_at) >= new Date(incoming.recorded_at)) {
+    return current as LiveLocation[];
+  }
+  return [...current.filter((l) => l.user_id !== incoming.user_id), incoming];
+}
