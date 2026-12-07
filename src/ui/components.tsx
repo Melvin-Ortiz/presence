@@ -25,6 +25,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { initials } from '@/features/profile/colors';
 
+import { mix, ringStops } from './color';
 import { haptics } from './haptics';
 import { fontFamily, radius, spacing, type TextVariant } from './theme';
 import { KeyboardAware } from './keyboard';
@@ -623,52 +624,112 @@ export function Avatar({
   emoji?: string | null;
   color: string;
   size?: number;
-  /** Draws a colored ring around the photo (member color). */
+  /**
+   * Gradient ring in the member's color (light highlight to deep shade), a thin gap in the
+   * surface color and a soft tinted shadow. Grey when the status is stale or off.
+   */
   ring?: boolean;
-  /** Small dot: online (green), stale (amber) or off (grey). */
+  /** Status badge: online (green), stale (amber, clock) or off (grey, pause). */
   status?: 'live' | 'stale' | 'off';
 }) {
   const t = useTheme();
-  const box = { width: size, height: size, borderRadius: size / 2 };
-  const dot = Math.max(10, size * 0.26);
+  const muted = status === 'stale' || status === 'off';
+  const ringColor = muted ? t.colors.subtle : color;
+  const stroke = ring ? Math.max(2.5, Math.round(size * 0.065 * 2) / 2) : 0;
+  const gap = ring ? Math.max(2, Math.round(size * 0.045)) : 0;
+  const inner = size - 2 * (stroke + gap);
+  const dot = Math.max(12, Math.round(size * 0.3));
   const dotColor =
     status === 'live' ? t.colors.ok : status === 'stale' ? t.colors.warn : t.colors.subtle;
-  return (
-    <View
-      style={[box, ring && { borderWidth: 2.5, borderColor: color, padding: 2 }]}
-      accessibilityLabel={`Foto de ${name}`}
-    >
+  const dotIcon = status === 'stale' ? 'time' : status === 'off' ? 'pause' : null;
+  const face = (
+    <View style={[styles.fill, { width: inner, height: inner }]}>
       {url ? (
         <Image source={{ uri: url }} style={styles.fill} contentFit="cover" transition={150} />
       ) : (
-        <View style={[styles.fill, styles.center, { backgroundColor: color }]}>
+        <LinearGradient
+          colors={[mix(color, '#FFFFFF', 0.18), mix(color, '#000000', 0.12)]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.fill, styles.center]}
+        >
           {emoji ? (
-            <RNText style={{ fontSize: size * 0.5 }} allowFontScaling={false}>
+            <RNText style={{ fontSize: inner * 0.52 }} allowFontScaling={false}>
               {emoji}
             </RNText>
           ) : (
             <RNText
-              style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: size * 0.38 }}
+              style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: inner * 0.38 }}
               allowFontScaling={false}
             >
               {initials(name)}
             </RNText>
           )}
-        </View>
+        </LinearGradient>
+      )}
+    </View>
+  );
+  return (
+    <View
+      style={[{ width: size, height: size }, styles.center]}
+      accessibilityLabel={`Foto de ${name}`}
+    >
+      {ring ? (
+        <LinearGradient
+          colors={ringStops(ringColor)}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
+          style={[
+            styles.center,
+            {
+              width: size,
+              height: size,
+              borderRadius: size / 2,
+              shadowColor: ringColor,
+              shadowOpacity: 0.35,
+              shadowRadius: size * 0.12,
+              shadowOffset: { width: 0, height: size * 0.05 },
+              elevation: 3,
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.center,
+              {
+                width: size - 2 * stroke,
+                height: size - 2 * stroke,
+                borderRadius: size / 2,
+                backgroundColor: t.colors.surface,
+              },
+            ]}
+          >
+            {face}
+          </View>
+        </LinearGradient>
+      ) : (
+        face
       )}
       {status ? (
         <View
           style={[
             styles.statusDot,
+            styles.center,
             {
               width: dot,
               height: dot,
               borderRadius: dot / 2,
               backgroundColor: dotColor,
               borderColor: t.colors.surface,
+              right: ring ? stroke * 0.2 : 0,
+              bottom: ring ? stroke * 0.2 : 0,
             },
           ]}
-        />
+        >
+          {dotIcon && dot >= 14 ? (
+            <Ionicons name={dotIcon} size={dot * 0.55} color="#FFFFFF" />
+          ) : null}
+        </View>
       ) : null}
     </View>
   );

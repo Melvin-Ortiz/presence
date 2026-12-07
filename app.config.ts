@@ -59,7 +59,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   },
   plugins: [
-    'expo-router',
+    // PRESENCE_PREVIEW=1 serves the design preview (preview/README.md) instead of the app;
+    // never set in app builds.
+    process.env.PRESENCE_PREVIEW === '1'
+      ? ['expo-router', { root: './preview/app' }]
+      : 'expo-router',
     'expo-dev-client',
     './plugins/with-android-release-signing',
     'expo-sqlite',

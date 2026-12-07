@@ -1,6 +1,9 @@
 import type { MapMember } from './model';
 import {
   batteryChip,
+  mapLink,
+  shareMessage,
+  shortAgo,
   membersLabel,
   nearestSnap,
   pendingLabel,
@@ -87,5 +90,21 @@ describe('map presentation', () => {
     expect(nearestSnap(300, -2000, snaps)).toBe(500);
     expect(nearestSnap(700, 0, snaps)).toBe(800);
     expect(nearestSnap(700, 3000, snaps)).toBe(220);
+  });
+});
+
+describe('shortAgo / share', () => {
+  const now = new Date('2026-12-07T12:00:00Z');
+  it('says Ahora for fresh points and capitalizes older ones', () => {
+    expect(shortAgo('2026-12-07T11:59:50Z', now)).toBe('Ahora');
+    expect(shortAgo('2026-12-07T11:58:00Z', now)).toMatch(/^Hace 2 min/);
+    expect(shortAgo(null, now)).toBeNull();
+  });
+  it('builds a map link and a share message', () => {
+    expect(mapLink(4.6, -74.08)).toBe(
+      'https://www.openstreetmap.org/?mlat=4.60000&mlon=-74.08000#map=17/4.60000/-74.08000',
+    );
+    expect(shareMessage(4.6, -74.08, 'Calle 85')).toMatch(/^Estoy cerca de Calle 85\. https/);
+    expect(shareMessage(4.6, -74.08, null)).toMatch(/^Esta es mi ubicación\. https/);
   });
 });

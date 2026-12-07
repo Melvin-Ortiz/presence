@@ -100,3 +100,23 @@ export function nearestSnap(height: number, velocity: number, snaps: readonly nu
   for (const s of snaps) if (Math.abs(s - projected) < Math.abs(best - projected)) best = s;
   return best;
 }
+
+/** Compact time for list rows: "Ahora", "Hace 2 min", "Hace 3 h". */
+export function shortAgo(iso: string | null | undefined, now = new Date()): string | null {
+  if (!iso) return null;
+  const ago = formatAgo(iso, now);
+  return ago === 'hace un momento' ? 'Ahora' : capitalize(ago);
+}
+
+/** Public map link to a point, used when sharing one's own location. */
+export function mapLink(lat: number, lng: number): string {
+  const la = lat.toFixed(5);
+  const ln = lng.toFixed(5);
+  return `https://www.openstreetmap.org/?mlat=${la}&mlon=${ln}#map=17/${la}/${ln}`;
+}
+
+/** Message for the system share sheet when someone shares where they are. */
+export function shareMessage(lat: number, lng: number, address: string | null): string {
+  const where = address ? `Estoy cerca de ${address}.` : 'Esta es mi ubicación.';
+  return `${where} ${mapLink(lat, lng)}`;
+}
