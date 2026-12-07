@@ -33,7 +33,7 @@ Cada fase termina en un PR propio, con build instalable en los dos teléfonos y 
 
 ## Fase 3: Ubicación en segundo plano y mapa en vivo
 - Tarea de ubicación en segundo plano, cola sin conexión, batería.
-- Módulo local Android `modules/boot-restart`: relanzar la tarea tras reiniciar el teléfono y leer el estado de la optimización de batería (ver [02-arquitectura.md](02-arquitectura.md)).
+- Ampliar el módulo local `modules/presence-device` (creado en la fase 2 para leer la optimización de batería): relanzar la tarea tras reiniciar el teléfono en Android (ver [02-arquitectura.md](02-arquitectura.md)).
 - Mapa con marcadores en vivo, tarjeta de miembro, "Cómo llegar", indicador de ubicación vieja.
 - Pausa de ubicación (1 h, 8 h, hasta mañana, indefinida).
 

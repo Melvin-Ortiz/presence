@@ -30,13 +30,16 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 - **Título:** Seguir conectados aunque cierres la app
 - **Qué es:** Permite que Presence lea tu ubicación cuando la app está en segundo plano o la pantalla apagada.
 - **Para qué:** Para que tu círculo vea dónde estás en todo momento, que es la idea de Presence. Solo se comparte con tu círculo y puedes pausarlo cuando quieras.
-- **Cómo:** Android: elige **"Permitir todo el tiempo"** en la pantalla que se abrirá. iPhone: elige **"Cambiar a Permitir siempre"** o, en Ajustes > Presence > Ubicación, **"Siempre"**.
+- **Cómo (Android):** Elige "Permitir todo el tiempo" en la pantalla que se abrirá.
+- **Cómo (iPhone):** Elige "Cambiar a Permitir siempre" o, en Ajustes > Presence > Ubicación, "Siempre".
 - **Si no lo das:** Solo compartirás ubicación mientras tengas la app abierta.
 
 ### 3. Ubicación precisa
 - **Título:** Ubicación exacta
 - **Qué es:** Usa GPS en vez de una zona aproximada de varios kilómetros.
 - **Para qué:** Para que el marcador esté donde realmente estás.
+- **Cómo (Android):** Elige "Precisa" en la pantalla que se abrirá.
+- **Cómo (iPhone):** En Ajustes > Presence > Ubicación, activa "Ubicación exacta".
 - **Si no lo das:** Tu círculo verá un círculo grande aproximado.
 
 ### 4. Notificaciones
@@ -44,19 +47,20 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 - **Qué es:** Permite que Presence te muestre notificaciones.
 - **Para qué:** Para avisarte de mensajes nuevos y, en Android, mostrar el aviso fijo "Presence está activo" que el sistema exige para compartir ubicación en segundo plano.
 - **Si no lo das:** No sabrás de mensajes nuevos hasta abrir la app.
-- **Nota (sin cuenta de Apple Developer):** los avisos de mensajes llegan por la app **ntfy**, que pide su propio permiso de notificaciones. La pantalla debe guiar a instalar ntfy, suscribirse al tema privado de la persona y conceder ese permiso, además del de Presence.
+- **Nota (sin cuenta de Apple Developer):** los avisos de mensajes llegan por la app **ntfy**, que pide su propio permiso de notificaciones. La guía para instalar ntfy y suscribirse al tema privado se añade en la fase 4, cuando existan los mensajes; en la fase 2 esta pantalla solo pide el permiso de Presence.
 
 ### 5. Batería sin restricciones (Android)
 - **Título:** Que Android no apague Presence
 - **Qué es:** Excluye a Presence del ahorro de batería que cierra apps en segundo plano.
 - **Para qué:** Sin esto, Android puede detener Presence a los pocos minutos y tu ubicación dejaría de actualizarse.
-- **Extra por fabricante:** Samsung: Ajustes > Batería > Límites de uso en segundo plano > quitar Presence de "Apps en suspensión"; Ajustes de la app > Batería > "Sin restricciones". Xiaomi: activar "Inicio automático" y Ahorro de batería "Sin restricciones". (La app detecta el fabricante y muestra solo sus pasos.)
+- **Extra por fabricante:** ver la tabla de abajo. La app detecta el fabricante (`expo-device`) y muestra solo sus pasos. Android no informa si se hicieron, así que la pantalla "Estado de permisos" los muestra siempre.
 - **Si no lo das:** La ubicación puede dejar de actualizarse sin aviso.
 
 ### 6. Actualización en segundo plano (iPhone)
 - **Título:** Mantener Presence al día
 - **Qué es:** Ajuste de iOS que deja a las apps actualizarse en segundo plano.
 - **Para qué:** Ayuda a que iOS no pause Presence. También recomienda no cerrar Presence deslizándola hacia arriba: si lo haces, iOS deja de enviar tu ubicación hasta que la abras.
+- **Cómo (iPhone):** Ajustes > General > Actualización en segundo plano: actívala y deja Presence encendido.
 - **Si no lo das:** Tu ubicación puede pausarse durante horas.
 
 ### 7. Actividad física (opcional)
@@ -64,6 +68,20 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 - **Qué es:** Detecta si estás quieto, caminando o en un vehículo.
 - **Para qué:** Mostrar el estado a tu círculo y ahorrar batería cuando estás quieto.
 - **Si no lo das:** Todo funciona igual, sin ese detalle.
+
+### Pasos de batería por fabricante (Android)
+
+| Fabricante | Pasos |
+|---|---|
+| Samsung | 1. Ajustes > Batería > Límites de uso en segundo plano: quita Presence de "Apps en suspensión" y "Apps en suspensión profunda". 2. Ajustes > Aplicaciones > Presence > Batería: elige "Sin restricciones". |
+| Xiaomi, Redmi o POCO | 1. Ajustes > Aplicaciones > Presence: activa "Inicio automático". 2. En la misma pantalla, Ahorro de batería: elige "Sin restricciones". 3. En Recientes, mantén pulsada Presence y toca el candado para que no se cierre. |
+| Motorola | 1. Ajustes > Aplicaciones > Presence > Batería de la app: elige "Sin restricciones". |
+| Huawei u Honor | 1. Ajustes > Batería > Inicio de aplicaciones: busca Presence, desactiva "Administrar automáticamente" y deja activados "Inicio automático", "Inicio secundario" y "Ejecutar en segundo plano". |
+| OnePlus u OPPO | 1. Ajustes > Aplicaciones > Presence > Uso de la batería: activa "Permitir actividad en segundo plano" e "Inicio automático". 2. En Recientes, mantén pulsada Presence y elige "Bloquear". |
+| Google Pixel | 1. Ajustes > Aplicaciones > Presence > Uso de la batería: elige "Sin restricciones". |
+| Otros | 1. Ajustes > Aplicaciones > Presence > Batería: elige "Sin restricciones" o "No optimizar". |
+
+Los nombres de los menús cambian entre versiones de cada fabricante; si un paso no coincide, se corrige aquí y en `src/permissions/manufacturers.ts` (una prueba comprueba que coincidan).
 
 ## Foto de perfil (no es un permiso)
 La foto se elige con el selector de fotos del sistema, que no pide permiso para imágenes (documentación de `expo-image-picker`, SDK 58). La cámara y el micrófono quedan bloqueados en el config plugin. iOS exige igualmente el texto `NSPhotoLibraryUsageDescription`: "Presence usa tus fotos solo para que elijas tu foto de perfil."
@@ -77,5 +95,7 @@ La foto se elige con el selector de fotos del sistema, que no pide permiso para 
 
 ## Comprobación continua
 
-- Al abrir la app y cada vez que vuelve a primer plano, revisar todos los permisos. Si alguno obligatorio se perdió, mostrar un banner rojo en el mapa: "Tu ubicación no se está compartiendo: falta X. Arreglar".
+- Al abrir la app y cada vez que vuelve a primer plano, revisar todos los permisos. Si alguno obligatorio se perdió, mostrar un banner rojo en el mapa: "Tu ubicación no se está compartiendo: falta X. Arreglar". Hasta que exista el mapa (fase 3), el banner va en la lista de círculos.
+- Estados internos: `granted` (verde), `undetermined` (nunca se preguntó), `denied` (se puede volver a preguntar), `blocked` (solo se arregla en Ajustes del sistema; el botón dice "Arreglar en Ajustes"). Semáforo: verde si está concedido; rojo si falta uno obligatorio; amarillo si falta uno recomendado u opcional. El color siempre va con texto ("Activado", "Falta", "Recomendado").
+- iOS no deja volver a mostrar un diálogo de permiso ya rechazado ni activar "Ubicación exacta" desde la app: en esos casos se abre Ajustes.
 - Guardar en `profiles.permission_status` (JSON) el estado de cada permiso para que los demás vean "Ubicación limitada" en vez de pensar que la persona está quieta.

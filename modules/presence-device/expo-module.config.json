@@ -1,0 +1,9 @@
+{
+  "platforms": ["android", "apple"],
+  "apple": {
+    "modules": ["PresenceDeviceModule"]
+  },
+  "android": {
+    "modules": ["com.presence.device.PresenceDeviceModule"]
+  }
+}

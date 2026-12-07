@@ -4,6 +4,7 @@ export type Profile = {
   avatar_url: string | null;
   color: string;
   sharing_paused_until: string | null;
+  permission_status: Record<string, unknown>;
 };
 
 export type CircleRole = 'admin' | 'member';

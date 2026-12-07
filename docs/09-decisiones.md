@@ -19,7 +19,7 @@ Antes: crear `modules/significant-location` si la API estándar no alcanzaba. Ah
 - https://github.com/expo/expo/tree/main/packages/expo-location/ios
 
 ## D4. Android: reinicio del teléfono necesita un módulo local (decisión nueva)
-La documentación de `expo-location` 58: "Background location will stop if the user terminates the app" y "A terminated app will not automatically restart when a location or geofencing event occurs". El plugin declara `RECEIVE_BOOT_COMPLETED` pero la API estable no registra receptor de arranque. Para el criterio de la fase 3 se crea `modules/boot-restart` (Expo Modules API). Android 15 restringe `BOOT_COMPLETED` para otros tipos de servicio, no para `location`; se confirma en el Android real.
+La documentación de `expo-location` 58: "Background location will stop if the user terminates the app" y "A terminated app will not automatically restart when a location or geofencing event occurs". El plugin declara `RECEIVE_BOOT_COMPLETED` pero la API estable no registra receptor de arranque. Para el criterio de la fase 3 se amplía el módulo local `modules/presence-device` (Expo Modules API; ver D13). Android 15 restringe `BOOT_COMPLETED` para otros tipos de servicio, no para `location`; se confirma en el Android real.
 - https://docs.expo.dev/versions/v58.0.0/sdk/location/
 - https://developer.android.com/about/versions/15/changes/foreground-service-types
 
@@ -60,6 +60,15 @@ ntfy.sh sin cuenta: el tema funciona como contraseña, los mensajes quedan en ca
 
 ## D12. APK con keystore estable (decisión nueva)
 Si cada build firmara con una clave distinta, Android rechazaría instalar la actualización encima. El keystore lo genera el dueño y se guarda como secreto de GitHub.
+
+## D13. Un solo módulo local: `modules/presence-device` (fase 2)
+Ni Expo ni `expo-location` exponen dos datos que la pantalla "Estado de permisos" necesita: si Android excluye a Presence de la optimización de batería (`PowerManager.isIgnoringBatteryOptimizations`) y el estado de "Actualización en segundo plano" de iOS (`UIApplication.backgroundRefreshStatus`). Se crea un módulo local con `create-expo-module --local` (Expo Modules API, sin tocar `android/` ni `ios/`). En la fase 3 el mismo módulo recibe el receptor de arranque de D4, en vez de crear un segundo módulo. Se carga con `requireOptionalNativeModule`, así Jest y Expo Go no fallan si falta.
+- Para pedir la exclusión se usa `expo-intent-launcher` con `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; ese permiso y `ACTIVITY_RECOGNITION` se declaran en `android.permissions` porque ningún plugin los añade (comprobado con `npx expo config --type introspect`).
+- `expo-location` 58 trae `requestMotionActivityPermissionsAsync`, así que la actividad física no necesita otra librería.
+- https://docs.expo.dev/modules/get-started/
+- https://docs.expo.dev/versions/v58.0.0/sdk/intent-launcher/
+- https://docs.expo.dev/versions/v58.0.0/sdk/location/
+- https://developer.android.com/training/monitoring-device-state/doze-standby
 
 ## Preguntas abiertas para el dueño
 1. **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
