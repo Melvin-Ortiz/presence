@@ -10,6 +10,8 @@ import { PERMISSION_ORDER } from '@/permissions/catalog';
 
 export const ME = '00000000-0000-4000-8000-000000000001';
 export const CIRCLE = 'c0000000-0000-4000-8000-000000000001';
+export const CHAT = 'd0000000-0000-4000-8000-000000000001';
+export const DM = 'd0000000-0000-4000-8000-000000000002';
 
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 
@@ -96,7 +98,32 @@ export function seed(client: QueryClient) {
       recorded_at: ago(p.min),
     })),
   );
-  client.setQueryData(chatKeys.list, []);
+  client.setQueryData(chatKeys.list, conversations);
+  client.setQueryData(chatKeys.messages(CHAT), messages);
+  client.setQueryData(chatKeys.reactions(CHAT), [
+    { message_id: 'm3', user_id: 'u2', emoji: '❤️' },
+    { message_id: 'm3', user_id: 'u3', emoji: '❤️' },
+    { message_id: 'm5', user_id: ME, emoji: '👍' },
+  ]);
+  client.setQueryData(
+    chatKeys.members(CHAT),
+    people.map((p) => ({
+      user_id: p.id,
+      last_read_at: ago(p.id === 'u4' ? 30 : 0),
+      muted: false,
+      profile: {
+        display_name: p.name,
+        avatar_url: null,
+        avatar_emoji: p.id === 'u3' ? '🦊' : null,
+        color: p.color,
+      },
+    })),
+  );
+  client.setQueryData(['ntfy-topic'], 'presence-7f3k9q2m8x');
+  client.setQueryData(
+    ['circle-mates', ME],
+    people.slice(1).map((p) => ({ user_id: p.id, display_name: p.name })),
+  );
   client.setQueryData(['pending-locations'], 0);
   client.setQueryData(queryKeys.profile(ME), profile);
   client.setQueryData(['my-email', ME], 'cysero.ortiz@gmail.com');
@@ -128,3 +155,74 @@ export function seed(client: QueryClient) {
     expires_at: new Date(Date.now() + 47 * 3600_000).toISOString(),
   });
 }
+
+const conversations = [
+  {
+    id: CHAT,
+    kind: 'circle' as const,
+    title: null,
+    circle_id: CIRCLE,
+    circle_name: 'Familia 🏡',
+    last_message_at: ago(2),
+    last_body: '¡Ya casi llego! Pidan sin mí 🍕',
+    last_kind: 'text',
+    last_sender: 'u3',
+    unread_count: 3,
+    member_ids: ['u2', 'u3', 'u4'],
+    member_names: ['Valentina Ríos', 'Mateo Gómez', 'Lucía Fernández'],
+  },
+  {
+    id: DM,
+    kind: 'direct' as const,
+    title: null,
+    circle_id: null,
+    circle_name: null,
+    last_message_at: ago(48),
+    last_body: null,
+    last_kind: 'location',
+    last_sender: ME,
+    unread_count: 0,
+    member_ids: ['u2'],
+    member_names: ['Valentina Ríos'],
+  },
+  {
+    id: 'd3',
+    kind: 'group' as const,
+    title: 'Fútbol del jueves ⚽',
+    circle_id: null,
+    circle_name: null,
+    last_message_at: ago(60 * 26),
+    last_body: 'Cancha 3 a las 7',
+    last_kind: 'text',
+    last_sender: 'u4',
+    unread_count: 0,
+    member_ids: ['u3', 'u4'],
+    member_names: ['Mateo Gómez', 'Lucía Fernández'],
+  },
+];
+
+const msg = (id: string, sender: string, min: number, body: string | null, extra = {}) => ({
+  id,
+  conversation_id: CHAT,
+  sender_id: sender,
+  kind: 'text' as 'text' | 'location' | 'image',
+  body,
+  payload: null as null | { lat: number; lng: number; accuracy_m: number },
+  created_at: ago(min),
+  deleted_at: null,
+  reply_to: null as string | null,
+  ...extra,
+});
+
+// Oldest first, as fetchMessages returns them.
+const messages = [
+  msg('m1', 'u2', 95, '¿Quién llega primero a casa hoy?'),
+  msg('m2', ME, 90, 'Yo salgo de la oficina a las 6'),
+  msg('m3', 'u4', 62, '¡Hice arepas para todos! 🫓'),
+  msg('m4', ME, 30, null, {
+    kind: 'location',
+    payload: { lat: 4.657, lng: -74.066, accuracy_m: 8 },
+  }),
+  msg('m5', 'u2', 12, 'Perfecto, te veo en el mapa', { reply_to: 'm4' }),
+  msg('m6', 'u3', 2, '¡Ya casi llego! Pidan sin mí 🍕'),
+];

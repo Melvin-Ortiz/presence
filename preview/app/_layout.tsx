@@ -10,6 +10,7 @@ import { useAppFonts } from '@/ui/fonts';
 import { useStackOptions } from '@/ui/navigation';
 import { saveThemePreference } from '@/ui/preferences';
 import { ThemeProvider } from '@/ui/ThemeProvider';
+import { WhatsNewSheet } from '@/ui/UpdateSheet';
 
 import { ME, seed } from '../fixtures';
 
@@ -30,11 +31,23 @@ function Screens() {
   return (
     <Stack screenOptions={options}>
       <Stack.Screen name="map" options={{ headerShown: false }} />
-      <Stack.Screen name="settings" options={{ title: 'Ajustes' }} />
-      <Stack.Screen name="circles/[id]" options={{ title: 'Círculo' }} />
       <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       <Stack.Screen name="register" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+      <Stack.Screen name="circles/index" options={{ title: 'Mis círculos' }} />
+      <Stack.Screen name="pause" options={{ title: 'Pausa' }} />
+      <Stack.Screen name="circles/new" options={{ title: 'Nuevo círculo' }} />
+      <Stack.Screen name="circles/join" options={{ title: 'Unirme a un círculo' }} />
+      <Stack.Screen name="circles/[id]" options={{ title: 'Círculo' }} />
+      <Stack.Screen name="settings/index" options={{ title: 'Ajustes' }} />
+      <Stack.Screen name="settings/profile" options={{ title: 'Perfil' }} />
+      <Stack.Screen name="settings/permissions" options={{ title: 'Estado de permisos' }} />
+      <Stack.Screen name="settings/notifications" options={{ title: 'Avisos de mensajes' }} />
+      <Stack.Screen name="settings/password" options={{ title: 'Contraseña' }} />
+      <Stack.Screen name="settings/about" options={{ title: 'Acerca de' }} />
+      <Stack.Screen name="chats/index" options={{ title: 'Chats' }} />
+      <Stack.Screen name="chats/[id]" options={{ title: 'Chat' }} />
+      <Stack.Screen name="chats/new-group" options={{ title: 'Nuevo grupo' }} />
     </Stack>
   );
 }
@@ -50,6 +63,7 @@ export default function PreviewLayout() {
             value={path.includes('sign-in') || path.includes('register') ? signedOut : signedIn}
           >
             <Screens />
+            <WhatsNewSheet />
           </SessionContext.Provider>
         </QueryClientProvider>
       </ThemeProvider>

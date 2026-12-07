@@ -31,6 +31,7 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { askToEnableLocation, locationServicesEnabled } from '@/location/services';
 import { PERMISSIONS, permissionsFor, type PermissionId } from '@/permissions/catalog';
+import { markReleaseSeen } from '@/lib/changelog';
 import { markOnboardingDone } from '@/permissions/onboarding';
 import { pendingSteps, type PermissionState, type Snapshot } from '@/permissions/status';
 import { currentPlatform, fixPermission, readSnapshot } from '@/permissions/system';
@@ -104,6 +105,8 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
 
   async function onFinish(then?: '/settings/notifications') {
     markOnboardingDone();
+    // New installs start on the latest notes; only later updates show "Novedades".
+    markReleaseSeen();
     // Permissions are useless with the phone's location switch off (docs/03).
     if (!(await locationServicesEnabled())) await askToEnableLocation().catch(() => false);
     void queryClient.invalidateQueries({ queryKey: queryKeys.locationServices });

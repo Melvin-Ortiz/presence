@@ -2,19 +2,20 @@ import { Stack, usePathname } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
-import { useBackgroundUpdateCheck } from '@/lib/app-updates';
+import { useAutoUpdates } from '@/lib/app-updates';
 import { useSharingLifecycle } from '@/location/lifecycle';
 import { useSyncPermissionStatus } from '@/permissions/use-permissions';
 import { useStackOptions } from '@/ui/navigation';
 import { ErrorScreen } from '@/ui/ErrorScreen';
 import { OfflineBanner } from '@/ui/OfflineBanner';
 import { UpdateBanner } from '@/ui/UpdateBanner';
+import { UpdateReadySheet, WhatsNewSheet } from '@/ui/UpdateSheet';
 
 export default function AppLayout() {
   const userId = useUserId();
   useSyncPermissionStatus(userId);
   useSharingLifecycle(userId);
-  useBackgroundUpdateCheck();
+  useAutoUpdates();
   const stackOptions = useStackOptions();
   // The map shows these notices inside its own layout (MapBanners), so they don't overlap it.
   const onMap = usePathname() === '/';
@@ -43,6 +44,8 @@ export default function AppLayout() {
       </Stack>
       {onMap ? null : <OfflineBanner />}
       {onMap ? null : <UpdateBanner />}
+      <UpdateReadySheet />
+      <WhatsNewSheet />
     </View>
   );
 }
