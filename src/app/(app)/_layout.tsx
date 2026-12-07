@@ -2,16 +2,19 @@ import { Stack } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
+import { useBackgroundUpdateCheck } from '@/lib/app-updates';
 import { useSharingLifecycle } from '@/location/lifecycle';
 import { useSyncPermissionStatus } from '@/permissions/use-permissions';
 import { useStackOptions } from '@/ui/navigation';
 import { ErrorScreen } from '@/ui/ErrorScreen';
 import { OfflineBanner } from '@/ui/OfflineBanner';
+import { UpdateBanner } from '@/ui/UpdateBanner';
 
 export default function AppLayout() {
   const userId = useUserId();
   useSyncPermissionStatus(userId);
   useSharingLifecycle(userId);
+  useBackgroundUpdateCheck();
   const stackOptions = useStackOptions();
   return (
     <View style={styles.root}>
@@ -37,6 +40,7 @@ export default function AppLayout() {
         />
       </Stack>
       <OfflineBanner />
+      <UpdateBanner />
     </View>
   );
 }

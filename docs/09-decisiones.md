@@ -139,6 +139,9 @@ Las fotos van a un bucket **privado** (`chat-media`), no público como los avata
 ## D29. Reintentar solo lo pasajero y poner un tiempo máximo a cada petición (v2, bloque 8)
 Antes, React Query reintentaba dos veces cualquier error, incluidos los de permisos, que nunca van a funcionar. Ahora solo reintenta los fallos pasajeros, y `fetch` aborta a los 20 s (90 s para fotos). NetInfo es la librería que recomienda Expo para el estado de la red. Es gratuita, viene incluida en Expo Go y no necesita permisos nuevos.
 
+## D30. EAS Update para no reinstalar en cada cambio (v2)
+El dueño creó la cuenta gratuita de Expo (`quisoft-one`). Solo se usa EAS Update; los builds siguen en GitHub Actions, gratis. Se eligió `runtimeVersion: { policy: 'appVersion' }` en lugar de `fingerprint`: el número de build cambia en cada compilación, y es más simple de explicar ("versión nueva = instalar APK nuevo"). La contrapartida es una regla: **todo cambio nativo debe subir `version` en `package.json`** (CONTRIBUTING.md). El paquete se genera en GitHub con los mismos secretos que los builds (`--skip-bundler`), sin copiar variables a Expo.
+
 ## Preguntas abiertas para el dueño
 1. *Provisional (D15): ninguna ubicación.* **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
 2. **Texto en notificaciones:** ¿"Nuevo mensaje de Ana" (recomendado) o "Ana: texto del mensaje" pasando por ntfy.sh? *Implementado provisionalmente: "Nuevo mensaje de Ana" (fase 4).*

@@ -1,0 +1,59 @@
+name: EAS Update
+
+# Publishes JavaScript-only changes to installed apps (EAS Update, free plan; docs/06).
+# Builds stay on GitHub Actions: Expo only hosts the update bundles.
+# An update reaches only installs whose version (runtimeVersion = package.json "version")
+# matches; native changes need a version bump and a new APK/IPA.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check secrets
+        run: |
+          for name in EXPO_TOKEN EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name"; exit 1; fi
+          done
+
+      # Bundle here, with the GitHub secrets, so the update matches the APK/IPA builds exactly.
+      - name: Export the update bundle
+        run: npx expo export --output-dir dist --dump-assetmap --platform ios --platform android
+
+      - name: Check the bundle points at Supabase
+        run: |
+          host="${EXPO_PUBLIC_SUPABASE_URL#https://}"
+          grep -rlq "$host" dist/_expo || { echo "::error::Supabase URL not found in the bundle"; exit 1; }
+
+      - name: Publish to the production channel
+        run: |
+          npx --yes eas-cli@28 update \
+            --channel production \
+            --environment production \
+            --skip-bundler --input-dir dist \
+            --message "$(git log -1 --pretty=%s | cut -c1-100)" \
+            --non-interactive
