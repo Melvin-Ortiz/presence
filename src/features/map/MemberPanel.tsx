@@ -1,8 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
+import * as Clipboard from 'expo-clipboard';
 import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Linking,
+  Platform,
+  Pressable,
+  Share,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { openDirectChat } from '@/features/chat/api';
 import { toUserMessage } from '@/lib/errors';
@@ -12,6 +21,7 @@ import { haptics } from '@/ui/haptics';
 import { fontFamily, radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
+import { distanceMeters, formatDistance } from './geo';
 import { memberStatus } from './MemberList';
 import {
   accuracyText,
@@ -22,7 +32,7 @@ import {
   speedText,
   type MapMember,
 } from './model';
-import { batteryChip, presenceOf, updatedLabel } from './presentation';
+import { batteryChip, presenceOf, shareMessage, updatedLabel } from './presentation';
 
 async function openDirections(member: MapMember) {
   const l = member.location;
@@ -141,16 +151,68 @@ export function FocusRow({
   );
 }
 
-/** Extra details and actions shown under the focus row when a member is selected. */
+/** Top of the detail view: big photo, full name (two lines allowed), presence and freshness. */
+export function DetailHeader({
+  member,
+  isMe,
+  onClose,
+}: {
+  member: MapMember;
+  isMe: boolean;
+  onClose: () => void;
+}) {
+  const presence = presenceOf(member);
+  const name = isMe ? `${member.display_name} (tú)` : member.display_name;
+  return (
+    <View style={styles.detailHead}>
+      <Avatar
+        name={member.display_name}
+        url={member.avatar_url}
+        emoji={member.avatar_emoji}
+        color={member.color}
+        size={60}
+        ring
+        status={memberStatus(member)}
+      />
+      <View style={styles.focusText}>
+        <Text variant="subheading" numberOfLines={2} accessibilityRole="header">
+          {name}
+        </Text>
+        <View style={styles.headMeta}>
+          <Badge
+            label={presence.label}
+            tone={presence.tone}
+            icon={presence.tone === 'ok' ? 'radio-button-on' : 'time-outline'}
+          />
+          {presence.tone === 'ok' ? (
+            <Text variant="caption" tone="subtle" numberOfLines={1} style={styles.shrink}>
+              {updatedLabel(member)}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+      <IconButton icon="close" label="Cerrar detalles" size={40} onPress={onClose} />
+    </View>
+  );
+}
+
+/**
+ * Body of the detail view (docs: "MemberDetail"), shown in place of the list inside the same
+ * sheet: where they are (long-press copies the address), precision and speed, distance from
+ * me, battery, and the actions. For me: center, share my location (system share sheet) and
+ * pause; for others: center, follow, chat and directions.
+ */
 export function MemberDetail({
   member,
   isMe,
+  from,
   following,
   onCenter,
   onFollow,
 }: {
   member: MapMember;
   isMe: boolean;
+  from: { lat: number; lng: number } | null;
   following: boolean;
   onCenter: () => void;
   onFollow: () => void;
@@ -160,8 +222,25 @@ export function MemberDetail({
   const address = useAddress(member);
   const [chatError, setChatError] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
+  const [copied, setCopied] = useState(false);
   const limited = limitedReason(member.permission_status);
-  const details = l ? [accuracyText(l.accuracy_m), speedText(l.speed_mps)].filter(Boolean) : [];
+  const paused = pauseLabel(member.sharing_paused_until);
+  const battery = l ? batteryChip(l.battery_level, l.is_charging) : null;
+  const low = !!l && l.battery_level != null && l.battery_level < 0.2 && !l.is_charging;
+  const precision = l
+    ? [accuracyText(l.accuracy_m), speedText(l.speed_mps)].filter(Boolean).join(' · ')
+    : '';
+  const distance = !isMe && from && l ? formatDistance(distanceMeters(from, l)) : null;
+  const capitalize = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  const where = paused
+    ? paused
+    : address.data
+      ? `Cerca de ${address.data}`
+      : address.isPending && l
+        ? 'Buscando la dirección…'
+        : l
+          ? 'Dirección no disponible'
+          : 'Todavía no ha compartido su ubicación';
 
   async function onWrite() {
     setOpening(true);
@@ -176,20 +255,83 @@ export function MemberDetail({
     }
   }
 
+  async function onCopy() {
+    if (!address.data) return;
+    await Clipboard.setStringAsync(address.data);
+    haptics.success();
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  }
+
+  async function onShare() {
+    if (!l) return;
+    await Share.share({ message: shareMessage(l.lat, l.lng, address.data ?? null) });
+  }
+
   return (
     <View style={styles.detail}>
-      {address.data && member.status_text ? (
-        <InfoLine icon="location-outline" text={address.data} />
+      {member.status_text && !paused ? (
+        <View style={[styles.statusNote, { backgroundColor: t.colors.primarySoft }]}>
+          <Icon name="chatbubble-ellipses-outline" size={16} color={t.colors.primary} />
+          <Text variant="body" style={styles.shrink}>
+            {member.status_text}
+          </Text>
+        </View>
       ) : null}
-      {details.length ? (
-        <InfoLine icon="information-circle-outline" text={details.join(' · ')} />
-      ) : null}
+      <View style={[styles.card, { backgroundColor: t.colors.surfaceAlt }]}>
+        <InfoRow
+          icon={paused ? 'pause-circle-outline' : 'location-outline'}
+          title={paused ? 'Ubicación en pausa' : 'Ubicación aproximada'}
+          text={copied ? 'Dirección copiada' : where}
+          onLongPress={address.data ? () => void onCopy() : undefined}
+        />
+        {precision || distance ? (
+          <>
+            <View style={[styles.cardSep, { backgroundColor: t.colors.border }]} />
+            <InfoRow
+              icon="navigate-outline"
+              title={distance ? 'Distancia' : 'Precisión'}
+              text={[
+                distance && `${capitalize(distance)} de ti`,
+                precision && `Precisión: ${precision}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+          </>
+        ) : null}
+        {battery ? (
+          <>
+            <View style={[styles.cardSep, { backgroundColor: t.colors.border }]} />
+            <InfoRow
+              icon={battery.icon}
+              tint={low ? t.colors.danger : l?.is_charging ? t.colors.ok : undefined}
+              title="Batería"
+              text={
+                l?.is_charging
+                  ? `${battery.label} · Cargando`
+                  : low
+                    ? `${battery.label} · Baja, puede dejar de compartir pronto`
+                    : battery.label
+              }
+            />
+          </>
+        ) : null}
+      </View>
       {limited ? <Badge tone="warn" icon="warning-outline" label={limited} /> : null}
       <ErrorText>{chatError}</ErrorText>
       <View style={styles.actions}>
         {l ? <Action icon="locate" label="Centrar" onPress={onCenter} /> : null}
         {isMe ? (
           <>
+            {l ? (
+              <Action
+                icon="share-outline"
+                label="Compartir"
+                a11yLabel="Compartir mi ubicación"
+                onPress={() => void onShare()}
+              />
+            ) : null}
             <Action
               icon="pause-circle-outline"
               label="Pausar"
@@ -218,26 +360,64 @@ export function MemberDetail({
                 icon="navigate"
                 label="Ruta"
                 a11yLabel="Cómo llegar"
+                primary
                 onPress={() => void openDirections(member)}
               />
             ) : null}
           </>
         )}
       </View>
-      <View style={[styles.sep, { backgroundColor: t.colors.border }]} />
     </View>
   );
 }
 
-function InfoLine({ icon, text }: { icon: IconName; text: string }) {
+function InfoRow({
+  icon,
+  title,
+  text,
+  tint,
+  onLongPress,
+}: {
+  icon: IconName;
+  title: string;
+  text: string;
+  tint?: string;
+  onLongPress?: () => void;
+}) {
   const t = useTheme();
+  const body = (
+    <>
+      <View style={[styles.infoIcon, { backgroundColor: t.colors.surface }]}>
+        <Icon name={icon} size={18} color={tint ?? t.colors.primary} />
+      </View>
+      <View style={styles.flex}>
+        <Text variant="caption" tone="subtle">
+          {title}
+        </Text>
+        <Text variant="body" color={tint}>
+          {text}
+        </Text>
+      </View>
+    </>
+  );
+  if (!onLongPress) {
+    return (
+      <View style={styles.infoRow} accessible accessibilityLabel={`${title}. ${text}`}>
+        {body}
+      </View>
+    );
+  }
   return (
-    <View style={styles.info}>
-      <Icon name={icon} size={16} color={t.colors.muted} />
-      <Text variant="caption" tone="muted" style={styles.flex}>
-        {text}
-      </Text>
-    </View>
+    <Pressable
+      accessibilityLabel={`${title}. ${text}`}
+      accessibilityHint="Mantén pulsado para copiar la dirección"
+      accessibilityActions={[{ name: 'longpress', label: 'Copiar dirección' }]}
+      onAccessibilityAction={onLongPress}
+      onLongPress={onLongPress}
+      style={({ pressed }) => [styles.infoRow, pressed && { opacity: 0.7 }]}
+    >
+      {body}
+    </Pressable>
   );
 }
 
@@ -248,6 +428,7 @@ function Action({
   onPress,
   busy,
   active,
+  primary,
 }: {
   icon: IconName;
   label: string;
@@ -255,9 +436,11 @@ function Action({
   onPress: () => void;
   busy?: boolean;
   active?: boolean;
+  primary?: boolean;
 }) {
   const t = useTheme();
-  const fg = active ? t.colors.onPrimary : t.colors.primary;
+  const filled = active || primary;
+  const fg = filled ? t.colors.onPrimary : t.colors.primary;
   return (
     <Pressable
       accessibilityRole="button"
@@ -270,7 +453,7 @@ function Action({
       }}
       style={({ pressed }) => [
         styles.action,
-        { backgroundColor: active ? t.colors.primary : t.colors.primarySoft },
+        { backgroundColor: filled ? t.colors.primary : t.colors.primarySoft },
         pressed && styles.pressed,
       ]}
     >
@@ -293,8 +476,38 @@ const styles = StyleSheet.create({
   focus: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4, minHeight: 64 },
   focusText: { flex: 1, gap: 1 },
   chips: { alignItems: 'flex-end', gap: 4 },
-  detail: { gap: spacing.sm + 2, paddingTop: spacing.sm },
-  info: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
+  shrink: { flexShrink: 1 },
+  detailHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + 4,
+    paddingBottom: spacing.sm,
+  },
+  headMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 4 },
+  detail: { gap: spacing.sm + 4, paddingTop: spacing.xs, paddingBottom: spacing.sm },
+  statusNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: radius.md,
+  },
+  card: { borderRadius: radius.lg, paddingHorizontal: spacing.sm + 4, paddingVertical: spacing.xs },
+  cardSep: { height: StyleSheet.hairlineWidth, marginLeft: 48 },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + 4,
+    paddingVertical: spacing.sm + 2,
+  },
+  infoIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: {
     flex: 1,
@@ -307,5 +520,4 @@ const styles = StyleSheet.create({
   },
   actionLabel: { fontFamily: fontFamily.semibold },
   pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
-  sep: { height: StyleSheet.hairlineWidth, marginTop: spacing.xs },
 });

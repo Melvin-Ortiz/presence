@@ -1,6 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import pkg from './package.json';
+import releases from './src/lib/releases.json';
 
 // Expo CLI loads .env automatically. Only EXPO_PUBLIC_* values may reach the app bundle.
 // Bundle id pending owner confirmation (docs/05-plan-por-fases.md, phase 0).
@@ -31,7 +32,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Start right away with what is installed; a downloaded update applies on next launch.
     fallbackToCacheTimeout: 0,
   },
-  extra: { ...config.extra, eas: { projectId: EAS_PROJECT_ID } },
+  // The update's notes ride in its manifest so the running app can show them before applying.
+  extra: { ...config.extra, eas: { projectId: EAS_PROJECT_ID }, latestRelease: releases[0] },
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'presence',
@@ -59,7 +61,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   },
   plugins: [
-    'expo-router',
+    // PRESENCE_PREVIEW=1 serves the design preview (preview/README.md) instead of the app;
+    // never set in app builds.
+    process.env.PRESENCE_PREVIEW === '1'
+      ? ['expo-router', { root: './preview/app' }]
+      : 'expo-router',
     'expo-dev-client',
     './plugins/with-android-release-signing',
     'expo-sqlite',

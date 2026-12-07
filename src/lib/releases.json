@@ -1,0 +1,113 @@
+[
+  {
+    "id": "2.0.12",
+    "title": "Rediseño completo y actualizaciones automáticas",
+    "date": "2026-12-08",
+    "changes": [
+      "Presence busca actualizaciones sola, te avisa con las novedades y se actualiza al volver a la app.",
+      "Historial de versiones en Ajustes › Acerca de.",
+      "Mapa: panel de miembros con resumen, lista y ficha de detalle; marcadores con aro de color y halo al seleccionar.",
+      "Ficha de miembro: dirección aproximada (mantén pulsado para copiarla), distancia, precisión y batería.",
+      "Comparte tu ubicación con cualquier app desde tu ficha.",
+      "Onboarding nuevo: presentación ilustrada, cada permiso explicado antes de pedirlo y un resumen con su estado real.",
+      "Inicio de sesión y registro rediseñados, con confirmación de contraseña."
+    ]
+  },
+  {
+    "id": "2.0.11",
+    "title": "Detalle de círculo",
+    "date": "2026-12-07",
+    "changes": [
+      "Código de invitación visible con su caducidad, para copiar o compartir.",
+      "Etiquetas de Administrador y Miembro, y fecha de ingreso de cada persona.",
+      "Aviso claro de qué pasa al salir de un círculo."
+    ]
+  },
+  {
+    "id": "2.0.10",
+    "title": "Ajustes renovados",
+    "date": "2026-12-07",
+    "changes": [
+      "Tarjeta de perfil y ajustes agrupados por secciones.",
+      "Resumen real del estado de tus permisos.",
+      "Ahorro de batería y tema claro u oscuro en un toque."
+    ]
+  },
+  {
+    "id": "2.0.9",
+    "title": "Mapa rediseñado",
+    "date": "2026-12-07",
+    "changes": [
+      "Cabecera con selector de círculo y estado «En vivo».",
+      "Avisos de conexión y ubicaciones pendientes integrados en el mapa.",
+      "Panel de miembros con tres alturas."
+    ]
+  },
+  {
+    "id": "2.0.8",
+    "title": "Actualizaciones por internet",
+    "date": "2026-12-07",
+    "changes": [
+      "Las mejoras llegan sin reinstalar la app.",
+      "Botón «Buscar actualizaciones» en Acerca de."
+    ]
+  },
+  {
+    "id": "2.0.7",
+    "title": "Más estable",
+    "date": "2026-12-07",
+    "changes": [
+      "Aviso cuando no hay conexión; las ubicaciones se guardan y se envían al volver.",
+      "Reintentos inteligentes y pantalla de error con «Reintentar»."
+    ]
+  },
+  {
+    "id": "2.0.6",
+    "title": "Chats avanzados",
+    "date": "2026-12-07",
+    "changes": [
+      "Reacciones con emojis, respuestas a mensajes y fotos.",
+      "Barra de emojis sobre el teclado."
+    ]
+  },
+  {
+    "id": "2.0.5",
+    "title": "Tu perfil",
+    "date": "2026-12-07",
+    "changes": [
+      "Avatar con foto, emoji o iniciales.",
+      "Estado visible para tu círculo («En casa», «En el trabajo»…)."
+    ]
+  },
+  {
+    "id": "2.0.4",
+    "title": "Mapa interactivo",
+    "date": "2026-12-07",
+    "changes": [
+      "Los marcadores se deslizan suavemente al moverse.",
+      "Seguir a una persona en el mapa y ver cómo llegar."
+    ]
+  },
+  {
+    "id": "2.0.3",
+    "title": "Bienvenida guiada",
+    "date": "2026-12-07",
+    "changes": ["Presentación de Presence y un permiso por pantalla, con su explicación."]
+  },
+  {
+    "id": "2.0.2",
+    "title": "Nuevo diseño",
+    "date": "2026-12-07",
+    "changes": [
+      "Sistema visual nuevo con tipografía Inter.",
+      "Modo oscuro en todas las pantallas.",
+      "Ubicación casi en tiempo real: cada 5 s con el mapa abierto."
+    ]
+  },
+  {
+    "id": "2.0.1",
+    "title": "Primera versión",
+    "date": "2026-12-06",
+    "changes": ["Círculos, mapa en tiempo real, chat de círculo y avisos por ntfy."]
+  }
+]

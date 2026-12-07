@@ -2,7 +2,7 @@ import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-na
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeInUp,
@@ -42,7 +42,7 @@ import { CONTROL_WIDTH, MapControl, MapFab } from './MapControls';
 import { CirclePicker, MapHeader } from './MapHeader';
 import { AvatarRow, MemberList } from './MemberList';
 import { MemberMarker } from './MemberMarker';
-import { FocusRow, MemberDetail } from './MemberPanel';
+import { DetailHeader, FocusRow, MemberDetail } from './MemberPanel';
 import { MemberSheet } from './MemberSheet';
 import { membersLabel, sharingLabel } from './presentation';
 import { boundsFor, type MapMember } from './model';
@@ -192,7 +192,6 @@ function LiveMap({
   const me = members.find((m) => m.user_id === userId);
   const paused = isPaused(me?.sharing_paused_until);
   const selectedMember = members.find((m) => m.user_id === selected) ?? null;
-  const focus = selectedMember ?? me ?? null;
   const followedName = members.find((m) => m.user_id === following)?.display_name;
   const circleName = circles.find((c) => c.id === circleId)?.name ?? 'Círculo';
 
@@ -206,15 +205,24 @@ function LiveMap({
   };
   const pick = (m: MapMember) => {
     setSelected(m.user_id);
-    setLevel(0);
+    setLevel(2);
     flyTo(m, 15);
+  };
+  const closeDetail = () => {
+    haptics.tap();
+    setSelected(null);
+    setLevel(0);
   };
 
   // The locate/fit buttons ride on top of the sheet and fade out once it covers the map.
-  const fabStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -sheetHeight.get() }],
-    opacity: sheetHeight.get() > 0 && level === 0 ? 1 : 0,
-  }));
+  const { height: screenH } = useWindowDimensions();
+  const fabStyle = useAnimatedStyle(() => {
+    const h = sheetHeight.get();
+    return {
+      transform: [{ translateY: -h }],
+      opacity: h > 0 && h < screenH * 0.55 ? 1 : 0,
+    };
+  });
 
   return (
     <View style={[styles.container, { backgroundColor: t.colors.surfaceAlt }]}>
@@ -245,7 +253,7 @@ function LiveMap({
               onPress={() => {
                 haptics.tap();
                 setSelected(m.user_id);
-                setLevel(0);
+                setLevel(2);
               }}
             />
           ) : null,
@@ -352,92 +360,134 @@ function LiveMap({
         onLevel={setLevel}
         height={sheetHeight}
         peek={
-          <View style={styles.peek}>
-            <View style={styles.peekHead}>
-              <Text variant="subheading" style={styles.flex} accessibilityRole="header">
-                {membersLabel(members.length)}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={level > 0 ? 'Ocultar la lista' : 'Ver todos los miembros'}
-                hitSlop={8}
-                onPress={() => {
-                  haptics.tap();
-                  setLevel((l) => (l > 0 ? 0 : 2));
-                }}
-                style={styles.toggle}
-              >
-                <Text variant="label" tone="primary">
-                  {level > 0 ? 'Ocultar' : 'Ver todos'}
-                </Text>
-                <Icon
-                  name={level > 0 ? 'chevron-down' : 'chevron-up'}
-                  size={16}
-                  color={t.colors.primary}
-                />
-              </Pressable>
-            </View>
-            {map.isPending ? (
-              <View style={styles.skeleton}>
-                <Skeleton width={48} height={48} rounded={24} />
+          selectedMember ? (
+            <Animated.View key={`head-${selectedMember.user_id}`} entering={FadeIn.duration(180)}>
+              <DetailHeader
+                member={selectedMember}
+                isMe={selectedMember.user_id === userId}
+                onClose={closeDetail}
+              />
+            </Animated.View>
+          ) : (
+            <View style={styles.peek}>
+              <View style={styles.peekHead}>
                 <View style={styles.flex}>
-                  <Skeleton width="60%" />
-                  <View style={styles.gap} />
-                  <Skeleton width="40%" height={12} />
-                </View>
-              </View>
-            ) : (
-              <>
-                {members.length > 1 ? (
-                  <AvatarRow members={members} myId={userId} onPick={pick} />
-                ) : null}
-                {!bounds ? (
-                  <Text variant="caption" tone="muted">
-                    Aún nadie de este círculo comparte su ubicación. Aparecerán aquí en cuanto lo
-                    hagan.
+                  <Text variant="subheading" accessibilityRole="header" numberOfLines={1}>
+                    {level > 0 ? 'Miembros del círculo' : membersLabel(members.length)}
                   </Text>
-                ) : null}
-                {focus ? (
-                  <Animated.View key={focus.user_id} entering={FadeIn.duration(180)}>
-                    <FocusRow
-                      member={focus}
-                      isMe={focus.user_id === userId}
-                      onPress={selectedMember ? undefined : () => pick(focus)}
-                      onClose={selectedMember ? () => setSelected(null) : undefined}
+                  <Text variant="caption" tone="muted" numberOfLines={1}>
+                    {sharingLabel(members)}
+                  </Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={level > 0 ? 'Ocultar la lista' : 'Ver todos los miembros'}
+                  hitSlop={8}
+                  onPress={() => {
+                    haptics.tap();
+                    setLevel((l) => (l > 0 ? 0 : 1));
+                  }}
+                  style={({ pressed }) => [
+                    styles.toggle,
+                    { backgroundColor: t.colors.primarySoft },
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <Text variant="label" tone="primary">
+                    {level > 0 ? 'Ocultar' : 'Ver todos'}
+                  </Text>
+                  <Icon
+                    name={level > 0 ? 'chevron-down' : 'chevron-up'}
+                    size={16}
+                    color={t.colors.primary}
+                  />
+                </Pressable>
+              </View>
+              {level > 0 ? null : map.isPending ? (
+                <View style={styles.skeletonRow}>
+                  {[0, 1, 2, 3].map((i) => (
+                    <View key={i} style={styles.skeletonPerson}>
+                      <Skeleton width={56} height={56} rounded={28} />
+                      <Skeleton width={40} height={10} />
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <>
+                  {members.length > 1 ? (
+                    <AvatarRow
+                      members={members}
+                      myId={userId}
+                      selectedId={selected}
+                      onPick={pick}
                     />
-                    {selectedMember ? (
-                      <MemberDetail
-                        member={selectedMember}
-                        isMe={selectedMember.user_id === userId}
-                        following={following === selectedMember.user_id}
-                        onCenter={() => {
-                          setFollowing(null);
-                          flyTo(selectedMember);
-                        }}
-                        onFollow={() => {
-                          const next =
-                            following === selectedMember.user_id ? null : selectedMember.user_id;
-                          setFollowing(next);
-                          if (next) flyTo(selectedMember);
-                        }}
-                      />
-                    ) : null}
-                  </Animated.View>
-                ) : null}
-              </>
-            )}
-          </View>
+                  ) : null}
+                  {!bounds ? (
+                    <View style={[styles.note, { backgroundColor: t.colors.surfaceAlt }]}>
+                      <Icon name="location-outline" size={18} color={t.colors.muted} />
+                      <Text variant="caption" tone="muted" style={styles.flex}>
+                        Aún nadie de este círculo comparte su ubicación. Aparecerán aquí en cuanto
+                        lo hagan.
+                      </Text>
+                    </View>
+                  ) : null}
+                  {me ? (
+                    <View style={[styles.meCard, { backgroundColor: t.colors.surfaceAlt }]}>
+                      <FocusRow member={me} isMe onPress={() => pick(me)} />
+                    </View>
+                  ) : null}
+                </>
+              )}
+            </View>
+          )
         }
       >
-        <View style={styles.listHead}>
-          <Text variant="overline" tone="subtle">
-            Miembros del círculo
-          </Text>
-          <Text variant="caption" tone="muted">
-            {sharingLabel(members)}
-          </Text>
-        </View>
-        <MemberList members={members} myId={userId} onPick={pick} />
+        {selectedMember ? (
+          <Animated.View key={`body-${selectedMember.user_id}`} entering={FadeIn.duration(220)}>
+            <MemberDetail
+              member={selectedMember}
+              isMe={selectedMember.user_id === userId}
+              from={me?.location ?? null}
+              following={following === selectedMember.user_id}
+              onCenter={() => {
+                setFollowing(null);
+                flyTo(selectedMember);
+              }}
+              onFollow={() => {
+                const next = following === selectedMember.user_id ? null : selectedMember.user_id;
+                setFollowing(next);
+                if (next) flyTo(selectedMember);
+              }}
+            />
+          </Animated.View>
+        ) : (
+          <>
+            <MemberList members={members} myId={userId} onPick={pick} />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                haptics.tap();
+                router.push({ pathname: '/circles/[id]', params: { id: circleId } });
+              }}
+              style={({ pressed }) => [
+                styles.invite,
+                { borderColor: t.colors.border },
+                pressed && { backgroundColor: t.colors.surfaceAlt },
+              ]}
+            >
+              <View style={[styles.inviteIcon, { backgroundColor: t.colors.primarySoft }]}>
+                <Icon name="person-add-outline" size={20} color={t.colors.primary} />
+              </View>
+              <View style={styles.flex}>
+                <Text variant="bodyStrong">Invitar a alguien</Text>
+                <Text variant="caption" tone="muted">
+                  Comparte un código de invitación de {circleName}
+                </Text>
+              </View>
+              <Icon name="chevron-forward" size={18} color={t.colors.subtle} />
+            </Pressable>
+          </>
+        )}
       </MemberSheet>
     </View>
   );
@@ -477,9 +527,45 @@ const styles = StyleSheet.create({
     bottom: spacing.sm + 4,
     gap: spacing.sm + 2,
   },
-  peek: { gap: spacing.sm + 4, paddingBottom: spacing.sm },
+  peek: { gap: spacing.md - 2, paddingBottom: spacing.sm },
   peekHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  toggle: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 32 },
-  skeleton: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
-  listHead: { gap: 2, paddingTop: spacing.sm, paddingBottom: spacing.xs },
+  toggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    minHeight: 36,
+    paddingHorizontal: spacing.sm + 4,
+    borderRadius: radius.pill,
+  },
+  skeletonRow: { flexDirection: 'row', gap: spacing.sm + 4 },
+  skeletonPerson: { alignItems: 'center', gap: 6, width: 64 },
+  note: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    alignItems: 'center',
+    padding: spacing.sm + 4,
+    borderRadius: radius.md,
+  },
+  meCard: {
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.xs,
+  },
+  invite: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + 4,
+    marginTop: spacing.sm,
+    padding: spacing.sm + 4,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+  },
+  inviteIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

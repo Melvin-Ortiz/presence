@@ -5,7 +5,8 @@ import { supabase } from '@/lib/supabase';
 
 type SessionState = { session: Session | null; isLoading: boolean };
 
-const SessionContext = createContext<SessionState | null>(null);
+// Exported for the design preview (preview/app), which provides a fake signed-in state.
+export const SessionContext = createContext<SessionState | null>(null);
 
 export function SessionProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<SessionState>({ session: null, isLoading: true });

@@ -24,7 +24,7 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 - **Título:** Ver tu ubicación en el mapa
 - **Qué es:** Permite que Presence sepa dónde estás mientras tienes la app abierta.
 - **Para qué:** Para ponerte en el mapa y que las personas de tu círculo te vean.
-- **Si no lo das:** Presence no puede funcionar; nadie verá tu ubicación.
+- **Si no lo das:** No aparecerás en el mapa y nadie verá tu ubicación; los chats siguen funcionando.
 
 ### 2. Ubicación todo el tiempo
 - **Título:** Seguir conectados aunque cierres la app
@@ -108,3 +108,8 @@ La foto se elige con el selector de fotos del sistema, que no pide permiso para 
 - Estados internos: `granted` (verde), `undetermined` (nunca se preguntó), `denied` (se puede volver a preguntar), `blocked` (solo se arregla en Ajustes del sistema; el botón dice "Arreglar en Ajustes"). Semáforo: verde si está concedido; rojo si falta uno obligatorio; amarillo si falta uno recomendado u opcional. El color siempre va con texto ("Activado", "Falta", "Recomendado").
 - iOS no deja volver a mostrar un diálogo de permiso ya rechazado ni activar "Ubicación exacta" desde la app: en esos casos se abre Ajustes.
 - Guardar en `profiles.permission_status` (JSON) el estado de cada permiso para que los demás vean "Ubicación limitada" en vez de pensar que la persona está quieta.
+
+
+## Nombres cortos (listas)
+
+En el resumen del onboarding y en listas compactas se usan estos nombres: Ubicación en el mapa, Ubicación en segundo plano, Ubicación exacta, Avisos de mensajes, Optimización de batería, Actualización en segundo plano, Reconocimiento de actividad. Cada pantalla de permiso sigue usando su título completo.

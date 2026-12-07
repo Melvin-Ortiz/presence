@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -5,12 +6,14 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 
 import { isPaused } from '@/location/pause';
 import { isStale } from '@/location/time';
-import { Avatar, Icon } from '@/ui/components';
+import { mix, ringStops, withAlpha } from '@/ui/color';
+import { Avatar, Icon, type IconName } from '@/ui/components';
 import { useTheme } from '@/ui/ThemeProvider';
 
 import { movementIcon } from './geo';
@@ -20,18 +23,23 @@ import type { MapMember } from './model';
 function Pulse({ color }: { color: string }) {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withRepeat(withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }), -1);
+    p.set(withRepeat(withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }), -1));
   }, [p]);
   const style = useAnimatedStyle(() => ({
-    opacity: 0.45 * (1 - p.value),
-    transform: [{ scale: 0.8 + p.value * 0.9 }],
+    opacity: 0.4 * (1 - p.get()),
+    transform: [{ scale: 0.85 + p.get() * 0.85 }],
   }));
   return (
     <Animated.View pointerEvents="none" style={[styles.pulse, { backgroundColor: color }, style]} />
   );
 }
 
-/** Pin with the member's photo: colored ring and tail, grey and faded when stale. */
+/**
+ * Map pin: photo inside a gradient ring in the member's color with a surface-colored gap,
+ * a teardrop tail in the ring's deep shade and a soft contact shadow on the ground. Selected
+ * pins get a tinted halo and a short 1 → 1.08 pop; stale or paused pins turn grey with a
+ * clock or pause badge; moving people show how they move.
+ */
 export function MemberMarker({
   member,
   selected,
@@ -45,73 +53,105 @@ export function MemberMarker({
   const stale = isStale(member.location?.recorded_at);
   const paused = isPaused(member.sharing_paused_until);
   const moving = movementIcon(member.location?.speed_mps);
-  const ring = stale ? t.colors.subtle : member.color;
-  const scale = useSharedValue(selected ? SELECTED_SCALE : 1);
+  const base = stale || paused ? t.colors.subtle : member.color;
+  const [light, mid, deep] = ringStops(base);
+  const badge: { icon: IconName; color: string } | null = paused
+    ? { icon: 'pause', color: t.colors.subtle }
+    : stale
+      ? { icon: 'time', color: t.colors.warn }
+      : moving
+        ? { icon: moving, color: mix(member.color, '#000000', 0.15) }
+        : null;
+
+  const scale = useSharedValue(1);
   useEffect(() => {
-    scale.value = withTiming(selected ? SELECTED_SCALE : 1, { duration: 180 });
+    scale.set(
+      selected
+        ? withSequence(withTiming(1.14, { duration: 120 }), withTiming(1.08, { duration: 80 }))
+        : withTiming(1, { duration: 160 }),
+    );
   }, [selected, scale]);
-  const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   return (
-    <Animated.View style={[styles.pin, stale && styles.stale, pop]}>
+    <Animated.View style={[styles.pin, pop]}>
       <View style={styles.head}>
         {isMe && !stale && !paused ? <Pulse color={member.color} /> : null}
         {selected ? (
           <View
             pointerEvents="none"
-            style={[styles.halo, { borderColor: member.color, backgroundColor: t.colors.surface }]}
+            style={[
+              styles.halo,
+              { backgroundColor: withAlpha(base, 0.18), borderColor: withAlpha(base, 0.55) },
+            ]}
           />
         ) : null}
-        <View
-          style={[
-            styles.ring,
-            { borderColor: ring, backgroundColor: t.colors.surface },
-            t.shadows.md,
-          ]}
+        <LinearGradient
+          colors={[light, mid, deep]}
+          start={{ x: 0.15, y: 0 }}
+          end={{ x: 0.85, y: 1 }}
+          style={[styles.ring, { shadowColor: deep }]}
         >
-          <Avatar
-            name={member.display_name}
-            url={member.avatar_url}
-            emoji={member.avatar_emoji}
-            color={member.color}
-            size={40}
-          />
-        </View>
-        {moving ? (
+          <View style={[styles.gap, { backgroundColor: t.colors.surface }]}>
+            <Avatar
+              name={member.display_name}
+              url={member.avatar_url}
+              emoji={member.avatar_emoji}
+              color={member.color}
+              size={40}
+            />
+          </View>
+        </LinearGradient>
+        {badge ? (
           <View
-            style={[styles.badge, { backgroundColor: member.color, borderColor: t.colors.surface }]}
+            style={[styles.badge, { backgroundColor: badge.color, borderColor: t.colors.surface }]}
           >
-            <Icon name={moving} size={10} color="#FFFFFF" />
+            <Icon name={badge.icon} size={11} color="#FFFFFF" />
           </View>
         ) : null}
       </View>
-      <View style={[styles.tail, { borderTopColor: ring }]} />
+      <View style={[styles.tail, { borderTopColor: deep }]} />
+      <View style={styles.ground} />
     </Animated.View>
   );
 }
 
-const SELECTED_SCALE = 1.12;
-
 const styles = StyleSheet.create({
-  halo: {
-    position: 'absolute',
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    borderWidth: 3,
-    opacity: 0.9,
-  },
   pin: { alignItems: 'center' },
   head: { alignItems: 'center', justifyContent: 'center' },
-  pulse: { position: 'absolute', width: 52, height: 52, borderRadius: 26 },
-  ring: { borderWidth: 3, borderRadius: 26, padding: 2 },
+  pulse: { position: 'absolute', width: 54, height: 54, borderRadius: 27 },
+  halo: {
+    position: 'absolute',
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 2,
+  },
+  ring: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 5,
+  },
+  gap: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   badge: {
     position: 'absolute',
-    right: -4,
-    top: -2,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    right: -3,
+    top: -1,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -119,12 +159,18 @@ const styles = StyleSheet.create({
   tail: {
     width: 0,
     height: 0,
-    marginTop: -1,
-    borderLeftWidth: 7,
-    borderRightWidth: 7,
-    borderTopWidth: 9,
+    marginTop: -3,
+    borderLeftWidth: 8,
+    borderRightWidth: 8,
+    borderTopWidth: 11,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
   },
-  stale: { opacity: 0.6 },
+  ground: {
+    width: 16,
+    height: 5,
+    borderRadius: 8,
+    marginTop: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.28)',
+  },
 });

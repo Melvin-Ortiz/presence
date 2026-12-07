@@ -1,11 +1,16 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { CountBadge, Icon, Text, type IconName } from '@/ui/components';
+import { CountBadge, Icon, type IconName } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
-import { fontFamily, radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
-/** Labeled round control for the right edge of the map (icon + short word, never icon alone). */
+export const CONTROL_WIDTH = 50;
+
+/**
+ * Round floating control of the map (docs: "MapFloatingControl"): 50 dp solid surface with a
+ * subtle shadow and a hairline edge so it reads on light and dark map styles alike. Optional
+ * unread badge; `active` fills it with the primary color. The label is for screen readers.
+ */
 export function MapControl({
   icon,
   label,
@@ -22,7 +27,6 @@ export function MapControl({
   a11yLabel?: string;
 }) {
   const t = useTheme();
-  const fg = active ? t.colors.onPrimary : t.colors.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -34,75 +38,39 @@ export function MapControl({
         onPress();
       }}
       style={({ pressed }) => [
-        styles.tile,
-        { backgroundColor: active ? t.colors.primary : t.colors.elevated },
+        styles.circle,
+        {
+          backgroundColor: active ? t.colors.primary : t.colors.elevated,
+          borderColor: active ? t.colors.primary : t.colors.border,
+        },
         t.shadows.md,
         pressed && styles.pressed,
       ]}
     >
-      <View>
-        <Icon name={icon} size={22} color={active ? fg : t.colors.primary} />
-        {badge > 0 ? <CountBadge count={badge} style={styles.badge} /> : null}
-      </View>
-      <Text
-        variant="caption"
-        color={fg}
-        numberOfLines={1}
-        maxFontSizeMultiplier={1.2}
-        style={styles.label}
-      >
-        {label}
-      </Text>
+      <Icon name={icon} size={23} color={active ? t.colors.onPrimary : t.colors.text} />
+      {badge > 0 ? (
+        <View style={styles.badge} pointerEvents="none">
+          <CountBadge count={badge} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }
 
-/** Small round button (locate / fit) that rides on top of the member sheet. */
-export function MapFab({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-}) {
-  const t = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={6}
-      onPress={() => {
-        haptics.tap();
-        onPress();
-      }}
-      style={({ pressed }) => [
-        styles.fab,
-        { backgroundColor: t.colors.elevated },
-        t.shadows.md,
-        pressed && styles.pressed,
-      ]}
-    >
-      <Icon name={icon} size={22} color={t.colors.primary} />
-    </Pressable>
-  );
+/** Same control, used for the camera actions (locate / fit) that ride on top of the sheet. */
+export function MapFab(props: { icon: IconName; label: string; onPress: () => void }) {
+  return <MapControl {...props} />;
 }
-
-export const CONTROL_WIDTH = 64;
 
 const styles = StyleSheet.create({
-  tile: {
+  circle: {
     width: CONTROL_WIDTH,
-    minHeight: CONTROL_WIDTH,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.lg,
+    height: CONTROL_WIDTH,
+    borderRadius: CONTROL_WIDTH / 2,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
   },
-  label: { fontFamily: fontFamily.semibold, fontSize: 11, lineHeight: 14 },
-  badge: { position: 'absolute', top: -8, right: -14 },
-  fab: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.96 }] },
+  badge: { position: 'absolute', top: -4, right: -4 },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.94 }] },
 });

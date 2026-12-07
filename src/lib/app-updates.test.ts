@@ -1,4 +1,10 @@
-import { CHECK_EVERY_MS, describeRunning, shouldCheck } from './app-updates';
+import {
+  APPLY_AFTER_AWAY_MS,
+  CHECK_EVERY_MS,
+  describeRunning,
+  shouldApplyOnReturn,
+  shouldCheck,
+} from './app-updates';
 
 jest.mock('expo-updates', () => ({ isEnabled: false }));
 
@@ -14,5 +20,13 @@ describe('app updates', () => {
     expect(describeRunning('2.0.0', new Date(2026, 11, 8), false)).toMatch(
       /^2\.0\.0 · actualización del 8/,
     );
+  });
+});
+
+describe('shouldApplyOnReturn', () => {
+  it('applies a pending update only after a real absence', () => {
+    expect(shouldApplyOnReturn(true, APPLY_AFTER_AWAY_MS)).toBe(true);
+    expect(shouldApplyOnReturn(true, 5_000)).toBe(false);
+    expect(shouldApplyOnReturn(false, APPLY_AFTER_AWAY_MS * 10)).toBe(false);
   });
 });
