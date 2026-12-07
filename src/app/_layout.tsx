@@ -5,6 +5,8 @@ import '@/location/task';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SessionProvider, useSession } from '@/features/auth/session';
 import { queryClient } from '@/lib/query';
@@ -60,17 +62,21 @@ function ThemedStatusBar() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <ThemedStatusBar />
-        {supabaseConfigMissing.length > 0 ? (
-          <MissingConfig />
-        ) : (
-          <SessionProvider>
-            <RootNavigator />
-          </SessionProvider>
-        )}
-      </QueryClientProvider>
-    </ThemeProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <ThemedStatusBar />
+          {supabaseConfigMissing.length > 0 ? (
+            <MissingConfig />
+          ) : (
+            <SessionProvider>
+              <RootNavigator />
+            </SessionProvider>
+          )}
+        </QueryClientProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 } });

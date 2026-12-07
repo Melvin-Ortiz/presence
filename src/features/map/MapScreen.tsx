@@ -1,8 +1,9 @@
 import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
@@ -14,10 +15,8 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { isPaused } from '@/location/pause';
 import { setMapPrecision } from '@/location/service';
-import { isStale } from '@/location/time';
 import { pendingCount } from '@/location/upload';
 import {
-  Avatar,
   Badge,
   Button,
   EmptyState,
@@ -35,11 +34,15 @@ import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
 import { useCircleMap } from './api';
+import { trayOrder } from './geo';
+import { MapSheet } from './MapSheet';
 import { MemberCard } from './MemberCard';
+import { AvatarRow, MemberList } from './MemberList';
 import { MemberMarker } from './MemberMarker';
-import { boundsFor } from './model';
+import { boundsFor, type MapMember } from './model';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
 import { mapStyleUrl } from './style';
+import { useGlide } from './useGlide';
 
 export function MapScreen() {
   const circles = useQuery({ queryKey: queryKeys.circles, queryFn: fetchMyCircles });
@@ -97,6 +100,31 @@ function NoCircle() {
   );
 }
 
+function GlidingMarker({
+  member,
+  selected,
+  onPress,
+}: {
+  member: MapMember;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const l = member.location!;
+  const at = useGlide({ lat: l.lat, lng: l.lng });
+  return (
+    <Marker
+      id={member.user_id}
+      lngLat={[at.lng, at.lat]}
+      anchor="bottom"
+      selected={selected}
+      onPress={onPress}
+      accessibilityLabel={`Ubicación de ${member.display_name}`}
+    >
+      <MemberMarker member={member} selected={selected} />
+    </Marker>
+  );
+}
+
 function LiveMap({
   circleId,
   circles,
@@ -112,6 +140,7 @@ function LiveMap({
   const [picking, setPicking] = useState(false);
   const camera = useRef<CameraRef>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [following, setFollowing] = useState<string | null>(null);
   const fittedFor = useRef<string | null>(null);
 
   // High GPS accuracy only while the map is visible in the foreground.
@@ -124,7 +153,7 @@ function LiveMap({
     };
   }, []);
 
-  const members = map.data ?? [];
+  const members = useMemo(() => trayOrder(map.data ?? [], userId), [map.data, userId]);
   const bounds = boundsFor(members);
 
   // Frame everybody once per circle, when the first locations arrive.
@@ -133,6 +162,15 @@ function LiveMap({
     fittedFor.current = circleId;
     camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
   }, [bounds, circleId]);
+
+  // Follow mode: keep the followed person centered as their location updates.
+  const followed = members.find((m) => m.user_id === following)?.location ?? null;
+  const fLat = followed?.lat;
+  const fLng = followed?.lng;
+  useEffect(() => {
+    if (fLat == null || fLng == null) return;
+    camera.current?.easeTo({ center: [fLng, fLat], duration: 900 });
+  }, [fLat, fLng]);
 
   const pending = useQuery({
     queryKey: ['pending-locations'],
@@ -144,9 +182,19 @@ function LiveMap({
   const me = members.find((m) => m.user_id === userId);
   const paused = isPaused(me?.sharing_paused_until);
   const selectedMember = members.find((m) => m.user_id === selected) ?? null;
+  const followedName = members.find((m) => m.user_id === following)?.display_name;
 
   const fitAll = () => {
+    setFollowing(null);
     if (bounds) camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
+  };
+  const flyTo = (m: MapMember, zoom = 16) => {
+    const l = m.location;
+    if (l) camera.current?.flyTo({ center: [l.lng, l.lat], zoom, duration: 1200 });
+  };
+  const pick = (m: MapMember) => {
+    setSelected(m.user_id);
+    flyTo(m, 15);
   };
   const circleName = circles.find((c) => c.id === circleId)?.name ?? 'Círculo';
 
@@ -157,26 +205,28 @@ function LiveMap({
         mapStyle={mapStyleUrl(t.scheme)}
         attribution
         logo={false}
-        onPress={() => setSelected(null)}
+        compass
+        onPress={() => {
+          setSelected(null);
+          setPicking(false);
+        }}
+        onRegionWillChange={(e) => {
+          if (e.nativeEvent.userInteraction) setFollowing(null);
+        }}
         accessibilityLabel="Mapa del círculo"
       >
         <Camera ref={camera} initialViewState={{ center: [-74.08, 4.6], zoom: 3 }} />
         {members.map((m) =>
           m.location ? (
-            <Marker
+            <GlidingMarker
               key={m.user_id}
-              id={m.user_id}
-              lngLat={[m.location.lng, m.location.lat]}
-              anchor="bottom"
+              member={m}
               selected={m.user_id === selected}
               onPress={() => {
                 haptics.tap();
                 setSelected(m.user_id);
               }}
-              accessibilityLabel={`Ubicación de ${m.display_name}`}
-            >
-              <MemberMarker member={m} selected={m.user_id === selected} />
-            </Marker>
+            />
           ) : null,
         )}
       </Map>
@@ -200,7 +250,8 @@ function LiveMap({
           />
         </View>
         {picking ? (
-          <View
+          <Animated.View
+            entering={FadeInUp.duration(180)}
             style={[styles.picker, { backgroundColor: t.colors.elevated }, t.shadows.lg]}
             accessibilityRole="menu"
           >
@@ -213,12 +264,13 @@ function LiveMap({
                 onPress={() => {
                   fittedFor.current = null;
                   setSelected(null);
+                  setFollowing(null);
                   setPicking(false);
                   onChooseCircle(c.id);
                 }}
               />
             ))}
-          </View>
+          </Animated.View>
         ) : null}
         <PermissionBanner />
         <ErrorText>{map.error ? toUserMessage(map.error) : null}</ErrorText>
@@ -228,6 +280,17 @@ function LiveMap({
             icon="cloud-offline-outline"
             label={`Sin conexión: ${pending.data} ${pending.data === 1 ? 'ubicación espera' : 'ubicaciones esperan'}`}
           />
+        ) : null}
+        {followedName ? (
+          <Animated.View entering={FadeInUp.duration(200)}>
+            <Pill
+              icon="navigate"
+              label={`Siguiendo a ${followedName.split(' ')[0]}`}
+              trailing="close"
+              onPress={() => setFollowing(null)}
+              hint="Dejar de seguir"
+            />
+          </Animated.View>
         ) : null}
         <View style={styles.fabs} pointerEvents="box-none">
           <IconButton
@@ -252,85 +315,69 @@ function LiveMap({
         </View>
       </SafeAreaView>
 
-      <SafeAreaView
-        edges={['bottom', 'left', 'right']}
-        style={styles.bottom}
-        pointerEvents="box-none"
-      >
-        {selectedMember ? (
-          <MemberCard
-            member={selectedMember}
-            isMe={selectedMember.user_id === userId}
-            onClose={() => setSelected(null)}
-            onCenter={() => {
-              const l = selectedMember.location;
-              if (l) camera.current?.flyTo({ center: [l.lng, l.lat], zoom: 16 });
-            }}
-          />
-        ) : (
-          <View style={[styles.tray, { backgroundColor: t.colors.elevated }, t.shadows.lg]}>
-            <View style={styles.trayHead}>
-              <Text variant="subheading" style={styles.flex}>
-                {members.length === 1 ? '1 persona' : `${members.length} personas`}
-              </Text>
-              {bounds ? (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  icon="scan-outline"
-                  label="Ver a todos"
-                  fullWidth={false}
-                  onPress={fitAll}
-                />
-              ) : null}
-            </View>
-            {!map.isPending && !bounds ? (
-              <Text variant="caption" tone="muted">
-                Aún nadie de este círculo comparte su ubicación. Aparecerán aquí en cuanto lo hagan.
-              </Text>
+      {selectedMember ? (
+        <SafeAreaView
+          edges={['bottom', 'left', 'right']}
+          style={styles.bottom}
+          pointerEvents="box-none"
+        >
+          <Animated.View entering={FadeInDown.duration(220)}>
+            <MemberCard
+              member={selectedMember}
+              isMe={selectedMember.user_id === userId}
+              following={following === selectedMember.user_id}
+              onClose={() => setSelected(null)}
+              onCenter={() => flyTo(selectedMember)}
+              onFollow={() => {
+                setFollowing((f) => (f === selectedMember.user_id ? null : selectedMember.user_id));
+                flyTo(selectedMember);
+              }}
+            />
+          </Animated.View>
+        </SafeAreaView>
+      ) : (
+        <>
+          <View style={[styles.sideFabs, { bottom: 196 }]} pointerEvents="box-none">
+            {me?.location ? (
+              <IconButton
+                floating
+                icon="locate"
+                label="Centrar en mí"
+                onPress={() => {
+                  setFollowing(null);
+                  flyTo(me);
+                }}
+              />
             ) : null}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.people}>
-                {members.map((m) => {
-                  const live = m.location && !isStale(m.location.recorded_at);
-                  return (
-                    <Pressable
-                      key={m.user_id}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${m.user_id === userId ? 'Tú' : m.display_name}. Ver detalles`}
-                      onPress={() => {
-                        haptics.tap();
-                        setSelected(m.user_id);
-                        const l = m.location;
-                        if (l) camera.current?.flyTo({ center: [l.lng, l.lat], zoom: 15 });
-                      }}
-                      style={({ pressed }) => [styles.person, pressed && styles.pressed]}
-                    >
-                      <Avatar
-                        name={m.display_name}
-                        url={m.avatar_url}
-                        color={m.color}
-                        size={52}
-                        ring
-                        status={
-                          isPaused(m.sharing_paused_until) || !m.location
-                            ? 'off'
-                            : live
-                              ? 'live'
-                              : 'stale'
-                        }
-                      />
-                      <Text variant="caption" numberOfLines={1} style={styles.personName}>
-                        {m.user_id === userId ? 'Tú' : m.display_name.split(' ')[0]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </ScrollView>
+            {bounds ? (
+              <IconButton floating icon="scan-outline" label="Ver a todos" onPress={fitAll} />
+            ) : null}
           </View>
-        )}
-      </SafeAreaView>
+          <MapSheet
+            peek={
+              <View style={styles.peek}>
+                <View style={styles.trayHead}>
+                  <Text variant="subheading" style={styles.flex}>
+                    {members.length === 1 ? '1 persona' : `${members.length} personas`}
+                  </Text>
+                  <Text variant="caption" tone="subtle">
+                    Desliza para ver más
+                  </Text>
+                </View>
+                {!map.isPending && !bounds ? (
+                  <Text variant="caption" tone="muted">
+                    Aún nadie de este círculo comparte su ubicación. Aparecerán aquí en cuanto lo
+                    hagan.
+                  </Text>
+                ) : null}
+                <AvatarRow members={members} myId={userId} onPick={pick} />
+              </View>
+            }
+          >
+            <MemberList members={members} myId={userId} onPick={pick} />
+          </MapSheet>
+        </>
+      )}
     </View>
   );
 }
@@ -405,10 +452,8 @@ const styles = StyleSheet.create({
   picker: { borderRadius: radius.lg, overflow: 'hidden', alignSelf: 'flex-start', minWidth: 220 },
   fabs: { alignSelf: 'flex-end', gap: spacing.sm + 2 },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: spacing.md },
-  tray: { borderRadius: radius.xl, padding: spacing.md, gap: spacing.sm },
+  sideFabs: { position: 'absolute', right: spacing.md, gap: spacing.sm + 2 },
+  peek: { gap: spacing.sm },
   trayHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  people: { flexDirection: 'row', gap: spacing.md, paddingTop: spacing.xs },
-  person: { alignItems: 'center', gap: 4, width: 64 },
-  personName: { maxWidth: 64 },
   pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
 });

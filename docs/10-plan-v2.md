@@ -11,8 +11,8 @@ Cada bloque va en su propia rama y su propio PR, con pruebas, `tsc`, lint y docu
 | 1 | Ubicación (v1.0.1) | Arreglo de "no me veo en el mapa", aviso y diálogo para encender la ubicación, ubicación al abrir la app (D24) | PR abierto |
 | 2 | Sistema de diseño | Tokens claro/oscuro, tipografía Inter, iconos, componentes base, hápticos | PR abierto |
 | 3 | Rediseño de pantallas | Todas las pantallas con el sistema de diseño; modo oscuro activado | PR abierto |
-| 4 | Onboarding guiado | Bienvenida en pasos con ilustraciones, progreso y permisos explicados uno a uno | Este PR |
-| 5 | Mapa interactivo | Botones flotantes, centrar en mí y en el círculo, hoja inferior deslizable con miembros, marcadores animados, selector de círculo | Pendiente |
+| 4 | Onboarding guiado | Bienvenida en pasos con ilustraciones, progreso y permisos explicados uno a uno | PR abierto |
+| 5 | Mapa interactivo | Botones flotantes, centrar en mí y en el círculo, hoja inferior deslizable con miembros, marcadores animados, selector de círculo | Este PR |
 | 6 | Perfil y ajustes | Avatar (foto o emoji), estado, tema claro/oscuro/sistema, panel de ajustes completo | Pendiente |
 | 7 | Chats avanzados | Emojis, reacciones, responder a un mensaje, fotos, indicador de escritura y de leído | Pendiente |
 | 8 | Robustez | Errores de red, reintentos, sin conexión, diferencias Android/iPhone, pruebas en dispositivos | Pendiente |
@@ -81,6 +81,20 @@ Lógica en `src/features/onboarding/flow.ts`, con pruebas; pantalla en `src/app/
 3. **Resumen**: "¡Todo listo!", el semáforo de cada permiso y un atajo a "Configurar avisos" (ntfy). Al terminar se pide encender la ubicación si está apagada (D24).
 
 Arriba hay una barra de progreso animada que cubre todo el recorrido. Las transiciones usan las animaciones de entrada de Reanimated, y un permiso concedido da una vibración de éxito.
+
+## Mapa interactivo (bloque 5)
+
+| Función | Detalle |
+|---------|---------|
+| Marcadores que se deslizan | Cada ubicación nueva anima el pin desde la anterior en 0,9 s (`useGlide`). Los saltos de más de 2 km no se animan |
+| Pulso "en vivo" | Un anillo del color del miembro se expande detrás de quien tiene ubicación reciente y no está en pausa |
+| Velocidad | Insignia de bici por encima de ~9 km/h y de coche por encima de ~25 km/h (`movementIcon`) |
+| Hoja inferior deslizable | Plegada muestra los avatares. Al arrastrarla o tocar el asa muestra la lista con estado, distancia a ti ("a 1,2 km") y batería. Orden: tú primero, después por cercanía (`trayOrder`) |
+| Seguir a alguien | "Seguir" en la tarjeta mantiene a esa persona centrada mientras se mueve. Se desactiva al mover el mapa con el dedo o con la píldora "Siguiendo a…" |
+| Botones del mapa | "Centrar en mí" y "Ver a todos" flotan sobre la hoja. Hay brújula para volver al norte |
+| Selector de círculo | Menú animado desde la píldora superior |
+
+Toda la geometría (distancias, interpolación, orden) es pura y tiene pruebas en `src/features/map/geo.test.ts`. Gestos con `react-native-gesture-handler` 3 (`usePanGesture`) y animaciones con Reanimated 4, ya incluidos en Expo 58.
 
 ## Costos
 
