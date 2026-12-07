@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -37,10 +38,13 @@ import { MessageActions, type MessageAction } from '@/features/chat/MessageActio
 import {
   addReaction,
   conversationTitle,
+  dayLabel,
+  differentDay,
   groupReactions,
   messageStatus,
   messageSummary,
   removeReaction,
+  sameBlock,
   typingLabel,
   validateMessage,
   type Message,
@@ -51,7 +55,7 @@ import { fetchProfile } from '@/features/profile/api';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { clockTime } from '@/features/map/model';
-import { ErrorText, Icon, IconButton, Loading } from '@/ui/components';
+import { Avatar, ErrorText, Icon, IconButton, Loading, Text as UIText } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { KeyboardAware } from '@/ui/keyboard';
 import { fontFamily, spacing } from '@/ui/theme';
@@ -100,6 +104,7 @@ function Chat({
     () => new Map(members.map((m) => [m.user_id, m.profile?.display_name ?? 'Alguien'])),
     [members],
   );
+  const profiles = useMemo(() => new Map(members.map((m) => [m.user_id, m.profile])), [members]);
   const newest = chat.messages.data?.[0]?.id;
   const byId = useMemo(
     () => new Map((chat.messages.data ?? []).map((m) => [m.id, m])),
@@ -259,6 +264,31 @@ function Chat({
       <Stack.Screen
         options={{
           title,
+          headerTitle: () => (
+            <ChatHeader
+              title={title}
+              subtitle={
+                subtitle ??
+                (conversation?.kind === 'direct'
+                  ? 'Toca un mensaje y mantén pulsado para más opciones'
+                  : `${members.length} ${members.length === 1 ? 'persona' : 'personas'}`)
+              }
+              live={!!subtitle}
+              kind={conversation?.kind ?? 'direct'}
+              color={
+                conversation?.kind === 'direct'
+                  ? (profiles.get(members.find((m) => m.user_id !== myId)?.user_id ?? '')?.color ??
+                    t.colors.primary)
+                  : t.colors.primary
+              }
+              emoji={
+                conversation?.kind === 'direct'
+                  ? (profiles.get(members.find((m) => m.user_id !== myId)?.user_id ?? '')
+                      ?.avatar_emoji ?? null)
+                  : null
+              }
+            />
+          ),
           headerRight: () => (
             <IconButton
               icon={me?.muted ? 'notifications-off-outline' : 'notifications-outline'}
@@ -270,11 +300,6 @@ function Chat({
         }}
       />
       <KeyboardAware>
-        {subtitle ? (
-          <Text style={styles.subtitle} accessibilityLiveRegion="polite">
-            {subtitle}
-          </Text>
-        ) : null}
         {chat.messages.isPending ? (
           <Loading />
         ) : (
@@ -283,34 +308,59 @@ function Chat({
             data={chat.messages.data ?? []}
             keyExtractor={(m) => m.id}
             contentContainerStyle={styles.list}
-            renderItem={({ item }) => {
+            renderItem={({ item, index }) => {
               const quoted = item.reply_to ? byId.get(item.reply_to) : undefined;
+              const all = chat.messages.data ?? [];
+              // Inverted list: index + 1 is the older neighbour, index - 1 the newer one.
+              const older = all[index + 1];
+              const newer = all[index - 1];
+              const showDay = !older || differentDay(item.created_at, older.created_at);
+              const groupChat = conversation?.kind !== 'direct';
+              const sender = profiles.get(item.sender_id);
               return (
-                <Bubble
-                  message={item}
-                  mine={item.sender_id === myId}
-                  senderName={names.get(item.sender_id) ?? 'Alguien'}
-                  showName={conversation?.kind !== 'direct'}
-                  status={messageStatus(item, members, myId)}
-                  quote={
-                    item.reply_to
-                      ? {
-                          name: quoted
-                            ? quoted.sender_id === myId
-                              ? 'Tú'
-                              : (names.get(quoted.sender_id) ?? 'Alguien')
-                            : '',
-                          text: quoted ? messageSummary(quoted) : 'Mensaje anterior',
-                        }
-                      : null
-                  }
-                  reactions={reactionGroups.get(item.id) ?? []}
-                  onLongPress={() => {
-                    haptics.impact();
-                    setActionFor(item);
-                  }}
-                  onToggleReaction={(emoji, mine) => void onToggleReaction(item, emoji, mine)}
-                />
+                <View>
+                  {showDay ? (
+                    <View style={styles.dayWrap}>
+                      <Text style={styles.day}>{dayLabel(item.created_at)}</Text>
+                    </View>
+                  ) : null}
+                  <Bubble
+                    firstInBlock={!sameBlock(item, older)}
+                    lastInBlock={!sameBlock(item, newer)}
+                    avatar={
+                      groupChat && item.sender_id !== myId
+                        ? {
+                            color: sender?.color ?? t.colors.primary,
+                            emoji: sender?.avatar_emoji ?? null,
+                            url: sender?.avatar_url ?? null,
+                          }
+                        : null
+                    }
+                    message={item}
+                    mine={item.sender_id === myId}
+                    senderName={names.get(item.sender_id) ?? 'Alguien'}
+                    showName={conversation?.kind !== 'direct'}
+                    status={messageStatus(item, members, myId)}
+                    quote={
+                      item.reply_to
+                        ? {
+                            name: quoted
+                              ? quoted.sender_id === myId
+                                ? 'Tú'
+                                : (names.get(quoted.sender_id) ?? 'Alguien')
+                              : '',
+                            text: quoted ? messageSummary(quoted) : 'Mensaje anterior',
+                          }
+                        : null
+                    }
+                    reactions={reactionGroups.get(item.id) ?? []}
+                    onLongPress={() => {
+                      haptics.impact();
+                      setActionFor(item);
+                    }}
+                    onToggleReaction={(emoji, mine) => void onToggleReaction(item, emoji, mine)}
+                  />
+                </View>
               );
             }}
             ListFooterComponent={
@@ -469,6 +519,9 @@ function Chat({
 }
 
 function Bubble({
+  firstInBlock,
+  lastInBlock,
+  avatar,
   message,
   mine,
   senderName,
@@ -479,6 +532,9 @@ function Bubble({
   onLongPress,
   onToggleReaction,
 }: {
+  firstInBlock: boolean;
+  lastInBlock: boolean;
+  avatar: { color: string; emoji: string | null; url: string | null } | null;
   message: Message;
   mine: boolean;
   senderName: string;
@@ -490,13 +546,71 @@ function Bubble({
   onToggleReaction: (emoji: string, mine: boolean) => void;
 }) {
   const styles = useStyles();
+  const t = useTheme();
   const statusText = status === 'read' ? 'Leído' : status === 'sent' ? 'Enviado' : '';
   const time = clockTime(message.created_at);
   const p = message.payload;
   const isImage = message.kind === 'image' && !!p?.path;
+  const inner = (
+    <>
+      {showName && !mine && firstInBlock ? <Text style={styles.sender}>{senderName}</Text> : null}
+      {quote ? (
+        <View style={[styles.quote, mine && styles.quoteMine]}>
+          {quote.name ? (
+            <Text style={[styles.quoteName, mine && styles.bodyMine]}>{quote.name}</Text>
+          ) : null}
+          <Text style={[styles.quoteText, mine && styles.bodyMine]} numberOfLines={2}>
+            {quote.text}
+          </Text>
+        </View>
+      ) : null}
+      {message.kind === 'location' && p?.lat != null && p?.lng != null ? (
+        <LocationBubble lat={p.lat} lng={p.lng} accuracy={p.accuracy_m} label={senderName} />
+      ) : isImage ? (
+        <ImageBubble
+          path={p.path as string}
+          width={p.width}
+          height={p.height}
+          label={mine ? 'ti' : senderName}
+        />
+      ) : (
+        <Text style={[styles.body, mine && styles.bodyMine]}>{message.body}</Text>
+      )}
+      <View style={styles.metaRow}>
+        <Text style={[styles.meta, mine && styles.metaMine]}>{time}</Text>
+        {status ? (
+          <Icon
+            name={status === 'read' ? 'checkmark-done' : 'checkmark'}
+            size={14}
+            color={status === 'read' ? '#A7F3D0' : 'rgba(255,255,255,0.8)'}
+          />
+        ) : null}
+      </View>
+    </>
+  );
+  const shape = [
+    styles.bubble,
+    isImage && styles.imageBubble,
+    mine
+      ? [!firstInBlock && styles.mineTop, lastInBlock && styles.mineTail]
+      : [!firstInBlock && styles.theirsTop, lastInBlock && styles.theirsTail],
+  ];
   return (
-    <View style={styles.bubbleBlock}>
+    <View style={[styles.bubbleBlock, !lastInBlock && styles.tight]}>
       <View style={[styles.bubbleRow, mine ? styles.right : styles.left]}>
+        {avatar ? (
+          <View style={styles.avatarSlot}>
+            {lastInBlock ? (
+              <Avatar
+                name={senderName}
+                url={avatar.url}
+                emoji={avatar.emoji}
+                color={avatar.color}
+                size={28}
+              />
+            ) : null}
+          </View>
+        ) : null}
         <Pressable
           onLongPress={onLongPress}
           delayLongPress={300}
@@ -505,41 +619,73 @@ function Bubble({
           accessibilityLabel={`${mine ? 'Tú' : senderName}, ${time}${
             statusText ? `, ${statusText}` : ''
           }${quote ? `, en respuesta a ${quote.text}` : ''}: ${messageSummary(message)}`}
-          style={[
-            styles.bubble,
-            isImage && styles.imageBubble,
-            mine ? [styles.mine, styles.mineTail] : [styles.theirs, styles.theirsTail],
-          ]}
+          style={({ pressed }) => [styles.bubbleWrap, pressed && styles.pressedBubble]}
         >
-          {showName && !mine ? <Text style={styles.sender}>{senderName}</Text> : null}
-          {quote ? (
-            <View style={[styles.quote, mine && styles.quoteMine]}>
-              {quote.name ? (
-                <Text style={[styles.quoteName, mine && styles.bodyMine]}>{quote.name}</Text>
-              ) : null}
-              <Text style={[styles.quoteText, mine && styles.bodyMine]} numberOfLines={2}>
-                {quote.text}
-              </Text>
-            </View>
-          ) : null}
-          {message.kind === 'location' && p?.lat != null && p?.lng != null ? (
-            <LocationBubble lat={p.lat} lng={p.lng} accuracy={p.accuracy_m} label={senderName} />
-          ) : isImage ? (
-            <ImageBubble
-              path={p.path as string}
-              width={p.width}
-              height={p.height}
-              label={mine ? 'ti' : senderName}
-            />
+          {mine ? (
+            <LinearGradient
+              colors={t.colors.gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={shape}
+            >
+              {inner}
+            </LinearGradient>
           ) : (
-            <Text style={[styles.body, mine && styles.bodyMine]}>{message.body}</Text>
+            <View style={[shape, styles.theirs]}>{inner}</View>
           )}
-          <Text style={[styles.meta, mine && styles.metaMine]}>
-            {statusText ? `${time} · ${statusText}` : time}
-          </Text>
         </Pressable>
       </View>
-      <ReactionChips groups={reactions} alignRight={mine} onToggle={onToggleReaction} />
+      <View style={avatar ? styles.reactionIndent : undefined}>
+        <ReactionChips groups={reactions} alignRight={mine} onToggle={onToggleReaction} />
+      </View>
+    </View>
+  );
+}
+
+/** Header title: avatar or group tile, name and a live line (typing, online or members). */
+function ChatHeader({
+  title,
+  subtitle,
+  live,
+  kind,
+  color,
+  emoji,
+}: {
+  title: string;
+  subtitle: string;
+  live: boolean;
+  kind: 'direct' | 'group' | 'circle';
+  color: string;
+  emoji: string | null;
+}) {
+  const t = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.header} accessibilityRole="header">
+      {kind === 'direct' ? (
+        <Avatar name={title} url={null} emoji={emoji} color={color} size={36} />
+      ) : (
+        <LinearGradient
+          colors={t.colors.gradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.headerTile}
+        >
+          <Icon name={kind === 'circle' ? 'people' : 'chatbubbles'} size={18} color="#FFFFFF" />
+        </LinearGradient>
+      )}
+      <View style={styles.headerText} accessibilityLiveRegion="polite">
+        <UIText variant="bodyStrong" numberOfLines={1}>
+          {title}
+        </UIText>
+        <UIText
+          variant="caption"
+          numberOfLines={1}
+          color={live ? t.colors.ok : t.colors.subtle}
+        >
+          {subtitle}
+        </UIText>
+      </View>
     </View>
   );
 }
@@ -548,16 +694,35 @@ const useStyles = makeStyles(({ colors }) => ({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
 
-  subtitle: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
-    color: colors.primary,
-    fontFamily: fontFamily.medium,
-    fontSize: 13,
-  },
   list: { padding: spacing.md, gap: spacing.sm },
   bubbleBlock: { gap: 0 },
-  bubbleRow: { flexDirection: 'row' },
+  tight: { marginBottom: -spacing.sm + 2 },
+  bubbleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+  bubbleWrap: { maxWidth: '80%' },
+  pressedBubble: { opacity: 0.85 },
+  avatarSlot: { width: 28 },
+  reactionIndent: { paddingLeft: 34 },
+  dayWrap: { alignItems: 'center', paddingVertical: spacing.sm },
+  day: {
+    overflow: 'hidden',
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: colors.surfaceAlt,
+    color: colors.muted,
+    fontFamily: fontFamily.semibold,
+    fontSize: 12,
+  },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, maxWidth: 240 },
+  headerTile: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerText: { flexShrink: 1 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 3 },
   imageBubble: { paddingHorizontal: 4, paddingTop: 4 },
   quote: {
     borderLeftWidth: 3,
@@ -574,15 +739,15 @@ const useStyles = makeStyles(({ colors }) => ({
   left: { justifyContent: 'flex-start' },
   right: { justifyContent: 'flex-end' },
   bubble: {
-    maxWidth: '80%',
-    borderRadius: 18,
+    borderRadius: 20,
     paddingHorizontal: spacing.md - 4,
     paddingVertical: spacing.sm,
     gap: 2,
   },
   mineTail: { borderBottomRightRadius: 6 },
   theirsTail: { borderBottomLeftRadius: 6 },
-  mine: { backgroundColor: colors.primary },
+  mineTop: { borderTopRightRadius: 8 },
+  theirsTop: { borderTopLeftRadius: 8 },
   theirs: {
     backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
@@ -595,7 +760,6 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 11,
     fontFamily: fontFamily.regular,
     color: colors.subtle,
-    alignSelf: 'flex-end',
   },
   metaMine: { color: colors.onPrimary, opacity: 0.8 },
   composer: {

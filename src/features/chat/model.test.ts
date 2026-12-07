@@ -1,4 +1,9 @@
 import {
+  dayLabel,
+  differentDay,
+  sameBlock,
+  chatTime,
+  filterConversations,
   addReaction,
   chatImagePath,
   conversationTitle,
@@ -180,5 +185,79 @@ describe('v2 chat helpers', () => {
   it('stores photos under the conversation folder', () => {
     expect(chatImagePath('c1', 'u1', 'image/png', 5)).toBe('c1/u1-5.png');
     expect(chatImagePath('c1', 'u1', 'image/heic', 5)).toBe('c1/u1-5.jpg');
+  });
+});
+
+describe('chatTime', () => {
+  const now = new Date(2026, 11, 8, 15, 0); // Tue 8 Dec 2026
+  it('formats like a messaging app', () => {
+    expect(chatTime(new Date(2026, 11, 8, 9, 5).toISOString(), now)).toBe('09:05');
+    expect(chatTime(new Date(2026, 11, 7, 22, 0).toISOString(), now)).toBe('Ayer');
+    expect(chatTime(new Date(2026, 11, 4, 10, 0).toISOString(), now)).toBe('vie');
+    expect(chatTime(new Date(2026, 10, 20, 10, 0).toISOString(), now)).toBe('20/11');
+    expect(chatTime('nope', now)).toBe('');
+  });
+});
+
+describe('filterConversations', () => {
+  const base = {
+    title: null,
+    circle_id: null,
+    circle_name: null,
+    last_message_at: null,
+    last_kind: 'text',
+    last_sender: null,
+    member_ids: [],
+    member_names: null,
+  };
+  const list = [
+    { ...base, id: 'a', kind: 'circle' as const, last_body: 'Hola', unread_count: 2 },
+    { ...base, id: 'b', kind: 'group' as const, last_body: 'Cancha a las 7', unread_count: 0 },
+    { ...base, id: 'c', kind: 'direct' as const, last_body: 'Ya llegué', unread_count: 0 },
+  ];
+  const names: Record<string, string> = { a: 'Familia', b: 'Fútbol', c: 'Valentina' };
+  const title = (c: { id: string }) => names[c.id];
+  it('filters by chip', () => {
+    expect(filterConversations(list, '', 'unread', title).map((c) => c.id)).toEqual(['a']);
+    expect(filterConversations(list, '', 'circles', title).map((c) => c.id)).toEqual(['a']);
+    expect(filterConversations(list, '', 'groups', title).map((c) => c.id)).toEqual(['b', 'c']);
+  });
+  it('searches title and last message ignoring accents', () => {
+    expect(filterConversations(list, 'futbol', 'all', title).map((c) => c.id)).toEqual(['b']);
+    expect(filterConversations(list, 'llegue', 'all', title).map((c) => c.id)).toEqual(['c']);
+  });
+});
+
+describe('day separators and blocks', () => {
+  const now = new Date(2026, 11, 8, 15, 0);
+  it('labels days', () => {
+    expect(dayLabel(new Date(2026, 11, 8, 1).toISOString(), now)).toBe('Hoy');
+    expect(dayLabel(new Date(2026, 11, 7, 23).toISOString(), now)).toBe('Ayer');
+    expect(dayLabel(new Date(2026, 11, 4, 9).toISOString(), now)).toBe('viernes 4 dic');
+    expect(dayLabel(new Date(2026, 10, 2, 9).toISOString(), now)).toBe('2 nov');
+    expect(dayLabel(new Date(2025, 10, 2, 9).toISOString(), now)).toBe('2 nov 2025');
+  });
+  it('groups close messages of the same sender', () => {
+    const at = (h: number, m: number) => new Date(2026, 11, 8, h, m).toISOString();
+    expect(
+      sameBlock(
+        { sender_id: 'a', created_at: at(10, 0) },
+        { sender_id: 'a', created_at: at(10, 4) },
+      ),
+    ).toBe(true);
+    expect(
+      sameBlock(
+        { sender_id: 'a', created_at: at(10, 0) },
+        { sender_id: 'a', created_at: at(10, 9) },
+      ),
+    ).toBe(false);
+    expect(
+      sameBlock(
+        { sender_id: 'a', created_at: at(10, 0) },
+        { sender_id: 'b', created_at: at(10, 1) },
+      ),
+    ).toBe(false);
+    expect(sameBlock(undefined, { sender_id: 'b', created_at: at(10, 1) })).toBe(false);
+    expect(differentDay(at(10, 0), new Date(2026, 11, 7, 10).toISOString())).toBe(true);
   });
 });
