@@ -131,6 +131,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    minWidth: 0,
     minHeight: 54,
     fontFamily: fontFamily.regular,
     fontSize: 16,

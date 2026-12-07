@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Text } from '@/ui/components';
+import { Icon, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -94,6 +94,13 @@ export function AuthLayout({
           </View>
           {children}
           {footer ? <View style={styles.footer}>{footer}</View> : null}
+          <View style={styles.trust} accessible>
+            <Icon name="shield-checkmark-outline" size={16} color={t.colors.subtle} />
+            <Text variant="caption" tone="subtle" style={styles.trustText}>
+              Solo tus círculos ven dónde estás. Sin anuncios ni rastreo, y puedes pausar o borrar
+              tu cuenta cuando quieras.
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -177,6 +184,15 @@ const styles = StyleSheet.create({
   },
   formHead: { gap: spacing.xs },
   footer: { alignItems: 'center' },
+  trust: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 'auto',
+    paddingTop: spacing.lg,
+  },
+  trustText: { flexShrink: 1, maxWidth: 300 },
   switch: { minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.sm },
   pressed: { opacity: 0.75 },
 });
