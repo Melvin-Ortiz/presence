@@ -45,9 +45,10 @@
 1. La tarea `PRESENCE_LOCATION_TASK` se define en el nivel superior de un módulo (`src/location/task.ts`) que se importa desde el layout raíz, para que exista en cada arranque, incluso cuando el sistema despierta la app sin UI.
 2. Se inicia con `Location.startLocationUpdatesAsync` tras conceder permisos:
    - `accuracy: Balanced` (cambia a `High` si la app está abierta en el mapa).
-   - Android: `distanceInterval: 0`, `timeInterval: 60000` (por tiempo, para que llegue ubicación aunque la persona esté quieta).
-   - iOS: `distanceInterval: 20` (iOS ignora `timeInterval`; sin filtro dispararía cada segundo).
-   - `deferredUpdatesInterval: 120000`, `deferredUpdatesDistance: 0` (solo con la app en segundo plano; ver D24).
+   - Android: `distanceInterval: 0` y `timeInterval` de 5 s con el mapa abierto o 15 s en segundo plano. Va por tiempo para que llegue ubicación aunque la persona esté quieta.
+   - iOS: `distanceInterval` de 5 m con el mapa abierto o 10 m en segundo plano. iOS ignora `timeInterval`; sin filtro dispararía cada segundo.
+   - `deferredUpdatesInterval` de 0 con el mapa abierto o 30 s en segundo plano, con `deferredUpdatesDistance: 0`. Ver D24 y D26.
+   - El historial guarda como mucho un punto cada 30 s (`thinHistory`).
    - Al abrir la app o volver a primer plano se envía además una ubicación al momento (`reportCurrentPosition`), para aparecer en el mapa sin esperar al siguiente lote.
    - Si el interruptor de ubicación del teléfono está apagado, la app lo pide encender (docs/03, "Ubicación del teléfono apagada").
    - iOS: `activityType: Other`, `pausesUpdatesAutomatically: false`, `showsBackgroundLocationIndicator: true`.

@@ -44,7 +44,7 @@ export async function reportCurrentPosition(): Promise<boolean> {
   try {
     const perm = await Location.getForegroundPermissionsAsync();
     if (!perm.granted || !(await locationServicesEnabled())) return false;
-    const last = await Location.getLastKnownPositionAsync({ maxAge: 120_000 });
+    const last = await Location.getLastKnownPositionAsync({ maxAge: 30_000 });
     const fix =
       last ??
       (await Promise.race([
