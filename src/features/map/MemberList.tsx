@@ -175,15 +175,27 @@ export function MemberList({
   members,
   myId,
   onPick,
+  hideMe = false,
 }: {
   members: MapMember[];
   myId: string;
   onPick: (m: MapMember) => void;
+  /** True when "me" is already pinned above the list (map sheet), so it isn't shown twice. */
+  hideMe?: boolean;
 }) {
   const from = members.find((m) => m.user_id === myId)?.location ?? null;
+  const shown = hideMe ? members.filter((m) => m.user_id !== myId) : members;
+  if (shown.length === 0)
+    return (
+      <View style={styles.list}>
+        <Text variant="caption" tone="muted" align="center" style={styles.alone}>
+          Aún no hay nadie más en este círculo.
+        </Text>
+      </View>
+    );
   return (
     <View style={styles.list}>
-      {members.map((m, i) => (
+      {shown.map((m, i) => (
         <View key={m.user_id}>
           {i > 0 ? <Divider inset={66} /> : null}
           <MemberListItem
@@ -206,6 +218,7 @@ const styles = StyleSheet.create({
   personName: { maxWidth: 64 },
   pressed: { opacity: 0.8, transform: [{ scale: 0.96 }] },
   list: { paddingBottom: spacing.sm },
+  alone: { paddingVertical: spacing.md },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
