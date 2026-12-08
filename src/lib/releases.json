@@ -1,5 +1,17 @@
 [
   {
+    "id": "2.2.2",
+    "title": "Acerca de y Ajustes renovados",
+    "date": "2026-12-08",
+    "changes": [
+      "Nuevo encabezado de Ajustes con tu foto, tu estado y si estás compartiendo tu ubicación.",
+      "«Acerca de» ahora es un centro de producto: novedades de esta versión, historial e información de Presence.",
+      "Estado real de las actualizaciones: buscar, ver qué trae una nueva versión, descargarla e instalarla.",
+      "Diagnóstico de la app con «Copiar informe», sin datos personales.",
+      "Centro de ayuda, «Informar de un problema», Privacidad y datos, Licencias y Términos de uso."
+    ]
+  },
+  {
     "id": "2.2.1",
     "title": "Pausa renovada",
     "date": "2026-12-08",

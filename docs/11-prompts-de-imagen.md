@@ -1306,3 +1306,90 @@ fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objec
 outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
 look.
 ```
+
+## 6.1 Encabezado de identidad: Ajustes
+
+Elemento 3D del encabezado de identidad de Ajustes (esquina superior derecha, unos 140 × 92 dp).
+Es la base de la línea visual de los encabezados de las pantallas principales: cada sección
+cambia el objeto (por ejemplo, círculos de personas en «Mis círculos», burbujas en «Chats») y
+mantiene la plataforma y las ondas. Mientras no exista, la app dibuja el pin en código.
+
+`header-settings.png` · tema claro
+
+```text
+Decorative 3D element for the identity header at the top of the Settings screen, placed at the
+top-right corner beside the person's photo and name. One glossy location pin, 30 percent of the
+canvas height tall, in primary gradient, with a round white dot in its head, standing upright on a
+low circular platform seen from a 30 degree angle above. The platform is a soft rounded disc 46
+percent of the canvas width wide, surface #EEF2FF with a thin #A5B4FC rim. Around the platform,
+three concentric location-wave rings lie flat on the same plane, as thin 4 px lines in #A5B4FC
+fading outward (70, 45 and 20 percent opacity), the largest ring 90 percent of the canvas width
+wide. A soft violet glow (#7C3AED at 18 percent opacity, 80 px blur) under the pin. Two tiny
+four-point sparkle stars float near the pin's head. The whole group sits in the right two thirds of
+the canvas, leaving the left third empty and transparent. Rendering style: modern soft 3D
+illustration, clay-like matte material, rounded geometry with generous corner radii, smooth
+gradients, no outlines, no strokes, no textures, no noise, no film grain. Primary gradient on key
+objects: linear from #4F46E5 (top-left) to #7C3AED (bottom-right). Secondary tints: #EEF2FF for soft
+surfaces, #A5B4FC for highlights, #3730A3 for shaded sides. Accent colors, used sparingly and only
+on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming
+from the top-left at about 45 degrees, gentle and diffuse; cast shadows are short, cool
+indigo-tinted (#4F46E5 at 12 percent opacity) and very soft-edged; no hard black shadows. Bright,
+airy, clean, friendly. Technical: exactly 720 x 480 pixels, PNG-32 with transparency. Background:
+fully transparent, an alpha channel with alpha 0 (0 percent opacity) in every pixel that is not part
+of the illustration. The file must be a PNG-32 with an alpha channel (RGBA), not a PNG with a
+painted background. There must be no background color, no white or black or grey fill, no
+checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no
+sky, no backdrop panel and no frame. Soft shadows under objects and soft glows around objects are
+part of the illustration: render them as semi-transparent pixels that fade smoothly to alpha 0 at
+their outer edge, so that no halo, fringe, outline or colored box remains when the image is placed
+on any flat color. The edges of every object are cleanly anti-aliased with no white, black or
+#F7F7FB fringe. The image will be placed on a screen whose background is #F7F7FB, so every object
+must stay clearly visible against #F7F7FB. Composition: single subject group centered horizontally,
+optical center at 50 percent of the width and 47 percent of the height, at least 10 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
+```
+
+`header-settings-dark.png` · tema oscuro
+
+```text
+Decorative 3D element for the identity header at the top of the Settings screen, placed at the
+top-right corner beside the person's photo and name. One glossy location pin, 30 percent of the
+canvas height tall, in primary gradient, with a round white dot in its head, standing upright on a
+low circular platform seen from a 30 degree angle above. The platform is a soft rounded disc 46
+percent of the canvas width wide, surface #232B55 with a thin #C4B5FD rim. Around the platform,
+three concentric location-wave rings lie flat on the same plane, as thin 4 px lines in #C4B5FD
+fading outward (70, 45 and 20 percent opacity), the largest ring 90 percent of the canvas width
+wide. A soft violet glow (#8B5CF6 at 30 percent opacity, 80 px blur) under the pin. Two tiny
+four-point sparkle stars float near the pin's head. The whole group sits in the right two thirds of
+the canvas, leaving the left third empty and transparent. Rendering style: modern soft 3D
+illustration, clay-like matte material, rounded geometry with generous corner radii, smooth
+gradients, no outlines, no strokes, no textures, no noise, no film grain. Primary gradient on key
+objects: linear from #6366F1 (top-left) to #8B5CF6 (bottom-right). Secondary tints: #232B55 for soft
+surfaces, #C4B5FD for highlights, #4338CA for shaded sides. Accent colors, used sparingly and only
+on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: a
+soft violet rim light (#8B5CF6) from the top-left edges every object, plus a faint violet glow
+(#8B5CF6 at 35 percent opacity, 60 px blur) behind the main object; cast shadows are deep and soft
+(#000000 at 40 percent opacity). Calm, premium, softly glowing, never neon. Technical: exactly 720 x
+480 pixels, PNG-32 with transparency. Background: fully transparent, an alpha channel with alpha 0
+(0 percent opacity) in every pixel that is not part of the illustration. The file must be a PNG-32
+with an alpha channel (RGBA), not a PNG with a painted background. There must be no background
+color, no white or black or grey fill, no checkerboard pattern drawn into the pixels, no gradient,
+no vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft shadows under
+objects and soft glows around objects are part of the illustration: render them as semi-transparent
+pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe, outline or
+colored box remains when the image is placed on any flat color. The edges of every object are
+cleanly anti-aliased with no white, black or #0B1020 fringe. The image will be placed on a screen
+whose background is #0B1020, so every object must stay clearly visible against #0B1020. Composition:
+single subject group centered horizontally, optical center at 50 percent of the width and 47 percent
+of the height, at least 10 percent empty transparent margin on every side, nothing cropped by the
+canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
+watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
+photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
+counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background, any
+backdrop shape behind the subject, stock-photo look.
+```

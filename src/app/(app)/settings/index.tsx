@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -29,6 +29,7 @@ import { usePermissions } from '@/permissions/use-permissions';
 import { Button, ErrorText, Text } from '@/ui/components';
 import { hapticsEnabled, setHapticsEnabled } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
+import { useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { useTheme, useThemePreference } from '@/ui/ThemeProvider';
 
 const THEME_OPTIONS = [
@@ -46,6 +47,7 @@ export default function Settings() {
   });
   const email = useQuery({ queryKey: ['my-email', userId], queryFn: currentEmail });
   const permissions = usePermissions();
+  const headerOptions = useIdentityHeaderOptions();
   const { preference, setPreference } = useThemePreference();
   const [vibrate, setVibrate] = useState(hapticsEnabled);
   const [saver, setSaver] = useState(() => chosenMode() === 'saver');
@@ -122,6 +124,7 @@ export default function Settings() {
       edges={['bottom', 'left', 'right']}
       style={[styles.flex, { backgroundColor: t.colors.background }]}
     >
+      <Stack.Screen options={headerOptions} />
       <ScrollView contentContainerStyle={styles.content}>
         {profile.error ? (
           <View style={styles.retry}>
@@ -137,7 +140,10 @@ export default function Settings() {
           <ProfileHeroCard
             loading={profile.isPending}
             name={p?.display_name || 'Tu perfil'}
-            subtitle={p?.status_text ? `${p.status_text} · ${sharingText}` : sharingText}
+            statusText={p?.status_text || null}
+            sharing={!paused}
+            sharingLabel={sharingText}
+            bleed={spacing.md + 2}
             avatar={{
               url: p?.avatar_url ?? null,
               emoji: p?.avatar_emoji,
