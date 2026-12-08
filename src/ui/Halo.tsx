@@ -140,6 +140,102 @@ export function Ripples({
   );
 }
 
+/** One soft layer of a live pulse: a translucent disc whose edge fades out. */
+function PulseLayer({
+  clock,
+  index,
+  count,
+  size,
+  color,
+  reach,
+  strength,
+}: {
+  clock: SharedValue<number>;
+  index: number;
+  count: number;
+  size: number;
+  color: string;
+  reach: number;
+  strength: number;
+}) {
+  const style = useAnimatedStyle(() => {
+    const phase = (clock.get() + index / count) % 1;
+    const grow = 1 - (1 - phase) * (1 - phase) * (1 - phase);
+    // Breathe in fast, dissolve slowly: the layer is gone before it travels far.
+    const fade = phase < 0.18 ? phase / 0.18 : Math.pow(1 - (phase - 0.18) / 0.82, 1.6);
+    return { opacity: strength * fade, transform: [{ scale: 0.92 + (reach - 0.92) * grow }] };
+  });
+  // Soft edge: a few concentric discs, more opaque toward the middle.
+  const steps = [1, 0.9, 0.8];
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.abs, { width: 0, height: 0, left: 0, top: 0 }, style]}
+    >
+      {steps.map((k) => (
+        <View
+          key={k}
+          style={[
+            styles.abs,
+            {
+              width: size * k,
+              height: size * k,
+              left: (-size * k) / 2,
+              top: (-size * k) / 2,
+              borderRadius: size,
+              backgroundColor: withAlpha(color, 0.22),
+            },
+          ]}
+        />
+      ))}
+    </Animated.View>
+  );
+}
+
+/**
+ * "Live" heartbeat for a photo: translucent layers in the person's color swell gently from
+ * behind it and dissolve within a short distance. Centered on the parent's center.
+ */
+export function LivePulse({
+  size,
+  color,
+  count = 2,
+  duration = 2400,
+  reach = 1.42,
+  strength = 1,
+  active = true,
+  style,
+}: {
+  /** Diameter of the photo the pulse comes from. */
+  size: number;
+  color: string;
+  count?: number;
+  duration?: number;
+  /** How far a layer swells, relative to the photo (1.42 = 21 % beyond each side). */
+  reach?: number;
+  strength?: number;
+  active?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const clock = useClock(duration, active, 0.3);
+  return (
+    <View pointerEvents="none" style={[styles.center0, style]}>
+      {Array.from({ length: count }, (_, i) => (
+        <PulseLayer
+          key={i}
+          clock={clock}
+          index={i}
+          count={count}
+          size={size}
+          color={color}
+          reach={reach}
+          strength={strength}
+        />
+      ))}
+    </View>
+  );
+}
+
 /** Soft radial glow faked with stacked translucent discs (no blur, no SVG). */
 export function Glow({
   size,

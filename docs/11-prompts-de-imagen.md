@@ -1393,3 +1393,92 @@ photographs, realistic human faces, hands, fingers, extra limbs, duplicated obje
 counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background, any
 backdrop shape behind the subject, stock-photo look.
 ```
+
+
+## 7.1 Paquete de avatares
+
+Ilustraciones para quien no quiere subir una foto (Perfil → Avatar). Cada archivo se dibuja dentro de un
+círculo sobre el color que eligió la persona, así que el fondo debe ser transparente y el tema debe
+quedar bien sobre cualquiera de los colores de perfil. Guarda los archivos en `assets/avatars/` con
+el nombre de la tabla. Hasta que lleguen, la app muestra el emoji equivalente.
+
+Usa el mismo prompt base para todos y sustituye `{SUBJECT}` por la columna «Tema».
+
+```text
+Avatar illustration for a profile picture: {SUBJECT}. One single subject, facing the viewer, centered,
+filling 78 percent of the canvas so it reads well inside a small circle (40 px on a map pin). Rendering
+style: modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner
+radii, smooth gradients, simple friendly shapes, no outlines, no strokes, no textures, no noise, no
+film grain. Natural colors for the subject, slightly desaturated and soft; small white highlights on
+the top-left; a soft contact shadow only inside the subject, never a cast shadow on a floor. The image
+will be shown on a solid colored circle (violet, blue, pink, green, orange or grey), so the subject
+must stay clearly visible on all of them and must not depend on a background. Technical: exactly 512 x
+512 pixels, PNG-32 with transparency (RGBA). Background: fully transparent, alpha 0 in every pixel that
+is not part of the subject; no background color, no circle, no badge, no frame, no checkerboard drawn
+into the pixels, no glow that turns into a colored box. Edges cleanly anti-aliased with no white or
+black fringe. Composition: optical center at 50 percent width and 52 percent height, at least 8
+percent transparent margin on every side, nothing cropped. Same camera, scale and lighting for every
+avatar of the set so they look like one family. Do not include: any text, letters, numbers, logos,
+watermarks, user-interface elements, photographs, realistic human faces, hands with extra fingers,
+duplicated subjects, harsh outlines, neon colors, any opaque background.
+```
+
+| Archivo | Emoji | Tema (`{SUBJECT}`) |
+| --- | --- | --- |
+| `avatar-zorro.png` | 🦊 | a friendly fox head, orange fur with cream cheeks |
+| `avatar-gato.png` | 🐱 | a cat head, soft grey fur, green eyes |
+| `avatar-perro.png` | 🐶 | a puppy head, golden fur, floppy ears |
+| `avatar-panda.png` | 🐼 | a panda head, black and white fur |
+| `avatar-koala.png` | 🐨 | a koala head, grey fur, big round ears |
+| `avatar-leon.png` | 🦁 | a lion head with a round golden mane |
+| `avatar-tigre.png` | 🐯 | a tiger cub head, orange with soft dark stripes |
+| `avatar-oso.png` | 🐻 | a brown bear cub head |
+| `avatar-conejo.png` | 🐰 | a white rabbit head with tall ears, pink inner ears |
+| `avatar-buho.png` | 🦉 | an owl head, warm brown feathers, big amber eyes |
+| `avatar-pinguino.png` | 🐧 | a penguin head, black and white, small orange beak |
+| `avatar-rana.png` | 🐸 | a green frog head, big round eyes |
+| `avatar-mono.png` | 🐵 | a monkey head, brown fur, beige face |
+| `avatar-tortuga.png` | 🐢 | a turtle head and front shell, mint green |
+| `avatar-pulpo.png` | 🐙 | a pink octopus with curled tentacles |
+| `avatar-unicornio.png` | 🦄 | a white unicorn head with a pastel gradient mane and a golden horn |
+| `avatar-mariposa.png` | 🦋 | a butterfly seen from the front, violet and sky-blue wings |
+| `avatar-abeja.png` | 🐝 | a round bee, yellow and dark brown stripes, small wings |
+| `avatar-persona.png` | 🧑 | a person head and shoulders, short neutral hair, neutral sweater |
+| `avatar-mujer.png` | 👩 | a woman head and shoulders, long dark hair |
+| `avatar-hombre.png` | 👨 | a man head and shoulders, short hair, short beard |
+| `avatar-nina.png` | 👧 | a girl head and shoulders, two pigtails |
+| `avatar-nino.png` | 👦 | a boy head and shoulders, messy short hair |
+| `avatar-abuela.png` | 👵 | a grandmother head and shoulders, grey bun, round glasses |
+| `avatar-abuelo.png` | 👴 | a grandfather head and shoulders, white hair, round glasses |
+| `avatar-astronauta.png` | 🧑‍🚀 | an astronaut head and shoulders in a white helmet with a reflective visor |
+| `avatar-artista.png` | 🧑‍🎨 | an artist head and shoulders with a beret and a paint brush |
+| `avatar-programador.png` | 🧑‍💻 | a person head and shoulders with headphones and a small laptop glow |
+| `avatar-cocinero.png` | 🧑‍🍳 | a cook head and shoulders with a white chef hat |
+| `avatar-cantante.png` | 🧑‍🎤 | a singer head and shoulders holding a microphone |
+| `avatar-superheroe.png` | 🦸 | a superhero head and shoulders with a cape and a small mask |
+| `avatar-mago.png` | 🧙 | a wizard head and shoulders with a violet pointed hat and a white beard |
+| `avatar-ninja.png` | 🥷 | a ninja head and shoulders in a dark violet hood, only the eyes visible |
+| `avatar-estrella.png` | ⭐ | a five-point star with rounded tips, golden |
+| `avatar-luna.png` | 🌙 | a crescent moon, pale yellow |
+| `avatar-sol.png` | ☀️ | a round sun with short rounded rays, warm yellow |
+| `avatar-planeta.png` | 🪐 | a planet with a tilted ring, violet and sky blue |
+| `avatar-rayo.png` | ⚡ | a lightning bolt, yellow |
+| `avatar-fuego.png` | 🔥 | a flame, coral to yellow |
+| `avatar-arcoiris.png` | 🌈 | a rainbow arc with two small clouds |
+| `avatar-diamante.png` | 💎 | a cut diamond, sky blue |
+| `avatar-corazon.png` | ❤️ | a rounded heart, pink-red |
+| `avatar-trebol.png` | 🍀 | a four-leaf clover, emerald |
+| `avatar-girasol.png` | 🌻 | a sunflower head |
+| `avatar-cactus.png` | 🌵 | a small cactus in a round pot |
+| `avatar-cohete.png` | 🚀 | a rocket flying upward with a small flame |
+| `avatar-auriculares.png` | 🎧 | over-ear headphones |
+| `avatar-mando.png` | 🎮 | a game controller |
+| `avatar-balon.png` | ⚽ | a soccer ball |
+| `avatar-sonrisa.png` | 😀 | a round face with a big smile |
+| `avatar-gafas-de-sol.png` | 😎 | a round face wearing sunglasses |
+| `avatar-enamorado.png` | 🥰 | a round face smiling with small floating hearts |
+| `avatar-lentes.png` | 🤓 | a round face with round glasses and a toothy smile |
+| `avatar-dormido.png` | 😴 | a round face sleeping with closed eyes and a small zzz cloud (no letters, just round puffs) |
+| `avatar-vaquero.png` | 🤠 | a round face with a cowboy hat |
+| `avatar-fiesta.png` | 🥳 | a round face with a party hat |
+| `avatar-angelito.png` | 😇 | a round face with a halo |

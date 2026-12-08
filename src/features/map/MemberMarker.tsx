@@ -12,7 +12,7 @@ import { isPaused } from '@/location/pause';
 import { isStale } from '@/location/time';
 import { mix, ringStops, withAlpha } from '@/ui/color';
 import { Avatar, Icon, type IconName } from '@/ui/components';
-import { Glow, Ripples, SpinRing, spinStops } from '@/ui/Halo';
+import { Glow, LivePulse, SpinRing, spinStops } from '@/ui/Halo';
 import { useTheme } from '@/ui/ThemeProvider';
 
 import { movementIcon } from './geo';
@@ -21,7 +21,7 @@ import type { MapMember } from './model';
 /**
  * Map pin: photo inside a gradient ring in the member's color with a surface-colored gap,
  * a teardrop tail in the ring's deep shade and a soft contact shadow on the ground. Live pins
- * send location waves (stronger for me) and their ring's highlight turns slowly; selected pins
+ * breathe soft translucent layers in their color (a bit more for me) and their ring's highlight turns slowly; selected pins
  * get a glow, a crisp outline and a short 1 → 1.08 pop; stale or paused pins turn grey and
  * still, with a clock or pause badge; moving people show how they move.
  */
@@ -74,15 +74,13 @@ export function MemberMarker({
       <View style={styles.head}>
         {selected ? <Glow size={96} color={base} strength={1.6} /> : null}
         {live ? (
-          <Ripples
-            size={isMe ? 96 : 84}
+          <LivePulse
+            size={52}
             color={member.color}
             count={isMe ? 3 : 2}
-            duration={isMe ? 2600 : 3400}
-            from={0.55}
-            stroke={isMe ? 2 : 1.5}
-            fill={isMe ? 0.12 : 0.07}
-            maxOpacity={isMe ? 0.9 : 0.6}
+            duration={isMe ? 2200 : 2800}
+            reach={isMe ? 1.5 : 1.38}
+            strength={isMe ? 1 : 0.8}
           />
         ) : null}
         {selected ? (

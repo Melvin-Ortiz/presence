@@ -26,6 +26,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { initials } from '@/features/profile/colors';
 
 import { mix, ringStops } from './color';
+import { avatarArt } from './avatar-art';
 import { Glow, Ripples, SpinRing, spinStops } from './Halo';
 import { haptics } from './haptics';
 import { fontFamily, radius, spacing, type TextVariant } from './theme';
@@ -659,6 +660,7 @@ export function Avatar({
   const dotColor =
     status === 'live' ? t.colors.ok : status === 'stale' ? t.colors.warn : t.colors.subtle;
   const dotIcon = status === 'stale' ? 'time' : status === 'off' ? 'pause' : null;
+  const art = avatarArt(emoji);
   const face = (
     <View style={[styles.fill, { width: inner, height: inner }]}>
       {url ? (
@@ -670,7 +672,9 @@ export function Avatar({
           end={{ x: 1, y: 1 }}
           style={[styles.fill, styles.center]}
         >
-          {emoji ? (
+          {art ? (
+            <Image source={art} style={styles.fill} contentFit="cover" />
+          ) : emoji ? (
             <RNText style={{ fontSize: inner * 0.52 }} allowFontScaling={false}>
               {emoji}
             </RNText>
