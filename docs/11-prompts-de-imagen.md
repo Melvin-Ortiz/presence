@@ -1,52 +1,8 @@
-# Prompts de imágenes (ilustraciones, logo e iconos)
+# Prompts de imágenes
 
-Cada prompt de este documento es **completo por sí solo**: lleva la escena con medidas y colores,
-el estilo, las especificaciones técnicas y la lista de lo que no debe aparecer. No hay que añadir
-nada ni combinar bloques. Están en inglés porque los generadores de imágenes siguen mejor las
-instrucciones así. Donde corresponde hay **una versión por tema** (claro y oscuro), con los colores
-exactos de la paleta de la app (`src/ui/theme.ts`).
+## 1.1 «Mira dónde está tu gente»
 
-## Cómo usarlos
-
-1. Copia el contenido del bloque `text` completo, sin recortar ni reordenar.
-2. Pega en un generador gratuito (Microsoft Designer o Bing Image Creator, Ideogram o Leonardo en sus planes gratuitos).
-3. Pide el tamaño indicado. Si el generador solo ofrece relaciones fijas, usa la más cercana y recorta al tamaño exacto sin deformar.
-4. **Fondo transparente.** Todas las ilustraciones se piden en PNG con canal alfa y sin fondo, y cada prompt lo especifica con detalle (alfa 0 fuera del dibujo, sombras y brillos que se desvanecen hasta transparente, bordes sin halo). Comprueba el resultado: abre el PNG en un visor que muestre el damero de transparencia o súbelo a un fondo del color de la pantalla. Si el generador no entrega transparencia real (verás un fondo blanco, gris o un damero pintado), usa el **plan B** de más abajo.
-5. Guarda con el nombre del archivo indicado en `assets/images/illustrations/` y avísame: la conecto en su pantalla, eligiendo la versión según el tema del teléfono.
-
-### Plan B: el generador no da transparencia
-
-Pega el prompt completo y **sustituye** todo el texto desde `Background: fully transparent` hasta
-`...clearly visible against #F7F7FB.` (tema claro) o `...clearly visible against #0B1020.` (tema
-oscuro) por este párrafo, tal cual, y cambia además `PNG-32 with transparency` por `PNG`:
-
-```text
-Background: one perfectly flat, uniform, solid pure magenta #FF00FF filling every pixel that is not part of the illustration, with no gradient, no vignette, no shadow cast onto the background, no glow bleeding into the background, no texture, no noise and no floor plane. No object in the illustration may use magenta or any pink close to #FF00FF, and the edges of every object are crisp with no magenta spill or fringe on them.
-```
-
-Después quita el magenta: en remove.bg (gratis) sube el PNG y descarga el resultado, o en
-cualquier editor usa «varita mágica» con tolerancia 0 sobre `#FF00FF`, bórralo y exporta como
-PNG-32. Si usas Plan B, las sombras y brillos suaves del prompt quedan fuera: se pierde el
-resplandor del tema oscuro, que es esperable.
-
-Colores de referencia: tema claro, fondo `#F7F7FB`, tarjeta `#FFFFFF`, degradado `#4F46E5` → `#7C3AED`.
-Tema oscuro, fondo `#0B1020`, tarjeta `#141A2E`, degradado `#6366F1` → `#8B5CF6`.
-
-Hoy las ilustraciones de la presentación se dibujan con código, así que la app funciona sin estas imágenes.
-
-Resumen de fondos: ilustraciones (secciones 1 a 3) → **transparente**, 20 archivos. Iconos 4.3, 4.5 y 4.6 → **transparente**. Iconos 4.2 y 4.4 → **opaco** a propósito (el sistema lo exige). 4.1 → blanco plano, solo como referencia.
-
----
-
-## 1. Presentación (onboarding), 3 pantallas × 2 temas
-
-### 1.1 «Mira dónde está tu gente»
-
-- **Dónde va:** Onboarding, pantalla 1
-- **Archivo:** onboarding-1.png
-- **Tamaño:** 1200 × 1000 px
-
-**Tema claro** → `onboarding-1.png`
+`onboarding-1.png` · tema claro
 
 ```text
 Illustration for the welcome screen of a private location-sharing app. Center: one isometric map
@@ -98,7 +54,7 @@ counts stated, cut-off objects, harsh black outlines, neon colors, any opaque ba
 backdrop shape behind the subject, stock-photo look.
 ```
 
-**Tema oscuro** → `onboarding-1-dark.png`
+`onboarding-1-dark.png` · tema oscuro
 
 ```text
 Illustration for the welcome screen of a private location-sharing app. Center: one isometric map
@@ -151,13 +107,9 @@ outlines, neon colors, any opaque background, any backdrop shape behind the subj
 look.
 ```
 
-### 1.2 «Conversa sin salir del mapa»
+## 1.2 «Conversa sin salir del mapa»
 
-- **Dónde va:** Onboarding, pantalla 2
-- **Archivo:** onboarding-2.png
-- **Tamaño:** 1200 × 1000 px
-
-**Tema claro** → `onboarding-2.png`
+`onboarding-2.png` · tema claro
 
 ```text
 Illustration for the chat introduction screen of a private location-sharing app. Lower half: a
@@ -202,7 +154,7 @@ outlines, neon colors, any opaque background, any backdrop shape behind the subj
 look.
 ```
 
-**Tema oscuro** → `onboarding-2-dark.png`
+`onboarding-2-dark.png` · tema oscuro
 
 ```text
 Illustration for the chat introduction screen of a private location-sharing app. Lower half: a
@@ -247,13 +199,9 @@ objects beyond the counts stated, cut-off objects, harsh black outlines, neon co
 background, any backdrop shape behind the subject, stock-photo look.
 ```
 
-### 1.3 «Tú tienes el control»
+## 1.3 «Tú tienes el control»
 
-- **Dónde va:** Onboarding, pantalla 3
-- **Archivo:** onboarding-3.png
-- **Tamaño:** 1200 × 1000 px
-
-**Tema claro** → `onboarding-3.png`
+`onboarding-3.png` · tema claro
 
 ```text
 Illustration for the privacy and control screen of a private location-sharing app. Center: one large
@@ -296,7 +244,7 @@ objects beyond the counts stated, cut-off objects, harsh black outlines, neon co
 background, any backdrop shape behind the subject, stock-photo look.
 ```
 
-**Tema oscuro** → `onboarding-3-dark.png`
+`onboarding-3-dark.png` · tema oscuro
 
 ```text
 Illustration for the privacy and control screen of a private location-sharing app. Center: one large
@@ -340,17 +288,9 @@ outlines, neon colors, any opaque background, any backdrop shape behind the subj
 look.
 ```
 
----
+## 2.1 Mis círculos sin círculos
 
-## 2. Estados vacíos, 5 pantallas × 2 temas
-
-### 2.1 Mis círculos sin círculos
-
-- **Dónde va:** Círculos, cuando no perteneces a ninguno
-- **Archivo:** empty-circles.png
-- **Tamaño:** 800 × 640 px
-
-**Tema claro** → `empty-circles.png`
+`empty-circles.png` · tema claro
 
 ```text
 Empty-state illustration for a screen that lists the user's private groups, which has none yet.
@@ -389,7 +329,7 @@ outlines, neon colors, any opaque background, any backdrop shape behind the subj
 look.
 ```
 
-**Tema oscuro** → `empty-circles-dark.png`
+`empty-circles-dark.png` · tema oscuro
 
 ```text
 Empty-state illustration for a screen that lists the user's private groups, which has none yet.
@@ -428,13 +368,9 @@ counts stated, cut-off objects, harsh black outlines, neon colors, any opaque ba
 backdrop shape behind the subject, stock-photo look.
 ```
 
-### 2.2 Chats sin conversaciones
+## 2.2 Chats sin conversaciones
 
-- **Dónde va:** Chats, lista vacía
-- **Archivo:** empty-chats.png
-- **Tamaño:** 800 × 640 px
-
-**Tema claro** → `empty-chats.png`
+`empty-chats.png` · tema claro
 
 ```text
 Empty-state illustration for a screen that lists chat conversations, which has none yet. Center: one
@@ -472,7 +408,7 @@ objects beyond the counts stated, cut-off objects, harsh black outlines, neon co
 background, any backdrop shape behind the subject, stock-photo look.
 ```
 
-**Tema oscuro** → `empty-chats-dark.png`
+`empty-chats-dark.png` · tema oscuro
 
 ```text
 Empty-state illustration for a screen that lists chat conversations, which has none yet. Center: one
@@ -511,13 +447,9 @@ counts stated, cut-off objects, harsh black outlines, neon colors, any opaque ba
 backdrop shape behind the subject, stock-photo look.
 ```
 
-### 2.3 Búsqueda sin resultados
+## 2.3 Búsqueda sin resultados
 
-- **Dónde va:** Chats, búsqueda sin coincidencias
-- **Archivo:** empty-search.png
-- **Tamaño:** 800 × 640 px
-
-**Tema claro** → `empty-search.png`
+`empty-search.png` · tema claro
 
 ```text
 Empty-state illustration for a search that found no results. Center: one friendly magnifying glass,
@@ -555,7 +487,7 @@ beyond the counts stated, cut-off objects, harsh black outlines, neon colors, an
 any backdrop shape behind the subject, stock-photo look.
 ```
 
-**Tema oscuro** → `empty-search-dark.png`
+`empty-search-dark.png` · tema oscuro
 
 ```text
 Empty-state illustration for a search that found no results. Center: one friendly magnifying glass,
@@ -594,13 +526,9 @@ outlines, neon colors, any opaque background, any backdrop shape behind the subj
 look.
 ```
 
-### 2.4 Nuevo grupo sin personas
+## 2.4 Nuevo grupo sin personas
 
-- **Dónde va:** Nuevo grupo, cuando no compartes círculo con nadie
-- **Archivo:** empty-group-people.png
-- **Tamaño:** 800 × 640 px
-
-**Tema claro** → `empty-group-people.png`
+`empty-group-people.png` · tema claro
 
 ```text
 Empty-state illustration for a screen where the user has not shared a group with anyone yet. Left:
@@ -637,7 +565,7 @@ beyond the counts stated, cut-off objects, harsh black outlines, neon colors, an
 any backdrop shape behind the subject, stock-photo look.
 ```
 
-**Tema oscuro** → `empty-group-people-dark.png`
+`empty-group-people-dark.png` · tema oscuro
 
 ```text
 Empty-state illustration for a screen where the user has not shared a group with anyone yet. Left:
@@ -675,13 +603,9 @@ outlines, neon colors, any opaque background, any backdrop shape behind the subj
 look.
 ```
 
-### 2.5 Mapa sin nadie más
+## 2.5 Mapa sin nadie más
 
-- **Dónde va:** Mapa, «Tu mapa está listo»
-- **Archivo:** empty-map.png
-- **Tamaño:** 800 × 640 px
-
-**Tema claro** → `empty-map.png`
+`empty-map.png` · tema claro
 
 ```text
 Empty-state illustration for a map screen when the user has just created a group and nobody else has
@@ -722,7 +646,7 @@ outlines, neon colors, any opaque background, any backdrop shape behind the subj
 look.
 ```
 
-**Tema oscuro** → `empty-map-dark.png`
+`empty-map-dark.png` · tema oscuro
 
 ```text
 Empty-state illustration for a map screen when the user has just created a group and nobody else has
@@ -763,17 +687,9 @@ counts stated, cut-off objects, harsh black outlines, neon colors, any opaque ba
 backdrop shape behind the subject, stock-photo look.
 ```
 
----
+## 3.1 Inicio de sesión y registro
 
-## 3. Encabezados
-
-### 3.1 Inicio de sesión y registro
-
-- **Dónde va:** Parte superior de las pantallas de acceso
-- **Archivo:** auth-header.png
-- **Tamaño:** 1200 × 700 px
-
-**Tema claro** → `auth-header.png`
+`auth-header.png` · tema claro
 
 ```text
 Wide header illustration for the sign-in and sign-up screens of a private location-sharing app. A
@@ -814,7 +730,7 @@ objects beyond the counts stated, cut-off objects, harsh black outlines, neon co
 background, any backdrop shape behind the subject, stock-photo look.
 ```
 
-**Tema oscuro** → `auth-header-dark.png`
+`auth-header-dark.png` · tema oscuro
 
 ```text
 Wide header illustration for the sign-in and sign-up screens of a private location-sharing app. A
@@ -856,13 +772,9 @@ counts stated, cut-off objects, harsh black outlines, neon colors, any opaque ba
 backdrop shape behind the subject, stock-photo look.
 ```
 
-### 3.2 Guía de avisos (ntfy)
+## 3.2 Guía de avisos (ntfy)
 
-- **Dónde va:** Ajustes › Avisos de mensajes
-- **Archivo:** ntfy-guide.png
-- **Tamaño:** 800 × 640 px
-
-**Tema claro** → `ntfy-guide.png`
+`ntfy-guide.png` · tema claro
 
 ```text
 Illustration for the screen that explains how to enable message notifications through a free
@@ -905,7 +817,7 @@ outlines, neon colors, any opaque background, any backdrop shape behind the subj
 look.
 ```
 
-**Tema oscuro** → `ntfy-guide-dark.png`
+`ntfy-guide-dark.png` · tema oscuro
 
 ```text
 Illustration for the screen that explains how to enable message notifications through a free
@@ -948,23 +860,9 @@ beyond the counts stated, cut-off objects, harsh black outlines, neon colors, an
 any backdrop shape behind the subject, stock-photo look.
 ```
 
----
+## 4.1 Símbolo base
 
-## 4. Logo e icono de la app
-
-El icono es un **cambio nativo**: hay que subir `version` en `package.json` y generar un APK o
-IPA nuevo, porque EAS Update no cambia el icono de una app ya instalada. Los iconos no tienen
-versión clara y oscura: son los mismos en ambos temas. Genera primero 4.1 para fijar el símbolo y
-usa **esa misma imagen** como referencia en los demás.
-
-Nota para las piezas 4.2 a 4.6: si el generador permite subir una imagen de referencia, sube la
-4.1 y añade al principio del prompt: `Use the attached image as the exact symbol reference.`
-
-### 4.1 Símbolo base
-
-- **Dónde va:** Referencia para todos los iconos
-- **Archivo:** `logo-symbol.png`
-- **Tamaño:** 1024 × 1024 px
+`logo-symbol.png`
 
 ```text
 Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
@@ -983,11 +881,9 @@ border, outline stroke, photographic texture, noise, extra symbols, faces, hands
 circles in the hole.
 ```
 
-### 4.2 Icono completo (iOS y general)
+## 4.2 Icono completo (iOS y general)
 
-- **Dónde va:** icon.png: icono de iOS, tiendas y web
-- **Archivo:** `icon.png`
-- **Tamaño:** 1024 × 1024 px
+`icon.png`
 
 ```text
 Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
@@ -1006,11 +902,9 @@ rounded-corner mask, border, outline stroke, photographic texture, noise, extra 
 hands, more than two circles in the hole.
 ```
 
-### 4.3 Primer plano del icono adaptable de Android
+## 4.3 Primer plano del icono adaptable de Android
 
-- **Dónde va:** android-icon-foreground.png
-- **Archivo:** `android-icon-foreground.png`
-- **Tamaño:** 1024 × 1024 px
+`android-icon-foreground.png`
 
 ```text
 Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
@@ -1034,11 +928,9 @@ frame, phone mockup, drop shadow outside the symbol, rounded-corner mask, border
 photographic texture, noise, extra symbols, faces, hands, more than two circles in the hole.
 ```
 
-### 4.4 Fondo del icono adaptable de Android
+## 4.4 Fondo del icono adaptable de Android
 
-- **Dónde va:** android-icon-background.png
-- **Archivo:** `android-icon-background.png`
-- **Tamaño:** 1024 × 1024 px
+`android-icon-background.png`
 
 ```text
 A plain square background image with no objects at all: a smooth full-bleed diagonal linear gradient
@@ -1049,11 +941,9 @@ text, no noise. Technical: exactly 1024 x 1024 pixels, PNG, fully opaque, square
 include: any object, shape, symbol, text, letters, texture, noise, border, vignette.
 ```
 
-### 4.5 Icono monocromo de Android (13+)
+## 4.5 Icono monocromo de Android (13+)
 
-- **Dónde va:** android-icon-monochrome.png
-- **Archivo:** `android-icon-monochrome.png`
-- **Tamaño:** 1024 × 1024 px
+`android-icon-monochrome.png`
 
 ```text
 Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
@@ -1077,11 +967,9 @@ mockup, drop shadow outside the symbol, rounded-corner mask, border, outline str
 texture, noise, extra symbols, faces, hands, more than two circles in the hole.
 ```
 
-### 4.6 Imagen del splash
+## 4.6 Imagen del splash
 
-- **Dónde va:** splash-icon.png (el fondo del splash lo pone la app: #4F46E5)
-- **Archivo:** `splash-icon.png`
-- **Tamaño:** 1024 × 1024 px
+`splash-icon.png`
 
 ```text
 Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
@@ -1103,8 +991,3 @@ numbers, words, wordmark, tagline, watermark, device frame, phone mockup, drop s
 symbol, rounded-corner mask, border, outline stroke, photographic texture, noise, extra symbols,
 faces, hands, more than two circles in the hole.
 ```
-
-### 4.7 Favicon
-
-No se genera con IA: se obtiene reduciendo `icon.png` (4.2) a **48 × 48 px** (por ejemplo con
-`npx sharp-cli` o cualquier editor), guardado como `favicon.png`.
