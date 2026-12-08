@@ -409,7 +409,15 @@ export function MemberItem({
 }
 
 /** Short factual privacy card with a link to the full explanation. */
-export function CirclePrivacy({ onMore }: { onMore: () => void }) {
+export function CirclePrivacy({
+  onMore,
+  title = 'Solo este círculo te ve',
+  body = 'En pausa, nadie te ve.',
+}: {
+  onMore: () => void;
+  title?: string;
+  body?: string;
+}) {
   const t = useTheme();
   return (
     <Pressable
@@ -430,9 +438,9 @@ export function CirclePrivacy({ onMore }: { onMore: () => void }) {
     >
       <Icon name="shield-checkmark" size={26} color={t.colors.primary} />
       <View style={styles.flex}>
-        <Text variant="bodyStrong">Solo este círculo te ve</Text>
+        <Text variant="bodyStrong">{title}</Text>
         <Text variant="caption" tone="muted">
-          En pausa, nadie te ve.
+          {body}
         </Text>
       </View>
       <Icon name="chevron-forward" size={18} color={t.colors.primary} />
