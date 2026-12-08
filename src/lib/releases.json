@@ -1,5 +1,13 @@
 [
   {
+    "id": "2.1.3",
+    "title": "Panel de miembros sin duplicados",
+    "date": "2026-12-08",
+    "changes": [
+      "Tu tarjeta queda fija arriba del panel y la lista muestra solo a los demás: ya no te ves dos veces al subirlo ni parpadea al bajarlo."
+    ]
+  },
+  {
     "id": "2.1.2",
     "title": "Chats renovados",
     "date": "2026-12-08",
