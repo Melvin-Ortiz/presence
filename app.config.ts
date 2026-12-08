@@ -108,8 +108,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         backgroundColor: '#0B1020',
         image: './assets/images/splash-icon.png',
-        // Android 12+ draws the image inside a circle: the art keeps to 46 % of its width.
-        imageWidth: 160,
+        // Android 12+ draws the image inside a circle: the art keeps to 46 % of its width (92 dp of the 96 dp radius).
+        imageWidth: 200,
       },
     ],
   ],
