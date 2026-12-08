@@ -1,5 +1,8 @@
 import {
-  AVATAR_EMOJIS,
+  AVATAR_PACK,
+  AVATAR_CATEGORIES,
+  avatarCategory,
+  avatarLabel,
   normalizeStatus,
   STATUS_MAX,
   STATUS_PRESETS,
@@ -8,8 +11,16 @@ import {
 
 describe('profile presets', () => {
   it('offers unique emojis that fit the database limit (16 chars)', () => {
-    expect(new Set(AVATAR_EMOJIS).size).toBe(AVATAR_EMOJIS.length);
-    for (const e of AVATAR_EMOJIS) expect(e.length).toBeLessThanOrEqual(16);
+    const emojis = AVATAR_PACK.map((a) => a.emoji);
+    expect(new Set(emojis).size).toBe(emojis.length);
+    // The database accepts up to 16 characters.
+    for (const e of emojis) expect([...e].length).toBeLessThanOrEqual(16);
+    for (const c of AVATAR_CATEGORIES) {
+      expect(AVATAR_PACK.some((a) => a.category === c.id)).toBe(true);
+    }
+    expect(avatarCategory('🧑‍🚀')).toBe('people');
+    expect(avatarCategory(null)).toBe('animals');
+    expect(avatarLabel('🦊')).toBe('Zorro');
   });
 
   it('preset statuses are valid', () => {

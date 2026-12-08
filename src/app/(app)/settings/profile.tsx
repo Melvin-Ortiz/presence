@@ -1,14 +1,16 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text as RNText, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
 import { validateDisplayName } from '@/features/auth/validation';
 import { fetchProfile, updateProfile, uploadAvatar } from '@/features/profile/api';
 import { COLOR_NAMES, PROFILE_COLORS } from '@/features/profile/colors';
 import {
-  AVATAR_EMOJIS,
+  AVATAR_CATEGORIES,
+  AVATAR_PACK,
+  avatarCategory,
   normalizeStatus,
   STATUS_MAX,
   STATUS_PRESETS,
@@ -145,6 +147,7 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
     }
   }
 
+  const [category, setCategory] = useState(() => avatarCategory(profile.avatar_emoji));
   const shownUrl = mode === 'photo' ? profile.avatar_url : null;
   const shownEmoji = mode === 'emoji' ? profile.avatar_emoji : null;
 
@@ -171,7 +174,11 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
             </View>
           ) : null}
         </View>
-        {normalizeStatus(status) ? <Badge tone="primary" label={normalizeStatus(status)!} /> : null}
+        {normalizeStatus(status) ? (
+          <View style={styles.center}>
+            <Badge tone="primary" label={normalizeStatus(status)!} />
+          </View>
+        ) : null}
       </View>
 
       <Card>
@@ -182,8 +189,8 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
           onChange={onMode}
           options={[
             { value: 'photo', label: 'Foto', icon: 'image-outline' },
-            { value: 'emoji', label: 'Emoji', icon: 'happy-outline' },
-            { value: 'initials', label: 'Iniciales', icon: 'text-outline' },
+            { value: 'emoji', label: 'Avatar', icon: 'happy-outline' },
+            { value: 'initials', label: 'Color', icon: 'color-palette-outline' },
           ]}
         />
         {mode === 'photo' ? (
@@ -197,37 +204,62 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
           />
         ) : null}
         {mode === 'emoji' ? (
-          <View style={styles.emojiGrid} accessibilityRole="radiogroup">
-            {AVATAR_EMOJIS.map((e) => {
-              const on = profile.avatar_emoji === e;
-              return (
-                <Pressable
-                  key={e}
-                  accessibilityRole="radio"
-                  accessibilityLabel={`Emoji ${e}`}
-                  accessibilityState={{ selected: on }}
-                  disabled={busy !== null}
-                  onPress={() => {
-                    haptics.tap();
-                    void saveAvatar({ avatar_emoji: e, avatar_url: null });
-                  }}
-                  style={[
-                    styles.emoji,
-                    { backgroundColor: on ? t.colors.primarySoft : t.colors.surfaceAlt },
-                    on && { borderColor: t.colors.primary },
-                  ]}
-                >
-                  <RNText style={styles.emojiText} allowFontScaling={false}>
-                    {e}
-                  </RNText>
-                </Pressable>
-              );
-            })}
-          </View>
+          <>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.tabs}
+              accessibilityRole="tablist"
+            >
+              {AVATAR_CATEGORIES.map((c) => {
+                const on = category === c.id;
+                return (
+                  <Pressable
+                    key={c.id}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => {
+                      haptics.tap();
+                      setCategory(c.id);
+                    }}
+                    style={[
+                      styles.chip,
+                      { backgroundColor: on ? t.colors.primary : t.colors.surfaceAlt },
+                    ]}
+                  >
+                    <Text variant="caption" color={on ? t.colors.onPrimary : t.colors.text}>
+                      {c.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+            <View style={styles.emojiGrid} accessibilityRole="radiogroup">
+              {AVATAR_PACK.filter((a) => a.category === category).map((a) => {
+                const on = profile.avatar_emoji === a.emoji;
+                return (
+                  <Pressable
+                    key={a.emoji}
+                    accessibilityRole="radio"
+                    accessibilityLabel={a.label}
+                    accessibilityState={{ selected: on }}
+                    disabled={busy !== null}
+                    onPress={() => {
+                      haptics.tap();
+                      void saveAvatar({ avatar_emoji: a.emoji, avatar_url: null });
+                    }}
+                    style={[styles.emoji, on && { borderColor: t.colors.primary }]}
+                  >
+                    <Avatar name={name || '?'} url={null} emoji={a.emoji} color={color} size={48} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
         ) : null}
         {mode === 'initials' ? (
           <Text variant="caption" tone="muted">
-            Se muestran tus iniciales sobre tu color.
+            Tus iniciales sobre un color sólido. Elígelo abajo.
           </Text>
         ) : null}
       </Card>
@@ -279,7 +311,7 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
       </Card>
 
       <Card>
-        <Text variant="label">Color en el mapa</Text>
+        <Text variant="label">Tu color</Text>
         <View style={styles.colors} accessibilityRole="radiogroup">
           {PROFILE_COLORS.map((c) => (
             <Pressable
@@ -310,6 +342,7 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
 }
 
 const styles = StyleSheet.create({
+  center: { alignItems: 'center' },
   avatarRow: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
   camera: {
     position: 'absolute',
@@ -324,15 +357,15 @@ const styles = StyleSheet.create({
   },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   emoji: {
-    width: 46,
-    height: 46,
-    borderRadius: 12,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  emojiText: { fontSize: 24 },
+  tabs: { gap: spacing.xs + 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs + 2 },
   chip: { paddingHorizontal: spacing.sm + 4, paddingVertical: spacing.xs + 2, borderRadius: 999 },
   colors: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm + 4 },

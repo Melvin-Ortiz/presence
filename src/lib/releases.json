@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.2.4",
+    "title": "Avatares y pulso en vivo",
+    "date": "2026-12-08",
+    "changes": [
+      "Nuevo paquete de avatares: animales, personas, figuras y caras.",
+      "Opción «Color»: tus iniciales sobre un color sólido.",
+      "En el mapa, las fotos en vivo laten con capas suaves de su color."
+    ]
+  },
+  {
     "id": "2.2.3",
     "title": "Animaciones más cuidadas",
     "date": "2026-12-08",

@@ -1,40 +1,87 @@
 // v2 profile options (docs/10-plan-v2.md, bloque 6). Pure, tested.
 
-/** Emoji avatars offered when the person does not want a photo. */
-export const AVATAR_EMOJIS = [
-  '😀',
-  '😎',
-  '🥰',
-  '🤓',
-  '😴',
-  '🤠',
-  '🥳',
-  '😇',
-  '🦊',
-  '🐱',
-  '🐶',
-  '🐼',
-  '🐨',
-  '🦁',
-  '🐸',
-  '🐵',
-  '🦄',
-  '🐙',
-  '🦋',
-  '🐝',
-  '🌻',
-  '🌵',
-  '🍀',
-  '🌙',
-  '⭐',
-  '🔥',
-  '⚡',
-  '🌈',
-  '⚽',
-  '🎮',
-  '🎧',
-  '🚀',
-] as const;
+export type AvatarCategory = 'animals' | 'people' | 'shapes' | 'faces';
+
+export const AVATAR_CATEGORIES: readonly { id: AvatarCategory; label: string }[] = [
+  { id: 'animals', label: 'Animales' },
+  { id: 'people', label: 'Personas' },
+  { id: 'shapes', label: 'Figuras' },
+  { id: 'faces', label: 'Caras' },
+];
+
+/**
+ * Avatar pack for people who do not want a photo. Each entry is stored as its emoji, so any
+ * version of the app can show it; versions with the illustrated pack draw the artwork instead.
+ */
+export const AVATAR_PACK: readonly { emoji: string; label: string; category: AvatarCategory }[] = [
+  { emoji: '🦊', label: 'Zorro', category: 'animals' },
+  { emoji: '🐱', label: 'Gato', category: 'animals' },
+  { emoji: '🐶', label: 'Perro', category: 'animals' },
+  { emoji: '🐼', label: 'Panda', category: 'animals' },
+  { emoji: '🐨', label: 'Koala', category: 'animals' },
+  { emoji: '🦁', label: 'León', category: 'animals' },
+  { emoji: '🐯', label: 'Tigre', category: 'animals' },
+  { emoji: '🐻', label: 'Oso', category: 'animals' },
+  { emoji: '🐰', label: 'Conejo', category: 'animals' },
+  { emoji: '🦉', label: 'Búho', category: 'animals' },
+  { emoji: '🐧', label: 'Pingüino', category: 'animals' },
+  { emoji: '🐸', label: 'Rana', category: 'animals' },
+  { emoji: '🐵', label: 'Mono', category: 'animals' },
+  { emoji: '🐢', label: 'Tortuga', category: 'animals' },
+  { emoji: '🐙', label: 'Pulpo', category: 'animals' },
+  { emoji: '🦄', label: 'Unicornio', category: 'animals' },
+  { emoji: '🦋', label: 'Mariposa', category: 'animals' },
+  { emoji: '🐝', label: 'Abeja', category: 'animals' },
+  { emoji: '🧑', label: 'Persona', category: 'people' },
+  { emoji: '👩', label: 'Mujer', category: 'people' },
+  { emoji: '👨', label: 'Hombre', category: 'people' },
+  { emoji: '👧', label: 'Niña', category: 'people' },
+  { emoji: '👦', label: 'Niño', category: 'people' },
+  { emoji: '👵', label: 'Abuela', category: 'people' },
+  { emoji: '👴', label: 'Abuelo', category: 'people' },
+  { emoji: '🧑‍🚀', label: 'Astronauta', category: 'people' },
+  { emoji: '🧑‍🎨', label: 'Artista', category: 'people' },
+  { emoji: '🧑‍💻', label: 'Programador', category: 'people' },
+  { emoji: '🧑‍🍳', label: 'Cocinero', category: 'people' },
+  { emoji: '🧑‍🎤', label: 'Cantante', category: 'people' },
+  { emoji: '🦸', label: 'Superhéroe', category: 'people' },
+  { emoji: '🧙', label: 'Mago', category: 'people' },
+  { emoji: '🥷', label: 'Ninja', category: 'people' },
+  { emoji: '⭐', label: 'Estrella', category: 'shapes' },
+  { emoji: '🌙', label: 'Luna', category: 'shapes' },
+  { emoji: '☀️', label: 'Sol', category: 'shapes' },
+  { emoji: '🪐', label: 'Planeta', category: 'shapes' },
+  { emoji: '⚡', label: 'Rayo', category: 'shapes' },
+  { emoji: '🔥', label: 'Fuego', category: 'shapes' },
+  { emoji: '🌈', label: 'Arcoíris', category: 'shapes' },
+  { emoji: '💎', label: 'Diamante', category: 'shapes' },
+  { emoji: '❤️', label: 'Corazón', category: 'shapes' },
+  { emoji: '🍀', label: 'Trébol', category: 'shapes' },
+  { emoji: '🌻', label: 'Girasol', category: 'shapes' },
+  { emoji: '🌵', label: 'Cactus', category: 'shapes' },
+  { emoji: '🚀', label: 'Cohete', category: 'shapes' },
+  { emoji: '🎧', label: 'Auriculares', category: 'shapes' },
+  { emoji: '🎮', label: 'Mando', category: 'shapes' },
+  { emoji: '⚽', label: 'Balón', category: 'shapes' },
+  { emoji: '😀', label: 'Sonrisa', category: 'faces' },
+  { emoji: '😎', label: 'Gafas de sol', category: 'faces' },
+  { emoji: '🥰', label: 'Enamorado', category: 'faces' },
+  { emoji: '🤓', label: 'Lentes', category: 'faces' },
+  { emoji: '😴', label: 'Dormido', category: 'faces' },
+  { emoji: '🤠', label: 'Vaquero', category: 'faces' },
+  { emoji: '🥳', label: 'Fiesta', category: 'faces' },
+  { emoji: '😇', label: 'Angelito', category: 'faces' },
+];
+
+/** Category an emoji avatar belongs to (to open the picker on it), or the first one. */
+export function avatarCategory(emoji: string | null | undefined): AvatarCategory {
+  return AVATAR_PACK.find((a) => a.emoji === emoji)?.category ?? 'animals';
+}
+
+/** Spanish name of an avatar for screen readers. */
+export function avatarLabel(emoji: string): string {
+  return AVATAR_PACK.find((a) => a.emoji === emoji)?.label ?? emoji;
+}
 
 /** One-tap statuses; the person can also type their own. */
 export const STATUS_PRESETS = [
