@@ -1,5 +1,16 @@
 [
   {
+    "id": "2.1.0",
+    "title": "Nuevo icono",
+    "date": "2026-12-08",
+    "changes": [
+      "Nuevo icono y logo de Presence, también en la pantalla de inicio y en Acerca de.",
+      "Icono adaptable de Android con versión monocromática para los iconos con tema.",
+      "Pantalla de arranque con el nuevo logo sobre fondo oscuro.",
+      "Este cambio requiere instalar la nueva versión de la app."
+    ]
+  },
+  {
     "id": "2.0.14",
     "title": "Ilustraciones nuevas",
     "date": "2026-12-08",
