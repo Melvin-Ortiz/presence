@@ -17,6 +17,12 @@ const pairs: [keyof Palette, keyof Palette, number][] = [
   ['ok', 'okSoft', 4.5],
   ['warn', 'warnSoft', 4.5],
   ['muted', 'surfaceAlt', 4.5],
+  ['onBubbleMine', 'bubbleMine', 4.5],
+  ['bubbleMineMeta', 'bubbleMine', 4.5],
+  ['text', 'bubbleTheirs', 4.5],
+  ['subtle', 'bubbleTheirs', 4.5],
+  ['readTick', 'bubbleMine', 3],
+  ['muted', 'chatBackground', 4.5],
 ];
 
 describe.each([

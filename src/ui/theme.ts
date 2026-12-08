@@ -28,6 +28,13 @@ export type Palette = {
   dangerSurface: string;
   overlay: string;
   gradient: readonly [string, string];
+  /** Chat: calm tinted bubbles instead of saturated gradients, read ticks in accent. */
+  chatBackground: string;
+  bubbleMine: string;
+  onBubbleMine: string;
+  bubbleMineMeta: string;
+  bubbleTheirs: string;
+  readTick: string;
 };
 
 export const lightPalette: Palette = {
@@ -56,6 +63,12 @@ export const lightPalette: Palette = {
   dangerSurface: '#FEE2E2',
   overlay: 'rgba(15, 23, 42, 0.45)',
   gradient: ['#4F46E5', '#7C3AED'],
+  chatBackground: '#EEF0F6',
+  bubbleMine: '#E0E4FF',
+  onBubbleMine: '#0F172A',
+  bubbleMineMeta: '#4B5578',
+  bubbleTheirs: '#FFFFFF',
+  readTick: '#4F46E5',
 };
 
 export const darkPalette: Palette = {
@@ -83,6 +96,12 @@ export const darkPalette: Palette = {
   dangerSurface: '#3B1520',
   overlay: 'rgba(0, 0, 0, 0.6)',
   gradient: ['#6366F1', '#8B5CF6'],
+  chatBackground: '#0B1020',
+  bubbleMine: '#2B3470',
+  onBubbleMine: '#F1F5F9',
+  bubbleMineMeta: '#B4BDE0',
+  bubbleTheirs: '#1A2138',
+  readTick: '#7DD3FC',
 };
 
 /** v1 screens import this directly; it is the light palette. */
