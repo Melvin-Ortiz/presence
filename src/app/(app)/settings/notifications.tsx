@@ -66,14 +66,14 @@ export default function NotificationsGuide() {
     try {
       await Linking.openURL(`ntfy://${NTFY_SERVER.replace('https://', '')}/${tp}`);
     } catch {
-      setError('No se pudo abrir ntfy. Instálalo primero (paso 1) o pega el tema a mano.');
+      setError('No se pudo abrir ntfy. Instálalo (paso 1) o pega el tema.');
     }
   }
 
   function onRotate() {
     Alert.alert(
       'Cambiar mi tema',
-      'Úsalo si crees que alguien más conoce tu tema. Después tendrás que suscribirte al nuevo en ntfy.',
+      'Si alguien más conoce tu tema. Luego suscríbete al nuevo en ntfy.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -100,7 +100,7 @@ export default function NotificationsGuide() {
         icon="notifications"
         illustration="ntfyGuide"
         title="Avisos de mensajes"
-        body="Sin cuenta de pago de Apple no hay notificaciones push propias, así que los avisos llegan por la app gratuita ntfy. Haz esto una sola vez."
+        body="Los avisos llegan por la app gratuita ntfy. Configúralo una vez."
       />
 
       <Step n={1} title="Instala ntfy" body="Es gratis y no pide cuenta.">
@@ -128,7 +128,7 @@ export default function NotificationsGuide() {
       <Step
         n={2}
         title="Suscríbete a tu tema privado"
-        body={`${Platform.OS === 'android' ? 'Toca “Suscribirme en ntfy” o, en ntfy, toca' : 'En ntfy toca'} “+”, deja el servidor ${NTFY_SERVER.replace('https://', '')} y pega este tema. Es tu contraseña de avisos: no lo compartas.`}
+        body={`${Platform.OS === 'android' ? 'Toca «Suscribirme» o, en ntfy, toca' : 'En ntfy toca'} «+» y pega este tema privado.`}
       >
         <RNText
           selectable
@@ -167,15 +167,11 @@ export default function NotificationsGuide() {
         ) : null}
       </Step>
 
-      <Step
-        n={3}
-        title="Permite las notificaciones de ntfy"
-        body="Cuando ntfy lo pida, toca “Permitir”."
-      />
+      <Step n={3} title="Permite avisos en ntfy" body="Toca «Permitir»." />
 
-      <Step n={4} title="Prueba" body="Te llegará un aviso de ntfy en unos segundos." last>
+      <Step n={4} title="Prueba" body="Llega en unos segundos." last>
         <Button
-          label="Enviar aviso de prueba"
+          label="Enviar prueba"
           icon="paper-plane-outline"
           size="md"
           onPress={onTest}
@@ -188,7 +184,7 @@ export default function NotificationsGuide() {
 
       <Section
         title="Privacidad"
-        footer="El aviso dice solo “Nuevo mensaje de Nombre”, nunca el texto. El servidor de ntfy.sh ve ese aviso y lo guarda unas horas."
+        footer="El aviso solo dice «Nuevo mensaje de Nombre», nunca el texto."
       >
         <ListRow title="Cambiar mi tema" icon="refresh-outline" onPress={onRotate} />
       </Section>

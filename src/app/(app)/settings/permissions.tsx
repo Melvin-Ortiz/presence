@@ -110,7 +110,7 @@ export default function PermissionStatus() {
                     : `Faltan ${missing.length} ajustes recomendados`}
             </Text>
             <Text variant="caption" tone="muted">
-              {`${ready.length} de ${list.length} activados · se revisan cada vez que vuelves a Presence`}
+              {`${ready.length} de ${list.length} activados`}
             </Text>
           </View>
         </View>

@@ -33,8 +33,7 @@ export default function Diagnostics() {
   return (
     <Screen>
       <Text tone="muted" style={styles.lead}>
-        Información técnica de Presence en este teléfono. No incluye tu ubicación, tus mensajes,
-        nombres de personas ni códigos de invitación.
+        Datos técnicos, sin ubicación, mensajes ni nombres.
       </Text>
       <Section title="App">
         <ListRow icon="apps-outline" title="Versión" value={info.appVersion} />
@@ -117,7 +116,7 @@ export default function Diagnostics() {
           }
         />
         <Text variant="caption" tone="subtle" align="center">
-          Presence no envía este informe por su cuenta: solo lo compartes tú, si quieres.
+          Solo se envía si tú lo compartes.
         </Text>
       </View>
     </Screen>

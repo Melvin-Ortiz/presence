@@ -91,7 +91,7 @@ export function AuthLayout({
             Presence
           </Text>
           <Text tone="muted" align="center" style={styles.tagline}>
-            Comparte tu ubicación y conversa con tu círculo, en tiempo real.
+            Ubicación y chat con tu gente.
           </Text>
         </View>
         <View
@@ -111,8 +111,7 @@ export function AuthLayout({
           <View style={styles.trust} accessible>
             <Icon name="shield-checkmark-outline" size={16} color={t.colors.subtle} />
             <Text variant="caption" tone="subtle" style={styles.trustText}>
-              Solo tus círculos ven dónde estás. Sin anuncios ni rastreo, y puedes pausar o borrar
-              tu cuenta cuando quieras.
+              Solo tus círculos te ven. Sin anuncios ni rastreo.
             </Text>
           </View>
         </View>

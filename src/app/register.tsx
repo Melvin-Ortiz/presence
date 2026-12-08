@@ -49,7 +49,7 @@ export default function Register() {
     <AuthLayout
       back
       title="Crea tu cuenta"
-      subtitle="Tu nombre lo verán solo las personas de tus círculos."
+      subtitle="Solo tus círculos verán tu nombre."
       footer={
         <AuthSwitchLink
           question="¿Ya tienes cuenta?"

@@ -50,7 +50,7 @@ export function pauseLabel(
 /** When a pause chosen now would end, for the option tiles: "Hasta las 15:30", "Mañana, 8:00". */
 export function pauseEndHint(option: PauseOption, now: Date = new Date()): string {
   const until = pauseUntil(option, now);
-  if (until === 'infinity') return 'Hasta que la reanudes';
+  if (until === 'infinity') return 'Hasta reanudar';
   const t = new Date(until);
   const hhmm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
   return t.toDateString() === now.toDateString() ? `Hasta las ${hhmm}` : `Mañana, ${hhmm}`;
@@ -88,7 +88,7 @@ export function dayLabel(t: Date, now: Date = new Date()): string {
 
 /** The exact end of a pause: "Hoy, 17:31", "Mañana, 08:00", "lun 14 dic, 08:00". */
 export function formatPauseEnd(until: string, now: Date = new Date()): string {
-  if (until === 'infinity') return 'Hasta que la reanudes';
+  if (until === 'infinity') return 'Hasta reanudar';
   const t = new Date(until);
   return `${dayLabel(t, now)}, ${hhmm(t)}`;
 }

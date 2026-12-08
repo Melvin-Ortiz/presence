@@ -54,7 +54,7 @@ const LINKS: { icon: IconName; title: string; subtitle: string; href: string }[]
   {
     icon: 'pulse-outline',
     title: 'Diagnóstico de la app',
-    subtitle: 'Revisa el estado de Presence en este teléfono',
+    subtitle: 'Estado de la app en este teléfono',
     href: '/settings/diagnostics',
   },
   {
@@ -273,12 +273,12 @@ const HOW_TO: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'flash-outline',
     title: 'Mejoras de pantallas y funciones',
-    text: 'Presence las busca sola al abrirla y cada 30 minutos, las descarga en segundo plano y se aplican al reiniciar la app.',
+    text: 'Se buscan al abrir la app y cada 30 min. Se aplican al reiniciar.',
   },
   {
     icon: 'phone-portrait-outline',
     title: 'Versiones nuevas de la app',
-    text: 'Cuando cambian permisos o partes internas hace falta instalar un archivo nuevo: un APK en Android, o reinstalar con SideStore o AltStore en iPhone. Quien gestiona Presence te lo enviará.',
+    text: 'Algunas requieren instalar un APK nuevo o reinstalar con SideStore o AltStore.',
   },
   {
     icon: 'hand-left-outline',
@@ -291,7 +291,7 @@ function HowUpdatesWork() {
   const t = useTheme();
   return (
     <View style={styles.howTo}>
-      <Text variant="subheading">¿Cómo funcionan las actualizaciones?</Text>
+      <Text variant="subheading">¿Cómo funcionan?</Text>
       {HOW_TO.map((i) => (
         <View key={i.title} style={styles.howRow}>
           <Icon name={i.icon} size={20} color={t.colors.primary} />

@@ -21,7 +21,7 @@ export const MANUFACTURER_GUIDES: Record<ManufacturerId, ManufacturerGuide> = {
     steps: [
       'Ajustes > Aplicaciones > Presence: activa "Inicio automático".',
       'En la misma pantalla, Ahorro de batería: elige "Sin restricciones".',
-      'En Recientes, mantén pulsada Presence y toca el candado para que no se cierre.',
+      'En Recientes, mantén pulsada Presence y toca el candado.',
     ],
   },
   motorola: {

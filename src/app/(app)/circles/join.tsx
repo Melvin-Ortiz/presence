@@ -69,7 +69,7 @@ export default function JoinCircle() {
       <EmptyState
         icon="key"
         title="Únete con un código"
-        body="Pídele el código a alguien del círculo. Caduca a las 48 horas y sirve una sola vez."
+        body="Pídelo a alguien del círculo. Dura 48 h y sirve una vez."
       />
       <Field
         label="Código de invitación"
@@ -119,11 +119,7 @@ export default function JoinCircle() {
       />
       <StepsCard
         title="Al unirte"
-        steps={[
-          'Las personas del círculo verán tu ubicación y tú la suya.',
-          'Entras al chat en grupo del círculo.',
-          'Puedes pausar o salir del círculo cuando quieras.',
-        ]}
+        steps={['Se verán en el mapa.', 'Entras a su chat.', 'Puedes pausar o salir.']}
       />
     </Screen>
   );

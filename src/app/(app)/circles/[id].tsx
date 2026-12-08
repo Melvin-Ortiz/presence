@@ -187,23 +187,19 @@ export default function CircleDetail() {
   }
 
   function onDelete() {
-    Alert.alert(
-      `¿Eliminar «${name}»?`,
-      'Se borran el círculo, su chat y sus códigos para todos. No se puede deshacer.',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Eliminar',
-          style: 'destructive',
-          onPress: () =>
-            void run(async () => {
-              await deleteCircle(id);
-              await queryClient.invalidateQueries({ queryKey: queryKeys.circles });
-              router.back();
-            }),
-        },
-      ],
-    );
+    Alert.alert(`¿Eliminar «${name}»?`, 'Se borra para todos, con su chat. No se puede deshacer.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: () =>
+          void run(async () => {
+            await deleteCircle(id);
+            await queryClient.invalidateQueries({ queryKey: queryKeys.circles });
+            router.back();
+          }),
+      },
+    ]);
   }
 
   function onLeave() {

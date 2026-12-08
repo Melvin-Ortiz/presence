@@ -238,7 +238,7 @@ export function PauseScheduleRow({
   const t = useTheme();
   const s = useStyles();
   const frame = useSelection(selected, t.colors.surfaceAlt);
-  const subtitle = value ? `Hasta ${value}` : 'Elige una fecha y hora específicas';
+  const subtitle = value ? `Hasta ${value}` : 'Fecha y hora exactas';
   return (
     <Pressable
       accessibilityRole="button"
@@ -275,9 +275,9 @@ export function PauseScheduleRow({
 // ---------------------------------------------------------------- privacy notice
 
 const PRIVACY: { icon: IconName; text: string }[] = [
-  { icon: 'eye-off-outline', text: 'Nadie ve tu ubicación mientras dura la pausa.' },
-  { icon: 'chatbubbles-outline', text: 'Los chats siguen funcionando con normalidad.' },
-  { icon: 'play-circle-outline', text: 'Puedes reanudarla cuando quieras.' },
+  { icon: 'eye-off-outline', text: 'Nadie te ve durante la pausa.' },
+  { icon: 'chatbubbles-outline', text: 'Los chats siguen activos.' },
+  { icon: 'play-circle-outline', text: 'Reanuda cuando quieras.' },
 ];
 
 export function PrivacyNotice() {

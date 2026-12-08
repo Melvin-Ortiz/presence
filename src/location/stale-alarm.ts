@@ -8,7 +8,7 @@ export const STALE_ALARM_SECONDS = 3600;
 
 export const STALE_ALARM_TEXT = {
   title: 'Tu ubicación no se actualiza',
-  body: 'Lleva más de 1 hora sin enviarse. Abre Presence para que tu círculo vuelva a verte.',
+  body: 'Sin enviarse desde hace 1 h. Abre Presence para que te vean.',
 } as const;
 
 export async function rescheduleStaleAlarm(): Promise<void> {

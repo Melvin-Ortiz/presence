@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.2.7",
+    "title": "Textos más claros",
+    "date": "2026-12-08",
+    "changes": [
+      "Textos más cortos y directos en toda la app.",
+      "Sin saltos de línea raros en pantallas pequeñas.",
+      "Los permisos activados se marcan con un check."
+    ]
+  },
+  {
     "id": "2.2.6",
     "title": "Mis círculos renovado",
     "date": "2026-12-08",

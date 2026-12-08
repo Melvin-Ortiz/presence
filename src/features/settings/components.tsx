@@ -306,7 +306,7 @@ export function ProfileHeroCard({
 }) {
   const t = useTheme();
   return (
-    <IdentityHeader bleed={bleed}>
+    <IdentityHeader bleed={bleed} contentTop={spacing.xl + spacing.lg}>
       {loading ? (
         <View style={styles.idRow}>
           <Skeleton width={96} height={96} rounded={48} />

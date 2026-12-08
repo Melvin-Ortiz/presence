@@ -13,13 +13,13 @@ export default function Privacy() {
         <ListRow
           icon="location-outline"
           title="Tu ubicación"
-          subtitle="Para ponerte en el mapa de tus círculos, también en segundo plano mientras compartes."
+          subtitle="Para mostrarte en el mapa de tus círculos."
         />
         <Divider inset={60} />
         <ListRow
           icon="battery-half-outline"
           title="Batería y movimiento"
-          subtitle="Para mostrar tu batería a tu círculo y ahorrar energía cuando estás quieto."
+          subtitle="Para mostrar tu batería y ahorrar energía."
         />
         <Divider inset={60} />
         <ListRow
