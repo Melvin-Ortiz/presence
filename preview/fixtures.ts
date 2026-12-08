@@ -145,7 +145,11 @@ function seedAll(client: QueryClient) {
       Object.fromEntries(PERMISSION_ORDER.map((id) => [id, 'granted'])),
     );
   }
-  client.setQueryData(queryKeys.circle(CIRCLE), { id: CIRCLE, name: 'Familia 🏡' });
+  client.setQueryData(queryKeys.circle(CIRCLE), {
+    id: CIRCLE,
+    name: 'Familia 🏡',
+    created_at: ago(60 * 24 * 40),
+  });
   client.setQueryData(
     queryKeys.members(CIRCLE),
     people.map((p, i) => ({

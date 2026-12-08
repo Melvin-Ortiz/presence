@@ -1,5 +1,17 @@
 [
   {
+    "id": "2.2.5",
+    "title": "Detalle del círculo renovado",
+    "date": "2026-12-08",
+    "changes": [
+      "Emblema propio para cada círculo y accesos directos al mapa y al chat.",
+      "Resumen rápido: miembros, si te ven y desde cuándo existe.",
+      "Códigos de invitación más claros, con opción de revocarlos.",
+      "Toca a un miembro para escribirle; los administradores pueden quitarlo.",
+      "Cambia el nombre del círculo o elimínalo si lo administras."
+    ]
+  },
+  {
     "id": "2.2.4",
     "title": "Avatares y pulso en vivo",
     "date": "2026-12-08",

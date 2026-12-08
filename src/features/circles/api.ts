@@ -13,7 +13,7 @@ export async function fetchMyCircles(): Promise<Circle[]> {
 export async function fetchCircle(circleId: string): Promise<Circle> {
   const { data, error } = await supabase
     .from('circles')
-    .select('id, name')
+    .select('id, name, created_at')
     .eq('id', circleId)
     .single();
   if (error) throw error;
@@ -83,4 +83,38 @@ export async function fetchActiveInvite(circleId: string): Promise<ActiveInvite 
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+/** Admins only (RLS: circles_update). */
+export async function renameCircle(circleId: string, name: string) {
+  const { error } = await supabase.from('circles').update({ name: name.trim() }).eq('id', circleId);
+  if (error) throw error;
+}
+
+/** Admins only (RLS: circles_delete). Members, invites and the circle chat go with it. */
+export async function deleteCircle(circleId: string) {
+  const { error } = await supabase.from('circles').delete().eq('id', circleId);
+  if (error) throw error;
+}
+
+/** Admins only, unused codes only (RLS: circle_invites_delete). */
+export async function revokeInvite(circleId: string, code: string) {
+  const { error } = await supabase
+    .from('circle_invites')
+    .delete()
+    .eq('circle_id', circleId)
+    .eq('code', code)
+    .is('used_by', null);
+  if (error) throw error;
+}
+
+/** The circle's own group chat, created with the circle. */
+export async function fetchCircleConversation(circleId: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('conversations')
+    .select('id')
+    .eq('circle_id', circleId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.id ?? null;
 }
