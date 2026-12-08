@@ -1,5 +1,16 @@
 [
   {
+    "id": "2.2.3",
+    "title": "Animaciones más cuidadas",
+    "date": "2026-12-08",
+    "changes": [
+      "Fotos en vivo con un anillo de color que gira suavemente.",
+      "Ondas de ubicación reales en el mapa, más visibles en tu propia foto.",
+      "El menú ⋮ del chat se despliega desde la esquina.",
+      "Los menús se cierran con animación, sin saltos."
+    ]
+  },
+  {
     "id": "2.2.2",
     "title": "Acerca de y Ajustes renovados",
     "date": "2026-12-08",

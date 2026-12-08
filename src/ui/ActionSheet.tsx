@@ -1,12 +1,13 @@
 import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { Icon, type IconName, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
+import { useOverlayTransition } from '@/ui/useOverlayTransition';
 
 export type SheetAction = {
   id: string;
@@ -35,9 +36,16 @@ export function ActionSheet({
 }) {
   const styles = useStyles();
   const t = useTheme();
+  const { mounted, progress } = useOverlayTransition(visible, 240, 180);
+  const dimStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(1, progress.get() * 2),
+    transform: [{ translateY: 48 * (1 - progress.get()) }],
+  }));
+  if (!mounted) return null;
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View entering={FadeIn.duration(150)} style={StyleSheet.absoluteFill}>
+    <Modal visible transparent animationType="none" onRequestClose={onClose}>
+      <Animated.View style={[StyleSheet.absoluteFill, dimStyle]}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -47,8 +55,8 @@ export function ActionSheet({
           <BlurView intensity={25} tint={t.scheme} style={[StyleSheet.absoluteFill, styles.dim]} />
         </Pressable>
       </Animated.View>
-      {visible ? (
-        <Animated.View entering={SlideInDown.springify().damping(18)} style={styles.sheet}>
+      {mounted ? (
+        <Animated.View accessibilityViewIsModal style={[styles.sheet, sheetStyle]}>
           {header}
           {title ? (
             <View style={styles.head}>
