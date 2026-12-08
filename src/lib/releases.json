@@ -1,5 +1,19 @@
 [
   {
+    "id": "2.1.2",
+    "title": "Chats renovados",
+    "date": "2026-12-08",
+    "changes": [
+      "Filtros de chats en un selector fijo: Todos, Sin leer, Círculos y Personas.",
+      "Fija hasta 3 chats arriba, archiva los que no uses y márcalos como leídos manteniéndolos pulsados.",
+      "Nuevo chat: escribe a cualquier persona de tus círculos o crea un grupo.",
+      "Burbujas más sobrias con la hora junto al texto y doble check de leído en color.",
+      "Ubicaciones y fotos mejor presentadas, con la opción «Cómo llegar» a la vista.",
+      "Panel de adjuntos con Galería, Ubicación y Emojis, y menú del chat con silenciar, fotos del chat y salir del grupo.",
+      "Botón para volver a los mensajes más recientes."
+    ]
+  },
+  {
     "id": "2.1.1",
     "title": "Mapa oscuro legible",
     "date": "2026-12-08",

@@ -38,6 +38,8 @@ export default function AppLayout() {
         <Stack.Screen name="chats/index" options={{ title: 'Chats' }} />
         <Stack.Screen name="chats/[id]" options={{ title: 'Chat' }} />
         <Stack.Screen name="chats/new-group" options={{ title: 'Nuevo grupo' }} />
+        <Stack.Screen name="chats/new" options={{ title: 'Nuevo chat' }} />
+        <Stack.Screen name="chats/media" options={{ title: 'Fotos del chat' }} />
         <Stack.Screen
           name="onboarding"
           options={{ title: 'Permisos', headerShown: false, gestureEnabled: false }}

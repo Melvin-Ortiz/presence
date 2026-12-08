@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
@@ -15,6 +15,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
@@ -54,6 +55,8 @@ import { ReactionChips } from '@/features/chat/ReactionChips';
 import { fetchProfile } from '@/features/profile/api';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
+import { ActionSheet, type SheetAction } from '@/ui/ActionSheet';
+import { withAlpha } from '@/ui/color';
 import { clockTime } from '@/features/map/model';
 import { Avatar, ErrorText, Icon, IconButton, Loading, Text as UIText } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
@@ -96,6 +99,9 @@ function Chat({
   const [actionFor, setActionFor] = useState<Message | null>(null);
   const [showEmojis, setShowEmojis] = useState(false);
   const [showAttach, setShowAttach] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
+  const [showJump, setShowJump] = useState(false);
+  const listRef = useRef<FlatList<Message>>(null);
 
   const memberData = chat.members.data;
   const members = useMemo(() => memberData ?? [], [memberData]);
@@ -254,6 +260,49 @@ function Chat({
   }
 
   const title = conversation ? conversationTitle(conversation) : 'Chat';
+  const photoCount = (chat.messages.data ?? []).filter(
+    (m) => m.kind === 'image' && !m.deleted_at,
+  ).length;
+  const menuActions: SheetAction[] = [
+    {
+      id: 'mute',
+      label: me?.muted ? 'Activar avisos' : 'Silenciar avisos',
+      hint: me?.muted ? 'Vuelves a recibir avisos de este chat' : 'Sin avisos de este chat',
+      icon: me?.muted ? 'notifications-outline' : 'notifications-off-outline',
+      onPress: () => void onToggleMute(),
+    },
+    {
+      id: 'media',
+      label: 'Fotos del chat',
+      hint:
+        photoCount === 0
+          ? 'Aún no hay fotos'
+          : `${photoCount} ${photoCount === 1 ? 'foto' : 'fotos'}`,
+      icon: 'images-outline',
+      onPress: () => router.push({ pathname: '/chats/media', params: { id: conversationId } }),
+    },
+    {
+      id: 'location',
+      label: 'Compartir mi ubicación',
+      icon: 'location-outline',
+      onPress: () => void onShareLocation(),
+    },
+    ...(conversation?.kind === 'group'
+      ? [
+          {
+            id: 'leave',
+            label: 'Salir del grupo',
+            icon: 'exit-outline' as const,
+            danger: true,
+            onPress: () =>
+              Alert.alert('¿Salir del grupo?', 'Dejarás de ver sus mensajes.', [
+                { text: 'Cancelar', style: 'cancel' },
+                { text: 'Salir', style: 'destructive', onPress: () => void onLeave() },
+              ]),
+          },
+        ]
+      : []),
+  ];
   const onlineNames = chat.online.map((u) => names.get(u)).filter(Boolean);
   const subtitle =
     typingLabel(chat.typingNames) ??
@@ -270,10 +319,11 @@ function Chat({
               subtitle={
                 subtitle ??
                 (conversation?.kind === 'direct'
-                  ? 'Toca un mensaje y mantén pulsado para más opciones'
+                  ? 'Chat privado'
                   : `${members.length} ${members.length === 1 ? 'persona' : 'personas'}`)
               }
               live={!!subtitle}
+              muted={!!me?.muted}
               kind={conversation?.kind ?? 'direct'}
               color={
                 conversation?.kind === 'direct'
@@ -291,10 +341,13 @@ function Chat({
           ),
           headerRight: () => (
             <IconButton
-              icon={me?.muted ? 'notifications-off-outline' : 'notifications-outline'}
-              label={me?.muted ? 'Activar avisos de este chat' : 'Silenciar este chat'}
+              icon="ellipsis-vertical"
+              label="Opciones del chat"
               size={36}
-              onPress={onToggleMute}
+              onPress={() => {
+                haptics.tap();
+                setShowMenu(true);
+              }}
             />
           ),
         }}
@@ -304,7 +357,13 @@ function Chat({
           <Loading />
         ) : (
           <FlatList
+            ref={listRef}
             inverted
+            onScroll={(e) => {
+              const far = e.nativeEvent.contentOffset.y > 600;
+              if (far !== showJump) setShowJump(far);
+            }}
+            scrollEventThrottle={100}
             data={chat.messages.data ?? []}
             keyExtractor={(m) => m.id}
             contentContainerStyle={styles.list}
@@ -340,6 +399,7 @@ function Chat({
                     mine={item.sender_id === myId}
                     senderName={names.get(item.sender_id) ?? 'Alguien'}
                     showName={conversation?.kind !== 'direct'}
+                    nameColor={sender?.color ?? t.colors.primary}
                     status={messageStatus(item, members, myId)}
                     quote={
                       item.reply_to
@@ -363,15 +423,27 @@ function Chat({
                 </View>
               );
             }}
-            ListFooterComponent={
-              conversation?.kind === 'group' ? (
-                <Pressable onPress={onLeave} accessibilityRole="button" style={styles.leave}>
-                  <Text style={styles.leaveText}>Salir del grupo</Text>
-                </Pressable>
-              ) : undefined
-            }
           />
         )}
+        {showJump ? (
+          <Animated.View
+            entering={FadeIn.duration(150)}
+            exiting={FadeOut.duration(120)}
+            style={styles.jumpWrap}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Ir a los mensajes más recientes"
+              onPress={() => {
+                haptics.tap();
+                listRef.current?.scrollToOffset({ offset: 0, animated: true });
+              }}
+              style={({ pressed }) => [styles.jump, t.shadows.md, pressed && styles.dimmed]}
+            >
+              <Icon name="chevron-down" size={22} color={t.colors.text} />
+            </Pressable>
+          </Animated.View>
+        ) : null}
         <ErrorText>
           {error ?? (chat.messages.error ? toUserMessage(chat.messages.error) : null)}
         </ErrorText>
@@ -396,32 +468,60 @@ function Chat({
           </View>
         ) : null}
         {showAttach ? (
-          <View style={styles.attachRow}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                haptics.tap();
-                void onPickImage();
-              }}
-              style={styles.attachChip}
-            >
-              <Icon name="image" size={20} color={t.colors.primary} />
-              <Text style={styles.attachLabel}>Foto</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Compartir mi ubicación ahora"
-              onPress={() => {
-                haptics.tap();
-                setShowAttach(false);
-                void onShareLocation();
-              }}
-              style={styles.attachChip}
-            >
-              <Icon name="location" size={20} color={t.colors.primary} />
-              <Text style={styles.attachLabel}>Mi ubicación</Text>
-            </Pressable>
-          </View>
+          <Animated.View
+            entering={FadeIn.duration(150)}
+            style={styles.attachPanel}
+            accessibilityRole="menu"
+          >
+            {[
+              {
+                id: 'photo',
+                label: 'Galería',
+                icon: 'images' as const,
+                color: '#7C3AED',
+                a11y: 'Enviar una foto de la galería',
+                run: () => void onPickImage(),
+              },
+              {
+                id: 'location',
+                label: 'Ubicación',
+                icon: 'location' as const,
+                color: '#059669',
+                a11y: 'Compartir mi ubicación ahora',
+                run: () => {
+                  setShowAttach(false);
+                  void onShareLocation();
+                },
+              },
+              {
+                id: 'emoji',
+                label: 'Emojis',
+                icon: 'happy' as const,
+                color: '#D97706',
+                a11y: 'Mostrar emojis',
+                run: () => {
+                  setShowAttach(false);
+                  setShowEmojis(true);
+                },
+              },
+            ].map((o) => (
+              <Pressable
+                key={o.id}
+                accessibilityRole="menuitem"
+                accessibilityLabel={o.a11y}
+                onPress={() => {
+                  haptics.tap();
+                  o.run();
+                }}
+                style={({ pressed }) => [styles.attachTile, pressed && styles.dimmed]}
+              >
+                <View style={[styles.attachIcon, { backgroundColor: o.color }]}>
+                  <Icon name={o.icon} size={24} color="#FFFFFF" />
+                </View>
+                <Text style={styles.attachLabel}>{o.label}</Text>
+              </Pressable>
+            ))}
+          </Animated.View>
         ) : null}
         {showEmojis ? <EmojiBar onPick={(e) => setDraft((d) => d + e)} /> : null}
         <View style={styles.composer}>
@@ -431,6 +531,7 @@ function Chat({
             accessibilityState={{ expanded: showAttach }}
             onPress={() => {
               haptics.tap();
+              setShowEmojis(false);
               setShowAttach((v) => !v);
             }}
             disabled={sending !== null}
@@ -440,9 +541,9 @@ function Chat({
               <ActivityIndicator color={t.colors.primary} />
             ) : (
               <Icon
-                name={showAttach ? 'close-circle' : 'add-circle'}
-                size={30}
-                color={t.colors.primary}
+                name={showAttach ? 'close' : 'add'}
+                size={28}
+                color={showAttach ? t.colors.text : t.colors.primary}
               />
             )}
           </Pressable>
@@ -467,6 +568,7 @@ function Chat({
               accessibilityState={{ expanded: showEmojis }}
               onPress={() => {
                 haptics.tap();
+                setShowAttach(false);
                 setShowEmojis((v) => !v);
               }}
               hitSlop={6}
@@ -514,6 +616,17 @@ function Chat({
         onAction={(a) => actionFor && void onAction(actionFor, a)}
         onClose={() => setActionFor(null)}
       />
+      <ActionSheet
+        visible={showMenu}
+        title={title}
+        subtitle={
+          conversation?.kind === 'direct'
+            ? 'Chat privado'
+            : `${members.length} ${members.length === 1 ? 'persona' : 'personas'}`
+        }
+        actions={menuActions}
+        onClose={() => setShowMenu(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -526,6 +639,7 @@ function Bubble({
   mine,
   senderName,
   showName,
+  nameColor,
   status,
   quote,
   reactions,
@@ -539,6 +653,7 @@ function Bubble({
   mine: boolean;
   senderName: string;
   showName: boolean;
+  nameColor: string;
   status: 'sent' | 'read' | null;
   quote: { name: string; text: string } | null;
   reactions: readonly ReactionGroup[];
@@ -551,46 +666,69 @@ function Bubble({
   const time = clockTime(message.created_at);
   const p = message.payload;
   const isImage = message.kind === 'image' && !!p?.path;
+  const isLocation = message.kind === 'location' && p?.lat != null && p?.lng != null;
+  const meta = (onPhoto: boolean) => (
+    <View style={styles.metaRow}>
+      <Text style={[styles.meta, mine && styles.metaMine, onPhoto && styles.metaPhoto]}>
+        {time}
+      </Text>
+      {status ? (
+        <Icon
+          name={status === 'read' ? 'checkmark-done' : 'checkmark'}
+          size={15}
+          color={
+            onPhoto ? '#FFFFFF' : status === 'read' ? t.colors.readTick : t.colors.bubbleMineMeta
+          }
+        />
+      ) : null}
+    </View>
+  );
   const inner = (
     <>
-      {showName && !mine && firstInBlock ? <Text style={styles.sender}>{senderName}</Text> : null}
+      {showName && !mine && firstInBlock ? (
+        <Text
+          style={[styles.sender, { color: nameColor }, (isImage || isLocation) && styles.mediaPad]}
+        >
+          {senderName}
+        </Text>
+      ) : null}
       {quote ? (
         <View style={[styles.quote, mine && styles.quoteMine]}>
-          {quote.name ? (
-            <Text style={[styles.quoteName, mine && styles.bodyMine]}>{quote.name}</Text>
-          ) : null}
-          <Text style={[styles.quoteText, mine && styles.bodyMine]} numberOfLines={2}>
+          {quote.name ? <Text style={styles.quoteName}>{quote.name}</Text> : null}
+          <Text style={styles.quoteText} numberOfLines={2}>
             {quote.text}
           </Text>
         </View>
       ) : null}
-      {message.kind === 'location' && p?.lat != null && p?.lng != null ? (
-        <LocationBubble lat={p.lat} lng={p.lng} accuracy={p.accuracy_m} label={senderName} />
+      {isLocation ? (
+        <LocationBubble
+          lat={p.lat as number}
+          lng={p.lng as number}
+          accuracy={p.accuracy_m}
+          label={senderName}
+          meta={meta(false)}
+        />
       ) : isImage ? (
         <ImageBubble
           path={p.path as string}
           width={p.width}
           height={p.height}
           label={mine ? 'ti' : senderName}
+          meta={meta(true)}
         />
       ) : (
-        <Text style={[styles.body, mine && styles.bodyMine]}>{message.body}</Text>
+        // Short texts keep the time on the same line; long ones push it under the text.
+        <View style={styles.textRow}>
+          <Text style={[styles.body, mine && styles.bodyMine]}>{message.body}</Text>
+          {meta(false)}
+        </View>
       )}
-      <View style={styles.metaRow}>
-        <Text style={[styles.meta, mine && styles.metaMine]}>{time}</Text>
-        {status ? (
-          <Icon
-            name={status === 'read' ? 'checkmark-done' : 'checkmark'}
-            size={14}
-            color={status === 'read' ? '#A7F3D0' : 'rgba(255,255,255,0.8)'}
-          />
-        ) : null}
-      </View>
     </>
   );
   const shape = [
     styles.bubble,
-    isImage && styles.imageBubble,
+    mine ? styles.mine : styles.theirs,
+    (isImage || isLocation) && styles.mediaBubble,
     mine
       ? [!firstInBlock && styles.mineTop, lastInBlock && styles.mineTail]
       : [!firstInBlock && styles.theirsTop, lastInBlock && styles.theirsTail],
@@ -621,18 +759,7 @@ function Bubble({
           }${quote ? `, en respuesta a ${quote.text}` : ''}: ${messageSummary(message)}`}
           style={({ pressed }) => [styles.bubbleWrap, pressed && styles.pressedBubble]}
         >
-          {mine ? (
-            <LinearGradient
-              colors={t.colors.gradient}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={shape}
-            >
-              {inner}
-            </LinearGradient>
-          ) : (
-            <View style={[shape, styles.theirs]}>{inner}</View>
-          )}
+          <View style={shape}>{inner}</View>
         </Pressable>
       </View>
       <View style={avatar ? styles.reactionIndent : undefined}>
@@ -647,6 +774,7 @@ function ChatHeader({
   title,
   subtitle,
   live,
+  muted,
   kind,
   color,
   emoji,
@@ -654,6 +782,7 @@ function ChatHeader({
   title: string;
   subtitle: string;
   live: boolean;
+  muted: boolean;
   kind: 'direct' | 'group' | 'circle';
   color: string;
   emoji: string | null;
@@ -675,9 +804,12 @@ function ChatHeader({
         </LinearGradient>
       )}
       <View style={styles.headerText} accessibilityLiveRegion="polite">
-        <UIText variant="bodyStrong" numberOfLines={1}>
-          {title}
-        </UIText>
+        <View style={styles.headerTitle}>
+          <UIText variant="bodyStrong" numberOfLines={1} style={styles.shrink}>
+            {title}
+          </UIText>
+          {muted ? <Icon name="notifications-off" size={14} color={t.colors.subtle} /> : null}
+        </View>
         <UIText variant="caption" numberOfLines={1} color={live ? t.colors.ok : t.colors.subtle}>
           {subtitle}
         </UIText>
@@ -687,14 +819,15 @@ function ChatHeader({
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  safe: { flex: 1, backgroundColor: colors.background },
+  safe: { flex: 1, backgroundColor: colors.chatBackground },
+  shrink: { flexShrink: 1 },
   flex: { flex: 1 },
 
-  list: { padding: spacing.md, gap: spacing.sm },
+  list: { paddingHorizontal: spacing.sm + 4, paddingVertical: spacing.md, gap: spacing.sm },
   bubbleBlock: { gap: 0 },
   tight: { marginBottom: -spacing.sm + 2 },
   bubbleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
-  bubbleWrap: { maxWidth: '80%' },
+  bubbleWrap: { maxWidth: '82%' },
   pressedBubble: { opacity: 0.85 },
   avatarSlot: { width: 28 },
   reactionIndent: { paddingLeft: 34 },
@@ -704,11 +837,12 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: spacing.sm + 4,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: colors.surface,
     color: colors.muted,
     fontFamily: fontFamily.semibold,
     fontSize: 12,
   },
+  headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, maxWidth: 240 },
   headerTile: {
     width: 36,
@@ -718,46 +852,72 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'center',
   },
   headerText: { flexShrink: 1 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 3 },
-  imageBubble: { paddingHorizontal: 4, paddingTop: 4 },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    gap: 3,
+    marginLeft: spacing.sm,
+  },
+  textRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
+    columnGap: 0,
+  },
+  mediaBubble: { padding: 4 },
+  mediaPad: { paddingHorizontal: spacing.xs, paddingTop: 2, paddingBottom: 4 },
   quote: {
     borderLeftWidth: 3,
     borderLeftColor: colors.primary,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: withAlpha(colors.primary, 0.08),
     borderRadius: 8,
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
     marginBottom: 2,
   },
-  quoteMine: { borderLeftColor: colors.onPrimary, backgroundColor: 'rgba(255,255,255,0.18)' },
+  quoteMine: { backgroundColor: withAlpha(colors.primary, 0.14) },
   quoteName: { fontSize: 13, fontFamily: fontFamily.semibold, color: colors.primary },
   quoteText: { fontSize: 14, fontFamily: fontFamily.regular, color: colors.muted },
   left: { justifyContent: 'flex-start' },
   right: { justifyContent: 'flex-end' },
   bubble: {
-    borderRadius: 20,
-    paddingHorizontal: spacing.md - 4,
-    paddingVertical: spacing.sm,
-    gap: 2,
+    borderRadius: 16,
+    paddingHorizontal: spacing.sm + 2,
+    paddingTop: 6,
+    paddingBottom: 5,
+    gap: 3,
+    // Soft lift so bubbles read on the tinted background without heavy borders.
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.06,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
   },
-  mineTail: { borderBottomRightRadius: 6 },
-  theirsTail: { borderBottomLeftRadius: 6 },
-  mineTop: { borderTopRightRadius: 8 },
-  theirsTop: { borderTopLeftRadius: 8 },
-  theirs: {
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
+  mine: { backgroundColor: colors.bubbleMine },
+  theirs: { backgroundColor: colors.bubbleTheirs },
+  mineTail: { borderBottomRightRadius: 4 },
+  theirsTail: { borderBottomLeftRadius: 4 },
+  mineTop: { borderTopRightRadius: 6 },
+  theirsTop: { borderTopLeftRadius: 6 },
   sender: { fontSize: 13, fontFamily: fontFamily.semibold, color: colors.primary },
-  body: { fontSize: 16, lineHeight: 22, fontFamily: fontFamily.regular, color: colors.text },
-  bodyMine: { color: colors.onPrimary },
+  body: {
+    flexGrow: 1,
+    flexShrink: 1,
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: fontFamily.regular,
+    color: colors.text,
+  },
+  bodyMine: { color: colors.onBubbleMine },
   meta: {
     fontSize: 11,
     fontFamily: fontFamily.regular,
     color: colors.subtle,
   },
-  metaMine: { color: colors.onPrimary, opacity: 0.8 },
+  metaMine: { color: colors.bubbleMineMeta },
+  metaPhoto: { color: '#FFFFFF' },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -802,25 +962,33 @@ const useStyles = makeStyles(({ colors }) => ({
   replyAccent: { width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colors.primary },
   replyName: { fontSize: 13, fontFamily: fontFamily.semibold, color: colors.primary },
   replyText: { fontSize: 14, fontFamily: fontFamily.regular, color: colors.muted },
-  attachRow: {
+  attachPanel: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    justifyContent: 'space-around',
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
     backgroundColor: colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
   },
-  attachChip: {
-    flexDirection: 'row',
+  attachTile: { alignItems: 'center', gap: 6, minWidth: 80 },
+  attachIcon: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
     alignItems: 'center',
-    gap: spacing.xs,
-    minHeight: 40,
-    paddingHorizontal: spacing.md,
-    borderRadius: 20,
-    backgroundColor: colors.primarySoft,
+    justifyContent: 'center',
   },
-  attachLabel: { color: colors.primary, fontFamily: fontFamily.semibold, fontSize: 15 },
+  attachLabel: { color: colors.muted, fontFamily: fontFamily.medium, fontSize: 13 },
+  jumpWrap: { position: 'absolute', right: spacing.md, bottom: 84 },
+  jump: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.elevated,
+  },
   send: {
     width: 44,
     height: 44,
@@ -830,6 +998,4 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.primary,
   },
   dimmed: { opacity: 0.5 },
-  leave: { padding: spacing.md, alignItems: 'center' },
-  leaveText: { color: colors.danger, fontFamily: fontFamily.semibold },
 }));
