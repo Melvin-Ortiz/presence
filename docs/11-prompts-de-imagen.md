@@ -860,134 +860,255 @@ beyond the counts stated, cut-off objects, harsh black outlines, neon colors, an
 any backdrop shape behind the subject, stock-photo look.
 ```
 
-## 4.1 Símbolo base
-
-`logo-symbol.png`
-
-```text
-Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
-(teardrop pointing down, round head, 70 percent of the canvas height tall, 52 percent of the canvas
-width wide) whose inner hole is formed by two equal overlapping circles side by side (a symbol for
-two people together), each circle 20 percent of the canvas width in diameter with 6 percent overlap,
-cut out of the pin so the background shows through. The symbol is filled with a smooth linear
-gradient from #4F46E5 (top-left) to #7C3AED (bottom-right), with a very subtle soft inner highlight
-along the top-left edge in #C4B5FD at 35 percent opacity. Rendering style: flat vector look with the
-gradient and highlight only, geometric, minimal, crisp edges, recognizable at 48 pixels. Technical:
-exactly 1024 x 1024 pixels, PNG, perfectly flat solid white #FFFFFF background filling the whole
-canvas, symbol centered at 50 percent width and 50 percent height with at least 16 percent empty
-margin on every side, nothing cropped.  Do not include: any text, letters, numbers, words, wordmark,
-tagline, watermark, device frame, phone mockup, drop shadow outside the symbol, rounded-corner mask,
-border, outline stroke, photographic texture, noise, extra symbols, faces, hands, more than two
-circles in the hole.
-```
-
-## 4.2 Icono completo (iOS y general)
+## 4.1 Icono oficial completo
 
 `icon.png`
 
 ```text
-Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
-(teardrop pointing down, round head, 70 percent of the canvas height tall, 52 percent of the canvas
-width wide) whose inner hole is formed by two equal overlapping circles side by side (a symbol for
-two people together), each circle 20 percent of the canvas width in diameter with 6 percent overlap,
-cut out of the pin so the background shows through. Place the symbol in pure white #FFFFFF, centered
-at 50 percent width and 50 percent height, occupying 60 percent of the canvas height, with a very
-soft glow behind it (#FFFFFF at 18 percent opacity, 40 px blur). The background is a full-bleed
-smooth diagonal linear gradient from #4F46E5 at the top-left corner to #7C3AED at the bottom-right
-corner, filling the entire square edge to edge. Rendering style: flat vector look, geometric,
-minimal, crisp edges. Technical: exactly 1024 x 1024 pixels, PNG, fully opaque, square corners (no
-rounding, the system rounds them), no transparency.  Do not include: any text, letters, numbers,
-words, wordmark, tagline, watermark, device frame, phone mockup, drop shadow outside the symbol,
-rounded-corner mask, border, outline stroke, photographic texture, noise, extra symbols, faces,
-hands, more than two circles in the hole.
+Square app icon for a private location-sharing app for family and friends, final production artwork.
+The symbol is a location pin drawn as one continuous, glossy, softly three-dimensional ribbon band.
+The ribbon starts at the pin's sharp bottom tip, sweeps up along the left side, arcs over the round
+top, comes down the right side, and then folds and crosses diagonally in front of itself from the
+right side back down to the tip, so the lower right of the pin shows one clean overlapping fold,
+like a folded paper band. The ribbon has a constant width of 8 percent of the canvas width, rounded
+smooth edges and no seams. Ribbon color runs as a smooth gradient along its length: violet #8B5CF6
+at the lower left, indigo #4F46E5 on the left side, blue #3B82F6 across the top, cyan #22D3EE at the
+upper right, and back to violet #A78BFA on the front fold, with one thin bright specular highlight
+line in #E0F2FE along the outer top edge of the ribbon and a soft inner shade of #312E81 where the
+fold passes behind. Inside the round head of the pin, on a deep navy interior #0A0F2C, stand exactly
+three people as simple rounded busts (a circular head above a rounded half-dome of shoulders, no
+faces, no hair, no details): one larger person in the center whose head diameter is 12 percent of
+the canvas width, in front, and two smaller people behind it on the left and on the right whose head
+diameter is 8.5 percent of the canvas width, partly hidden by the center person's shoulders. The
+three busts are glossy, filled with a vertical gradient from #60A5FA at the top to #2563EB at the
+bottom, with a soft violet #8B5CF6 tint at the bottom edge of the shoulders and a small white
+specular highlight at the top-left of each head. Placement: the pin is 64 percent of the canvas
+height tall, horizontally centered at 50 percent of the width, its round top at 13 percent of the
+canvas height and its tip at 77 percent of the canvas height. Directly under the pin tip lie exactly
+two concentric flat elliptical glowing rings seen in perspective (each ellipse three times wider
+than tall), the tip touching the center of the inner ring: the inner ring 18 percent of the canvas
+width wide in #3B82F6, the outer ring 34 percent of the canvas width wide in #A78BFA, each ring 1.2
+percent of the canvas width thick, with a soft glow of the same color at 40 percent opacity.
+Background, filling the entire square edge to edge: a radial gradient centered behind the pin head
+(50 percent width, 40 percent height) from #16206B in the middle to #0B1020 at the corners, plus a
+subtle perspective map grid of thin streets on the lower 40 percent of the canvas only, lines 0.6
+percent of the canvas width thick in #3B82F6 at 18 percent opacity, fading to 0 percent toward the
+top and the edges, and a soft blue glow #3B82F6 at 30 percent opacity behind the pin head with a
+radius of 30 percent of the canvas. Lighting: soft studio light from the top-left, gentle glossy
+reflections, premium and calm, high contrast so the symbol stays recognizable at 48 by 48 pixels.
+Technical: exactly 1024 x 1024 pixels, PNG, fully opaque, square corners with no rounding (the
+operating system rounds them), no transparency, no border, nothing cropped by the canvas edge. Do
+not include: any text, letters, numbers, words, wordmark, the letter P, tagline, watermark,
+signature, device frame, phone mockup, app-store badge, extra people (exactly three), faces or
+facial features, hands, extra pins, more than two rings, compass, arrow, crosshair, photographic
+texture, noise, film grain, harsh black outlines, lens flare streaks, chromatic aberration.
 ```
 
-## 4.3 Primer plano del icono adaptable de Android
+## 4.2 Primer plano del icono adaptable de Android
 
 `android-icon-foreground.png`
 
 ```text
-Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
-(teardrop pointing down, round head, 70 percent of the canvas height tall, 52 percent of the canvas
-width wide) whose inner hole is formed by two equal overlapping circles side by side (a symbol for
-two people together), each circle 20 percent of the canvas width in diameter with 6 percent overlap,
-cut out of the pin so the background shows through. Color the symbol pure white #FFFFFF, flat, no
-gradient, no shadow, no glow. It must fit entirely inside a centered circle whose diameter is 66
-percent of the canvas width (the Android safe zone), so the pin occupies at most 58 percent of the
-canvas height, centered at 50 percent width and 50 percent height. Rendering style: flat vector,
-geometric, crisp edges. Technical: exactly 1024 x 1024 pixels. Background: fully transparent, an
-alpha channel with alpha 0 (0 percent opacity) in every pixel that is not part of the symbol, in a
-PNG-32 file with an RGBA alpha channel. There must be no background color, no white, black or grey
-fill, no checkerboard pattern drawn into the pixels, no gradient, no shadow, no glow and no frame,
-and the symbol edges are cleanly anti-aliased with no fringe of any other color. If the generator
-cannot produce real transparency, instead use one perfectly flat, uniform, solid pure magenta
-#FF00FF background in every pixel outside the symbol, with no gradient, shadow, glow or texture and
-crisp symbol edges with no magenta spill, so it can be removed afterwards with a color-range
-selection.  Do not include: any text, letters, numbers, words, wordmark, tagline, watermark, device
-frame, phone mockup, drop shadow outside the symbol, rounded-corner mask, border, outline stroke,
-photographic texture, noise, extra symbols, faces, hands, more than two circles in the hole.
+Foreground layer of an Android adaptive app icon for a private location-sharing app. The symbol is a
+location pin drawn as one continuous, glossy, softly three-dimensional ribbon band. The ribbon
+starts at the pin's sharp bottom tip, sweeps up along the left side, arcs over the round top, comes
+down the right side, and then folds and crosses diagonally in front of itself from the right side
+back down to the tip, so the lower right of the pin shows one clean overlapping fold, like a folded
+paper band. The ribbon has a constant width of 8 percent of the canvas width, rounded smooth edges
+and no seams. Ribbon color runs as a smooth gradient along its length: violet #8B5CF6 at the lower
+left, indigo #4F46E5 on the left side, blue #3B82F6 across the top, cyan #22D3EE at the upper right,
+and back to violet #A78BFA on the front fold, with one thin bright specular highlight line in
+#E0F2FE along the outer top edge of the ribbon and a soft inner shade of #312E81 where the fold
+passes behind. Inside the round head of the pin, on a deep navy interior #0A0F2C, stand exactly
+three people as simple rounded busts (a circular head above a rounded half-dome of shoulders, no
+faces, no hair, no details): one larger person in the center whose head diameter is 12 percent of
+the canvas width, in front, and two smaller people behind it on the left and on the right whose head
+diameter is 8.5 percent of the canvas width, partly hidden by the center person's shoulders. The
+three busts are glossy, filled with a vertical gradient from #60A5FA at the top to #2563EB at the
+bottom, with a soft violet #8B5CF6 tint at the bottom edge of the shoulders and a small white
+specular highlight at the top-left of each head. Directly under the pin tip lie exactly two
+concentric flat elliptical glowing rings seen in perspective (each ellipse three times wider than
+tall), the tip touching the center of the inner ring: the inner ring 18 percent of the canvas width
+wide in #3B82F6, the outer ring 34 percent of the canvas width wide in #A78BFA, each ring 1.2
+percent of the canvas width thick, with a soft glow of the same color at 40 percent opacity.
+Placement: the whole symbol including the rings must fit inside a centered circle whose diameter is
+62 percent of the canvas width (inside the Android 66 percent safe zone): the pin is 48 percent of
+the canvas height tall, horizontally centered at 50 percent of the width, its round top at 24
+percent of the canvas height and its tip at 72 percent of the canvas height. A soft blue glow
+#3B82F6 at 30 percent opacity sits behind the pin head with a radius of 20 percent of the canvas and
+fades smoothly to fully transparent. Lighting: soft studio light from the top-left, gentle glossy
+reflections. Technical: exactly 1024 x 1024 pixels, PNG-32 with an RGBA alpha channel. Background:
+fully transparent, alpha 0 (0 percent opacity) in every pixel that is not part of the symbol, its
+rings or its glow; no background color, no navy fill, no map grid, no checkerboard pattern drawn
+into the pixels, no frame; the glow is made of semi-transparent pixels that fade to alpha 0 at their
+outer edge; the symbol edges are cleanly anti-aliased with no white, black or colored fringe. Do not
+include: any text, letters, numbers, words, wordmark, the letter P, tagline, watermark, signature,
+device frame, phone mockup, app-store badge, extra people (exactly three), faces or facial features,
+hands, extra pins, more than two rings, compass, arrow, crosshair, photographic texture, noise, film
+grain, harsh black outlines, lens flare streaks, chromatic aberration.
 ```
 
-## 4.4 Fondo del icono adaptable de Android
+## 4.3 Fondo del icono adaptable de Android
 
 `android-icon-background.png`
 
 ```text
-A plain square background image with no objects at all: a smooth full-bleed diagonal linear gradient
-from #4F46E5 at the top-left corner to #7C3AED at the bottom-right corner, with a very subtle large
-soft radial light of #A5B4FC at 20 percent opacity centered at 30 percent width and 25 percent
-height with a radius of 60 percent of the canvas. Nothing else: no symbol, no pattern, no lines, no
-text, no noise. Technical: exactly 1024 x 1024 pixels, PNG, fully opaque, square corners. Do not
-include: any object, shape, symbol, text, letters, texture, noise, border, vignette.
+Background layer of an Android adaptive app icon, with no symbol at all. A radial gradient filling
+the entire square edge to edge, centered at 50 percent of the width and 40 percent of the height,
+from #16206B in the middle to #0B1020 at the corners. On the lower 45 percent of the canvas only, a
+subtle perspective map grid of thin streets seen from a low angle, lines 0.6 percent of the canvas
+width thick in #3B82F6 at 16 percent opacity, fading to 0 percent toward the top and the left and
+right edges. Nothing else. Technical: exactly 1024 x 1024 pixels, PNG, fully opaque, square corners,
+no transparency. Do not include: any pin, person, ring, symbol, shape, glow spot, text, letters,
+numbers, watermark, border, vignette frame, noise, film grain.
 ```
 
-## 4.5 Icono monocromo de Android (13+)
+## 4.4 Icono monocromo de Android (13+)
 
 `android-icon-monochrome.png`
 
 ```text
-Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
-(teardrop pointing down, round head, 70 percent of the canvas height tall, 52 percent of the canvas
-width wide) whose inner hole is formed by two equal overlapping circles side by side (a symbol for
-two people together), each circle 20 percent of the canvas width in diameter with 6 percent overlap,
-cut out of the pin so the background shows through. Render the symbol in one single flat color, pure
-black #000000, with no gradient, no highlight, no glow, no shadow and no anti-aliasing halo of any
-other color. It must fit entirely inside a centered circle whose diameter is 66 percent of the
-canvas width, occupying at most 58 percent of the canvas height, centered at 50 percent width and 50
-percent height. Technical: exactly 1024 x 1024 pixels. Background: fully transparent, an alpha
-channel with alpha 0 (0 percent opacity) in every pixel that is not part of the symbol, in a PNG-32
-file with an RGBA alpha channel. There must be no background color, no white, black or grey fill, no
-checkerboard pattern drawn into the pixels, no gradient, no shadow, no glow and no frame, and the
-symbol edges are cleanly anti-aliased with no fringe of any other color. If the generator cannot
-produce real transparency, instead use one perfectly flat, uniform, solid pure magenta #FF00FF
-background in every pixel outside the symbol, with no gradient, shadow, glow or texture and crisp
-symbol edges with no magenta spill, so it can be removed afterwards with a color-range selection.
-Do not include: any text, letters, numbers, words, wordmark, tagline, watermark, device frame, phone
-mockup, drop shadow outside the symbol, rounded-corner mask, border, outline stroke, photographic
-texture, noise, extra symbols, faces, hands, more than two circles in the hole.
+Monochrome version of an Android adaptive app icon, made of one single flat color only. The symbol
+is a location pin drawn as one continuous ribbon band of constant width (8 percent of the canvas
+width): the ribbon starts at the sharp bottom tip, sweeps up the left side, arcs over the round top,
+comes down the right side, then folds and crosses diagonally in front of itself back down to the
+tip, with a 1.5 percent of the canvas width transparent gap separating the front fold from the
+ribbon behind it so the fold stays readable. Inside the round head stand exactly three people as
+solid rounded busts (circular head above a rounded half-dome of shoulders, no faces): one larger in
+the center (head diameter 9 percent of the canvas width) in front, and two smaller ones behind on
+the left and right (head diameter 6.5 percent), with a 1.5 percent transparent gap outlining the
+center person against the side ones. Everything (ribbon and people) is filled in pure black #000000
+with no gradient, no highlight, no shading, no glow and no anti-aliasing halo of any other color. No
+rings and no map grid. Placement: the whole symbol fits inside a centered circle whose diameter is
+62 percent of the canvas width: pin 52 percent of the canvas height tall, centered at 50 percent of
+the width and 50 percent of the height. Technical: exactly 1024 x 1024 pixels, PNG-32 with an RGBA
+alpha channel, fully transparent background (alpha 0 in every pixel that is not black symbol), no
+checkerboard drawn into the pixels, crisp edges. Do not include: any text, letters, numbers, words,
+wordmark, the letter P, tagline, watermark, signature, device frame, phone mockup, app-store badge,
+extra people (exactly three), faces or facial features, hands, extra pins, more than two rings,
+compass, arrow, crosshair, photographic texture, noise, film grain, harsh black outlines, lens flare
+streaks, chromatic aberration.
 ```
 
-## 4.6 Imagen del splash
+## 4.5 Imagen del splash
 
 `splash-icon.png`
 
 ```text
-Logo symbol for a private location-sharing app: a bold, simple, perfectly symmetrical location pin
-(teardrop pointing down, round head, 70 percent of the canvas height tall, 52 percent of the canvas
-width wide) whose inner hole is formed by two equal overlapping circles side by side (a symbol for
-two people together), each circle 20 percent of the canvas width in diameter with 6 percent overlap,
-cut out of the pin so the background shows through. Color the symbol pure white #FFFFFF, flat, no
-gradient, no shadow, no glow, centered at 50 percent width and 50 percent height, occupying 56
-percent of the canvas height, so it stays crisp when displayed at 76 points wide. Technical: exactly
-1024 x 1024 pixels. Background: fully transparent, an alpha channel with alpha 0 (0 percent opacity)
-in every pixel that is not part of the symbol, in a PNG-32 file with an RGBA alpha channel. There
-must be no background color, no white, black or grey fill, no checkerboard pattern drawn into the
-pixels, no gradient, no shadow, no glow and no frame, and the symbol edges are cleanly anti-aliased
-with no fringe of any other color. If the generator cannot produce real transparency, instead use
-one perfectly flat, uniform, solid pure magenta #FF00FF background in every pixel outside the
-symbol, with no gradient, shadow, glow or texture and crisp symbol edges with no magenta spill, so
-it can be removed afterwards with a color-range selection.  Do not include: any text, letters,
-numbers, words, wordmark, tagline, watermark, device frame, phone mockup, drop shadow outside the
-symbol, rounded-corner mask, border, outline stroke, photographic texture, noise, extra symbols,
-faces, hands, more than two circles in the hole.
+Splash screen logo of a private location-sharing app, shown centered on a deep navy #0B1020 screen
+at about 120 points wide. The symbol is a location pin drawn as one continuous, glossy, softly
+three-dimensional ribbon band. The ribbon starts at the pin's sharp bottom tip, sweeps up along the
+left side, arcs over the round top, comes down the right side, and then folds and crosses diagonally
+in front of itself from the right side back down to the tip, so the lower right of the pin shows one
+clean overlapping fold, like a folded paper band. The ribbon has a constant width of 8 percent of
+the canvas width, rounded smooth edges and no seams. Ribbon color runs as a smooth gradient along
+its length: violet #8B5CF6 at the lower left, indigo #4F46E5 on the left side, blue #3B82F6 across
+the top, cyan #22D3EE at the upper right, and back to violet #A78BFA on the front fold, with one
+thin bright specular highlight line in #E0F2FE along the outer top edge of the ribbon and a soft
+inner shade of #312E81 where the fold passes behind. Inside the round head of the pin, on a deep
+navy interior #0A0F2C, stand exactly three people as simple rounded busts (a circular head above a
+rounded half-dome of shoulders, no faces, no hair, no details): one larger person in the center
+whose head diameter is 12 percent of the canvas width, in front, and two smaller people behind it on
+the left and on the right whose head diameter is 8.5 percent of the canvas width, partly hidden by
+the center person's shoulders. The three busts are glossy, filled with a vertical gradient from
+#60A5FA at the top to #2563EB at the bottom, with a soft violet #8B5CF6 tint at the bottom edge of
+the shoulders and a small white specular highlight at the top-left of each head. Directly under the
+pin tip lie exactly two concentric flat elliptical glowing rings seen in perspective (each ellipse
+three times wider than tall), the tip touching the center of the inner ring: the inner ring 18
+percent of the canvas width wide in #3B82F6, the outer ring 34 percent of the canvas width wide in
+#A78BFA, each ring 1.2 percent of the canvas width thick, with a soft glow of the same color at 40
+percent opacity. Placement: the pin is 60 percent of the canvas height tall, horizontally centered
+at 50 percent of the width, its round top at 14 percent of the canvas height and its tip at 74
+percent of the canvas height. A soft blue glow #3B82F6 at 35 percent opacity sits behind the pin
+head with a radius of 28 percent of the canvas and fades smoothly to fully transparent. Lighting:
+soft studio light from the top-left, gentle glossy reflections; every part of the symbol must stay
+clearly visible on #0B1020. Technical: exactly 1024 x 1024 pixels, PNG-32 with an RGBA alpha
+channel. Background: fully transparent, alpha 0 in every pixel that is not part of the symbol, its
+rings or its glow; no background color, no map grid, no checkerboard drawn into the pixels, no
+frame; the glow fades to alpha 0 at its outer edge; clean anti-aliased edges with no fringe. Do not
+include: any text, letters, numbers, words, wordmark, the letter P, tagline, watermark, signature,
+device frame, phone mockup, app-store badge, extra people (exactly three), faces or facial features,
+hands, extra pins, more than two rings, compass, arrow, crosshair, photographic texture, noise, film
+grain, harsh black outlines, lens flare streaks, chromatic aberration.
+```
+
+## 4.6 Símbolo para la app (claro)
+
+`logo-mark.png`
+
+```text
+Brand symbol of a private location-sharing app, to be shown inside the app on a light screen whose
+background is #F7F7FB. The symbol is a location pin drawn as one continuous, glossy, softly three-
+dimensional ribbon band. The ribbon starts at the pin's sharp bottom tip, sweeps up along the left
+side, arcs over the round top, comes down the right side, and then folds and crosses diagonally in
+front of itself from the right side back down to the tip, so the lower right of the pin shows one
+clean overlapping fold, like a folded paper band. The ribbon has a constant width of 8 percent of
+the canvas width, rounded smooth edges and no seams. Ribbon color runs as a smooth gradient along
+its length: violet #8B5CF6 at the lower left, indigo #4F46E5 on the left side, blue #3B82F6 across
+the top, cyan #22D3EE at the upper right, and back to violet #A78BFA on the front fold, with one
+thin bright specular highlight line in #E0F2FE along the outer top edge of the ribbon and a soft
+inner shade of #312E81 where the fold passes behind. Inside the round head of the pin, on a soft
+indigo interior #E0E7FF, stand exactly three people as simple rounded busts (a circular head above a
+rounded half-dome of shoulders, no faces, no hair, no details): one larger person in the center
+whose head diameter is 12 percent of the canvas width, in front, and two smaller people behind it on
+the left and on the right whose head diameter is 8.5 percent of the canvas width, partly hidden by
+the center person's shoulders. The three busts are glossy, filled with a vertical gradient from
+#60A5FA at the top to #2563EB at the bottom, with a soft violet #8B5CF6 tint at the bottom edge of
+the shoulders and a small white specular highlight at the top-left of each head. Directly under the
+pin tip lie exactly two concentric flat elliptical glowing rings seen in perspective (each ellipse
+three times wider than tall), the tip touching the center of the inner ring: the inner ring 18
+percent of the canvas width wide in #3B82F6, the outer ring 34 percent of the canvas width wide in
+#A78BFA, each ring 1.2 percent of the canvas width thick, with a soft glow of the same color at 40
+percent opacity. Placement: the pin is 70 percent of the canvas height tall, horizontally centered,
+its round top at 8 percent of the canvas height and its tip at 78 percent. No glow. Lighting: soft
+daylight from the top-left, short soft shadow under the rings in #4F46E5 at 15 percent opacity.
+Technical: exactly 1024 x 1024 pixels, PNG-32 with an RGBA alpha channel. Background: fully
+transparent, alpha 0 in every pixel that is not part of the symbol, its rings or its shadow; no
+background color, no checkerboard drawn into the pixels; clean anti-aliased edges with no fringe;
+every part stays clearly visible on #F7F7FB. Do not include: any text, letters, numbers, words,
+wordmark, the letter P, tagline, watermark, signature, device frame, phone mockup, app-store badge,
+extra people (exactly three), faces or facial features, hands, extra pins, more than two rings,
+compass, arrow, crosshair, photographic texture, noise, film grain, harsh black outlines, lens flare
+streaks, chromatic aberration.
+```
+
+## 4.7 Símbolo para la app (oscuro)
+
+`logo-mark-dark.png`
+
+```text
+Brand symbol of a private location-sharing app, to be shown inside the app on a dark screen whose
+background is #0B1020. The symbol is a location pin drawn as one continuous, glossy, softly three-
+dimensional ribbon band. The ribbon starts at the pin's sharp bottom tip, sweeps up along the left
+side, arcs over the round top, comes down the right side, and then folds and crosses diagonally in
+front of itself from the right side back down to the tip, so the lower right of the pin shows one
+clean overlapping fold, like a folded paper band. The ribbon has a constant width of 8 percent of
+the canvas width, rounded smooth edges and no seams. Ribbon color runs as a smooth gradient along
+its length: violet #8B5CF6 at the lower left, indigo #4F46E5 on the left side, blue #3B82F6 across
+the top, cyan #22D3EE at the upper right, and back to violet #A78BFA on the front fold, with one
+thin bright specular highlight line in #E0F2FE along the outer top edge of the ribbon and a soft
+inner shade of #312E81 where the fold passes behind. Inside the round head of the pin, on a deep
+navy interior #0A0F2C, stand exactly three people as simple rounded busts (a circular head above a
+rounded half-dome of shoulders, no faces, no hair, no details): one larger person in the center
+whose head diameter is 12 percent of the canvas width, in front, and two smaller people behind it on
+the left and on the right whose head diameter is 8.5 percent of the canvas width, partly hidden by
+the center person's shoulders. The three busts are glossy, filled with a vertical gradient from
+#60A5FA at the top to #2563EB at the bottom, with a soft violet #8B5CF6 tint at the bottom edge of
+the shoulders and a small white specular highlight at the top-left of each head. Directly under the
+pin tip lie exactly two concentric flat elliptical glowing rings seen in perspective (each ellipse
+three times wider than tall), the tip touching the center of the inner ring: the inner ring 18
+percent of the canvas width wide in #3B82F6, the outer ring 34 percent of the canvas width wide in
+#A78BFA, each ring 1.2 percent of the canvas width thick, with a soft glow of the same color at 40
+percent opacity. Placement: the pin is 70 percent of the canvas height tall, horizontally centered,
+its round top at 8 percent of the canvas height and its tip at 78 percent. A soft blue glow #3B82F6
+at 30 percent opacity behind the pin head with a radius of 24 percent of the canvas, fading to fully
+transparent. Lighting: soft studio light from the top-left, gentle glossy reflections. Technical:
+exactly 1024 x 1024 pixels, PNG-32 with an RGBA alpha channel. Background: fully transparent, alpha
+0 in every pixel that is not part of the symbol, its rings or its glow; no background color, no map
+grid, no checkerboard drawn into the pixels; the glow fades to alpha 0; clean anti-aliased edges
+with no fringe; every part stays clearly visible on #0B1020. Do not include: any text, letters,
+numbers, words, wordmark, the letter P, tagline, watermark, signature, device frame, phone mockup,
+app-store badge, extra people (exactly three), faces or facial features, hands, extra pins, more
+than two rings, compass, arrow, crosshair, photographic texture, noise, film grain, harsh black
+outlines, lens flare streaks, chromatic aberration.
 ```
