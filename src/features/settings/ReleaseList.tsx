@@ -8,10 +8,17 @@ import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 import { ChangeList } from '@/ui/UpdateSheet';
 
-/** Accordion of releases; the current one starts open. */
-export function ReleaseList({ releases }: { releases: readonly Release[] }) {
+/** Accordion of releases; the current one (or `initialOpen`) starts open. */
+export function ReleaseList({
+  releases,
+  initialOpen = LATEST_RELEASE.id,
+}: {
+  releases: readonly Release[];
+  /** Release expanded at first; the current one by default. */
+  initialOpen?: string;
+}) {
   const t = useTheme();
-  const [open, setOpen] = useState<string>(LATEST_RELEASE.id);
+  const [open, setOpen] = useState<string>(initialOpen);
   return (
     <>
       {releases.map((r, i) => {

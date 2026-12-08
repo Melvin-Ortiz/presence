@@ -1,9 +1,9 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Avatar, Icon, Skeleton, Text, type IconName } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { IdentityHeader, PresenceChip } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -276,15 +276,24 @@ export function ThemeSelector<T extends string>({
 }
 
 /** Hero card at the top: the whole card opens the profile editor. */
+/**
+ * Identity header of Ajustes: who you are (photo, name, status line), your presence state and
+ * whether you are sharing your location, over the shared IdentityHeader wash.
+ */
 export function ProfileHeroCard({
   name,
-  subtitle,
+  statusText,
+  sharing,
+  sharingLabel,
   avatar,
   loading,
   onPress,
+  bleed,
 }: {
   name: string;
-  subtitle: string;
+  statusText: string | null;
+  sharing: boolean;
+  sharingLabel: string;
   avatar: {
     url: string | null;
     emoji?: string | null;
@@ -293,67 +302,81 @@ export function ProfileHeroCard({
   };
   loading: boolean;
   onPress: () => void;
+  bleed?: number;
 }) {
   const t = useTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${name}. ${subtitle}`}
-      accessibilityHint="Editar nombre, foto, estado y color"
-      onPress={() => {
-        haptics.tap();
-        onPress();
-      }}
-      style={({ pressed }) => [styles.heroWrap, t.shadows.md, pressed && styles.pressed]}
-    >
-      <LinearGradient
-        colors={t.colors.gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.hero}
-      >
-        {loading ? (
-          <>
-            <Skeleton width={68} height={68} rounded={34} />
-            <View style={styles.text}>
-              <Skeleton width="55%" height={20} />
-              <View style={styles.gap} />
-              <Skeleton width="75%" height={14} />
-            </View>
-          </>
-        ) : (
-          <>
-            <View style={[styles.heroAvatar, { borderColor: 'rgba(255,255,255,0.85)' }]}>
-              <Avatar
-                name={name}
-                url={avatar.url}
-                emoji={avatar.emoji}
-                color={avatar.color}
-                size={64}
-                status={avatar.status}
-              />
-            </View>
-            <View style={styles.text}>
-              <Text variant="heading" color={HERO_TEXT} numberOfLines={2}>
-                {name}
+    <IdentityHeader bleed={bleed}>
+      {loading ? (
+        <View style={styles.idRow}>
+          <Skeleton width={96} height={96} rounded={48} />
+          <View style={styles.text}>
+            <Skeleton width="60%" height={24} />
+            <View style={styles.gap} />
+            <Skeleton width="80%" height={14} />
+          </View>
+        </View>
+      ) : (
+        <View style={styles.idRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Tu perfil: ${name}`}
+            accessibilityHint="Editar nombre, foto, estado y color"
+            onPress={() => {
+              haptics.tap();
+              onPress();
+            }}
+            style={({ pressed }) => [
+              styles.idAvatar,
+              { backgroundColor: t.colors.surface, shadowColor: t.colors.primary },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Avatar
+              name={name}
+              url={avatar.url}
+              emoji={avatar.emoji}
+              color={avatar.color}
+              size={88}
+              status={avatar.status}
+            />
+          </Pressable>
+          <View style={styles.idText}>
+            <Text variant="heading" style={styles.idName}>
+              {name}
+            </Text>
+            {statusText ? (
+              <Text variant="caption" tone="muted" numberOfLines={2}>
+                {statusText}
               </Text>
-              <Text variant="caption" color={HERO_MUTED} numberOfLines={2}>
-                {subtitle}
+            ) : null}
+            <PresenceChip live={sharing} label={sharingLabel} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Editar perfil"
+              onPress={() => {
+                haptics.tap();
+                onPress();
+              }}
+              style={({ pressed }) => [
+                styles.idEdit,
+                { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+                t.scheme === 'light' && t.shadows.sm,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Icon name="pencil" size={15} color={t.colors.primary} />
+              <Text variant="label" color={t.colors.primary}>
+                Editar
               </Text>
-            </View>
-            <View style={styles.edit}>
-              <Icon name="pencil" size={20} color={HERO_TEXT} />
-            </View>
-          </>
-        )}
-      </LinearGradient>
-    </Pressable>
+            </Pressable>
+          </View>
+        </View>
+      )}
+    </IdentityHeader>
   );
 }
 
-// Text on the brand gradient: white reads ≥ 4.5:1 on both themes' gradient stops.
-const HERO_TEXT = '#FFFFFF';
-const HERO_MUTED = 'rgba(255,255,255,0.86)';
 const ICON_BOX = 44;
 
 const styles = StyleSheet.create({
@@ -403,23 +426,26 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   segmentOn: { fontFamily: fontFamily.semibold },
-  heroWrap: { borderRadius: radius.xl },
-  hero: {
+  idRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  idAvatar: {
+    padding: 4,
+    borderRadius: 52,
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+  idText: { flex: 1, gap: 6, alignItems: 'flex-start', paddingTop: spacing.lg },
+  idName: { fontSize: 24, lineHeight: 30 },
+  idEdit: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    minHeight: 104,
-    padding: spacing.md,
-    borderRadius: radius.xl,
-  },
-  heroAvatar: { borderWidth: 2.5, borderRadius: 40, padding: 2 },
-  edit: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    gap: 6,
+    minHeight: 36,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: StyleSheet.hairlineWidth,
+    marginTop: 2,
   },
   gap: { height: 8 },
   pressed: { opacity: 0.9 },

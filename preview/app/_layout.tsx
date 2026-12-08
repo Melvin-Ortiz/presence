@@ -46,6 +46,12 @@ function Screens() {
       <Stack.Screen name="settings/password" options={{ title: 'Contraseña' }} />
       <Stack.Screen name="settings/about" options={{ title: 'Acerca de' }} />
       <Stack.Screen name="settings/releases" options={{ title: 'Historial de versiones' }} />
+      <Stack.Screen name="settings/diagnostics" options={{ title: 'Diagnóstico' }} />
+      <Stack.Screen name="settings/report" options={{ title: 'Informar de un problema' }} />
+      <Stack.Screen name="settings/help" options={{ title: 'Centro de ayuda' }} />
+      <Stack.Screen name="settings/privacy" options={{ title: 'Privacidad y datos' }} />
+      <Stack.Screen name="settings/licenses" options={{ title: 'Licencias' }} />
+      <Stack.Screen name="settings/terms" options={{ title: 'Términos de uso' }} />
       <Stack.Screen name="chats/index" options={{ title: 'Chats' }} />
       <Stack.Screen name="chats/[id]" options={{ title: 'Chat' }} />
       <Stack.Screen name="chats/new-group" options={{ title: 'Nuevo grupo' }} />
