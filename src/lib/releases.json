@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.2.0",
+    "title": "Icono de notificaciones",
+    "date": "2026-12-08",
+    "changes": [
+      "Las notificaciones muestran el logo de Presence completo y nítido, en el espacio que da el teléfono.",
+      "Incluye todo lo anterior: mapa oscuro legible, chats renovados y Acerca de nuevo.",
+      "Este cambio requiere instalar la nueva versión de la app."
+    ]
+  },
+  {
     "id": "2.1.2",
     "title": "Chats renovados",
     "date": "2026-12-08",
