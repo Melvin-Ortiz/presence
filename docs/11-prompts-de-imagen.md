@@ -11,13 +11,30 @@ exactos de la paleta de la app (`src/ui/theme.ts`).
 1. Copia el contenido del bloque `text` completo, sin recortar ni reordenar.
 2. Pega en un generador gratuito (Microsoft Designer o Bing Image Creator, Ideogram o Leonardo en sus planes gratuitos).
 3. Pide el tamaño indicado. Si el generador solo ofrece relaciones fijas, usa la más cercana y recorta al tamaño exacto sin deformar.
-4. El fondo es un color plano con el mismo valor que el fondo de la pantalla, así que se integra sin recortar. Si quieres transparencia, quita el fondo con remove.bg (gratis).
+4. **Fondo transparente.** Todas las ilustraciones se piden en PNG con canal alfa y sin fondo, y cada prompt lo especifica con detalle (alfa 0 fuera del dibujo, sombras y brillos que se desvanecen hasta transparente, bordes sin halo). Comprueba el resultado: abre el PNG en un visor que muestre el damero de transparencia o súbelo a un fondo del color de la pantalla. Si el generador no entrega transparencia real (verás un fondo blanco, gris o un damero pintado), usa el **plan B** de más abajo.
 5. Guarda con el nombre del archivo indicado en `assets/images/illustrations/` y avísame: la conecto en su pantalla, eligiendo la versión según el tema del teléfono.
+
+### Plan B: el generador no da transparencia
+
+Pega el prompt completo y **sustituye** todo el texto desde `Background: fully transparent` hasta
+`...clearly visible against #F7F7FB.` (tema claro) o `...clearly visible against #0B1020.` (tema
+oscuro) por este párrafo, tal cual, y cambia además `PNG-32 with transparency` por `PNG`:
+
+```text
+Background: one perfectly flat, uniform, solid pure magenta #FF00FF filling every pixel that is not part of the illustration, with no gradient, no vignette, no shadow cast onto the background, no glow bleeding into the background, no texture, no noise and no floor plane. No object in the illustration may use magenta or any pink close to #FF00FF, and the edges of every object are crisp with no magenta spill or fringe on them.
+```
+
+Después quita el magenta: en remove.bg (gratis) sube el PNG y descarga el resultado, o en
+cualquier editor usa «varita mágica» con tolerancia 0 sobre `#FF00FF`, bórralo y exporta como
+PNG-32. Si usas Plan B, las sombras y brillos suaves del prompt quedan fuera: se pierde el
+resplandor del tema oscuro, que es esperable.
 
 Colores de referencia: tema claro, fondo `#F7F7FB`, tarjeta `#FFFFFF`, degradado `#4F46E5` → `#7C3AED`.
 Tema oscuro, fondo `#0B1020`, tarjeta `#141A2E`, degradado `#6366F1` → `#8B5CF6`.
 
 Hoy las ilustraciones de la presentación se dibujan con código, así que la app funciona sin estas imágenes.
+
+Resumen de fondos: ilustraciones (secciones 1 a 3) → **transparente**, 20 archivos. Iconos 4.3, 4.5 y 4.6 → **transparente**. Iconos 4.2 y 4.4 → **opaco** a propósito (el sistema lo exige). 4.1 → blanco plano, solo como referencia.
 
 ---
 
@@ -62,15 +79,23 @@ shaded sides. Accent colors, used sparingly and only on small elements: coral #F
 #10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming from the top-left at about 45 degrees,
 gentle and diffuse; cast shadows are short, cool indigo-tinted (#4F46E5 at 12 percent opacity) and
 very soft-edged; no hard black shadows. Bright, airy, clean, friendly. Technical: exactly 1200 x
-1000 pixels, PNG. Background: one perfectly flat solid color #F7F7FB filling the entire canvas, with
-no gradient, no vignette, no floor plane, no horizon and no texture, so the image blends into the
-app screen whose background is #F7F7FB. Composition: single subject group centered horizontally,
-optical center at 50 percent of the width and 47 percent of the height, at least 12 percent empty
-margin on every side, nothing cropped by the canvas edge. Do not include: any text, letters,
-numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface chrome, phone
-status bars, buttons, device screenshots, photographs, realistic human faces, hands, fingers, extra
-limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black outlines, neon
-colors, busy backgrounds, stock-photo look.
+1000 pixels, PNG-32 with transparency. Background: fully transparent, an alpha channel with alpha 0
+(0 percent opacity) in every pixel that is not part of the illustration. The file must be a PNG-32
+with an alpha channel (RGBA), not a PNG with a painted background. There must be no background
+color, no white or black or grey fill, no checkerboard pattern drawn into the pixels, no gradient,
+no vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft shadows under
+objects and soft glows around objects are part of the illustration: render them as semi-transparent
+pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe, outline or
+colored box remains when the image is placed on any flat color. The edges of every object are
+cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be placed on a screen
+whose background is #F7F7FB, so every object must stay clearly visible against #F7F7FB. Composition:
+single subject group centered horizontally, optical center at 50 percent of the width and 47 percent
+of the height, at least 12 percent empty transparent margin on every side, nothing cropped by the
+canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
+watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
+photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
+counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background, any
+backdrop shape behind the subject, stock-photo look.
 ```
 
 **Tema oscuro** → `onboarding-1-dark.png`
@@ -106,16 +131,24 @@ shaded sides. Accent colors, used sparingly and only on small elements: coral #F
 #10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: a soft violet rim light (#8B5CF6) from the
 top-left edges every object, plus a faint violet glow (#8B5CF6 at 35 percent opacity, 60 px blur)
 behind the main object; cast shadows are deep and soft (#000000 at 40 percent opacity). Calm,
-premium, softly glowing, never neon. Technical: exactly 1200 x 1000 pixels, PNG. Background: one
-perfectly flat solid color #0B1020 filling the entire canvas, with no gradient, no vignette, no
-floor plane, no horizon and no texture, so the image blends into the app screen whose background is
-#0B1020. Composition: single subject group centered horizontally, optical center at 50 percent of
-the width and 47 percent of the height, at least 12 percent empty margin on every side, nothing
-cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions, logos,
-brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons, device
-screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects
-beyond the counts stated, cut-off objects, harsh black outlines, neon colors, busy backgrounds,
-stock-photo look.
+premium, softly glowing, never neon. Technical: exactly 1200 x 1000 pixels, PNG-32 with
+transparency. Background: fully transparent, an alpha channel with alpha 0 (0 percent opacity) in
+every pixel that is not part of the illustration. The file must be a PNG-32 with an alpha channel
+(RGBA), not a PNG with a painted background. There must be no background color, no white or black or
+grey fill, no checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane,
+no horizon, no sky, no backdrop panel and no frame. Soft shadows under objects and soft glows around
+objects are part of the illustration: render them as semi-transparent pixels that fade smoothly to
+alpha 0 at their outer edge, so that no halo, fringe, outline or colored box remains when the image
+is placed on any flat color. The edges of every object are cleanly anti-aliased with no white, black
+or #0B1020 fringe. The image will be placed on a screen whose background is #0B1020, so every object
+must stay clearly visible against #0B1020. Composition: single subject group centered horizontally,
+optical center at 50 percent of the width and 47 percent of the height, at least 12 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
 ```
 
 ### 1.2 «Conversa sin salir del mapa»
@@ -149,15 +182,23 @@ soft surfaces, #A5B4FC for highlights, #3730A3 for shaded sides. Accent colors, 
 only on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight
 coming from the top-left at about 45 degrees, gentle and diffuse; cast shadows are short, cool
 indigo-tinted (#4F46E5 at 12 percent opacity) and very soft-edged; no hard black shadows. Bright,
-airy, clean, friendly. Technical: exactly 1200 x 1000 pixels, PNG. Background: one perfectly flat
-solid color #F7F7FB filling the entire canvas, with no gradient, no vignette, no floor plane, no
-horizon and no texture, so the image blends into the app screen whose background is #F7F7FB.
-Composition: single subject group centered horizontally, optical center at 50 percent of the width
-and 47 percent of the height, at least 12 percent empty margin on every side, nothing cropped by the
-canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
-watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
-photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
-counts stated, cut-off objects, harsh black outlines, neon colors, busy backgrounds, stock-photo
+airy, clean, friendly. Technical: exactly 1200 x 1000 pixels, PNG-32 with transparency. Background:
+fully transparent, an alpha channel with alpha 0 (0 percent opacity) in every pixel that is not part
+of the illustration. The file must be a PNG-32 with an alpha channel (RGBA), not a PNG with a
+painted background. There must be no background color, no white or black or grey fill, no
+checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no
+sky, no backdrop panel and no frame. Soft shadows under objects and soft glows around objects are
+part of the illustration: render them as semi-transparent pixels that fade smoothly to alpha 0 at
+their outer edge, so that no halo, fringe, outline or colored box remains when the image is placed
+on any flat color. The edges of every object are cleanly anti-aliased with no white, black or
+#F7F7FB fringe. The image will be placed on a screen whose background is #F7F7FB, so every object
+must stay clearly visible against #F7F7FB. Composition: single subject group centered horizontally,
+optical center at 50 percent of the width and 47 percent of the height, at least 12 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
 look.
 ```
 
@@ -187,15 +228,23 @@ only on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC489
 lighting: a soft violet rim light (#8B5CF6) from the top-left edges every object, plus a faint
 violet glow (#8B5CF6 at 35 percent opacity, 60 px blur) behind the main object; cast shadows are
 deep and soft (#000000 at 40 percent opacity). Calm, premium, softly glowing, never neon. Technical:
-exactly 1200 x 1000 pixels, PNG. Background: one perfectly flat solid color #0B1020 filling the
-entire canvas, with no gradient, no vignette, no floor plane, no horizon and no texture, so the
-image blends into the app screen whose background is #0B1020. Composition: single subject group
-centered horizontally, optical center at 50 percent of the width and 47 percent of the height, at
-least 12 percent empty margin on every side, nothing cropped by the canvas edge. Do not include: any
-text, letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
-chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
-fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
-outlines, neon colors, busy backgrounds, stock-photo look.
+exactly 1200 x 1000 pixels, PNG-32 with transparency. Background: fully transparent, an alpha
+channel with alpha 0 (0 percent opacity) in every pixel that is not part of the illustration. The
+file must be a PNG-32 with an alpha channel (RGBA), not a PNG with a painted background. There must
+be no background color, no white or black or grey fill, no checkerboard pattern drawn into the
+pixels, no gradient, no vignette, no floor plane, no horizon, no sky, no backdrop panel and no
+frame. Soft shadows under objects and soft glows around objects are part of the illustration: render
+them as semi-transparent pixels that fade smoothly to alpha 0 at their outer edge, so that no halo,
+fringe, outline or colored box remains when the image is placed on any flat color. The edges of
+every object are cleanly anti-aliased with no white, black or #0B1020 fringe. The image will be
+placed on a screen whose background is #0B1020, so every object must stay clearly visible against
+#0B1020. Composition: single subject group centered horizontally, optical center at 50 percent of
+the width and 47 percent of the height, at least 12 percent empty transparent margin on every side,
+nothing cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions,
+logos, brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons,
+device screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated
+objects beyond the counts stated, cut-off objects, harsh black outlines, neon colors, any opaque
+background, any backdrop shape behind the subject, stock-photo look.
 ```
 
 ### 1.3 «Tú tienes el control»
@@ -228,15 +277,23 @@ to #7C3AED (bottom-right). Secondary tints: #EEF2FF for soft surfaces, #A5B4FC f
 emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming from the top-left at about 45
 degrees, gentle and diffuse; cast shadows are short, cool indigo-tinted (#4F46E5 at 12 percent
 opacity) and very soft-edged; no hard black shadows. Bright, airy, clean, friendly. Technical:
-exactly 1200 x 1000 pixels, PNG. Background: one perfectly flat solid color #F7F7FB filling the
-entire canvas, with no gradient, no vignette, no floor plane, no horizon and no texture, so the
-image blends into the app screen whose background is #F7F7FB. Composition: single subject group
-centered horizontally, optical center at 50 percent of the width and 47 percent of the height, at
-least 12 percent empty margin on every side, nothing cropped by the canvas edge. Do not include: any
-text, letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
-chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
-fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
-outlines, neon colors, busy backgrounds, stock-photo look.
+exactly 1200 x 1000 pixels, PNG-32 with transparency. Background: fully transparent, an alpha
+channel with alpha 0 (0 percent opacity) in every pixel that is not part of the illustration. The
+file must be a PNG-32 with an alpha channel (RGBA), not a PNG with a painted background. There must
+be no background color, no white or black or grey fill, no checkerboard pattern drawn into the
+pixels, no gradient, no vignette, no floor plane, no horizon, no sky, no backdrop panel and no
+frame. Soft shadows under objects and soft glows around objects are part of the illustration: render
+them as semi-transparent pixels that fade smoothly to alpha 0 at their outer edge, so that no halo,
+fringe, outline or colored box remains when the image is placed on any flat color. The edges of
+every object are cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be
+placed on a screen whose background is #F7F7FB, so every object must stay clearly visible against
+#F7F7FB. Composition: single subject group centered horizontally, optical center at 50 percent of
+the width and 47 percent of the height, at least 12 percent empty transparent margin on every side,
+nothing cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions,
+logos, brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons,
+device screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated
+objects beyond the counts stated, cut-off objects, harsh black outlines, neon colors, any opaque
+background, any backdrop shape behind the subject, stock-photo look.
 ```
 
 **Tema oscuro** → `onboarding-3-dark.png`
@@ -263,16 +320,24 @@ to #8B5CF6 (bottom-right). Secondary tints: #232B55 for soft surfaces, #C4B5FD f
 emerald #10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: a soft violet rim light (#8B5CF6)
 from the top-left edges every object, plus a faint violet glow (#8B5CF6 at 35 percent opacity, 60 px
 blur) behind the main object; cast shadows are deep and soft (#000000 at 40 percent opacity). Calm,
-premium, softly glowing, never neon. Technical: exactly 1200 x 1000 pixels, PNG. Background: one
-perfectly flat solid color #0B1020 filling the entire canvas, with no gradient, no vignette, no
-floor plane, no horizon and no texture, so the image blends into the app screen whose background is
-#0B1020. Composition: single subject group centered horizontally, optical center at 50 percent of
-the width and 47 percent of the height, at least 12 percent empty margin on every side, nothing
-cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions, logos,
-brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons, device
-screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects
-beyond the counts stated, cut-off objects, harsh black outlines, neon colors, busy backgrounds,
-stock-photo look.
+premium, softly glowing, never neon. Technical: exactly 1200 x 1000 pixels, PNG-32 with
+transparency. Background: fully transparent, an alpha channel with alpha 0 (0 percent opacity) in
+every pixel that is not part of the illustration. The file must be a PNG-32 with an alpha channel
+(RGBA), not a PNG with a painted background. There must be no background color, no white or black or
+grey fill, no checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane,
+no horizon, no sky, no backdrop panel and no frame. Soft shadows under objects and soft glows around
+objects are part of the illustration: render them as semi-transparent pixels that fade smoothly to
+alpha 0 at their outer edge, so that no halo, fringe, outline or colored box remains when the image
+is placed on any flat color. The edges of every object are cleanly anti-aliased with no white, black
+or #0B1020 fringe. The image will be placed on a screen whose background is #0B1020, so every object
+must stay clearly visible against #0B1020. Composition: single subject group centered horizontally,
+optical center at 50 percent of the width and 47 percent of the height, at least 12 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
 ```
 
 ---
@@ -304,15 +369,24 @@ from #4F46E5 (top-left) to #7C3AED (bottom-right). Secondary tints: #EEF2FF for 
 elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming from the
 top-left at about 45 degrees, gentle and diffuse; cast shadows are short, cool indigo-tinted
 (#4F46E5 at 12 percent opacity) and very soft-edged; no hard black shadows. Bright, airy, clean,
-friendly. Technical: exactly 800 x 640 pixels, PNG. Background: one perfectly flat solid color
-#F7F7FB filling the entire canvas, with no gradient, no vignette, no floor plane, no horizon and no
-texture, so the image blends into the app screen whose background is #F7F7FB. Composition: single
-subject group centered horizontally, optical center at 50 percent of the width and 47 percent of the
-height, at least 12 percent empty margin on every side, nothing cropped by the canvas edge. Do not
-include: any text, letters, numbers, words, captions, logos, brand marks, watermarks, signatures,
-user-interface chrome, phone status bars, buttons, device screenshots, photographs, realistic human
-faces, hands, fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects,
-harsh black outlines, neon colors, busy backgrounds, stock-photo look.
+friendly. Technical: exactly 800 x 640 pixels, PNG-32 with transparency. Background: fully
+transparent, an alpha channel with alpha 0 (0 percent opacity) in every pixel that is not part of
+the illustration. The file must be a PNG-32 with an alpha channel (RGBA), not a PNG with a painted
+background. There must be no background color, no white or black or grey fill, no checkerboard
+pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no sky, no
+backdrop panel and no frame. Soft shadows under objects and soft glows around objects are part of
+the illustration: render them as semi-transparent pixels that fade smoothly to alpha 0 at their
+outer edge, so that no halo, fringe, outline or colored box remains when the image is placed on any
+flat color. The edges of every object are cleanly anti-aliased with no white, black or #F7F7FB
+fringe. The image will be placed on a screen whose background is #F7F7FB, so every object must stay
+clearly visible against #F7F7FB. Composition: single subject group centered horizontally, optical
+center at 50 percent of the width and 47 percent of the height, at least 12 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
 ```
 
 **Tema oscuro** → `empty-circles-dark.png`
@@ -335,15 +409,23 @@ elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Night-time 
 violet rim light (#8B5CF6) from the top-left edges every object, plus a faint violet glow (#8B5CF6
 at 35 percent opacity, 60 px blur) behind the main object; cast shadows are deep and soft (#000000
 at 40 percent opacity). Calm, premium, softly glowing, never neon. Technical: exactly 800 x 640
-pixels, PNG. Background: one perfectly flat solid color #0B1020 filling the entire canvas, with no
-gradient, no vignette, no floor plane, no horizon and no texture, so the image blends into the app
-screen whose background is #0B1020. Composition: single subject group centered horizontally, optical
-center at 50 percent of the width and 47 percent of the height, at least 12 percent empty margin on
-every side, nothing cropped by the canvas edge. Do not include: any text, letters, numbers, words,
-captions, logos, brand marks, watermarks, signatures, user-interface chrome, phone status bars,
-buttons, device screenshots, photographs, realistic human faces, hands, fingers, extra limbs,
-duplicated objects beyond the counts stated, cut-off objects, harsh black outlines, neon colors,
-busy backgrounds, stock-photo look.
+pixels, PNG-32 with transparency. Background: fully transparent, an alpha channel with alpha 0 (0
+percent opacity) in every pixel that is not part of the illustration. The file must be a PNG-32 with
+an alpha channel (RGBA), not a PNG with a painted background. There must be no background color, no
+white or black or grey fill, no checkerboard pattern drawn into the pixels, no gradient, no
+vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft shadows under
+objects and soft glows around objects are part of the illustration: render them as semi-transparent
+pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe, outline or
+colored box remains when the image is placed on any flat color. The edges of every object are
+cleanly anti-aliased with no white, black or #0B1020 fringe. The image will be placed on a screen
+whose background is #0B1020, so every object must stay clearly visible against #0B1020. Composition:
+single subject group centered horizontally, optical center at 50 percent of the width and 47 percent
+of the height, at least 12 percent empty transparent margin on every side, nothing cropped by the
+canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
+watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
+photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
+counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background, any
+backdrop shape behind the subject, stock-photo look.
 ```
 
 ### 2.2 Chats sin conversaciones
@@ -371,15 +453,23 @@ highlights, #3730A3 for shaded sides. Accent colors, used sparingly and only on 
 coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming from the top-left at
 about 45 degrees, gentle and diffuse; cast shadows are short, cool indigo-tinted (#4F46E5 at 12
 percent opacity) and very soft-edged; no hard black shadows. Bright, airy, clean, friendly.
-Technical: exactly 800 x 640 pixels, PNG. Background: one perfectly flat solid color #F7F7FB filling
-the entire canvas, with no gradient, no vignette, no floor plane, no horizon and no texture, so the
-image blends into the app screen whose background is #F7F7FB. Composition: single subject group
-centered horizontally, optical center at 50 percent of the width and 47 percent of the height, at
-least 12 percent empty margin on every side, nothing cropped by the canvas edge. Do not include: any
-text, letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
-chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
-fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
-outlines, neon colors, busy backgrounds, stock-photo look.
+Technical: exactly 800 x 640 pixels, PNG-32 with transparency. Background: fully transparent, an
+alpha channel with alpha 0 (0 percent opacity) in every pixel that is not part of the illustration.
+The file must be a PNG-32 with an alpha channel (RGBA), not a PNG with a painted background. There
+must be no background color, no white or black or grey fill, no checkerboard pattern drawn into the
+pixels, no gradient, no vignette, no floor plane, no horizon, no sky, no backdrop panel and no
+frame. Soft shadows under objects and soft glows around objects are part of the illustration: render
+them as semi-transparent pixels that fade smoothly to alpha 0 at their outer edge, so that no halo,
+fringe, outline or colored box remains when the image is placed on any flat color. The edges of
+every object are cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be
+placed on a screen whose background is #F7F7FB, so every object must stay clearly visible against
+#F7F7FB. Composition: single subject group centered horizontally, optical center at 50 percent of
+the width and 47 percent of the height, at least 12 percent empty transparent margin on every side,
+nothing cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions,
+logos, brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons,
+device screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated
+objects beyond the counts stated, cut-off objects, harsh black outlines, neon colors, any opaque
+background, any backdrop shape behind the subject, stock-photo look.
 ```
 
 **Tema oscuro** → `empty-chats-dark.png`
@@ -402,15 +492,23 @@ coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: 
 light (#8B5CF6) from the top-left edges every object, plus a faint violet glow (#8B5CF6 at 35
 percent opacity, 60 px blur) behind the main object; cast shadows are deep and soft (#000000 at 40
 percent opacity). Calm, premium, softly glowing, never neon. Technical: exactly 800 x 640 pixels,
-PNG. Background: one perfectly flat solid color #0B1020 filling the entire canvas, with no gradient,
-no vignette, no floor plane, no horizon and no texture, so the image blends into the app screen
-whose background is #0B1020. Composition: single subject group centered horizontally, optical center
-at 50 percent of the width and 47 percent of the height, at least 12 percent empty margin on every
-side, nothing cropped by the canvas edge. Do not include: any text, letters, numbers, words,
-captions, logos, brand marks, watermarks, signatures, user-interface chrome, phone status bars,
-buttons, device screenshots, photographs, realistic human faces, hands, fingers, extra limbs,
-duplicated objects beyond the counts stated, cut-off objects, harsh black outlines, neon colors,
-busy backgrounds, stock-photo look.
+PNG-32 with transparency. Background: fully transparent, an alpha channel with alpha 0 (0 percent
+opacity) in every pixel that is not part of the illustration. The file must be a PNG-32 with an
+alpha channel (RGBA), not a PNG with a painted background. There must be no background color, no
+white or black or grey fill, no checkerboard pattern drawn into the pixels, no gradient, no
+vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft shadows under
+objects and soft glows around objects are part of the illustration: render them as semi-transparent
+pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe, outline or
+colored box remains when the image is placed on any flat color. The edges of every object are
+cleanly anti-aliased with no white, black or #0B1020 fringe. The image will be placed on a screen
+whose background is #0B1020, so every object must stay clearly visible against #0B1020. Composition:
+single subject group centered horizontally, optical center at 50 percent of the width and 47 percent
+of the height, at least 12 percent empty transparent margin on every side, nothing cropped by the
+canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
+watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
+photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
+counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background, any
+backdrop shape behind the subject, stock-photo look.
 ```
 
 ### 2.3 Búsqueda sin resultados
@@ -438,15 +536,23 @@ to #7C3AED (bottom-right). Secondary tints: #EEF2FF for soft surfaces, #A5B4FC f
 emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming from the top-left at about 45
 degrees, gentle and diffuse; cast shadows are short, cool indigo-tinted (#4F46E5 at 12 percent
 opacity) and very soft-edged; no hard black shadows. Bright, airy, clean, friendly. Technical:
-exactly 800 x 640 pixels, PNG. Background: one perfectly flat solid color #F7F7FB filling the entire
-canvas, with no gradient, no vignette, no floor plane, no horizon and no texture, so the image
-blends into the app screen whose background is #F7F7FB. Composition: single subject group centered
-horizontally, optical center at 50 percent of the width and 47 percent of the height, at least 12
-percent empty margin on every side, nothing cropped by the canvas edge. Do not include: any text,
-letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
-chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
-fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
-outlines, neon colors, busy backgrounds, stock-photo look.
+exactly 800 x 640 pixels, PNG-32 with transparency. Background: fully transparent, an alpha channel
+with alpha 0 (0 percent opacity) in every pixel that is not part of the illustration. The file must
+be a PNG-32 with an alpha channel (RGBA), not a PNG with a painted background. There must be no
+background color, no white or black or grey fill, no checkerboard pattern drawn into the pixels, no
+gradient, no vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft
+shadows under objects and soft glows around objects are part of the illustration: render them as
+semi-transparent pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe,
+outline or colored box remains when the image is placed on any flat color. The edges of every object
+are cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be placed on a
+screen whose background is #F7F7FB, so every object must stay clearly visible against #F7F7FB.
+Composition: single subject group centered horizontally, optical center at 50 percent of the width
+and 47 percent of the height, at least 12 percent empty transparent margin on every side, nothing
+cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions, logos,
+brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons, device
+screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects
+beyond the counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background,
+any backdrop shape behind the subject, stock-photo look.
 ```
 
 **Tema oscuro** → `empty-search-dark.png`
@@ -468,16 +574,24 @@ to #8B5CF6 (bottom-right). Secondary tints: #232B55 for soft surfaces, #C4B5FD f
 emerald #10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: a soft violet rim light (#8B5CF6)
 from the top-left edges every object, plus a faint violet glow (#8B5CF6 at 35 percent opacity, 60 px
 blur) behind the main object; cast shadows are deep and soft (#000000 at 40 percent opacity). Calm,
-premium, softly glowing, never neon. Technical: exactly 800 x 640 pixels, PNG. Background: one
-perfectly flat solid color #0B1020 filling the entire canvas, with no gradient, no vignette, no
-floor plane, no horizon and no texture, so the image blends into the app screen whose background is
-#0B1020. Composition: single subject group centered horizontally, optical center at 50 percent of
-the width and 47 percent of the height, at least 12 percent empty margin on every side, nothing
-cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions, logos,
-brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons, device
-screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects
-beyond the counts stated, cut-off objects, harsh black outlines, neon colors, busy backgrounds,
-stock-photo look.
+premium, softly glowing, never neon. Technical: exactly 800 x 640 pixels, PNG-32 with transparency.
+Background: fully transparent, an alpha channel with alpha 0 (0 percent opacity) in every pixel that
+is not part of the illustration. The file must be a PNG-32 with an alpha channel (RGBA), not a PNG
+with a painted background. There must be no background color, no white or black or grey fill, no
+checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no
+sky, no backdrop panel and no frame. Soft shadows under objects and soft glows around objects are
+part of the illustration: render them as semi-transparent pixels that fade smoothly to alpha 0 at
+their outer edge, so that no halo, fringe, outline or colored box remains when the image is placed
+on any flat color. The edges of every object are cleanly anti-aliased with no white, black or
+#0B1020 fringe. The image will be placed on a screen whose background is #0B1020, so every object
+must stay clearly visible against #0B1020. Composition: single subject group centered horizontally,
+optical center at 50 percent of the width and 47 percent of the height, at least 12 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
 ```
 
 ### 2.4 Nuevo grupo sin personas
@@ -504,15 +618,23 @@ to #7C3AED (bottom-right). Secondary tints: #EEF2FF for soft surfaces, #A5B4FC f
 emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming from the top-left at about 45
 degrees, gentle and diffuse; cast shadows are short, cool indigo-tinted (#4F46E5 at 12 percent
 opacity) and very soft-edged; no hard black shadows. Bright, airy, clean, friendly. Technical:
-exactly 800 x 640 pixels, PNG. Background: one perfectly flat solid color #F7F7FB filling the entire
-canvas, with no gradient, no vignette, no floor plane, no horizon and no texture, so the image
-blends into the app screen whose background is #F7F7FB. Composition: single subject group centered
-horizontally, optical center at 50 percent of the width and 47 percent of the height, at least 14
-percent empty margin on every side, nothing cropped by the canvas edge. Do not include: any text,
-letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
-chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
-fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
-outlines, neon colors, busy backgrounds, stock-photo look.
+exactly 800 x 640 pixels, PNG-32 with transparency. Background: fully transparent, an alpha channel
+with alpha 0 (0 percent opacity) in every pixel that is not part of the illustration. The file must
+be a PNG-32 with an alpha channel (RGBA), not a PNG with a painted background. There must be no
+background color, no white or black or grey fill, no checkerboard pattern drawn into the pixels, no
+gradient, no vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft
+shadows under objects and soft glows around objects are part of the illustration: render them as
+semi-transparent pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe,
+outline or colored box remains when the image is placed on any flat color. The edges of every object
+are cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be placed on a
+screen whose background is #F7F7FB, so every object must stay clearly visible against #F7F7FB.
+Composition: single subject group centered horizontally, optical center at 50 percent of the width
+and 47 percent of the height, at least 14 percent empty transparent margin on every side, nothing
+cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions, logos,
+brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons, device
+screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects
+beyond the counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background,
+any backdrop shape behind the subject, stock-photo look.
 ```
 
 **Tema oscuro** → `empty-group-people-dark.png`
@@ -533,16 +655,24 @@ to #8B5CF6 (bottom-right). Secondary tints: #232B55 for soft surfaces, #C4B5FD f
 emerald #10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: a soft violet rim light (#8B5CF6)
 from the top-left edges every object, plus a faint violet glow (#8B5CF6 at 35 percent opacity, 60 px
 blur) behind the main object; cast shadows are deep and soft (#000000 at 40 percent opacity). Calm,
-premium, softly glowing, never neon. Technical: exactly 800 x 640 pixels, PNG. Background: one
-perfectly flat solid color #0B1020 filling the entire canvas, with no gradient, no vignette, no
-floor plane, no horizon and no texture, so the image blends into the app screen whose background is
-#0B1020. Composition: single subject group centered horizontally, optical center at 50 percent of
-the width and 47 percent of the height, at least 14 percent empty margin on every side, nothing
-cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions, logos,
-brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons, device
-screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects
-beyond the counts stated, cut-off objects, harsh black outlines, neon colors, busy backgrounds,
-stock-photo look.
+premium, softly glowing, never neon. Technical: exactly 800 x 640 pixels, PNG-32 with transparency.
+Background: fully transparent, an alpha channel with alpha 0 (0 percent opacity) in every pixel that
+is not part of the illustration. The file must be a PNG-32 with an alpha channel (RGBA), not a PNG
+with a painted background. There must be no background color, no white or black or grey fill, no
+checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no
+sky, no backdrop panel and no frame. Soft shadows under objects and soft glows around objects are
+part of the illustration: render them as semi-transparent pixels that fade smoothly to alpha 0 at
+their outer edge, so that no halo, fringe, outline or colored box remains when the image is placed
+on any flat color. The edges of every object are cleanly anti-aliased with no white, black or
+#0B1020 fringe. The image will be placed on a screen whose background is #0B1020, so every object
+must stay clearly visible against #0B1020. Composition: single subject group centered horizontally,
+optical center at 50 percent of the width and 47 percent of the height, at least 14 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
 ```
 
 ### 2.5 Mapa sin nadie más
@@ -572,15 +702,24 @@ surfaces, #A5B4FC for highlights, #3730A3 for shaded sides. Accent colors, used 
 on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming
 from the top-left at about 45 degrees, gentle and diffuse; cast shadows are short, cool indigo-
 tinted (#4F46E5 at 12 percent opacity) and very soft-edged; no hard black shadows. Bright, airy,
-clean, friendly. Technical: exactly 800 x 640 pixels, PNG. Background: one perfectly flat solid
-color #F7F7FB filling the entire canvas, with no gradient, no vignette, no floor plane, no horizon
-and no texture, so the image blends into the app screen whose background is #F7F7FB. Composition:
-single subject group centered horizontally, optical center at 50 percent of the width and 47 percent
-of the height, at least 10 percent empty margin on every side, nothing cropped by the canvas edge.
-Do not include: any text, letters, numbers, words, captions, logos, brand marks, watermarks,
-signatures, user-interface chrome, phone status bars, buttons, device screenshots, photographs,
-realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the counts stated,
-cut-off objects, harsh black outlines, neon colors, busy backgrounds, stock-photo look.
+clean, friendly. Technical: exactly 800 x 640 pixels, PNG-32 with transparency. Background: fully
+transparent, an alpha channel with alpha 0 (0 percent opacity) in every pixel that is not part of
+the illustration. The file must be a PNG-32 with an alpha channel (RGBA), not a PNG with a painted
+background. There must be no background color, no white or black or grey fill, no checkerboard
+pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no sky, no
+backdrop panel and no frame. Soft shadows under objects and soft glows around objects are part of
+the illustration: render them as semi-transparent pixels that fade smoothly to alpha 0 at their
+outer edge, so that no halo, fringe, outline or colored box remains when the image is placed on any
+flat color. The edges of every object are cleanly anti-aliased with no white, black or #F7F7FB
+fringe. The image will be placed on a screen whose background is #F7F7FB, so every object must stay
+clearly visible against #F7F7FB. Composition: single subject group centered horizontally, optical
+center at 50 percent of the width and 47 percent of the height, at least 10 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
 ```
 
 **Tema oscuro** → `empty-map-dark.png`
@@ -605,15 +744,23 @@ on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Ni
 soft violet rim light (#8B5CF6) from the top-left edges every object, plus a faint violet glow
 (#8B5CF6 at 35 percent opacity, 60 px blur) behind the main object; cast shadows are deep and soft
 (#000000 at 40 percent opacity). Calm, premium, softly glowing, never neon. Technical: exactly 800 x
-640 pixels, PNG. Background: one perfectly flat solid color #0B1020 filling the entire canvas, with
-no gradient, no vignette, no floor plane, no horizon and no texture, so the image blends into the
-app screen whose background is #0B1020. Composition: single subject group centered horizontally,
-optical center at 50 percent of the width and 47 percent of the height, at least 10 percent empty
-margin on every side, nothing cropped by the canvas edge. Do not include: any text, letters,
-numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface chrome, phone
-status bars, buttons, device screenshots, photographs, realistic human faces, hands, fingers, extra
-limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black outlines, neon
-colors, busy backgrounds, stock-photo look.
+640 pixels, PNG-32 with transparency. Background: fully transparent, an alpha channel with alpha 0
+(0 percent opacity) in every pixel that is not part of the illustration. The file must be a PNG-32
+with an alpha channel (RGBA), not a PNG with a painted background. There must be no background
+color, no white or black or grey fill, no checkerboard pattern drawn into the pixels, no gradient,
+no vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft shadows under
+objects and soft glows around objects are part of the illustration: render them as semi-transparent
+pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe, outline or
+colored box remains when the image is placed on any flat color. The edges of every object are
+cleanly anti-aliased with no white, black or #0B1020 fringe. The image will be placed on a screen
+whose background is #0B1020, so every object must stay clearly visible against #0B1020. Composition:
+single subject group centered horizontally, optical center at 50 percent of the width and 47 percent
+of the height, at least 10 percent empty transparent margin on every side, nothing cropped by the
+canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
+watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
+photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
+counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background, any
+backdrop shape behind the subject, stock-photo look.
 ```
 
 ---
@@ -648,15 +795,23 @@ highlights, #3730A3 for shaded sides. Accent colors, used sparingly and only on 
 coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming from the top-left at
 about 45 degrees, gentle and diffuse; cast shadows are short, cool indigo-tinted (#4F46E5 at 12
 percent opacity) and very soft-edged; no hard black shadows. Bright, airy, clean, friendly.
-Technical: exactly 1200 x 700 pixels, PNG. Background: one perfectly flat solid color #F7F7FB
-filling the entire canvas, with no gradient, no vignette, no floor plane, no horizon and no texture,
-so the image blends into the app screen whose background is #F7F7FB. Composition: single subject
-group centered horizontally, optical center at 50 percent of the width and 47 percent of the height,
-at least 6 percent empty margin on every side, nothing cropped by the canvas edge. Do not include:
-any text, letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-
-interface chrome, phone status bars, buttons, device screenshots, photographs, realistic human
-faces, hands, fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects,
-harsh black outlines, neon colors, busy backgrounds, stock-photo look.
+Technical: exactly 1200 x 700 pixels, PNG-32 with transparency. Background: fully transparent, an
+alpha channel with alpha 0 (0 percent opacity) in every pixel that is not part of the illustration.
+The file must be a PNG-32 with an alpha channel (RGBA), not a PNG with a painted background. There
+must be no background color, no white or black or grey fill, no checkerboard pattern drawn into the
+pixels, no gradient, no vignette, no floor plane, no horizon, no sky, no backdrop panel and no
+frame. Soft shadows under objects and soft glows around objects are part of the illustration: render
+them as semi-transparent pixels that fade smoothly to alpha 0 at their outer edge, so that no halo,
+fringe, outline or colored box remains when the image is placed on any flat color. The edges of
+every object are cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be
+placed on a screen whose background is #F7F7FB, so every object must stay clearly visible against
+#F7F7FB. Composition: single subject group centered horizontally, optical center at 50 percent of
+the width and 47 percent of the height, at least 6 percent empty transparent margin on every side,
+nothing cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions,
+logos, brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons,
+device screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated
+objects beyond the counts stated, cut-off objects, harsh black outlines, neon colors, any opaque
+background, any backdrop shape behind the subject, stock-photo look.
 ```
 
 **Tema oscuro** → `auth-header-dark.png`
@@ -682,15 +837,23 @@ coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: 
 light (#8B5CF6) from the top-left edges every object, plus a faint violet glow (#8B5CF6 at 35
 percent opacity, 60 px blur) behind the main object; cast shadows are deep and soft (#000000 at 40
 percent opacity). Calm, premium, softly glowing, never neon. Technical: exactly 1200 x 700 pixels,
-PNG. Background: one perfectly flat solid color #0B1020 filling the entire canvas, with no gradient,
-no vignette, no floor plane, no horizon and no texture, so the image blends into the app screen
-whose background is #0B1020. Composition: single subject group centered horizontally, optical center
-at 50 percent of the width and 47 percent of the height, at least 6 percent empty margin on every
-side, nothing cropped by the canvas edge. Do not include: any text, letters, numbers, words,
-captions, logos, brand marks, watermarks, signatures, user-interface chrome, phone status bars,
-buttons, device screenshots, photographs, realistic human faces, hands, fingers, extra limbs,
-duplicated objects beyond the counts stated, cut-off objects, harsh black outlines, neon colors,
-busy backgrounds, stock-photo look.
+PNG-32 with transparency. Background: fully transparent, an alpha channel with alpha 0 (0 percent
+opacity) in every pixel that is not part of the illustration. The file must be a PNG-32 with an
+alpha channel (RGBA), not a PNG with a painted background. There must be no background color, no
+white or black or grey fill, no checkerboard pattern drawn into the pixels, no gradient, no
+vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft shadows under
+objects and soft glows around objects are part of the illustration: render them as semi-transparent
+pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe, outline or
+colored box remains when the image is placed on any flat color. The edges of every object are
+cleanly anti-aliased with no white, black or #0B1020 fringe. The image will be placed on a screen
+whose background is #0B1020, so every object must stay clearly visible against #0B1020. Composition:
+single subject group centered horizontally, optical center at 50 percent of the width and 47 percent
+of the height, at least 6 percent empty transparent margin on every side, nothing cropped by the
+canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
+watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
+photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
+counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background, any
+backdrop shape behind the subject, stock-photo look.
 ```
 
 ### 3.2 Guía de avisos (ntfy)
@@ -722,15 +885,23 @@ soft surfaces, #A5B4FC for highlights, #3730A3 for shaded sides. Accent colors, 
 only on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight
 coming from the top-left at about 45 degrees, gentle and diffuse; cast shadows are short, cool
 indigo-tinted (#4F46E5 at 12 percent opacity) and very soft-edged; no hard black shadows. Bright,
-airy, clean, friendly. Technical: exactly 800 x 640 pixels, PNG. Background: one perfectly flat
-solid color #F7F7FB filling the entire canvas, with no gradient, no vignette, no floor plane, no
-horizon and no texture, so the image blends into the app screen whose background is #F7F7FB.
-Composition: single subject group centered horizontally, optical center at 50 percent of the width
-and 47 percent of the height, at least 10 percent empty margin on every side, nothing cropped by the
-canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
-watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
-photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
-counts stated, cut-off objects, harsh black outlines, neon colors, busy backgrounds, stock-photo
+airy, clean, friendly. Technical: exactly 800 x 640 pixels, PNG-32 with transparency. Background:
+fully transparent, an alpha channel with alpha 0 (0 percent opacity) in every pixel that is not part
+of the illustration. The file must be a PNG-32 with an alpha channel (RGBA), not a PNG with a
+painted background. There must be no background color, no white or black or grey fill, no
+checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no
+sky, no backdrop panel and no frame. Soft shadows under objects and soft glows around objects are
+part of the illustration: render them as semi-transparent pixels that fade smoothly to alpha 0 at
+their outer edge, so that no halo, fringe, outline or colored box remains when the image is placed
+on any flat color. The edges of every object are cleanly anti-aliased with no white, black or
+#F7F7FB fringe. The image will be placed on a screen whose background is #F7F7FB, so every object
+must stay clearly visible against #F7F7FB. Composition: single subject group centered horizontally,
+optical center at 50 percent of the width and 47 percent of the height, at least 10 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
 look.
 ```
 
@@ -758,15 +929,23 @@ only on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC489
 lighting: a soft violet rim light (#8B5CF6) from the top-left edges every object, plus a faint
 violet glow (#8B5CF6 at 35 percent opacity, 60 px blur) behind the main object; cast shadows are
 deep and soft (#000000 at 40 percent opacity). Calm, premium, softly glowing, never neon. Technical:
-exactly 800 x 640 pixels, PNG. Background: one perfectly flat solid color #0B1020 filling the entire
-canvas, with no gradient, no vignette, no floor plane, no horizon and no texture, so the image
-blends into the app screen whose background is #0B1020. Composition: single subject group centered
-horizontally, optical center at 50 percent of the width and 47 percent of the height, at least 10
-percent empty margin on every side, nothing cropped by the canvas edge. Do not include: any text,
-letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
-chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
-fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
-outlines, neon colors, busy backgrounds, stock-photo look.
+exactly 800 x 640 pixels, PNG-32 with transparency. Background: fully transparent, an alpha channel
+with alpha 0 (0 percent opacity) in every pixel that is not part of the illustration. The file must
+be a PNG-32 with an alpha channel (RGBA), not a PNG with a painted background. There must be no
+background color, no white or black or grey fill, no checkerboard pattern drawn into the pixels, no
+gradient, no vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft
+shadows under objects and soft glows around objects are part of the illustration: render them as
+semi-transparent pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe,
+outline or colored box remains when the image is placed on any flat color. The edges of every object
+are cleanly anti-aliased with no white, black or #0B1020 fringe. The image will be placed on a
+screen whose background is #0B1020, so every object must stay clearly visible against #0B1020.
+Composition: single subject group centered horizontally, optical center at 50 percent of the width
+and 47 percent of the height, at least 10 percent empty transparent margin on every side, nothing
+cropped by the canvas edge. Do not include: any text, letters, numbers, words, captions, logos,
+brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons, device
+screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects
+beyond the counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background,
+any backdrop shape behind the subject, stock-photo look.
 ```
 
 ---
@@ -842,12 +1021,17 @@ cut out of the pin so the background shows through. Color the symbol pure white 
 gradient, no shadow, no glow. It must fit entirely inside a centered circle whose diameter is 66
 percent of the canvas width (the Android safe zone), so the pin occupies at most 58 percent of the
 canvas height, centered at 50 percent width and 50 percent height. Rendering style: flat vector,
-geometric, crisp edges. Technical: exactly 1024 x 1024 pixels, PNG with a fully transparent
-background (alpha 0 everywhere outside the symbol); if transparency is not supported, use a
-perfectly flat solid #000000 background.  Do not include: any text, letters, numbers, words,
-wordmark, tagline, watermark, device frame, phone mockup, drop shadow outside the symbol, rounded-
-corner mask, border, outline stroke, photographic texture, noise, extra symbols, faces, hands, more
-than two circles in the hole.
+geometric, crisp edges. Technical: exactly 1024 x 1024 pixels. Background: fully transparent, an
+alpha channel with alpha 0 (0 percent opacity) in every pixel that is not part of the symbol, in a
+PNG-32 file with an RGBA alpha channel. There must be no background color, no white, black or grey
+fill, no checkerboard pattern drawn into the pixels, no gradient, no shadow, no glow and no frame,
+and the symbol edges are cleanly anti-aliased with no fringe of any other color. If the generator
+cannot produce real transparency, instead use one perfectly flat, uniform, solid pure magenta
+#FF00FF background in every pixel outside the symbol, with no gradient, shadow, glow or texture and
+crisp symbol edges with no magenta spill, so it can be removed afterwards with a color-range
+selection.  Do not include: any text, letters, numbers, words, wordmark, tagline, watermark, device
+frame, phone mockup, drop shadow outside the symbol, rounded-corner mask, border, outline stroke,
+photographic texture, noise, extra symbols, faces, hands, more than two circles in the hole.
 ```
 
 ### 4.4 Fondo del icono adaptable de Android
@@ -880,11 +1064,17 @@ cut out of the pin so the background shows through. Render the symbol in one sin
 black #000000, with no gradient, no highlight, no glow, no shadow and no anti-aliasing halo of any
 other color. It must fit entirely inside a centered circle whose diameter is 66 percent of the
 canvas width, occupying at most 58 percent of the canvas height, centered at 50 percent width and 50
-percent height. Technical: exactly 1024 x 1024 pixels, PNG with a fully transparent background; if
-transparency is not supported, use a perfectly flat solid #FFFFFF background containing nothing
-else.  Do not include: any text, letters, numbers, words, wordmark, tagline, watermark, device
-frame, phone mockup, drop shadow outside the symbol, rounded-corner mask, border, outline stroke,
-photographic texture, noise, extra symbols, faces, hands, more than two circles in the hole.
+percent height. Technical: exactly 1024 x 1024 pixels. Background: fully transparent, an alpha
+channel with alpha 0 (0 percent opacity) in every pixel that is not part of the symbol, in a PNG-32
+file with an RGBA alpha channel. There must be no background color, no white, black or grey fill, no
+checkerboard pattern drawn into the pixels, no gradient, no shadow, no glow and no frame, and the
+symbol edges are cleanly anti-aliased with no fringe of any other color. If the generator cannot
+produce real transparency, instead use one perfectly flat, uniform, solid pure magenta #FF00FF
+background in every pixel outside the symbol, with no gradient, shadow, glow or texture and crisp
+symbol edges with no magenta spill, so it can be removed afterwards with a color-range selection.
+Do not include: any text, letters, numbers, words, wordmark, tagline, watermark, device frame, phone
+mockup, drop shadow outside the symbol, rounded-corner mask, border, outline stroke, photographic
+texture, noise, extra symbols, faces, hands, more than two circles in the hole.
 ```
 
 ### 4.6 Imagen del splash
@@ -901,8 +1091,14 @@ two people together), each circle 20 percent of the canvas width in diameter wit
 cut out of the pin so the background shows through. Color the symbol pure white #FFFFFF, flat, no
 gradient, no shadow, no glow, centered at 50 percent width and 50 percent height, occupying 56
 percent of the canvas height, so it stays crisp when displayed at 76 points wide. Technical: exactly
-1024 x 1024 pixels, PNG with a fully transparent background; if transparency is not supported, use a
-perfectly flat solid #4F46E5 background containing nothing else.  Do not include: any text, letters,
+1024 x 1024 pixels. Background: fully transparent, an alpha channel with alpha 0 (0 percent opacity)
+in every pixel that is not part of the symbol, in a PNG-32 file with an RGBA alpha channel. There
+must be no background color, no white, black or grey fill, no checkerboard pattern drawn into the
+pixels, no gradient, no shadow, no glow and no frame, and the symbol edges are cleanly anti-aliased
+with no fringe of any other color. If the generator cannot produce real transparency, instead use
+one perfectly flat, uniform, solid pure magenta #FF00FF background in every pixel outside the
+symbol, with no gradient, shadow, glow or texture and crisp symbol edges with no magenta spill, so
+it can be removed afterwards with a color-range selection.  Do not include: any text, letters,
 numbers, words, wordmark, tagline, watermark, device frame, phone mockup, drop shadow outside the
 symbol, rounded-corner mask, border, outline stroke, photographic texture, noise, extra symbols,
 faces, hands, more than two circles in the hole.
