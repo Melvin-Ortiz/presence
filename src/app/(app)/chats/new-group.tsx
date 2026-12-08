@@ -80,6 +80,7 @@ export default function NewGroup() {
       {people.length === 0 ? (
         <EmptyState
           icon="people-outline"
+          illustration="emptyGroupPeople"
           title="Aún no compartes círculo con nadie"
           body="Los grupos se forman con personas de tus círculos."
         />

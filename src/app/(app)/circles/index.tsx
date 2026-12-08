@@ -63,6 +63,7 @@ export default function CircleList() {
       ) : list.length === 0 ? (
         <EmptyState
           icon="people-circle-outline"
+          illustration="emptyCircles"
           title="Aún no estás en ningún círculo"
           body="Crea uno e invita a quien quieras, o únete con el código que te compartieron."
         />

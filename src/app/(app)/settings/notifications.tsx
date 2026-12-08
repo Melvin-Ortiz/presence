@@ -98,6 +98,7 @@ export default function NotificationsGuide() {
     <Screen>
       <EmptyState
         icon="notifications"
+        illustration="ntfyGuide"
         title="Avisos de mensajes"
         body="Sin cuenta de pago de Apple no hay notificaciones push propias, así que los avisos llegan por la app gratuita ntfy. Haz esto una sola vez."
       />

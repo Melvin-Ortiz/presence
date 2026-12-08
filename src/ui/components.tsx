@@ -28,6 +28,8 @@ import { initials } from '@/features/profile/colors';
 import { mix, ringStops, withAlpha } from './color';
 import { haptics } from './haptics';
 import { fontFamily, radius, spacing, type TextVariant } from './theme';
+import { Illustration } from './Illustration';
+import type { IllustrationName } from './illustrations';
 import { KeyboardAware } from './keyboard';
 import { useTheme } from './ThemeProvider';
 
@@ -749,18 +751,25 @@ export function Loading({ label = 'Cargando' }: { label?: string }) {
 
 export function EmptyState({
   icon,
+  illustration,
   title,
   body,
   action,
 }: {
   icon: IconName;
+  /** Product illustration shown instead of the icon badge. */
+  illustration?: IllustrationName;
   title: string;
   body?: string;
   action?: ReactNode;
 }) {
   return (
     <View style={styles.empty}>
-      <HeroIcon icon={icon} />
+      {illustration ? (
+        <Illustration name={illustration} height={200} maxWidth={320} style={styles.emptyArt} />
+      ) : (
+        <HeroIcon icon={icon} />
+      )}
       <Text variant="heading" align="center">
         {title}
       </Text>
@@ -989,5 +998,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   halo: { position: 'absolute', borderWidth: StyleSheet.hairlineWidth, borderColor: 'transparent' },
+  emptyArt: { marginBottom: spacing.xs },
   emptyAction: { marginTop: spacing.md, alignSelf: 'stretch' },
 });

@@ -2,21 +2,26 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Text } from '@/ui/components';
+import { withAlpha } from '@/ui/color';
 import { haptics } from '@/ui/haptics';
-import { radius, spacing } from '@/ui/theme';
+import { Illustration } from '@/ui/Illustration';
+import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
-// Text on the brand gradient: white reads well on both themes' gradient stops.
-const ON_BRAND = '#FFFFFF';
-const ON_BRAND_MUTED = 'rgba(255,255,255,0.88)';
-
 /**
- * Shared frame for sign-in and register: a compact brand header on the gradient and the form
- * on a rounded sheet that overlaps it, so the two read as one flow in both themes.
+ * Shared frame for sign-in and register: the product illustration over a soft wash of the brand
+ * color, the name and promise of the app, then the form, so the two read as one flow in both themes.
  */
 export function AuthLayout({
   title,
@@ -35,6 +40,9 @@ export function AuthLayout({
 }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  // Big on tall phones, compact on short ones so the form still shows without scrolling.
+  const artHeight = Math.round(Math.min(230, Math.max(150, height * 0.24)));
   return (
     <KeyboardAvoidingView
       style={[styles.flex, { backgroundColor: t.colors.background }]}
@@ -47,12 +55,18 @@ export function AuthLayout({
         keyboardDismissMode="interactive"
         bounces={false}
       >
-        <LinearGradient
-          colors={t.colors.gradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.hero, { paddingTop: insets.top + spacing.lg }]}
-        >
+        <View style={[styles.hero, { paddingTop: insets.top + spacing.md }]}>
+          {/* A wash of the brand color that fades into the screen, behind the illustration. */}
+          <LinearGradient
+            colors={[
+              withAlpha(t.colors.primary, t.scheme === 'dark' ? 0.22 : 0.1),
+              withAlpha(t.colors.primary, 0),
+            ]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
           {back ? (
             <Pressable
               accessibilityRole="button"
@@ -63,23 +77,23 @@ export function AuthLayout({
                 if (router.canGoBack()) router.back();
                 else router.replace('/sign-in');
               }}
-              style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.back,
+                { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+                pressed && styles.pressed,
+              ]}
             >
-              <Ionicons name="arrow-back" size={24} color={ON_BRAND} />
+              <Ionicons name="arrow-back" size={24} color={t.colors.text} />
             </Pressable>
           ) : null}
-          <View style={styles.mark} accessibilityElementsHidden importantForAccessibility="no">
-            <View style={styles.markInner}>
-              <Ionicons name="location" size={34} color={t.colors.primary} />
-            </View>
-          </View>
-          <Text variant="display" color={ON_BRAND} align="center" accessibilityRole="header">
+          <Illustration name="authHeader" height={artHeight} maxWidth={460} priority="high" />
+          <Text variant="display" align="center" accessibilityRole="header">
             Presence
           </Text>
-          <Text color={ON_BRAND_MUTED} align="center" style={styles.tagline}>
+          <Text tone="muted" align="center" style={styles.tagline}>
             Comparte tu ubicación y conversa con tu círculo, en tiempo real.
           </Text>
-        </LinearGradient>
+        </View>
         <View
           style={[
             styles.sheet,
@@ -143,7 +157,7 @@ const styles = StyleSheet.create({
   hero: {
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xxl + spacing.md,
+    paddingBottom: spacing.md,
     gap: spacing.xs + 2,
   },
   back: {
@@ -151,35 +165,17 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.16)',
-    marginBottom: -spacing.lg,
-  },
-  mark: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    padding: 6,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    marginBottom: spacing.xs,
-  },
-  markInner: {
-    flex: 1,
-    borderRadius: 36,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginBottom: -spacing.xl,
+    zIndex: 1,
   },
   tagline: { maxWidth: 320 },
   sheet: {
     flexGrow: 1,
-    marginTop: -spacing.xl,
-    borderTopLeftRadius: radius.xl + 4,
-    borderTopRightRadius: radius.xl + 4,
-    borderTopWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg + 4,
+    paddingTop: spacing.md,
     gap: spacing.md + 4,
   },
   formHead: { gap: spacing.xs },
