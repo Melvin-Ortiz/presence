@@ -16,14 +16,12 @@ describe('permissionSummary', () => {
   it('is positive only when everything is granted', () => {
     const all = Object.fromEntries(PERMISSION_ORDER.map((id) => [id, 'granted' as const]));
     expect(permissionSummary('android', all)).toEqual({
-      label: 'Todos los permisos están concedidos',
+      label: 'Todos concedidos',
       tone: 'ok',
     });
   });
 });
 
 it('describes the saver mode from the real intervals', () => {
-  expect(saverDescription()).toBe(
-    'Actualiza cada 2 min en vez de cada 15 s. Se activa solo si la batería baja del 15 % y no estás cargando.',
-  );
+  expect(saverDescription()).toBe('Cada 2 min bajo 15 %.');
 });

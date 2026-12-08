@@ -45,7 +45,7 @@ describe('pauseEndHint', () => {
     expect(pauseEndHint('1h', now)).toBe('Hasta las 15:30');
     expect(pauseEndHint('8h', now)).toBe('Hasta las 22:30');
     expect(pauseEndHint('tomorrow', now)).toBe('Mañana, 08:00');
-    expect(pauseEndHint('indefinite', now)).toBe('Hasta que la reanudes');
+    expect(pauseEndHint('indefinite', now)).toBe('Hasta reanudar');
   });
   it('rolls over to tomorrow late at night', () => {
     expect(pauseEndHint('8h', new Date(2026, 11, 7, 20, 0))).toBe('Mañana, 04:00');
@@ -60,7 +60,7 @@ describe('pause screen helpers', () => {
     expect(formatPauseEnd(new Date(2026, 11, 14, 8, 0).toISOString(), now)).toBe(
       'lun 14 dic, 08:00',
     );
-    expect(formatPauseEnd('infinity', now)).toBe('Hasta que la reanudes');
+    expect(formatPauseEnd('infinity', now)).toBe('Hasta reanudar');
   });
 
   it('counts down', () => {

@@ -104,7 +104,11 @@ export function SummaryRow({
 }) {
   const t = useTheme();
   const [fg, bg] = toneColors(t, status.tone);
-  const pill = (
+  // Granted needs no words: a green check is enough and leaves room for the name.
+  const done = status.tone === 'ok' && !status.action;
+  const pill = done ? (
+    <Icon name="checkmark-circle" size={22} color={fg} />
+  ) : (
     <View style={[styles.pill, { backgroundColor: bg }]}>
       <Icon
         name={

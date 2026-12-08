@@ -96,7 +96,7 @@ function NoCircle() {
         icon="map-outline"
         illustration="emptyMap"
         title="Tu mapa está listo"
-        body="Crea un círculo e invita a quien quieras, o únete con el código que te compartieron."
+        body="Crea uno o únete con un código."
       />
       <Button label="Crear círculo" icon="add" onPress={() => router.push('/circles/new')} />
       <Button

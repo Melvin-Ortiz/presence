@@ -22,14 +22,14 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 
 ### 1. Ubicación mientras se usa
 - **Título:** Ver tu ubicación en el mapa
-- **Qué es:** Permite que Presence sepa dónde estás mientras tienes la app abierta.
+- **Qué es:** Para mostrarte en el mapa con la app abierta.
 - **Para qué:** Para ponerte en el mapa y que las personas de tu círculo te vean.
-- **Si no lo das:** No aparecerás en el mapa y nadie verá tu ubicación; los chats siguen funcionando.
+- **Si no lo das:** No aparecerás en el mapa. Los chats siguen funcionando.
 
 ### 2. Ubicación todo el tiempo
 - **Título:** Seguir conectados aunque cierres la app
-- **Qué es:** Permite que Presence lea tu ubicación cuando la app está en segundo plano o la pantalla apagada.
-- **Para qué:** Para que tu círculo vea dónde estás en todo momento, que es la idea de Presence. Solo se comparte con tu círculo y puedes pausarlo cuando quieras.
+- **Qué es:** Para compartir tu ubicación con la app cerrada.
+- **Para qué:** Así tu círculo te ve siempre. Solo ellos, y puedes pausar cuando quieras.
 - **Cómo (Android):** Elige "Permitir todo el tiempo" en la pantalla que se abrirá.
 - **Cómo (iPhone):** Elige "Cambiar a Permitir siempre" o, en Ajustes > Presence > Ubicación, "Siempre".
 - **Si no lo das:** Solo compartirás ubicación mientras tengas la app abierta.
@@ -51,22 +51,22 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 
 ### 5. Batería sin restricciones (Android)
 - **Título:** Que Android no apague Presence
-- **Qué es:** Excluye a Presence del ahorro de batería que cierra apps en segundo plano.
-- **Para qué:** Sin esto, Android puede detener Presence a los pocos minutos y tu ubicación dejaría de actualizarse.
+- **Qué es:** Evita que el ahorro de batería cierre Presence.
+- **Para qué:** Sin esto, Android puede detener Presence y tu ubicación dejaría de actualizarse.
 - **Extra por fabricante:** ver la tabla de abajo. La app detecta el fabricante (`expo-device`) y muestra solo sus pasos. Android no informa si se hicieron, así que la pantalla "Estado de permisos" los muestra siempre.
 - **Si no lo das:** La ubicación puede dejar de actualizarse sin aviso.
 
 ### 6. Actualización en segundo plano (iPhone)
 - **Título:** Mantener Presence al día
 - **Qué es:** Ajuste de iOS que deja a las apps actualizarse en segundo plano.
-- **Para qué:** Ayuda a que iOS no pause Presence. También recomienda no cerrar Presence deslizándola hacia arriba: si lo haces, iOS deja de enviar tu ubicación hasta que la abras.
+- **Para qué:** Evita que iOS pause Presence. No la cierres deslizando hacia arriba: dejaría de enviar tu ubicación.
 - **Cómo (iPhone):** Ajustes > General > Actualización en segundo plano: actívala y deja Presence encendido.
 - **Si no lo das:** Tu ubicación puede pausarse durante horas.
 
 ### 7. Actividad física (opcional)
 - **Título:** Saber si vas caminando o en carro
 - **Qué es:** Detecta si estás quieto, caminando o en un vehículo.
-- **Para qué:** Mostrar el estado a tu círculo y ahorrar batería cuando estás quieto.
+- **Para qué:** Para mostrar tu estado y ahorrar batería.
 - **Si no lo das:** Todo funciona igual, sin ese detalle.
 
 ### Pasos de batería por fabricante (Android)
@@ -74,7 +74,7 @@ Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND
 | Fabricante | Pasos |
 |---|---|
 | Samsung | 1. Ajustes > Batería > Límites de uso en segundo plano: quita Presence de "Apps en suspensión" y "Apps en suspensión profunda". 2. Ajustes > Aplicaciones > Presence > Batería: elige "Sin restricciones". |
-| Xiaomi, Redmi o POCO | 1. Ajustes > Aplicaciones > Presence: activa "Inicio automático". 2. En la misma pantalla, Ahorro de batería: elige "Sin restricciones". 3. En Recientes, mantén pulsada Presence y toca el candado para que no se cierre. |
+| Xiaomi, Redmi o POCO | 1. Ajustes > Aplicaciones > Presence: activa "Inicio automático". 2. En la misma pantalla, Ahorro de batería: elige "Sin restricciones". 3. En Recientes, mantén pulsada Presence y toca el candado. |
 | Motorola | 1. Ajustes > Aplicaciones > Presence > Batería de la app: elige "Sin restricciones". |
 | Huawei u Honor | 1. Ajustes > Batería > Inicio de aplicaciones: busca Presence, desactiva "Administrar automáticamente" y deja activados "Inicio automático", "Inicio secundario" y "Ejecutar en segundo plano". |
 | OnePlus u OPPO | 1. Ajustes > Aplicaciones > Presence > Uso de la batería: activa "Permitir actividad en segundo plano" e "Inicio automático". 2. En Recientes, mantén pulsada Presence y elige "Bloquear". |
@@ -88,7 +88,7 @@ Aunque todos los permisos estén concedidos, si el interruptor de ubicación del
 - Al terminar el onboarding, si está apagada: Android muestra el diálogo del sistema "Activar ubicación" sin salir de la app; iPhone no tiene ese diálogo y se abre Ajustes.
 - Mientras siga apagada, banner rojo en el mapa y en la lista de círculos:
   - Título: "La ubicación del teléfono está apagada"
-  - Texto: "Tu círculo no verá dónde estás hasta que la enciendas. Los chats siguen funcionando."
+  - Texto: "Tu círculo no te verá hasta que la enciendas."
   - Botón: "Encender ubicación"
   - Solo iPhone, debajo: "En iPhone: Ajustes > Privacidad y seguridad > Localización."
 
@@ -112,4 +112,4 @@ La foto se elige con el selector de fotos del sistema, que no pide permiso para 
 
 ## Nombres cortos (listas)
 
-En el resumen del onboarding y en listas compactas se usan estos nombres: Ubicación en el mapa, Ubicación en segundo plano, Ubicación exacta, Avisos de mensajes, Optimización de batería, Actualización en segundo plano, Reconocimiento de actividad. Cada pantalla de permiso sigue usando su título completo.
+En el resumen del onboarding y en listas compactas se usan estos nombres: Ubicación, Ubicación siempre, Ubicación exacta, Avisos de mensajes, Batería sin límites, Actualizar en 2.º plano, Actividad física. Cada pantalla de permiso sigue usando su título completo.

@@ -19,7 +19,7 @@ export function permissionSummary(
   if (pendingSteps(platform, snapshot).length > 0) {
     return { label: 'Hay permisos recomendados pendientes', tone: 'neutral' };
   }
-  return { label: 'Todos los permisos están concedidos', tone: 'ok' };
+  return { label: 'Todos concedidos', tone: 'ok' };
 }
 
 function every(ms: number): string {
@@ -29,7 +29,6 @@ function every(ms: number): string {
 /** Built from the real task options, so the text can't drift from the behavior. */
 export function saverDescription(): string {
   const saver = modeOptions('saver', false).timeInterval;
-  const normal = modeOptions('normal', false).timeInterval;
   const pct = Math.round(AUTO_SAVER_BELOW * 100);
-  return `Actualiza cada ${every(saver)} en vez de cada ${every(normal)}. Se activa solo si la batería baja del ${pct} % y no estás cargando.`;
+  return `Cada ${every(saver)} bajo ${pct} %.`;
 }

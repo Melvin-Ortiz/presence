@@ -93,7 +93,7 @@ export function updateView(status: UpdateStatus, version?: string | null): Updat
       return {
         badge: 'Automáticas',
         tone: 'primary',
-        message: 'Se comprueban solas al abrir la app y cada 30 minutos.',
+        message: 'Se buscan solas cada 30 min.',
         action: { label: 'Buscar actualizaciones', kind: 'check' },
         busy: false,
       };

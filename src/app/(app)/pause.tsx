@@ -136,12 +136,12 @@ export default function PauseScreen() {
       ? { label: 'Reanudar ubicación', icon: 'play', action: { kind: 'resume' } }
       : { label: 'Activar pausa', icon: 'pause', action: null };
 
-  const statusTitle = paused ? 'Ubicación en pausa' : 'Estás compartiendo tu ubicación';
+  const statusTitle = paused ? 'Ubicación en pausa' : 'Compartiendo ubicación';
   const statusBody = paused
     ? until === 'infinity'
       ? 'Tus círculos te ven “En pausa” hasta que la reanudes.'
       : `Tus círculos te ven “En pausa”. Se reanuda ${formatPauseEnd(until as string, now).toLowerCase()}.`
-    : 'Tus círculos te ven en el mapa en tiempo real. Pausa cuando necesites privacidad.';
+    : 'Tus círculos te ven en el mapa.';
 
   return (
     <SafeAreaView style={s.root} edges={['bottom', 'left', 'right']}>
@@ -291,8 +291,7 @@ function ConfirmHeader({ pending, end }: { pending: Pending; end: string | null 
     body = 'Tus círculos volverán a verte en el mapa en tiempo real.';
   } else if (end === 'infinity') {
     title = '¿Pausar sin límite?';
-    body =
-      'Tus círculos te verán “En pausa” y no se reanudará sola: tendrás que volver aquí para compartir de nuevo.';
+    body = 'Te verán «En pausa» hasta que vuelvas aquí a reanudar.';
   } else {
     title = '¿Pausar tu ubicación?';
     body = `Tus círculos te verán “En pausa” hasta ${formatPauseEnd(end ?? '').toLowerCase()}. Después se reanuda sola.`;

@@ -63,7 +63,7 @@ export default function NewChat() {
         <ListRow
           icon="people-outline"
           title="Nuevo grupo"
-          subtitle="Elige a varias personas de tus círculos"
+          subtitle="Varias personas a la vez"
           onPress={() => {
             haptics.tap();
             router.replace('/chats/new-group');

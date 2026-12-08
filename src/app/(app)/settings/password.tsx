@@ -53,7 +53,7 @@ export default function ChangePassword() {
       <EmptyState
         icon="key"
         title="Cambiar contraseña"
-        body="Seguirás con la sesión abierta en este teléfono. La próxima vez que entres en otro, usa la nueva."
+        body="Seguirás con la sesión abierta aquí."
       />
       <AuthField
         label="Nueva contraseña"

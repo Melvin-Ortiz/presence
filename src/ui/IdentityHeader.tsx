@@ -81,6 +81,7 @@ export function IdentityHeader({
   children,
   art,
   bleed = spacing.md,
+  contentTop = spacing.lg,
   style,
 }: {
   children: ReactNode;
@@ -88,6 +89,8 @@ export function IdentityHeader({
   art?: ReactNode;
   /** Horizontal padding of the screen, so the wash reaches the screen edges. */
   bleed?: number;
+  /** Space above the content: raise it when the art would overlap a wide first line. */
+  contentTop?: number;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
@@ -111,7 +114,7 @@ export function IdentityHeader({
         )}
       </View>
       <View style={styles.art}>{art ?? <Pin3D size={64} />}</View>
-      <View style={{ paddingHorizontal: bleed, paddingTop: spacing.lg, paddingBottom: spacing.xl }}>
+      <View style={{ paddingHorizontal: bleed, paddingTop: contentTop, paddingBottom: spacing.xl }}>
         {children}
       </View>
     </View>

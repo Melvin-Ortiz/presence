@@ -15,19 +15,19 @@ export const INTRO_SLIDES: readonly IntroSlide[] = [
     key: 'map',
     icon: 'people',
     title: 'Mira dónde está tu gente',
-    body: 'Comparte tu ubicación en tiempo real solo con las personas de tus círculos.',
+    body: 'Comparte tu ubicación solo con tus círculos.',
   },
   {
     key: 'chat',
     icon: 'chatbubbles',
     title: 'Conversa sin salir del mapa',
-    body: 'Cada círculo tiene su chat. También puedes escribir a alguien o enviar tu ubicación con un toque.',
+    body: 'Cada círculo tiene su chat. Envía tu ubicación con un toque.',
   },
   {
     key: 'privacy',
     icon: 'shield-checkmark',
     title: 'Tú tienes el control',
-    body: 'Pausa cuando quieras. Nadie fuera de tus círculos ve dónde estás, y puedes borrar tu cuenta en cualquier momento.',
+    body: 'Pausa cuando quieras. Nadie fuera de tus círculos te ve.',
   },
 ];
 

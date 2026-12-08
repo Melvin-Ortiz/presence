@@ -88,7 +88,7 @@ export default function Settings() {
   function onDelete() {
     Alert.alert(
       '¿Eliminar cuenta?',
-      'Se borrarán para siempre tu perfil, tus ubicaciones, tus mensajes y tus membresías. Los círculos seguirán existiendo para las demás personas. Esto no se puede deshacer.',
+      'Se borran tu perfil, ubicaciones y mensajes. Tus círculos siguen para los demás. No se puede deshacer.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -113,7 +113,7 @@ export default function Settings() {
   const p = profile.data;
   const paused = isPaused(p?.sharing_paused_until);
   const pauseText = pauseLabel(p?.sharing_paused_until);
-  const sharingText = pauseText ?? 'Compartiendo ubicación';
+  const sharingText = pauseText ?? 'En vivo';
   const perms = permissionSummary(currentPlatform, permissions.data);
   const permsColor =
     perms.tone === 'ok' ? t.colors.ok : perms.tone === 'warn' ? t.colors.warn : undefined;
@@ -189,14 +189,14 @@ export default function Settings() {
             <SettingsRow
               icon="people-outline"
               title="Mis círculos"
-              subtitle="Gestiona tus círculos y sus miembros"
+              subtitle="Círculos y miembros"
               onPress={() => router.push('/circles')}
             />
             <RowDivider />
             <SettingsRow
               icon="notifications-outline"
               title="Avisos de mensajes"
-              subtitle="Cómo te avisamos de los mensajes nuevos"
+              subtitle="Avisos por ntfy"
               onPress={() => router.push('/settings/notifications')}
             />
           </SettingsCard>
@@ -261,7 +261,7 @@ export default function Settings() {
             />
           </SettingsCard>
           <Text variant="caption" tone="muted" style={styles.footer}>
-            Eliminar tu cuenta borra todos tus datos de Presence.
+            Borra todos tus datos de Presence.
           </Text>
           <ErrorText>{error}</ErrorText>
         </SettingsSection>

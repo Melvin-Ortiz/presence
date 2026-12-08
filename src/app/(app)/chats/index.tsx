@@ -353,7 +353,7 @@ export default function Conversations() {
           icon="chatbubbles-outline"
           illustration="emptyChats"
           title="Aún no tienes chats"
-          body="Cada círculo tiene su chat. Toca «Nuevo chat» para escribirle a alguien de tus círculos."
+          body="Cada círculo tiene su chat. Toca «Nuevo chat» para escribir a alguien."
         />
       );
     if (showArchived)
@@ -361,7 +361,7 @@ export default function Conversations() {
         <EmptyState
           icon="archive-outline"
           title="Nada archivado"
-          body="Mantén pulsado un chat y elige «Archivar» para ocultarlo de la lista."
+          body="Mantén pulsado un chat para archivarlo."
         />
       ) : (
         <Group>{allArchived.map(row)}</Group>

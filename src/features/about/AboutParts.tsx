@@ -49,9 +49,7 @@ export function AboutHero({
           <Text variant="display" accessibilityRole="header" style={styles.brand}>
             Presence
           </Text>
-          <Text tone="muted">
-            Tu ubicación y tus conversaciones, con las personas que más importan.
-          </Text>
+          <Text tone="muted">Ubicación y chat con tu gente.</Text>
         </View>
       </View>
       <View style={styles.heroMeta}>
@@ -229,8 +227,7 @@ export function UpdateStatusCard({
         />
       ) : null}
       <Text variant="caption" tone="muted">
-        Las mejoras compatibles llegan automáticamente. Algunas actualizaciones requieren instalar
-        una nueva versión.
+        Algunas requieren instalar una versión nueva.
       </Text>
       <Pressable
         accessibilityRole="button"
@@ -242,7 +239,7 @@ export function UpdateStatusCard({
       >
         <Icon name="help-circle-outline" size={16} color={t.colors.primary} />
         <Text variant="label" color={t.colors.primary}>
-          ¿Cómo funcionan las actualizaciones?
+          ¿Cómo funcionan?
         </Text>
       </Pressable>
     </View>

@@ -45,7 +45,7 @@ export default function NewCircle() {
       <EmptyState
         icon="people"
         title="Nuevo círculo"
-        body="Las personas de un círculo ven la ubicación de las demás y tienen un chat en grupo."
+        body="Sus miembros se ven en el mapa y comparten un chat."
       />
       <Field
         label="Nombre del círculo"
@@ -96,9 +96,9 @@ export default function NewCircle() {
       <StepsCard
         title="Qué pasa después"
         steps={[
-          'Serás la persona administradora del círculo.',
-          'Compartes un código de invitación de un solo uso.',
-          'Quien entre verá tu ubicación en el mapa y tendrá el chat del grupo.',
+          'Serás su administrador.',
+          'Compartes un código de un uso.',
+          'Quien entre te verá en el mapa.',
         ]}
       />
     </Screen>
