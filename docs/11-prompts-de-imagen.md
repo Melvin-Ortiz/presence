@@ -1489,7 +1489,7 @@ backdrop shape behind the subject, stock-photo look.
 
 Ilustraciones para quien no quiere subir una foto (Perfil → Avatar). Cada archivo se dibuja dentro de un
 círculo sobre el color que eligió la persona, así que el fondo debe ser transparente y el tema debe
-quedar bien sobre cualquiera de los colores de perfil. Guarda los archivos en `assets/avatars/` con
+quedar bien sobre cualquiera de los colores de perfil. Guarda los archivos en `assets/images/avatars/` con
 el nombre de la tabla. Hasta que lleguen, la app muestra el emoji equivalente.
 
 Usa el mismo prompt base para todos y sustituye `{SUBJECT}` por la columna «Tema».
@@ -1572,3 +1572,69 @@ duplicated subjects, harsh outlines, neon colors, any opaque background.
 | `avatar-vaquero.png` | 🤠 | a round face with a cowboy hat |
 | `avatar-fiesta.png` | 🥳 | a round face with a party hat |
 | `avatar-angelito.png` | 😇 | a round face with a halo |
+
+## 8. Encabezados restantes y piezas pequeñas
+
+Para que todo tenga la misma familia visual sin recargar las pantallas, solo se generan las piezas
+de esta tabla. Lo demás se queda en código a propósito: los emblemas de círculo (llevan iniciales),
+los pines del mapa, los anillos y pulsos animados y los avatares de color.
+
+Usa el prompt base de cada tamaño y sustituye `{SUBJECT}`. Para el tema oscuro, aplica los mismos
+cambios que separan los dos prompts del 6.2: superficies `#232B55`, brillos `#C4B5FD`, degradado
+`#6366F1 → #8B5CF6`, luz de borde violeta y fondo de referencia `#0B1020`. Guarda los archivos en
+`assets/images/illustrations/` con el sufijo `-dark` para el oscuro.
+
+### 8.1 Encabezados (720 × 480, esquina superior derecha)
+
+| Archivo | Pantalla | Tema (`{SUBJECT}`) |
+| --- | --- | --- |
+| `header-chats.png` | Chats | two overlapping glossy speech bubbles, the front one in primary gradient with three white dots, the back one in #EEF2FF, and a small glossy location pin beside them |
+| `header-join.png` | Unirme a un círculo | a glossy sphere in primary gradient with a rounded white key in front of it, tilted 20 degrees |
+| `header-create.png` | Crear círculo | a glossy sphere in primary gradient with three small white person silhouettes inside and a round emerald #10B981 badge with a white plus sign on its lower right |
+
+Prompt base:
+
+```text
+Decorative 3D element for the identity header of a mobile app screen, placed at the top-right corner
+beside the screen title. Subject: {SUBJECT}, standing on a low circular platform seen from a 30
+degree angle above. The platform is a soft rounded disc 46 percent of the canvas width wide, surface
+#EEF2FF with a thin #A5B4FC rim. Around it, three concentric location-wave rings lie flat on the same
+plane as thin 4 px lines in #A5B4FC fading outward (70, 45 and 20 percent opacity). A soft violet glow
+(#7C3AED at 18 percent opacity, 80 px blur) under the subject. Two tiny four-point sparkle stars.
+The group sits in the right two thirds of the canvas; the left third stays empty and transparent.
+Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry, smooth
+gradients, no outlines, no textures, no noise. Primary gradient: #4F46E5 (top-left) to #7C3AED
+(bottom-right); shaded sides #3730A3. Soft daylight from the top-left; short, soft, indigo-tinted
+shadows (#4F46E5 at 12 percent opacity). Technical: exactly 720 x 480 pixels, PNG-32 with an alpha
+channel; alpha 0 in every pixel outside the illustration; no background color, no checkerboard, no
+floor, no frame; shadows and glows fade smoothly to alpha 0 with no fringe; must read clearly on
+#F7F7FB. At least 10 percent transparent margin, nothing cropped. Do not include: any text, letters,
+numbers, logos, watermarks, user-interface elements, photographs, realistic faces, hands, duplicated
+objects, harsh outlines, neon colors, any opaque background.
+```
+
+### 8.2 Iconos de tarjeta (256 × 256, se muestran a 44–56 dp)
+
+| Archivo | Dónde | Tema (`{SUBJECT}`) |
+| --- | --- | --- |
+| `icon-create-circle.png` | Mis círculos → «Crear círculo» | a rounded white plus sign over a small glossy sphere |
+| `icon-join-circle.png` | Mis círculos → «Unirme» | a rounded white key over a small glossy sphere |
+| `icon-privacy.png` | Tarjetas de privacidad | a rounded shield with a small white check mark |
+| `icon-invite.png` | Detalle del círculo → invitación | a rounded ticket with a small location pin cut-out |
+
+Prompt base:
+
+```text
+Small 3D icon for a card in a mobile app: {SUBJECT}. Main shape in a glossy primary gradient from
+#4F46E5 (top-left) to #7C3AED (bottom-right), white details, one small soft highlight on the top-left.
+Single subject, centered, filling 70 percent of the canvas, slightly tilted toward the viewer. Must
+stay recognizable at 44 px: simple bold shapes, no fine detail, no thin lines. Rendering style: soft
+3D, clay-like matte material, rounded geometry, no outlines, no textures, no noise. Soft contact
+shadow inside the shape only, no cast shadow, no glow box. Technical: exactly 256 x 256 pixels,
+PNG-32 with an alpha channel; alpha 0 everywhere outside the icon; no background, no circle or tile
+behind it, no checkerboard; clean anti-aliased edges with no fringe; must read on #FFFFFF and on
+#151B33. Do not include: any text, letters, numbers, logos, watermarks, extra objects, harsh outlines,
+neon colors, any opaque background.
+```
+
+Los iconos sirven para los dos temas; no hace falta versión oscura.
