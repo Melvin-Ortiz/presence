@@ -1,22 +1,32 @@
 import Constants from 'expo-constants';
+import { LinearGradient } from 'expo-linear-gradient';
 import * as Updates from 'expo-updates';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { describeRunning, downloadUpdate } from '@/lib/app-updates';
 import { toUserMessage } from '@/lib/errors';
-import { LATEST_RELEASE, markReleaseSeen, RELEASES, releaseDate } from '@/lib/changelog';
+import { LATEST_RELEASE, markReleaseSeen, RELEASES } from '@/lib/changelog';
 import { formatAgo } from '@/location/time';
 import { BrandMark } from '@/ui/BrandMark';
+import { withAlpha } from '@/ui/color';
 import { Button, Divider, Icon, ListRow, Screen, Section, Text } from '@/ui/components';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
-import { ChangeList } from '@/ui/UpdateSheet';
+import { ReleaseList } from '@/features/settings/ReleaseList';
 import { haptics } from '@/ui/haptics';
+
+const PILLARS = [
+  { icon: 'lock-closed-outline', label: 'Privado' },
+  { icon: 'flash-outline', label: 'En tiempo real' },
+  { icon: 'heart-outline', label: 'Gratis, sin anuncios' },
+] as const;
 
 // Everything here is free and open: no ads, no tracking, no paid services (docs/07).
 export default function About() {
   const t = useTheme();
+  const dark = t.scheme === 'dark';
   const version = Constants.expoConfig?.version ?? '';
   const { isChecking, isDownloading, isUpdatePending, lastCheckForUpdateTimeSinceRestart } =
     Updates.useUpdates();
@@ -24,7 +34,6 @@ export default function About() {
     null,
   );
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState<string>(LATEST_RELEASE.id);
   const working = busy || isChecking || isDownloading;
 
   async function onCheck() {
@@ -56,18 +65,67 @@ export default function About() {
 
   return (
     <Screen>
-      <View style={styles.hero}>
-        <BrandMark size={112} />
-        <Text variant="title" accessibilityRole="header">
+      <View style={[styles.hero, { borderColor: withAlpha(t.colors.primary, dark ? 0.28 : 0.16) }]}>
+        <LinearGradient
+          colors={[
+            withAlpha(t.colors.primary, dark ? 0.3 : 0.14),
+            withAlpha(t.colors.accent, dark ? 0.12 : 0.06),
+            withAlpha(t.colors.surface, dark ? 0.6 : 0.9),
+          ]}
+          locations={[0, 0.55, 1]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+        {/* Concentric rings echo the ring under the pin in the logo. */}
+        {[300, 220, 150].map((d, i) => (
+          <View
+            key={d}
+            pointerEvents="none"
+            style={[
+              styles.ring,
+              {
+                width: d,
+                height: d,
+                borderRadius: d / 2,
+                marginLeft: -d / 2,
+                top: 80 - d / 2,
+                borderColor: withAlpha(t.colors.primary, (dark ? 0.2 : 0.12) + i * 0.06),
+              },
+            ]}
+          />
+        ))}
+        <View style={styles.logoWrap}>
+          <BrandMark size={112} />
+        </View>
+        <Text variant="display" accessibilityRole="header">
           Presence
         </Text>
         <Text tone="muted" align="center" style={styles.lead}>
           Ubicación en tiempo real y chat para tus círculos de confianza.
         </Text>
-        <View style={[styles.versionChip, { backgroundColor: t.colors.primarySoft }]}>
-          <Text variant="label" tone="primary">
-            {`Versión ${version} · ${LATEST_RELEASE.id}`}
-          </Text>
+        <View
+          style={[
+            styles.versionChip,
+            {
+              backgroundColor: withAlpha(t.colors.surface, dark ? 0.7 : 0.85),
+              borderColor: withAlpha(t.colors.primary, dark ? 0.4 : 0.22),
+            },
+          ]}
+        >
+          <View style={[styles.dot, { backgroundColor: t.colors.ok }]} />
+          <Text variant="label" tone="primary">{`Versión ${LATEST_RELEASE.id}`}</Text>
+          <Text variant="caption" tone="muted">{`· ${LATEST_RELEASE.title}`}</Text>
+        </View>
+        <View style={[styles.pillars, { borderTopColor: withAlpha(t.colors.primary, 0.18) }]}>
+          {PILLARS.map((p) => (
+            <View key={p.label} style={styles.pillar}>
+              <Icon name={p.icon} size={20} color={t.colors.primary} />
+              <Text variant="caption" tone="muted" align="center">
+                {p.label}
+              </Text>
+            </View>
+          ))}
         </View>
       </View>
 
@@ -144,52 +202,14 @@ export default function About() {
       </View>
 
       <Section title="Historial de versiones">
-        {RELEASES.map((r, i) => {
-          const expanded = open === r.id;
-          return (
-            <View key={r.id}>
-              {i > 0 ? <Divider inset={16} /> : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded }}
-                accessibilityLabel={`${r.title}, ${releaseDate(r.date)}`}
-                onPress={() => {
-                  haptics.tap();
-                  setOpen(expanded ? '' : r.id);
-                }}
-                style={({ pressed }) => [styles.release, pressed && { opacity: 0.8 }]}
-              >
-                <View style={styles.releaseHead}>
-                  <View style={styles.flex}>
-                    <View style={styles.releaseTitle}>
-                      <Text variant="bodyStrong" style={styles.shrink}>
-                        {r.title}
-                      </Text>
-                      {i === 0 ? (
-                        <View style={[styles.current, { backgroundColor: t.colors.okSoft }]}>
-                          <Text variant="caption" color={t.colors.ok}>
-                            Actual
-                          </Text>
-                        </View>
-                      ) : null}
-                    </View>
-                    <Text variant="caption" tone="subtle">
-                      {`${r.id} · ${releaseDate(r.date)} · ${r.changes.length} ${
-                        r.changes.length === 1 ? 'cambio' : 'cambios'
-                      }`}
-                    </Text>
-                  </View>
-                  <Icon
-                    name={expanded ? 'chevron-up' : 'chevron-down'}
-                    size={18}
-                    color={t.colors.subtle}
-                  />
-                </View>
-                {expanded ? <ChangeList release={r} /> : null}
-              </Pressable>
-            </View>
-          );
-        })}
+        <ReleaseList releases={RELEASES.slice(0, 3)} />
+        <Divider />
+        <ListRow
+          icon="albums-outline"
+          title="Ver todas las versiones"
+          subtitle={`${RELEASES.length} versiones desde el lanzamiento`}
+          onPress={() => router.push('/settings/releases')}
+        />
       </Section>
       <Section
         title="Tu privacidad"
@@ -244,10 +264,37 @@ export default function About() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  shrink: { flexShrink: 1 },
-  hero: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingTop: spacing.lg,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
+  ring: { position: 'absolute', left: '50%', borderWidth: 1 },
+  logoWrap: { marginBottom: spacing.xs },
   lead: { maxWidth: 300 },
-  versionChip: { paddingHorizontal: spacing.sm + 4, paddingVertical: 4, borderRadius: radius.pill },
+  versionChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  pillars: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    marginTop: spacing.md,
+    paddingVertical: spacing.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  pillar: { flex: 1, alignItems: 'center', gap: 6 },
   card: {
     gap: spacing.sm + 4,
     padding: spacing.md,
@@ -262,8 +309,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  release: { paddingVertical: spacing.sm + 4, paddingHorizontal: spacing.md, gap: spacing.sm + 4 },
-  releaseHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  releaseTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  current: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill },
 });

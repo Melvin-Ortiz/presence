@@ -18,6 +18,7 @@ export function MapControl({
   badge = 0,
   active,
   a11yLabel,
+  iconRotation,
 }: {
   icon: IconName;
   label: string;
@@ -25,6 +26,8 @@ export function MapControl({
   badge?: number;
   active?: boolean;
   a11yLabel?: string;
+  /** Degrees to turn the icon, e.g. so a compass needle keeps pointing north. */
+  iconRotation?: number;
 }) {
   const t = useTheme();
   return (
@@ -47,7 +50,9 @@ export function MapControl({
         pressed && styles.pressed,
       ]}
     >
-      <Icon name={icon} size={23} color={active ? t.colors.onPrimary : t.colors.text} />
+      <View style={iconRotation ? { transform: [{ rotate: `${iconRotation}deg` }] } : undefined}>
+        <Icon name={icon} size={23} color={active ? t.colors.onPrimary : t.colors.text} />
+      </View>
       {badge > 0 ? (
         <View style={styles.badge} pointerEvents="none">
           <CountBadge count={badge} />
@@ -58,7 +63,12 @@ export function MapControl({
 }
 
 /** Same control, used for the camera actions (locate / fit) that ride on top of the sheet. */
-export function MapFab(props: { icon: IconName; label: string; onPress: () => void }) {
+export function MapFab(props: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  iconRotation?: number;
+}) {
   return <MapControl {...props} />;
 }
 

@@ -45,6 +45,7 @@ function Screens() {
       <Stack.Screen name="settings/notifications" options={{ title: 'Avisos de mensajes' }} />
       <Stack.Screen name="settings/password" options={{ title: 'Contraseña' }} />
       <Stack.Screen name="settings/about" options={{ title: 'Acerca de' }} />
+      <Stack.Screen name="settings/releases" options={{ title: 'Historial de versiones' }} />
       <Stack.Screen name="chats/index" options={{ title: 'Chats' }} />
       <Stack.Screen name="chats/[id]" options={{ title: 'Chat' }} />
       <Stack.Screen name="chats/new-group" options={{ title: 'Nuevo grupo' }} />

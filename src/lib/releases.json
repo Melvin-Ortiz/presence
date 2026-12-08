@@ -1,5 +1,18 @@
 [
   {
+    "id": "2.1.1",
+    "title": "Mapa oscuro legible",
+    "date": "2026-12-08",
+    "changes": [
+      "Mapa del tema oscuro rediseñado: calles, nombres, agua y parques se ven con claridad.",
+      "Botón para orientar el mapa al norte junto a los demás controles, siempre visible al girarlo.",
+      "Ya no aparece tu nombre duplicado al bajar el panel de personas.",
+      "Tarjetas de círculos rediseñadas, con miembros e invitación más claros.",
+      "Acerca de renovado y el historial de versiones en su propia pantalla.",
+      "Mejor contraste de textos y bordes en el tema oscuro."
+    ]
+  },
+  {
     "id": "2.1.0",
     "title": "Nuevo icono",
     "date": "2026-12-08",

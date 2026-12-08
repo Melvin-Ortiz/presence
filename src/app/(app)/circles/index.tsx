@@ -197,8 +197,17 @@ function CircleCard({
         pressed && styles.pressed,
       ]}
     >
-      <View style={[styles.accent, { backgroundColor: withAlpha(accent, 0.9) }]} />
+      <LinearGradient
+        colors={[withAlpha(accent, t.scheme === 'dark' ? 0.22 : 0.13), withAlpha(accent, 0)]}
+        start={{ x: 1, y: 0 }}
+        end={{ x: 0.3, y: 0.9 }}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
       <View style={styles.cardTop}>
+        <View style={[styles.emblem, { backgroundColor: withAlpha(accent, 0.16) }]}>
+          <Icon name="people" size={22} color={accent} />
+        </View>
         <View style={styles.flex}>
           <Text variant="subheading" numberOfLines={1}>
             {circle.name}
@@ -220,7 +229,7 @@ function CircleCard({
           </View>
         ) : null}
       </View>
-      <View style={styles.cardBottom}>
+      <View style={[styles.cardBottom, { borderTopColor: t.colors.border }]}>
         {loading ? (
           <Skeleton width={120} height={36} rounded={18} />
         ) : (
@@ -257,10 +266,21 @@ function CircleCard({
                 </Text>
               </View>
             ) : null}
+            {others.length === 0 ? (
+              <View
+                style={[
+                  styles.stackItem,
+                  styles.overlap,
+                  styles.invite,
+                  { borderColor: withAlpha(t.colors.primary, 0.55) },
+                ]}
+              >
+                <Icon name="person-add" size={15} color={t.colors.primary} />
+              </View>
+            ) : null}
           </View>
         )}
         <View style={styles.meta}>
-          <Icon name="people" size={14} color={t.colors.muted} />
           <Text variant="caption" tone="muted">
             {loading ? '…' : count}
           </Text>
@@ -301,13 +321,18 @@ const styles = StyleSheet.create({
   card: {
     gap: spacing.md,
     padding: spacing.md,
-    paddingLeft: spacing.md + 6,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
-  accent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
-  cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
+  emblem: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   role: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -316,7 +341,20 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: radius.pill,
   },
-  cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  cardBottom: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: spacing.sm + 4,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  invite: {
+    width: 38,
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderStyle: 'dashed',
+  },
   stack: { flexDirection: 'row', alignItems: 'center' },
   stackItem: { borderWidth: 2, borderRadius: 20 },
   overlap: { marginLeft: -10 },

@@ -14,7 +14,7 @@ import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
-import { nearestSnap, sheetSnaps } from './presentation';
+import { levelForHeight, nearestSnap, sheetSnaps } from './presentation';
 
 const SPRING = { damping: 24, stiffness: 240, mass: 0.8 };
 
@@ -61,11 +61,6 @@ export function MemberSheet({
     height.set(height.get() === 0 ? target : withSpring(target, SPRING));
   }, [snaps, target, height, snapList]);
 
-  const settle = (h: number) => {
-    const i = snaps.indexOf(h);
-    onLevel(i < 0 ? 0 : i);
-  };
-
   const pan = usePanGesture({
     activeOffsetY: [-8, 8],
     onBegin: () => {
@@ -82,11 +77,20 @@ export function MemberSheet({
       const h = nearestSnap(height.get(), e.velocityY, snapList.get());
       height.set(withSpring(h, SPRING));
       runOnJS(haptics.tap)();
-      runOnJS(settle)(h);
+      // Level from the live snaps (not a render's copy), so a drag that ends after the sheet
+      // was re-measured still maps to the right level instead of falling back to collapsed.
+      runOnJS(onLevel)(levelForHeight(h, snapList.get()));
     },
   });
 
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: max - height.get() }] }));
+  // The list sits right under the peek, so whatever the collapsed height leaves below it (the
+  // system bar's inset) would show its first row: the person already shown in the peek card.
+  // It fades in only as the sheet opens past the collapsed height.
+  const listStyle = useAnimatedStyle(() => {
+    const open = height.get() - snapList.get()[0];
+    return { opacity: Math.min(1, Math.max(0, (open - 8) / 32)) };
+  });
   const listViewport = Math.max(0, max - (peekH || 160) - insets.bottom);
   const top = level >= snaps.length - 1;
 
@@ -115,19 +119,25 @@ export function MemberSheet({
           {peek}
         </View>
       </GestureDetector>
-      <ScrollView
-        style={{ height: listViewport }}
-        scrollEnabled={level > 0}
-        onContentSizeChange={(_, h) => setListH(Math.round(h))}
-        contentContainerStyle={styles.list}
+      <Animated.View
+        style={[{ height: listViewport }, listStyle]}
+        pointerEvents={level > 0 ? 'auto' : 'none'}
       >
-        {children}
-      </ScrollView>
+        <ScrollView
+          style={styles.flex}
+          scrollEnabled={level > 0}
+          onContentSizeChange={(_, h) => setListH(Math.round(h))}
+          contentContainerStyle={styles.list}
+        >
+          {children}
+        </ScrollView>
+      </Animated.View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   sheet: {
     position: 'absolute',
     left: 0,
