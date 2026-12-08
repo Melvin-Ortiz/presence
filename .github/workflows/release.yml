@@ -25,6 +25,9 @@ jobs:
 
   publish:
     needs: [android, ios]
+    # macOS runners are sometimes not available (the job is cancelled after waiting): the APK
+    # is still published, and the IPA is added by running this workflow again with the same tag.
+    if: ${{ !cancelled() && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -36,12 +39,26 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Create the release with both builds
+      - name: Create or update the release
+        env:
+          IOS_RESULT: ${{ needs.ios.result }}
         run: |
           mv dist/app-release.apk "dist/Presence-$TAG.apk"
-          mv dist/Presence.ipa "dist/Presence-$TAG-unsigned.ipa"
-          gh release create "$TAG" dist/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "Presence $TAG" \
-            --notes "Android: instala el APK. iPhone: instala el IPA con SideStore (docs/06-distribucion.md)."
+          if [ -f dist/Presence.ipa ]; then
+            mv dist/Presence.ipa "dist/Presence-$TAG-unsigned.ipa"
+            notes="Android: instala el APK. iPhone: instala el IPA con SideStore (docs/06-distribucion.md)."
+          else
+            echo "::warning::iOS build: $IOS_RESULT. Publishing the APK only; run Release again with tag $TAG to add the IPA."
+            notes="Android: instala el APK. El IPA de iPhone no se pudo compilar esta vez (no había equipo macOS disponible); se añadirá al volver a ejecutar Release con esta etiqueta."
+          fi
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Re-run with the same tag: replace the files, e.g. to add a missing IPA.
+            gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --notes "$notes" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" dist/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Presence $TAG" \
+              --notes "$notes"
+          fi
