@@ -453,13 +453,15 @@ function LiveMap({
                       </Text>
                     </View>
                   ) : null}
-                  {me ? (
-                    <View style={[styles.meCard, { backgroundColor: t.colors.surfaceAlt }]}>
-                      <FocusRow member={me} isMe onPress={() => pick(me)} />
-                    </View>
-                  ) : null}
                 </>
               )}
+              {/* Pinned at every level; the list below leaves "me" out so it never shows twice,
+                  not even mid-drag while the level still says collapsed. */}
+              {me ? (
+                <View style={[styles.meCard, { backgroundColor: t.colors.surfaceAlt }]}>
+                  <FocusRow member={me} isMe onPress={() => pick(me)} />
+                </View>
+              ) : null}
             </View>
           )
         }
@@ -484,7 +486,7 @@ function LiveMap({
           </Animated.View>
         ) : (
           <>
-            <MemberList members={members} myId={userId} onPick={pick} />
+            <MemberList members={members} myId={userId} onPick={pick} hideMe={!!me} />
             <Pressable
               accessibilityRole="button"
               onPress={() => {
