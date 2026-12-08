@@ -92,6 +92,16 @@ export function sheetSnaps(input: {
 export const HEADER_ROOM = 72;
 const MIN_STEP = 64;
 
+/** Index of the snap closest to a height; used to turn a settled drag back into a level. */
+export function levelForHeight(height: number, snaps: readonly number[]): number {
+  'worklet';
+  let best = 0;
+  for (let i = 1; i < snaps.length; i++) {
+    if (Math.abs(snaps[i] - height) < Math.abs(snaps[best] - height)) best = i;
+  }
+  return best;
+}
+
 /** Nearest snap after a drag, biased by the fling velocity (px/s, negative = up). */
 export function nearestSnap(height: number, velocity: number, snaps: readonly number[]): number {
   'worklet';

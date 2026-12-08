@@ -5,6 +5,7 @@ import {
   shareMessage,
   shortAgo,
   membersLabel,
+  levelForHeight,
   nearestSnap,
   pendingLabel,
   presenceOf,
@@ -106,5 +107,19 @@ describe('shortAgo / share', () => {
     );
     expect(shareMessage(4.6, -74.08, 'Calle 85')).toMatch(/^Estoy cerca de Calle 85\. https/);
     expect(shareMessage(4.6, -74.08, null)).toMatch(/^Esta es mi ubicación\. https/);
+  });
+});
+
+describe('levelForHeight', () => {
+  const snaps = [220, 500, 800];
+  it('maps a settled height to its snap', () => {
+    expect(levelForHeight(220, snaps)).toBe(0);
+    expect(levelForHeight(500, snaps)).toBe(1);
+    expect(levelForHeight(800, snaps)).toBe(2);
+  });
+  it('uses the closest snap when the sheet was re-measured mid-drag', () => {
+    expect(levelForHeight(480, snaps)).toBe(1);
+    expect(levelForHeight(900, snaps)).toBe(2);
+    expect(levelForHeight(100, snaps)).toBe(0);
   });
 });

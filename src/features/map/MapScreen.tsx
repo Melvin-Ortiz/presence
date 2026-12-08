@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
+  FadeOut,
   FadeInUp,
   useAnimatedStyle,
   useSharedValue,
@@ -153,6 +154,9 @@ function LiveMap({
   const [level, setLevel] = useState(0);
   const sheetHeight = useSharedValue(0);
   const fittedFor = useRef<string | null>(null);
+  // Rotation of the map, to show a north button (the native compass hid behind the header).
+  const [bearing, setBearing] = useState(0);
+  const viewCenter = useRef<[number, number]>([-74.08, 4.6]);
 
   // High GPS accuracy only while the map is visible in the foreground.
   useEffect(() => {
@@ -232,7 +236,7 @@ function LiveMap({
         mapStyle={mapStyleUrl(t.scheme)}
         attribution
         logo={false}
-        compass
+        compass={false}
         onPress={() => {
           setSelected(null);
           setPicking(false);
@@ -240,6 +244,11 @@ function LiveMap({
         }}
         onRegionWillChange={(e) => {
           if (e.nativeEvent.userInteraction) setFollowing(null);
+        }}
+        onRegionDidChange={(e) => {
+          const { bearing, center } = e.nativeEvent;
+          viewCenter.current = center;
+          setBearing(Math.abs(bearing) < 1 ? 0 : Math.round(bearing));
         }}
         accessibilityLabel="Mapa del círculo"
       >
@@ -343,6 +352,18 @@ function LiveMap({
       </SafeAreaView>
 
       <Animated.View style={[styles.fabs, fabStyle]} pointerEvents="box-none">
+        {bearing !== 0 ? (
+          <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)}>
+            <MapFab
+              icon="compass-outline"
+              label="Orientar al norte"
+              iconRotation={-bearing}
+              onPress={() =>
+                camera.current?.easeTo({ center: viewCenter.current, bearing: 0, duration: 450 })
+              }
+            />
+          </Animated.View>
+        ) : null}
         {me?.location ? (
           <MapFab
             icon="locate"

@@ -61,11 +61,11 @@ export const lightPalette: Palette = {
 export const darkPalette: Palette = {
   background: '#0B1020',
   surface: '#141A2E',
-  surfaceAlt: '#1C2340',
+  surfaceAlt: '#212A4A',
   elevated: '#1A2138',
   text: '#F1F5F9',
   muted: '#A5B0C4', // 8:1 on surface
-  subtle: '#8592AB',
+  subtle: '#97A3BC', // 6.4:1 on surface
   primary: '#818CF8',
   primaryPressed: '#6366F1',
   primarySoft: '#232B55',
@@ -74,10 +74,10 @@ export const darkPalette: Palette = {
   danger: '#F87171',
   dangerSoft: '#3B1520',
   onDanger: '#0B1020',
-  border: '#2A3352',
-  divider: '#20284A',
+  border: '#323C62',
+  divider: '#283156',
   ok: '#4ADE80',
-  okSoft: '#12301F',
+  okSoft: '#153A26',
   warn: '#FACC15',
   warnSoft: '#33290A',
   dangerSurface: '#3B1520',
