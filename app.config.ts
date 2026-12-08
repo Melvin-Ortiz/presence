@@ -91,6 +91,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         // No APNs without a paid Apple account: keep aps-environment out (docs/09-decisiones.md, D5).
         enableRemoteNotifications: false,
+        // White silhouette for the status bar and the notification header (also used by the
+        // location service notification). Without it Android shrinks the full-color launcher icon.
+        icon: './assets/images/notification-icon.png',
+        color: '#4F46E5',
       },
     ],
     [
