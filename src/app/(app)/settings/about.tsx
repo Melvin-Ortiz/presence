@@ -1,13 +1,13 @@
 import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { describeRunning, downloadUpdate } from '@/lib/app-updates';
 import { toUserMessage } from '@/lib/errors';
 import { LATEST_RELEASE, markReleaseSeen, RELEASES, releaseDate } from '@/lib/changelog';
 import { formatAgo } from '@/location/time';
+import { BrandMark } from '@/ui/BrandMark';
 import { Button, Divider, Icon, ListRow, Screen, Section, Text } from '@/ui/components';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -57,14 +57,7 @@ export default function About() {
   return (
     <Screen>
       <View style={styles.hero}>
-        <LinearGradient
-          colors={t.colors.gradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.logo}
-        >
-          <Icon name="location" size={40} color="#FFFFFF" />
-        </LinearGradient>
+        <BrandMark size={112} />
         <Text variant="title" accessibilityRole="header">
           Presence
         </Text>
@@ -253,14 +246,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   hero: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
-  logo: {
-    width: 80,
-    height: 80,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
   lead: { maxWidth: 300 },
   versionChip: { paddingHorizontal: spacing.sm + 4, paddingVertical: 4, borderRadius: radius.pill },
   card: {

@@ -41,14 +41,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: BUNDLE_ID,
     buildNumber: String(BUILD_NUMBER),
-    icon: './assets/expo.icon',
+    icon: './assets/images/icon.png',
     supportsTablet: false,
   },
   android: {
     package: BUNDLE_ID,
     versionCode: BUILD_NUMBER,
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: '#0B1020',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -106,9 +106,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#208AEF',
+        backgroundColor: '#0B1020',
         image: './assets/images/splash-icon.png',
-        imageWidth: 76,
+        // Android 12+ draws the image inside a circle: the art keeps to 46 % of its width.
+        imageWidth: 160,
       },
     ],
   ],
