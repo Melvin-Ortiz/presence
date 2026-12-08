@@ -1140,3 +1140,169 @@ device frame, phone mockup, app-store badge, more than one sphere, additional pe
 facial features, hands, extra pins, more than two rings, compass, arrow, crosshair, photographic
 texture, noise, film grain, harsh black outlines, lens flare streaks, chromatic aberration.
 ```
+
+## 5.1 Pausa: escudo de la tarjeta de estado
+
+Va a la derecha de la tarjeta «En vivo / En pausa» de la pantalla Pausa, en un hueco de unos 104 ×
+104 dp. Mientras no exista, la app dibuja una versión simple en código (escudo con pausa y dos pines).
+
+`pause-hero.png` · tema claro
+
+```text
+Illustration for the status card of the screen where a person pauses sharing their location. Center:
+one rounded shield, 46 percent of the canvas width wide and 58 percent tall, tilted 6 degrees
+counter-clockwise, in primary gradient, with soft thick rounded edges and a slightly lighter bevel
+on its top-left rim. On the shield's face, centered: one pause sign made of two vertical rounded
+bars in solid #FFFFFF, together 30 percent of the shield's width wide. Behind the shield: one flat
+rounded map tile, 70 percent of the canvas width wide, seen from a 30 degree angle above, surface
+#EEF2FF with three soft rounded road lines in #FFFFFF and one gentle park blob in #A5B4FC at 50
+percent opacity. Two small location pins stand on the map tile, one at the upper-right of the shield
+(9 percent of the canvas width tall) and one at the lower-left (7 percent), both in primary gradient
+with a white dot, each casting a small soft shadow. Two tiny four-point sparkle stars float near the
+top-right. Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, no outlines, no strokes, no textures, no noise, no
+film grain. Primary gradient on key objects: linear from #4F46E5 (top-left) to #7C3AED
+(bottom-right). Secondary tints: #EEF2FF for soft surfaces, #A5B4FC for highlights, #3730A3 for
+shaded sides. Accent colors, used sparingly and only on small elements: coral #F97316, emerald
+#10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming from the top-left at about 45 degrees,
+gentle and diffuse; cast shadows are short, cool indigo-tinted (#4F46E5 at 12 percent opacity) and
+very soft-edged; no hard black shadows. Bright, airy, clean, friendly. Technical: exactly 800 x 800
+pixels, PNG-32 with transparency. Background: fully transparent, an alpha channel with alpha 0 (0
+percent opacity) in every pixel that is not part of the illustration. The file must be a PNG-32 with
+an alpha channel (RGBA), not a PNG with a painted background. There must be no background color, no
+white or black or grey fill, no checkerboard pattern drawn into the pixels, no gradient, no
+vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft shadows under
+objects and soft glows around objects are part of the illustration: render them as semi-transparent
+pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe, outline or
+colored box remains when the image is placed on any flat color. The edges of every object are
+cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be placed on a screen
+whose background is #F7F7FB, so every object must stay clearly visible against #F7F7FB. Composition:
+single subject group centered horizontally, optical center at 50 percent of the width and 47 percent
+of the height, at least 10 percent empty transparent margin on every side, nothing cropped by the
+canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
+watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
+photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
+counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background, any
+backdrop shape behind the subject, stock-photo look.
+```
+
+`pause-hero-dark.png` · tema oscuro
+
+```text
+Illustration for the status card of the screen where a person pauses sharing their location. Center:
+one rounded shield, 46 percent of the canvas width wide and 58 percent tall, tilted 6 degrees
+counter-clockwise, in primary gradient, with soft thick rounded edges and a slightly lighter bevel
+on its top-left rim. On the shield's face, centered: one pause sign made of two vertical rounded
+bars in solid #FFFFFF, together 30 percent of the shield's width wide. Behind the shield: one flat
+rounded map tile, 70 percent of the canvas width wide, seen from a 30 degree angle above, surface
+#232B55 with three soft rounded road lines in #2A3352 and one gentle park blob in #C4B5FD at 50
+percent opacity. Two small location pins stand on the map tile, one at the upper-right of the shield
+(9 percent of the canvas width tall) and one at the lower-left (7 percent), both in primary gradient
+with a white dot, each casting a small soft shadow. Two tiny four-point sparkle stars float near the
+top-right. Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, no outlines, no strokes, no textures, no noise, no
+film grain. Primary gradient on key objects: linear from #6366F1 (top-left) to #8B5CF6
+(bottom-right). Secondary tints: #232B55 for soft surfaces, #C4B5FD for highlights, #4338CA for
+shaded sides. Accent colors, used sparingly and only on small elements: coral #F97316, emerald
+#10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: a soft violet rim light (#8B5CF6) from the
+top-left edges every object, plus a faint violet glow (#8B5CF6 at 35 percent opacity, 60 px blur)
+behind the main object; cast shadows are deep and soft (#000000 at 40 percent opacity). Calm,
+premium, softly glowing, never neon. Technical: exactly 800 x 800 pixels, PNG-32 with transparency.
+Background: fully transparent, an alpha channel with alpha 0 (0 percent opacity) in every pixel that
+is not part of the illustration. The file must be a PNG-32 with an alpha channel (RGBA), not a PNG
+with a painted background. There must be no background color, no white or black or grey fill, no
+checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no
+sky, no backdrop panel and no frame. Soft shadows under objects and soft glows around objects are
+part of the illustration: render them as semi-transparent pixels that fade smoothly to alpha 0 at
+their outer edge, so that no halo, fringe, outline or colored box remains when the image is placed
+on any flat color. The edges of every object are cleanly anti-aliased with no white, black or
+#0B1020 fringe. The image will be placed on a screen whose background is #0B1020, so every object
+must stay clearly visible against #0B1020. Composition: single subject group centered horizontally,
+optical center at 50 percent of the width and 47 percent of the height, at least 10 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
+```
+
+## 5.2 Pausa: aviso de privacidad
+
+Ilustración pequeña opcional para la tarjeta «Tu privacidad, primero», a la derecha del texto,
+en unos 96 × 72 dp.
+
+`pause-privacy.png` · tema claro
+
+```text
+Small illustration for a privacy notice card. Center: one rounded map card, 70 percent of the canvas
+width wide and 52 percent tall, tilted 8 degrees clockwise, surface #FFFFFF with three soft rounded
+road lines in #E2E8F0 and one park blob in #A5B4FC at 40 percent opacity. On the map card: one
+location pin, 22 percent of the canvas height tall, in primary gradient, drawn semi-transparent at
+45 percent opacity to suggest it is hidden. In front of the card, overlapping its lower-right
+corner: one small rounded shield, 30 percent of the canvas width wide, in primary gradient, with a
+white check mark on its face. One emerald #10B981 tiny dot and two tiny four-point sparkle stars
+float around the card. Rendering style: modern soft 3D illustration, clay-like matte material,
+rounded geometry with generous corner radii, smooth gradients, no outlines, no strokes, no textures,
+no noise, no film grain. Primary gradient on key objects: linear from #4F46E5 (top-left) to #7C3AED
+(bottom-right). Secondary tints: #EEF2FF for soft surfaces, #A5B4FC for highlights, #3730A3 for
+shaded sides. Accent colors, used sparingly and only on small elements: coral #F97316, emerald
+#10B981, sky #0EA5E9, pink #EC4899. Soft daylight coming from the top-left at about 45 degrees,
+gentle and diffuse; cast shadows are short, cool indigo-tinted (#4F46E5 at 12 percent opacity) and
+very soft-edged; no hard black shadows. Bright, airy, clean, friendly. Technical: exactly 800 x 600
+pixels, PNG-32 with transparency. Background: fully transparent, an alpha channel with alpha 0 (0
+percent opacity) in every pixel that is not part of the illustration. The file must be a PNG-32 with
+an alpha channel (RGBA), not a PNG with a painted background. There must be no background color, no
+white or black or grey fill, no checkerboard pattern drawn into the pixels, no gradient, no
+vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft shadows under
+objects and soft glows around objects are part of the illustration: render them as semi-transparent
+pixels that fade smoothly to alpha 0 at their outer edge, so that no halo, fringe, outline or
+colored box remains when the image is placed on any flat color. The edges of every object are
+cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be placed on a screen
+whose background is #F7F7FB, so every object must stay clearly visible against #F7F7FB. Composition:
+single subject group centered horizontally, optical center at 50 percent of the width and 47 percent
+of the height, at least 10 percent empty transparent margin on every side, nothing cropped by the
+canvas edge. Do not include: any text, letters, numbers, words, captions, logos, brand marks,
+watermarks, signatures, user-interface chrome, phone status bars, buttons, device screenshots,
+photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects beyond the
+counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background, any
+backdrop shape behind the subject, stock-photo look.
+```
+
+`pause-privacy-dark.png` · tema oscuro
+
+```text
+Small illustration for a privacy notice card. Center: one rounded map card, 70 percent of the canvas
+width wide and 52 percent tall, tilted 8 degrees clockwise, surface #141A2E with three soft rounded
+road lines in #2A3352 and one park blob in #C4B5FD at 40 percent opacity. On the map card: one
+location pin, 22 percent of the canvas height tall, in primary gradient, drawn semi-transparent at
+45 percent opacity to suggest it is hidden. In front of the card, overlapping its lower-right
+corner: one small rounded shield, 30 percent of the canvas width wide, in primary gradient, with a
+white check mark on its face. One emerald #10B981 tiny dot and two tiny four-point sparkle stars
+float around the card. Rendering style: modern soft 3D illustration, clay-like matte material,
+rounded geometry with generous corner radii, smooth gradients, no outlines, no strokes, no textures,
+no noise, no film grain. Primary gradient on key objects: linear from #6366F1 (top-left) to #8B5CF6
+(bottom-right). Secondary tints: #232B55 for soft surfaces, #C4B5FD for highlights, #4338CA for
+shaded sides. Accent colors, used sparingly and only on small elements: coral #F97316, emerald
+#10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: a soft violet rim light (#8B5CF6) from the
+top-left edges every object, plus a faint violet glow (#8B5CF6 at 35 percent opacity, 60 px blur)
+behind the main object; cast shadows are deep and soft (#000000 at 40 percent opacity). Calm,
+premium, softly glowing, never neon. Technical: exactly 800 x 600 pixels, PNG-32 with transparency.
+Background: fully transparent, an alpha channel with alpha 0 (0 percent opacity) in every pixel that
+is not part of the illustration. The file must be a PNG-32 with an alpha channel (RGBA), not a PNG
+with a painted background. There must be no background color, no white or black or grey fill, no
+checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no
+sky, no backdrop panel and no frame. Soft shadows under objects and soft glows around objects are
+part of the illustration: render them as semi-transparent pixels that fade smoothly to alpha 0 at
+their outer edge, so that no halo, fringe, outline or colored box remains when the image is placed
+on any flat color. The edges of every object are cleanly anti-aliased with no white, black or
+#0B1020 fringe. The image will be placed on a screen whose background is #0B1020, so every object
+must stay clearly visible against #0B1020. Composition: single subject group centered horizontally,
+optical center at 50 percent of the width and 47 percent of the height, at least 10 percent empty
+transparent margin on every side, nothing cropped by the canvas edge. Do not include: any text,
+letters, numbers, words, captions, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
+```

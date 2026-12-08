@@ -1,5 +1,17 @@
 [
   {
+    "id": "2.2.1",
+    "title": "Pausa renovada",
+    "date": "2026-12-08",
+    "changes": [
+      "Elige la pausa con tarjetas y confírmala antes de activarla; «Sin límite» avisa que no se reanuda sola.",
+      "Pausa personalizada: elige el día y la hora exactos en que vuelves a compartir.",
+      "Aviso opcional 15 minutos antes de que termine la pausa.",
+      "Con la pausa activa ves la hora exacta de regreso y la cuenta atrás, y la reanudas con un botón fijo.",
+      "Sin conexión la pausa se aplica al momento en tu teléfono y se envía al volver la señal."
+    ]
+  },
+  {
     "id": "2.2.0",
     "title": "Icono de notificaciones",
     "date": "2026-12-08",

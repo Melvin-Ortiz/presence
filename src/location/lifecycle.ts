@@ -6,13 +6,27 @@ import { AppState } from 'react-native';
 import { fetchProfile, updateProfile } from '@/features/profile/api';
 
 import { pauseUntil, type PauseOption } from './pause';
+import { cancelPauseReminder, schedulePauseReminder } from './pause-reminder';
 import { clearQueue } from './queue';
 import { ensureSharing, refreshSharingOptions, stopSharing } from './service';
 import { reportCurrentPosition } from './services';
 import { cancelStaleAlarm } from './stale-alarm';
 import { cachePause, retryQueue } from './upload';
 
+// A pause or resume chosen offline: applied locally at once (the task reads the cached value)
+// and sent to the server as soon as there is a connection.
+const PENDING_KEY = 'presence.pause_pending.v1';
+
+async function flushPendingPause(userId: string): Promise<void> {
+  const raw = localStorage.getItem(PENDING_KEY);
+  if (raw == null) return;
+  const { until } = JSON.parse(raw) as { until: string | null };
+  await updateProfile(userId, { sharing_paused_until: until });
+  localStorage.removeItem(PENDING_KEY);
+}
+
 async function syncOnce(userId: string) {
+  await flushPendingPause(userId).catch(() => undefined);
   try {
     const profile = await fetchProfile(userId);
     cachePause(profile.sharing_paused_until);
@@ -49,24 +63,45 @@ export function useSharingLifecycle(userId: string) {
   }, [userId]);
 }
 
-export async function pauseSharing(userId: string, option: PauseOption): Promise<string> {
-  const until = pauseUntil(option);
+export type PauseResult = { until: string | null; queued: boolean };
+
+async function setPause(userId: string, until: string | null): Promise<PauseResult> {
+  if (!onlineManager.isOnline()) {
+    localStorage.setItem(PENDING_KEY, JSON.stringify({ until }));
+    cachePause(until);
+    return { until, queued: true };
+  }
   await updateProfile(userId, { sharing_paused_until: until });
+  localStorage.removeItem(PENDING_KEY);
   cachePause(until);
-  return until;
+  return { until, queued: false };
 }
 
-export async function resumeSharing(userId: string): Promise<void> {
-  await updateProfile(userId, { sharing_paused_until: null });
-  cachePause(null);
+/** Pauses with a preset (1 h, 8 h…) or until an exact time (custom pause). */
+export async function pauseSharing(
+  userId: string,
+  choice: PauseOption | { until: Date },
+): Promise<PauseResult> {
+  const until = typeof choice === 'string' ? pauseUntil(choice) : choice.until.toISOString();
+  const result = await setPause(userId, until);
+  await schedulePauseReminder(until);
+  return result;
+}
+
+export async function resumeSharing(userId: string): Promise<PauseResult> {
+  const result = await setPause(userId, null);
+  await cancelPauseReminder();
   await ensureSharing().catch(() => false);
-  await reportCurrentPosition();
+  if (!result.queued) await reportCurrentPosition();
+  return result;
 }
 
 /** Sign-out and account deletion: stop the task and forget queued points and the pause. */
 export async function stopSharingAndForget(): Promise<void> {
   await stopSharing().catch(() => undefined);
   await cancelStaleAlarm();
+  await cancelPauseReminder();
+  localStorage.removeItem(PENDING_KEY);
   clearQueue(localStorage);
   cachePause(null);
 }
