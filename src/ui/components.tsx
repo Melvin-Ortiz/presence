@@ -233,6 +233,8 @@ type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
+  /** Fully rounded ends, for a screen's single main action. */
+  pill?: boolean;
 };
 
 export function Button({
@@ -244,8 +246,10 @@ export function Button({
   loading,
   disabled,
   fullWidth = true,
+  pill = false,
 }: ButtonProps) {
   const t = useTheme();
+  const corner = pill || size === 'sm' ? radius.pill : radius.md;
   const isDisabled = disabled || loading;
   const fg = {
     primary: t.colors.onPrimary,
@@ -276,7 +280,7 @@ export function Button({
       disabled={isDisabled}
       style={({ pressed }) => [
         styles.button,
-        { minHeight: height, borderRadius: size === 'sm' ? radius.pill : radius.md },
+        { minHeight: height, borderRadius: corner },
         !fullWidth && styles.selfStart,
         variant === 'secondary' && {
           backgroundColor: t.colors.surface,
@@ -294,10 +298,7 @@ export function Button({
           colors={t.colors.gradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[
-            StyleSheet.absoluteFill,
-            { borderRadius: size === 'sm' ? radius.pill : radius.md },
-          ]}
+          style={[StyleSheet.absoluteFill, { borderRadius: corner }]}
         />
       ) : null}
       {inner}

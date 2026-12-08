@@ -1,4 +1,14 @@
-import { isPaused, pauseEndHint, pauseLabel, pauseUntil } from './pause';
+import {
+  customPauseError,
+  dayLabel,
+  formatPauseEnd,
+  isPaused,
+  pauseEndHint,
+  pauseLabel,
+  pauseUntil,
+  reminderDelaySeconds,
+  remainingLabel,
+} from './pause';
 
 // Local-time based: build dates with the local constructor so the test works in any time zone.
 const now = new Date(2026, 11, 7, 14, 30);
@@ -39,5 +49,47 @@ describe('pauseEndHint', () => {
   });
   it('rolls over to tomorrow late at night', () => {
     expect(pauseEndHint('8h', new Date(2026, 11, 7, 20, 0))).toBe('Mañana, 04:00');
+  });
+});
+
+describe('pause screen helpers', () => {
+  const now = new Date(2026, 11, 7, 14, 30); // Monday
+  it('formats the exact end', () => {
+    expect(formatPauseEnd(pauseUntil('1h', now), now)).toBe('Hoy, 15:30');
+    expect(formatPauseEnd(pauseUntil('tomorrow', now), now)).toBe('Mañana, 08:00');
+    expect(formatPauseEnd(new Date(2026, 11, 14, 8, 0).toISOString(), now)).toBe(
+      'lun 14 dic, 08:00',
+    );
+    expect(formatPauseEnd('infinity', now)).toBe('Hasta que la reanudes');
+  });
+
+  it('counts down', () => {
+    expect(remainingLabel(null, now)).toBeNull();
+    expect(remainingLabel('infinity', now)).toBeNull();
+    expect(remainingLabel(pauseUntil('1h', now), now)).toBe('1 h');
+    expect(remainingLabel(new Date(2026, 11, 7, 16, 45).toISOString(), now)).toBe('2 h 15 min');
+    expect(remainingLabel(new Date(2026, 11, 7, 14, 42).toISOString(), now)).toBe('12 min');
+    expect(remainingLabel(new Date(2026, 11, 7, 14, 30, 30).toISOString(), now)).toBe(
+      'menos de 1 min',
+    );
+    expect(remainingLabel(new Date(2026, 11, 9, 17, 30).toISOString(), now)).toBe('2 d 3 h');
+  });
+
+  it('validates a custom end', () => {
+    expect(customPauseError(new Date(2026, 11, 7, 14, 40), now)).toMatch(/15 minutos/);
+    expect(customPauseError(new Date(2026, 11, 7, 22, 0), now)).toBeNull();
+    expect(customPauseError(new Date(2027, 1, 1), now)).toMatch(/30 días/);
+  });
+
+  it('schedules the reminder 15 minutes ahead', () => {
+    expect(reminderDelaySeconds(pauseUntil('1h', now), now)).toBe(45 * 60);
+    expect(reminderDelaySeconds('infinity', now)).toBeNull();
+    expect(reminderDelaySeconds(new Date(2026, 11, 7, 14, 45).toISOString(), now)).toBeNull();
+  });
+
+  it('labels days', () => {
+    expect(dayLabel(now, now)).toBe('Hoy');
+    expect(dayLabel(new Date(2026, 11, 8), now)).toBe('Mañana');
+    expect(dayLabel(new Date(2026, 11, 10), now)).toBe('jue 10 dic');
   });
 });
