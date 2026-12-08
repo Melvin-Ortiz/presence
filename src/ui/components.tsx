@@ -25,7 +25,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { initials } from '@/features/profile/colors';
 
-import { mix, ringStops, withAlpha } from './color';
+import { mix, ringStops } from './color';
+import { Glow, Ripples, SpinRing, spinStops } from './Halo';
 import { haptics } from './haptics';
 import { fontFamily, radius, spacing, type TextVariant } from './theme';
 import { Illustration } from './Illustration';
@@ -613,6 +614,18 @@ export function Field({
 
 // ---------------------------------------------------------------- people
 
+/** Soft shadow in the ring's own color, so a ring reads as lit rather than outlined. */
+function ringShadow(color: string, size: number): ViewStyle {
+  return {
+    borderRadius: size / 2,
+    shadowColor: color,
+    shadowOpacity: 0.35,
+    shadowRadius: size * 0.12,
+    shadowOffset: { width: 0, height: size * 0.05 },
+    elevation: 3,
+  };
+}
+
 export function Avatar({
   name,
   url,
@@ -678,23 +691,27 @@ export function Avatar({
       style={[{ width: size, height: size }, styles.center]}
       accessibilityLabel={`Foto de ${name}`}
     >
-      {ring ? (
+      {ring && status === 'live' ? (
+        <View style={[styles.round, ringShadow(ringColor, size)]}>
+          <SpinRing
+            size={size}
+            stroke={stroke}
+            colors={spinStops(ringColor)}
+            gapColor={t.colors.surface}
+            duration={7000}
+          >
+            {face}
+          </SpinRing>
+        </View>
+      ) : ring ? (
         <LinearGradient
           colors={ringStops(ringColor)}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
           style={[
             styles.center,
-            {
-              width: size,
-              height: size,
-              borderRadius: size / 2,
-              shadowColor: ringColor,
-              shadowOpacity: 0.35,
-              shadowRadius: size * 0.12,
-              shadowOffset: { width: 0, height: size * 0.05 },
-              elevation: 3,
-            },
+            { width: size, height: size, borderRadius: size / 2 },
+            ringShadow(ringColor, size),
           ]}
         >
           <View
@@ -785,43 +802,30 @@ export function EmptyState({
 }
 
 /**
- * The badge at the top of a screen or empty state: two soft halos in the primary color around a
- * gradient disc with a white icon, so every hero reads as part of the same family.
+ * The badge at the top of a screen or empty state: location waves that keep travelling outward
+ * from a lit gradient disc with a white icon, so every hero reads as part of the same family.
  */
 export function HeroIcon({ icon, size = 76 }: { icon: IconName; size?: number }) {
   const t = useTheme();
   const dark = t.scheme === 'dark';
   const p = t.colors.primary;
-  const outer = size + 44;
-  const mid = size + 22;
+  const outer = size + 64;
   return (
     <View
       style={[styles.center, { width: outer, height: outer }]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <View
-        style={[
-          styles.halo,
-          {
-            width: outer,
-            height: outer,
-            borderRadius: outer / 2,
-            backgroundColor: withAlpha(p, dark ? 0.1 : 0.06),
-          },
-        ]}
-      />
-      <View
-        style={[
-          styles.halo,
-          {
-            width: mid,
-            height: mid,
-            borderRadius: mid / 2,
-            backgroundColor: withAlpha(p, dark ? 0.16 : 0.1),
-            borderColor: withAlpha(p, 0.18),
-          },
-        ]}
+      <Glow size={outer * 1.1} color={p} strength={dark ? 1.3 : 0.9} />
+      <Ripples
+        size={outer}
+        color={p}
+        count={3}
+        duration={3400}
+        from={size / outer}
+        stroke={1.5}
+        fill={dark ? 0.07 : 0.05}
+        maxOpacity={dark ? 0.75 : 0.55}
       />
       <LinearGradient
         colors={t.colors.gradient}
@@ -834,13 +838,20 @@ export function HeroIcon({ icon, size = 76 }: { icon: IconName; size?: number })
             height: size,
             borderRadius: size / 2,
             shadowColor: p,
-            shadowOpacity: 0.4,
-            shadowRadius: 14,
-            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.45,
+            shadowRadius: 16,
+            shadowOffset: { width: 0, height: 8 },
             elevation: 8,
           },
         ]}
       >
+        {/* Gloss: a soft highlight on the upper half makes the disc read as a lit sphere. */}
+        <LinearGradient
+          colors={['rgba(255,255,255,0.32)', 'rgba(255,255,255,0)']}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 0.6 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]}
+        />
         <Ionicons name={icon} size={Math.round(size * 0.44)} color="#FFFFFF" />
       </LinearGradient>
     </View>
@@ -991,6 +1002,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   input: { flex: 1, fontSize: 16, fontFamily: fontFamily.regular, paddingVertical: spacing.sm },
+  round: { alignItems: 'center', justifyContent: 'center' },
   statusDot: { position: 'absolute', right: 0, bottom: 0, borderWidth: 2 },
   empty: {
     alignItems: 'center',

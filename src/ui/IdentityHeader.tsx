@@ -6,50 +6,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { mix, withAlpha } from './color';
+import { Glow, GroundHalo } from './Halo';
 import { Icon, Text } from './components';
 import { spacing, type Theme } from './theme';
 import { useTheme } from './ThemeProvider';
-
-/** Concentric ellipses on the "floor": the location ping that defines Presence. */
-export function LocationWaves({
-  size,
-  style,
-  strength = 1,
-}: {
-  size: number;
-  style?: StyleProp<ViewStyle>;
-  strength?: number;
-}) {
-  const t = useTheme();
-  const dark = t.scheme === 'dark';
-  return (
-    <View
-      pointerEvents="none"
-      style={[
-        { width: size, height: size * 0.42, alignItems: 'center', justifyContent: 'center' },
-        style,
-      ]}
-    >
-      {[1, 0.74, 0.5, 0.28].map((k, i) => (
-        <View
-          key={k}
-          style={{
-            position: 'absolute',
-            width: size * k,
-            height: size * k * 0.38,
-            borderRadius: size,
-            borderWidth: i === 3 ? 0 : 1.5,
-            borderColor: withAlpha(t.colors.primary, ((dark ? 0.32 : 0.22) + i * 0.08) * strength),
-            backgroundColor:
-              i === 3
-                ? withAlpha(t.colors.primary, (dark ? 0.35 : 0.22) * strength)
-                : withAlpha(t.colors.primary, (dark ? 0.05 : 0.035) * strength),
-          }}
-        />
-      ))}
-    </View>
-  );
-}
 
 /**
  * Glossy location pin standing on its waves, drawn in code. Stands in for the per-screen 3D
@@ -65,13 +25,17 @@ export function Pin3D({ size = 72 }: { size?: number }) {
       importantForAccessibility="no-hide-descendants"
       style={{ width: size * 1.9, height: size * 1.25, alignItems: 'center' }}
     >
-      <LocationWaves size={size * 1.9} style={{ position: 'absolute', bottom: 0 }} />
+      <GroundHalo
+        width={size * 1.9}
+        color={t.colors.primary}
+        style={{ position: 'absolute', bottom: 0 }}
+      />
       {/* Teardrop: a square with three round corners, turned 45°, so the sharp one points down. */}
       <View
         style={{
           width: head,
           height: head,
-          marginTop: size * 0.08,
+          marginTop: size * 0.17,
           borderTopLeftRadius: head / 2,
           borderTopRightRadius: head / 2,
           borderBottomLeftRadius: head / 2,
@@ -102,7 +66,7 @@ export function Pin3D({ size = 72 }: { size?: number }) {
       <View
         style={{
           position: 'absolute',
-          top: size * 0.08 + head / 2 - head * 0.17 - head * 0.06,
+          top: size * 0.17 + head / 2 - head * 0.17 - head * 0.06,
           width: head * 0.34,
           height: head * 0.34,
           borderRadius: head,
@@ -140,21 +104,11 @@ export function IdentityHeader({
           style={StyleSheet.absoluteFill}
         />
         {/* Violet glow behind the art, for depth. */}
-        {/* Stacked translucent discs fake a soft radial falloff (no SVG, no blur). */}
-        {(art === false ? [] : [140, 112, 86, 62]).map((d) => (
-          <View
-            key={d}
-            style={{
-              position: 'absolute',
-              top: 70 - d / 2,
-              right: 59 - d / 2,
-              width: d,
-              height: d,
-              borderRadius: d / 2,
-              backgroundColor: withAlpha(t.colors.accent, dark ? 0.08 : 0.055),
-            }}
-          />
-        ))}
+        {art === false ? null : (
+          <View style={styles.glowAnchor}>
+            <Glow size={190} color={t.colors.accent} strength={dark ? 1.4 : 1} />
+          </View>
+        )}
       </View>
       <View style={styles.art}>{art ?? <Pin3D size={64} />}</View>
       <View style={{ paddingHorizontal: bleed, paddingTop: spacing.lg, paddingBottom: spacing.xl }}>
@@ -196,6 +150,7 @@ export function PresenceChip({ live, label }: { live: boolean; label: string }) 
 
 const styles = StyleSheet.create({
   wrap: { overflow: 'hidden' },
+  glowAnchor: { position: 'absolute', right: 59, top: 62, width: 0, height: 0 },
   art: { position: 'absolute', top: 10, right: -2 },
   chip: {
     flexDirection: 'row',

@@ -55,7 +55,8 @@ import { ReactionChips } from '@/features/chat/ReactionChips';
 import { fetchProfile } from '@/features/profile/api';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { ActionSheet, type SheetAction } from '@/ui/ActionSheet';
+import type { SheetAction } from '@/ui/ActionSheet';
+import { PopoverMenu } from '@/ui/PopoverMenu';
 import { withAlpha } from '@/ui/color';
 import { clockTime } from '@/features/map/model';
 import { Avatar, ErrorText, Icon, IconButton, Loading, Text as UIText } from '@/ui/components';
@@ -616,7 +617,7 @@ function Chat({
         onAction={(a) => actionFor && void onAction(actionFor, a)}
         onClose={() => setActionFor(null)}
       />
-      <ActionSheet
+      <PopoverMenu
         visible={showMenu}
         title={title}
         subtitle={

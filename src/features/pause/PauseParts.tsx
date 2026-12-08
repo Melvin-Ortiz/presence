@@ -13,6 +13,7 @@ import Animated, {
 
 import { withAlpha } from '@/ui/color';
 import { Icon, Skeleton, Text, type IconName } from '@/ui/components';
+import { Glow, Ripples } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
@@ -34,15 +35,17 @@ export function PauseHero({ paused, size = 104 }: { paused: boolean; size?: numb
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <View
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            borderRadius: size / 2,
-            borderWidth: 1.5,
-            borderColor: withAlpha(t.colors.primary, 0.22),
-          },
-        ]}
+      <Glow size={size * 1.2} color={t.colors.primary} strength={t.scheme === 'dark' ? 1.3 : 0.9} />
+      {/* Waves travel while sharing; paused, they hold still: the signal is on hold. */}
+      <Ripples
+        size={size * 1.15}
+        color={t.colors.primary}
+        count={3}
+        duration={3200}
+        active={!paused}
+        from={0.6}
+        fill={0.05}
+        maxOpacity={paused ? 0.35 : 0.65}
       />
       <LinearGradient
         colors={t.colors.gradient}

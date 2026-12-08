@@ -328,7 +328,7 @@ export function ProfileHeroCard({
             }}
             style={({ pressed }) => [
               styles.idAvatar,
-              { backgroundColor: t.colors.surface, shadowColor: t.colors.primary },
+              { shadowColor: t.colors.primary },
               pressed && styles.pressed,
             ]}
           >
@@ -337,7 +337,8 @@ export function ProfileHeroCard({
               url={avatar.url}
               emoji={avatar.emoji}
               color={avatar.color}
-              size={88}
+              size={92}
+              ring
               status={avatar.status}
             />
           </Pressable>
@@ -428,7 +429,6 @@ const styles = StyleSheet.create({
   segmentOn: { fontFamily: fontFamily.semibold },
   idRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   idAvatar: {
-    padding: 4,
     borderRadius: 52,
     shadowOpacity: 0.3,
     shadowRadius: 16,

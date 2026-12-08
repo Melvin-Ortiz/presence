@@ -2,10 +2,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
@@ -14,31 +12,18 @@ import { isPaused } from '@/location/pause';
 import { isStale } from '@/location/time';
 import { mix, ringStops, withAlpha } from '@/ui/color';
 import { Avatar, Icon, type IconName } from '@/ui/components';
+import { Glow, Ripples, SpinRing, spinStops } from '@/ui/Halo';
 import { useTheme } from '@/ui/ThemeProvider';
 
 import { movementIcon } from './geo';
 import type { MapMember } from './model';
 
-/** Expanding ring behind my own live location (only one pulse on the map, less noise). */
-function Pulse({ color }: { color: string }) {
-  const p = useSharedValue(0);
-  useEffect(() => {
-    p.set(withRepeat(withTiming(1, { duration: 1800, easing: Easing.out(Easing.quad) }), -1));
-  }, [p]);
-  const style = useAnimatedStyle(() => ({
-    opacity: 0.4 * (1 - p.get()),
-    transform: [{ scale: 0.85 + p.get() * 0.85 }],
-  }));
-  return (
-    <Animated.View pointerEvents="none" style={[styles.pulse, { backgroundColor: color }, style]} />
-  );
-}
-
 /**
  * Map pin: photo inside a gradient ring in the member's color with a surface-colored gap,
- * a teardrop tail in the ring's deep shade and a soft contact shadow on the ground. Selected
- * pins get a tinted halo and a short 1 → 1.08 pop; stale or paused pins turn grey with a
- * clock or pause badge; moving people show how they move.
+ * a teardrop tail in the ring's deep shade and a soft contact shadow on the ground. Live pins
+ * send location waves (stronger for me) and their ring's highlight turns slowly; selected pins
+ * get a glow, a crisp outline and a short 1 → 1.08 pop; stale or paused pins turn grey and
+ * still, with a clock or pause badge; moving people show how they move.
  */
 export function MemberMarker({
   member,
@@ -53,7 +38,8 @@ export function MemberMarker({
   const stale = isStale(member.location?.recorded_at);
   const paused = isPaused(member.sharing_paused_until);
   const moving = movementIcon(member.location?.speed_mps);
-  const base = stale || paused ? t.colors.subtle : member.color;
+  const live = !stale && !paused;
+  const base = live ? member.color : t.colors.subtle;
   const [light, mid, deep] = ringStops(base);
   const badge: { icon: IconName; color: string } | null = paused
     ? { icon: 'pause', color: t.colors.subtle }
@@ -73,35 +59,60 @@ export function MemberMarker({
   }, [selected, scale]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
+  const face = (
+    <Avatar
+      name={member.display_name}
+      url={member.avatar_url}
+      emoji={member.avatar_emoji}
+      color={member.color}
+      size={40}
+    />
+  );
+
   return (
     <Animated.View style={[styles.pin, pop]}>
       <View style={styles.head}>
-        {isMe && !stale && !paused ? <Pulse color={member.color} /> : null}
+        {selected ? <Glow size={96} color={base} strength={1.6} /> : null}
+        {live ? (
+          <Ripples
+            size={isMe ? 96 : 84}
+            color={member.color}
+            count={isMe ? 3 : 2}
+            duration={isMe ? 2600 : 3400}
+            from={0.55}
+            stroke={isMe ? 2 : 1.5}
+            fill={isMe ? 0.12 : 0.07}
+            maxOpacity={isMe ? 0.9 : 0.6}
+          />
+        ) : null}
         {selected ? (
           <View
             pointerEvents="none"
-            style={[
-              styles.halo,
-              { backgroundColor: withAlpha(base, 0.18), borderColor: withAlpha(base, 0.55) },
-            ]}
+            style={[styles.halo, { borderColor: withAlpha(base, 0.75) }]}
           />
         ) : null}
-        <LinearGradient
-          colors={[light, mid, deep]}
-          start={{ x: 0.15, y: 0 }}
-          end={{ x: 0.85, y: 1 }}
-          style={[styles.ring, { shadowColor: deep }]}
-        >
-          <View style={[styles.gap, { backgroundColor: t.colors.surface }]}>
-            <Avatar
-              name={member.display_name}
-              url={member.avatar_url}
-              emoji={member.avatar_emoji}
-              color={member.color}
-              size={40}
-            />
-          </View>
-        </LinearGradient>
+        <View style={[styles.ring, { shadowColor: deep }]}>
+          {live ? (
+            <SpinRing
+              size={52}
+              stroke={4}
+              colors={spinStops(member.color)}
+              gapColor={t.colors.surface}
+              duration={isMe ? 5000 : 8000}
+            >
+              {face}
+            </SpinRing>
+          ) : (
+            <LinearGradient
+              colors={[light, mid, deep]}
+              start={{ x: 0.15, y: 0 }}
+              end={{ x: 0.85, y: 1 }}
+              style={styles.staticRing}
+            >
+              <View style={[styles.gap, { backgroundColor: t.colors.surface }]}>{face}</View>
+            </LinearGradient>
+          )}
+        </View>
         {badge ? (
           <View
             style={[styles.badge, { backgroundColor: badge.color, borderColor: t.colors.surface }]}
@@ -119,24 +130,28 @@ export function MemberMarker({
 const styles = StyleSheet.create({
   pin: { alignItems: 'center' },
   head: { alignItems: 'center', justifyContent: 'center' },
-  pulse: { position: 'absolute', width: 54, height: 54, borderRadius: 27 },
   halo: {
     position: 'absolute',
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     borderWidth: 2,
   },
   ring: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
     shadowOpacity: 0.35,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
     elevation: 5,
+  },
+  staticRing: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   gap: {
     width: 44,
