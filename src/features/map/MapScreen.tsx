@@ -86,6 +86,7 @@ function NoCircle() {
       <PermissionBanner />
       <EmptyState
         icon="map-outline"
+        illustration="emptyMap"
         title="Tu mapa está listo"
         body="Crea un círculo e invita a quien quieras, o únete con el código que te compartieron."
       />

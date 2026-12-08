@@ -70,6 +70,17 @@ export const profile: Profile = {
 };
 
 export function seed(client: QueryClient) {
+  // `?empty=1` previews the empty states: no circles, chats or people to pick.
+  const empty = typeof window !== 'undefined' && window.location.search.includes('empty=1');
+  seedAll(client);
+  if (empty) {
+    client.setQueryData(queryKeys.circles, []);
+    client.setQueryData(chatKeys.list, []);
+    client.setQueryData(['circle-mates', ME], []);
+  }
+}
+
+function seedAll(client: QueryClient) {
   client.setQueryData(queryKeys.circles, [
     { id: CIRCLE, name: 'Familia 🏡' },
     { id: 'c2', name: 'Trabajo' },

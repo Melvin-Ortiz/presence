@@ -2,7 +2,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AppState, BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  AppState,
+  BackHandler,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -13,12 +22,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  OnboardingHero,
-  PageDots,
-  PermissionSections,
-  SummaryRow,
-} from '@/features/onboarding/components';
+import { PageDots, PermissionSections, SummaryRow } from '@/features/onboarding/components';
 import {
   afterIntro,
   INTRO_SLIDES,
@@ -47,6 +51,8 @@ import {
   type IconName,
 } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { Illustration } from '@/ui/Illustration';
+import type { IllustrationName } from '@/ui/illustrations';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -217,6 +223,7 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
           key={`intro-${phase.index}`}
           index={phase.index}
           onNext={() => setPhase(afterIntro(phase.index, steps.length))}
+          onPrev={goBack}
         />
       ) : phase.kind === 'permission' ? (
         <PermissionStep
@@ -243,33 +250,71 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
   );
 }
 
-function IntroSlideView({ index, onNext }: { index: number; onNext: () => void }) {
+const SLIDE_ART: Record<string, IllustrationName> = {
+  map: 'onboarding1',
+  chat: 'onboarding2',
+  privacy: 'onboarding3',
+};
+
+function IntroSlideView({
+  index,
+  onNext,
+  onPrev,
+}: {
+  index: number;
+  onNext: () => void;
+  onPrev: () => void;
+}) {
   const slide = INTRO_SLIDES[index];
   const last = index === INTRO_SLIDES.length - 1;
+  const { height } = useWindowDimensions();
+  // The art takes about a third of the screen: big on tall phones, never pushing the text off.
+  const artHeight = Math.round(Math.min(340, Math.max(200, height * 0.36)));
+  // Swipe left for the next slide and right for the previous one, like any onboarding pager.
+  const swipe = Gesture.Pan()
+    .activeOffsetX([-24, 24])
+    .failOffsetY([-16, 16])
+    .runOnJS(true)
+    .onEnd((e) => {
+      if (e.translationX < -60 || e.velocityX < -600) {
+        haptics.tap();
+        onNext();
+      } else if ((e.translationX > 60 || e.velocityX > 600) && index > 0) {
+        haptics.tap();
+        onPrev();
+      }
+    });
   return (
-    <View style={styles.flex}>
-      <ScrollView contentContainerStyle={styles.introScroll} bounces={false}>
-        <Animated.View entering={FadeIn.duration(260)} style={styles.introBody}>
-          <OnboardingHero icon={slide.icon} />
-          <View style={styles.introText}>
-            <Text variant="display" align="center" accessibilityRole="header">
-              {slide.title}
-            </Text>
-            <Text tone="muted" align="center" style={styles.lead}>
-              {slide.body}
-            </Text>
-          </View>
-        </Animated.View>
-      </ScrollView>
-      <View style={styles.footer}>
-        <PageDots count={INTRO_SLIDES.length} index={index} />
-        <Button
-          label={last ? 'Configurar permisos' : 'Siguiente'}
-          icon={last ? 'shield-checkmark-outline' : 'arrow-forward'}
-          onPress={onNext}
-        />
+    <GestureDetector gesture={swipe}>
+      <View style={styles.flex}>
+        <ScrollView contentContainerStyle={styles.introScroll} bounces={false}>
+          <Animated.View key={slide.key} entering={FadeIn.duration(260)} style={styles.introBody}>
+            <Illustration
+              name={SLIDE_ART[slide.key] ?? 'onboarding1'}
+              height={artHeight}
+              maxWidth={420}
+              priority="high"
+            />
+            <View style={styles.introText}>
+              <Text variant="display" align="center" accessibilityRole="header">
+                {slide.title}
+              </Text>
+              <Text tone="muted" align="center" style={styles.lead}>
+                {slide.body}
+              </Text>
+            </View>
+          </Animated.View>
+        </ScrollView>
+        <View style={styles.footer}>
+          <PageDots count={INTRO_SLIDES.length} index={index} />
+          <Button
+            label={last ? 'Configurar permisos' : 'Siguiente'}
+            icon={last ? 'shield-checkmark-outline' : 'arrow-forward'}
+            onPress={onNext}
+          />
+        </View>
       </View>
-    </View>
+    </GestureDetector>
   );
 }
 

@@ -1,0 +1,135 @@
+// Generated from assets/images/illustrations by measuring each PNG; do not edit by hand.
+// size: intrinsic pixels. box: [x0, y0, x1, y1] of the visible content (alpha > 8 of 255), so
+// every illustration can be framed the same way without cropping a single pixel off the file.
+
+export type Art = {
+  source: number;
+  size: readonly [number, number];
+  box: readonly [number, number, number, number];
+};
+export type ArtPair = { light: Art; dark: Art };
+
+export const ILLUSTRATIONS = {
+  onboarding1: {
+    light: {
+      source: require('../../assets/images/illustrations/onboarding-1.png'),
+      size: [1339, 1120],
+      box: [113, 139, 1220, 954],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/onboarding-1-dark.png'),
+      size: [1374, 1133],
+      box: [107, 138, 1271, 992],
+    },
+  },
+  onboarding2: {
+    light: {
+      source: require('../../assets/images/illustrations/onboarding-2.png'),
+      size: [1327, 1159],
+      box: [217, 120, 1182, 1071],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/onboarding-2-dark.png'),
+      size: [1317, 1151],
+      box: [241, 86, 1207, 1108],
+    },
+  },
+  onboarding3: {
+    light: {
+      source: require('../../assets/images/illustrations/onboarding-3.png'),
+      size: [1230, 1128],
+      box: [83, 156, 1022, 914],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/onboarding-3-dark.png'),
+      size: [1321, 1138],
+      box: [163, 128, 1147, 967],
+    },
+  },
+  emptyCircles: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-circles.png'),
+      size: [1361, 1055],
+      box: [219, 138, 1167, 1006],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-circles-dark.png'),
+      size: [1388, 1111],
+      box: [236, 126, 1167, 1007],
+    },
+  },
+  emptyChats: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-chats.png'),
+      size: [579, 589],
+      box: [63, 126, 499, 482],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-chats-dark.png'),
+      size: [761, 626],
+      box: [192, 132, 681, 538],
+    },
+  },
+  emptySearch: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-search.png'),
+      size: [777, 613],
+      box: [136, 137, 620, 501],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-search-dark.png'),
+      size: [716, 627],
+      box: [82, 142, 577, 507],
+    },
+  },
+  emptyGroupPeople: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-group-people.png'),
+      size: [708, 617],
+      box: [134, 155, 649, 505],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-group-people-dark.png'),
+      size: [558, 358],
+      box: [10, 10, 548, 348],
+    },
+  },
+  emptyMap: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-map.png'),
+      size: [1396, 975],
+      box: [108, 56, 1289, 965],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-map-dark.png'),
+      size: [1516, 1016],
+      box: [172, 109, 1367, 998],
+    },
+  },
+  authHeader: {
+    light: {
+      source: require('../../assets/images/illustrations/auth-header.png'),
+      size: [1489, 930],
+      box: [108, 95, 1371, 801],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/auth-header-dark.png'),
+      size: [1611, 938],
+      box: [166, 93, 1442, 814],
+    },
+  },
+  ntfyGuide: {
+    light: {
+      source: require('../../assets/images/illustrations/ntfy-guide.png'),
+      size: [791, 640],
+      box: [191, 55, 716, 568],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/ntfy-guide-dark.png'),
+      size: [750, 580],
+      box: [129, 47, 655, 569],
+    },
+  },
+} as const satisfies Record<string, ArtPair>;
+
+export type IllustrationName = keyof typeof ILLUSTRATIONS;

@@ -1,5 +1,16 @@
 [
   {
+    "id": "2.0.14",
+    "title": "Ilustraciones nuevas",
+    "date": "2026-12-08",
+    "changes": [
+      "Ilustraciones nuevas en la presentación, el inicio de sesión y el registro, en versión clara y oscura.",
+      "Ilustraciones también en las pantallas vacías: chats, búsqueda, círculos, nuevo grupo, mapa y avisos.",
+      "Animación suave de entrada y flotación; si activas «Reducir movimiento» en el teléfono, solo aparecen.",
+      "En la presentación puedes deslizar a los lados para pasar de pantalla."
+    ]
+  },
+  {
     "id": "2.0.13",
     "title": "Chats, círculos y ajustes renovados",
     "date": "2026-12-08",

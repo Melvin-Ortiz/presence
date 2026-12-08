@@ -158,12 +158,14 @@ export default function Conversations() {
         ) : data.length === 0 ? (
           <EmptyState
             icon="chatbubbles-outline"
+            illustration="emptyChats"
             title="Aún no tienes chats"
             body="Cada círculo tiene su chat. Desde el mapa, toca a alguien y elige «Chat» para escribirle."
           />
         ) : shown.length === 0 ? (
           <EmptyState
             icon="search-outline"
+            illustration="emptySearch"
             title="Sin resultados"
             body={query ? `Nada coincide con «${query.trim()}».` : 'No hay chats en este filtro.'}
           />

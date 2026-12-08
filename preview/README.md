@@ -16,3 +16,5 @@ Luego sirve `dist-preview/` con cualquier servidor estático y abre, por ejemplo
 - `preview/fixtures.ts`: personas y datos de ejemplo cargados en React Query.
 - `preview/stubs/`: sustitutos web de módulos nativos (MapLibre, task manager, permisos).
 - `metro.config.js` y `app.config.ts` solo cambian con `PRESENCE_PREVIEW=1`.
+
+`?empty=1` muestra los estados vacíos (sin círculos, chats ni personas).
