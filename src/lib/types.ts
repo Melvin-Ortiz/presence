@@ -14,6 +14,8 @@ export type CircleRole = 'admin' | 'member';
 export type Circle = {
   id: string;
   name: string;
+  /** Only selected by the circle detail. */
+  created_at?: string;
 };
 
 export type CircleMember = {

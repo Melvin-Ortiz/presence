@@ -1,6 +1,6 @@
 import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
 import { useQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -54,6 +54,13 @@ import { useGlide } from './useGlide';
 export function MapScreen() {
   const circles = useQuery({ queryKey: queryKeys.circles, queryFn: fetchMyCircles });
   const [chosen, setChosen] = useState<string | null>(() => rememberedCircle());
+  // "Ver en el mapa" from a circle passes ?circle=<id>: switch to it once per request.
+  const { circle: asked } = useLocalSearchParams<{ circle?: string }>();
+  const [handled, setHandled] = useState(asked);
+  if (asked && asked !== handled) {
+    setHandled(asked);
+    setChosen(asked);
+  }
 
   if (circles.isPending) return <Loading />;
   if (circles.error) {

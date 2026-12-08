@@ -5,45 +5,68 @@ import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
+import { openDirectChat } from '@/features/chat/api';
 import {
   createInvite,
+  deleteCircle,
   fetchActiveInvite,
   fetchCircle,
+  fetchCircleConversation,
   fetchMembers,
   leaveCircle,
   removeMember,
+  renameCircle,
+  revokeInvite,
 } from '@/features/circles/api';
 import {
-  CircleSummary,
-  CircleSummarySkeleton,
+  CircleHero,
+  CircleHeroSkeleton,
+  CirclePrivacy,
   InviteCard,
-  MemberRow,
-  PrivacyNote,
-  SectionLink,
-} from '@/features/circles/components';
+  MemberItem,
+  RenameSheet,
+  StatsRow,
+} from '@/features/circles/detail';
 import { formatInviteCode } from '@/features/circles/invite-code';
-import { inviteExpiry, leaveConsequence } from '@/features/circles/presentation';
+import {
+  createdLabel,
+  filterMembers,
+  inviteExpiry,
+  leaveConsequence,
+} from '@/features/circles/presentation';
+import { rememberCircle } from '@/features/map/selected-circle';
+import { fetchProfile } from '@/features/profile/api';
 import {
   RowDivider,
   SettingsCard,
   SettingsRow,
   SettingsSection,
 } from '@/features/settings/components';
+import { isPaused } from '@/location/pause';
 import { toUserMessage } from '@/lib/errors';
+import { useOnline } from '@/lib/network';
 import { queryKeys } from '@/lib/query';
-import { Button, ErrorText, Skeleton, Text } from '@/ui/components';
+import type { CircleMember } from '@/lib/types';
+import { ActionSheet, type SheetAction } from '@/ui/ActionSheet';
+import { Avatar, Button, ErrorText, Field, Skeleton, Text } from '@/ui/components';
+import { useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
 const inviteKey = (id: string) => ['circle-invite', id] as const;
+const PREVIEW = 6;
+const SEARCH_FROM = 12;
 
 export default function CircleDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const me = useUserId();
   const t = useTheme();
+  const online = useOnline();
+  const headerOptions = useIdentityHeaderOptions();
   const queryClient = useQueryClient();
   const circle = useQuery({ queryKey: queryKeys.circle(id), queryFn: () => fetchCircle(id) });
   const members = useQuery({ queryKey: queryKeys.members(id), queryFn: () => fetchMembers(id) });
+  const profile = useQuery({ queryKey: queryKeys.profile(me), queryFn: () => fetchProfile(me) });
   const isAdmin = !!members.data?.some((m) => m.user_id === me && m.role === 'admin');
   const invite = useQuery({
     queryKey: inviteKey(id),
@@ -51,46 +74,144 @@ export default function CircleDetail() {
     enabled: isAdmin,
     refetchInterval: 60_000, // the expiry text and a used code stay honest
   });
+
   const [error, setError] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [managing, setManaging] = useState(false);
+  const [inviteBusy, setInviteBusy] = useState(false);
+  const [chatBusy, setChatBusy] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<CircleMember | null>(null);
+  const [renaming, setRenaming] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   const name = circle.data?.name ?? '';
   const code = invite.data?.code ?? null;
   const expiry = invite.data ? inviteExpiry(invite.data.expires_at) : null;
+  const paused = isPaused(profile.data?.sharing_paused_until);
 
-  async function onCreate() {
-    if (creating) return;
-    setCreating(true);
+  async function run(task: () => Promise<void>) {
     setError(null);
     try {
-      await createInvite(id);
-      await queryClient.invalidateQueries({ queryKey: inviteKey(id) });
+      await task();
     } catch (e) {
       setError(toUserMessage(e));
-    } finally {
-      setCreating(false);
     }
+  }
+
+  async function onCreateInvite() {
+    setInviteBusy(true);
+    await run(async () => {
+      await createInvite(id);
+      await queryClient.invalidateQueries({ queryKey: inviteKey(id) });
+    });
+    setInviteBusy(false);
+  }
+
+  function onRevoke() {
+    if (!code) return;
+    Alert.alert('¿Revocar el código?', 'Dejará de funcionar al instante.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Revocar',
+        style: 'destructive',
+        onPress: async () => {
+          setInviteBusy(true);
+          await run(async () => {
+            await revokeInvite(id, code);
+            await queryClient.invalidateQueries({ queryKey: inviteKey(id) });
+          });
+          setInviteBusy(false);
+        },
+      },
+    ]);
   }
 
   async function onShare() {
     if (!code) return;
-    try {
+    await run(async () => {
       await Share.share({
-        message: `Únete a mi círculo "${name}" en Presence con el código ${formatInviteCode(code)} (${expiry?.toLowerCase() ?? 'caduca en 48 horas'}, sirve una sola vez).`,
+        message: `Únete a «${name}» en Presence con el código ${formatInviteCode(code)}. ${expiry ?? ''}, sirve una vez.`,
       });
+    });
+  }
+
+  function onMap() {
+    rememberCircle(id);
+    router.dismissTo({ pathname: '/', params: { circle: id } });
+  }
+
+  async function onChat() {
+    setChatBusy(true);
+    await run(async () => {
+      const conv = await fetchCircleConversation(id);
+      if (!conv) throw new Error('Este círculo aún no tiene chat.');
+      router.push({ pathname: '/chats/[id]', params: { id: conv } });
+    });
+    setChatBusy(false);
+  }
+
+  async function onMessage(userId: string) {
+    await run(async () => {
+      const conv = await openDirectChat(userId);
+      router.push({ pathname: '/chats/[id]', params: { id: conv } });
+    });
+  }
+
+  function onRemove(m: CircleMember) {
+    const who = m.profile?.display_name ?? 'esta persona';
+    Alert.alert(`¿Quitar a ${who}?`, 'Dejará de ver el círculo y su chat.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Quitar',
+        style: 'destructive',
+        onPress: () =>
+          void run(async () => {
+            await removeMember(id, m.user_id);
+            await queryClient.invalidateQueries({ queryKey: queryKeys.members(id) });
+          }),
+      },
+    ]);
+  }
+
+  async function onRename(next: string): Promise<string | null> {
+    try {
+      await renameCircle(id, next);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.circle(id) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.circles }),
+      ]);
+      return null;
     } catch (e) {
-      setError(toUserMessage(e));
+      return toUserMessage(e);
     }
+  }
+
+  function onDelete() {
+    Alert.alert(
+      `¿Eliminar «${name}»?`,
+      'Se borran el círculo, su chat y sus códigos para todos. No se puede deshacer.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: () =>
+            void run(async () => {
+              await deleteCircle(id);
+              await queryClient.invalidateQueries({ queryKey: queryKeys.circles });
+              router.back();
+            }),
+        },
+      ],
+    );
   }
 
   function onLeave() {
     if (!members.data) return;
-    Alert.alert('¿Salir de este círculo?', leaveConsequence(members.data, me), [
+    Alert.alert('¿Salir del círculo?', leaveConsequence(members.data, me), [
       { text: 'Cancelar', style: 'cancel' },
       {
-        text: 'Salir del círculo',
+        text: 'Salir',
         style: 'destructive',
         onPress: async () => {
           setLeaving(true);
@@ -108,41 +229,62 @@ export default function CircleDetail() {
     ]);
   }
 
-  function onRemove(userId: string, who: string) {
-    Alert.alert(
-      `¿Quitar a ${who}?`,
-      `${who} dejará de ver la ubicación del círculo y su chat. Podrás invitarle de nuevo con otro código.`,
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Quitar',
-          style: 'destructive',
-          onPress: async () => {
-            setError(null);
-            try {
-              await removeMember(id, userId);
-              await queryClient.invalidateQueries({ queryKey: queryKeys.members(id) });
-            } catch (e) {
-              setError(toUserMessage(e));
-            }
-          },
-        },
-      ],
-    );
-  }
-
   const loadError = circle.error ?? members.error;
-  const others = members.data?.filter((m) => m.user_id !== me).length ?? 0;
+  const all = members.data ?? [];
+  // Me first, then admins, then by join date.
+  const ordered = [...all].sort(
+    (a, b) =>
+      Number(b.user_id === me) - Number(a.user_id === me) ||
+      Number(b.role === 'admin') - Number(a.role === 'admin') ||
+      a.joined_at.localeCompare(b.joined_at),
+  );
+  const filtered = filterMembers(ordered, query);
+  const visible = showAll || query ? filtered : filtered.slice(0, PREVIEW);
+
+  const memberActions: SheetAction[] = selected
+    ? [
+        {
+          id: 'message',
+          label: 'Enviar mensaje',
+          icon: 'chatbubble-outline',
+          onPress: () => void onMessage(selected.user_id),
+        },
+        ...(isAdmin
+          ? [
+              {
+                id: 'remove',
+                label: 'Quitar del círculo',
+                icon: 'person-remove-outline' as const,
+                danger: true,
+                onPress: () => onRemove(selected),
+              },
+            ]
+          : []),
+      ]
+    : [];
 
   return (
     <SafeAreaView
       edges={['bottom', 'left', 'right']}
       style={[styles.flex, { backgroundColor: t.colors.background }]}
     >
-      <Stack.Screen options={{ title: name || 'Círculo' }} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <Stack.Screen options={{ title: '', ...headerOptions }} />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {circle.data && members.data ? (
+          <CircleHero
+            id={id}
+            name={name}
+            members={ordered}
+            onMap={onMap}
+            onChat={() => void onChat()}
+            chatBusy={chatBusy}
+          />
+        ) : loadError ? null : (
+          <CircleHeroSkeleton />
+        )}
+
         {loadError ? (
-          <View style={styles.retry}>
+          <View style={styles.gap}>
             <ErrorText>{toUserMessage(loadError)}</ErrorText>
             <Button
               label="Reintentar"
@@ -156,109 +298,180 @@ export default function CircleDetail() {
           </View>
         ) : null}
 
-        {circle.data && members.data ? (
-          <CircleSummary name={name} count={members.data.length} />
-        ) : loadError ? null : (
-          <CircleSummarySkeleton />
-        )}
+        {members.data ? (
+          <StatsRow
+            stats={[
+              { icon: 'people', label: 'Miembros', value: String(all.length) },
+              {
+                icon: paused ? 'pause-circle' : 'radio',
+                label: 'Tu ubicación',
+                value: paused ? 'En pausa' : 'Visible',
+                tone: paused ? t.colors.warn : t.colors.ok,
+                onPress: () => router.push('/pause'),
+              },
+              {
+                icon: 'calendar-outline',
+                label: 'Creado',
+                value: createdLabel(circle.data?.created_at) ?? '—',
+              },
+            ]}
+          />
+        ) : null}
+
+        <ErrorText>{error}</ErrorText>
 
         {isAdmin ? (
           invite.isPending ? (
-            <Skeleton width="100%" height={150} rounded={24} />
+            <Skeleton width="100%" height={120} rounded={24} />
           ) : (
             <InviteCard
               code={code}
               expiry={expiry}
-              creating={creating}
-              onCreate={() => void onCreate()}
+              busy={inviteBusy}
+              disabled={!online}
+              onCreate={() => void onCreateInvite()}
               onShare={() => void onShare()}
+              onRevoke={onRevoke}
             />
           )
-        ) : members.data ? (
-          <Text variant="caption" tone="muted" align="center">
-            Solo quien administra el círculo puede crear códigos de invitación.
-          </Text>
         ) : null}
 
         {members.data ? (
-          <View style={styles.section}>
-            <View style={styles.sectionHead}>
-              <Text variant="subheading" style={styles.flex} accessibilityRole="header">
-                Miembros del círculo
-              </Text>
-              {isAdmin && others > 0 ? (
-                <SectionLink
-                  label={managing ? 'Listo' : 'Administrar'}
-                  icon={managing ? 'checkmark' : 'chevron-forward'}
-                  a11yLabel={managing ? 'Terminar de administrar' : 'Administrar miembros'}
-                  onPress={() => setManaging((v) => !v)}
-                />
-              ) : null}
-            </View>
+          <SettingsSection title="Miembros" icon="people-outline">
+            {all.length > SEARCH_FROM ? (
+              <Field
+                label="Buscar"
+                icon="search"
+                placeholder="Nombre"
+                value={query}
+                onChangeText={setQuery}
+              />
+            ) : null}
             <SettingsCard>
-              {members.data.map((m, i) => (
+              {visible.map((m, i) => (
                 <View key={m.user_id}>
                   {i > 0 ? <RowDivider /> : null}
-                  <MemberRow
+                  <MemberItem
                     member={m}
                     isMe={m.user_id === me}
-                    onRemove={
-                      managing && m.user_id !== me
-                        ? () => onRemove(m.user_id, m.profile?.display_name ?? 'esta persona')
-                        : undefined
-                    }
+                    onPress={m.user_id === me ? undefined : () => setSelected(m)}
                   />
                 </View>
               ))}
+              {visible.length === 0 ? (
+                <Text tone="muted" align="center" style={styles.empty}>
+                  Nadie con ese nombre
+                </Text>
+              ) : null}
             </SettingsCard>
-            {managing ? (
+            {!showAll && !query && filtered.length > PREVIEW ? (
+              <Button
+                label={`Ver todos (${filtered.length})`}
+                variant="ghost"
+                size="sm"
+                onPress={() => setShowAll(true)}
+              />
+            ) : null}
+            {all.length === 1 ? (
               <Text variant="caption" tone="muted" style={styles.hint}>
-                Toca el icono rojo para quitar a alguien del círculo.
+                {isAdmin ? 'Aún estás solo. Crea un código para invitar.' : 'Aún estás solo.'}
               </Text>
             ) : null}
-          </View>
+          </SettingsSection>
         ) : loadError ? null : (
-          <Skeleton width="100%" height={76} rounded={24} />
+          <Skeleton width="100%" height={140} rounded={24} />
         )}
 
-        {members.data ? <PrivacyNote /> : null}
-
-        <ErrorText>{error}</ErrorText>
+        {members.data ? <CirclePrivacy onMore={() => router.push('/settings/privacy')} /> : null}
 
         {members.data ? (
-          <SettingsSection title="Salir" icon="exit-outline">
+          <SettingsSection title="Configuración" icon="settings-outline">
             <SettingsCard>
+              {isAdmin ? (
+                <>
+                  <SettingsRow
+                    icon="create-outline"
+                    title="Cambiar nombre"
+                    onPress={online ? () => setRenaming(true) : undefined}
+                  />
+                  <RowDivider />
+                </>
+              ) : null}
               <SettingsRow
                 icon="exit-outline"
                 tone="danger"
                 title="Salir del círculo"
-                subtitle="Dejarás de compartir tu ubicación con este círculo"
-                hint="Pide confirmación antes de salir"
-                onPress={leaving ? undefined : onLeave}
+                onPress={leaving || !online ? undefined : onLeave}
               />
+              {isAdmin ? (
+                <>
+                  <RowDivider />
+                  <SettingsRow
+                    icon="trash-outline"
+                    tone="danger"
+                    title="Eliminar círculo"
+                    subtitle="Para todos los miembros"
+                    onPress={online ? onDelete : undefined}
+                  />
+                </>
+              ) : null}
             </SettingsCard>
           </SettingsSection>
         ) : null}
       </ScrollView>
+
+      <ActionSheet
+        visible={selected !== null}
+        header={
+          selected ? (
+            <View style={styles.sheetHead}>
+              <Avatar
+                name={selected.profile?.display_name ?? '?'}
+                url={selected.profile?.avatar_url ?? null}
+                emoji={selected.profile?.avatar_emoji}
+                color={selected.profile?.color ?? t.colors.primary}
+                size={44}
+              />
+              <View style={styles.flex}>
+                <Text variant="bodyStrong" numberOfLines={1}>
+                  {selected.profile?.display_name ?? 'Persona'}
+                </Text>
+                <Text variant="caption" tone="muted">
+                  {selected.role === 'admin' ? 'Administrador' : 'Miembro'}
+                </Text>
+              </View>
+            </View>
+          ) : null
+        }
+        actions={memberActions}
+        onClose={() => setSelected(null)}
+      />
+      <RenameSheet
+        visible={renaming}
+        name={name}
+        onSave={onRename}
+        onClose={() => setRenaming(false)}
+      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  gap: { gap: spacing.sm },
   content: {
-    paddingHorizontal: spacing.md + 2,
+    paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.lg,
   },
-  retry: { gap: spacing.sm },
-  section: { gap: spacing.sm + 4 },
-  sectionHead: {
+  empty: { padding: spacing.md },
+  hint: { paddingHorizontal: 2 },
+  sheetHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: 2,
+    gap: spacing.md,
+    paddingHorizontal: spacing.sm,
+    paddingBottom: spacing.sm,
   },
-  hint: { paddingHorizontal: 2 },
 });
