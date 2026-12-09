@@ -36,6 +36,7 @@ export function Illustration({
   halo = false,
   priority = 'normal',
   delay = 0,
+  scheme,
   style,
 }: {
   name: IllustrationName;
@@ -48,10 +49,12 @@ export function Illustration({
   priority?: 'low' | 'normal' | 'high';
   /** Entrance delay, in ms, to stagger it after a title. */
   delay?: number;
+  /** Forces a version, for screens drawn outside the theme provider (the crash screen). */
+  scheme?: 'light' | 'dark';
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
-  const dark = t.scheme === 'dark';
+  const dark = (scheme ?? t.scheme) === 'dark';
   const art = ILLUSTRATIONS[name][dark ? 'dark' : 'light'];
   const [slotWidth, setSlotWidth] = useState(0);
   const width = maxWidth ? Math.min(maxWidth, slotWidth) : slotWidth;

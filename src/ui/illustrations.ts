@@ -214,6 +214,78 @@ export const ILLUSTRATIONS = {
       box: [329, 222, 1201, 882],
     },
   },
+  errorCrash: {
+    light: {
+      source: require('../../assets/images/illustrations/error-crash.png'),
+      size: [960, 720],
+      box: [210, 109, 793, 631],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/error-crash-dark.png'),
+      size: [960, 720],
+      box: [204, 120, 806, 652],
+    },
+  },
+  errorGeneric: {
+    light: {
+      source: require('../../assets/images/illustrations/error-generic.png'),
+      size: [960, 720],
+      box: [243, 144, 769, 595],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/error-generic-dark.png'),
+      size: [960, 720],
+      box: [269, 168, 734, 562],
+    },
+  },
+  errorOffline: {
+    light: {
+      source: require('../../assets/images/illustrations/error-offline.png'),
+      size: [960, 720],
+      box: [165, 108, 799, 651],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/error-offline-dark.png'),
+      size: [960, 720],
+      box: [162, 109, 823, 665],
+    },
+  },
+  errorPermission: {
+    light: {
+      source: require('../../assets/images/illustrations/error-permission.png'),
+      size: [960, 720],
+      box: [180, 110, 795, 634],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/error-permission-dark.png'),
+      size: [960, 720],
+      box: [222, 127, 759, 604],
+    },
+  },
+  errorServer: {
+    light: {
+      source: require('../../assets/images/illustrations/error-server.png'),
+      size: [960, 720],
+      box: [196, 128, 770, 615],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/error-server-dark.png'),
+      size: [960, 720],
+      box: [189, 117, 782, 622],
+    },
+  },
+  errorSession: {
+    light: {
+      source: require('../../assets/images/illustrations/error-session.png'),
+      size: [960, 720],
+      box: [159, 69, 826, 669],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/error-session-dark.png'),
+      size: [960, 720],
+      box: [159, 71, 836, 681],
+    },
+  },
 } as const satisfies Record<string, ArtPair>;
 
 export type IllustrationName = keyof typeof ILLUSTRATIONS;
