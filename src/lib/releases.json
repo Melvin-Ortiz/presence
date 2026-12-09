@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.3.9",
+    "title": "Servicio no disponible",
+    "date": "2026-12-09",
+    "changes": [
+      "Mensaje más claro cuando el servicio falla.",
+      "Buscar y «Nuevo chat» siguen disponibles."
+    ]
+  },
+  {
     "id": "2.3.8",
     "title": "Pantallas de error renovadas",
     "date": "2026-12-09",

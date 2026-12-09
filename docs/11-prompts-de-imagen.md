@@ -2619,9 +2619,9 @@ objects, harsh black outlines, neon colors, any opaque background, stock-photo l
 
 ```text
 Illustration for the error state of a mobile app screen, shown centered above the error title.
-Subject: a short stack of three glossy rounded server blocks in the primary gradient, each with a
-small status light (two emerald, the middle one coral), and a small soft wrench resting beside the
-stack. Behind the subject, two soft overlapping rounded blob shapes in #E0E7FF and #EEF2FF at 60
+Subject: a short stack of three glossy rounded database discs in the primary gradient resting on a
+soft lavender cloud, with a round violet badge holding a white exclamation mark on the front-right
+of the stack, and two short rounded accent strokes beside the top-right corner like a soft spark. Behind the subject, two soft overlapping rounded blob shapes in #E0E7FF and #EEF2FF at 60
 percent opacity, slightly larger than the subject, giving a gentle backdrop that fades to
 transparent at its edges. A soft violet glow (#7C3AED at 18 percent opacity, 80 px blur) under the
 subject. Rendering style: modern soft 3D illustration, clay-like matte material with a light gloss
@@ -2650,9 +2650,9 @@ outlines, neon colors, any opaque background, stock-photo look.
 
 ```text
 Illustration for the error state of a mobile app screen, shown centered above the error title.
-Subject: a short stack of three glossy rounded server blocks in the primary gradient, each with a
-small status light (two emerald, the middle one coral), and a small soft wrench resting beside the
-stack. Behind the subject, two soft overlapping rounded blob shapes in #1E2550 and #232B55 at 60
+Subject: a short stack of three glossy rounded database discs in the primary gradient resting on a
+soft lavender cloud, with a round violet badge holding a white exclamation mark on the front-right
+of the stack, and two short rounded accent strokes beside the top-right corner like a soft spark. Behind the subject, two soft overlapping rounded blob shapes in #1E2550 and #232B55 at 60
 percent opacity, slightly larger than the subject, giving a gentle backdrop that fades to
 transparent at its edges. A soft violet glow (#8B5CF6 at 30 percent opacity, 80 px blur) under the
 subject. Rendering style: modern soft 3D illustration, clay-like matte material with a light gloss

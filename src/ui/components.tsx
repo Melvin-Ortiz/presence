@@ -820,8 +820,8 @@ type ErrorCopy = {
   title: string;
   /** One line under the title; the generic case shows the mapped error message instead. */
   body?: string;
-  /** Why it may have happened, in smaller type. */
-  detail: string;
+  /** Why it may have happened, in smaller type; left out when the body already says it. */
+  detail?: string;
 };
 
 const ERROR_COPY: Record<ErrorKind, ErrorCopy> = {
@@ -847,8 +847,7 @@ const ERROR_COPY: Record<ErrorKind, ErrorCopy> = {
   server: {
     icon: 'server',
     title: 'Servicio no disponible',
-    body: 'Suele volver en un momento.',
-    detail: 'El servidor no responde ahora mismo. Tus datos están a salvo.',
+    body: 'Estamos presentando algunas dificultades. Suele volver en un momento.',
   },
   generic: {
     icon: 'alert-circle',
@@ -875,7 +874,7 @@ export function ErrorState({
   const kind = errorKind(error);
   const copy = ERROR_COPY[kind];
   return (
-    <View style={styles.empty} accessibilityLiveRegion="polite">
+    <View style={[styles.empty, styles.errorWrap]} accessibilityLiveRegion="polite">
       {copy.art ? (
         <Illustration name={copy.art} height={200} maxWidth={320} style={styles.emptyArt} />
       ) : (
@@ -884,10 +883,14 @@ export function ErrorState({
       <Text variant="title" align="center" accessibilityRole="header">
         {title ?? copy.title}
       </Text>
-      <Text align="center">{copy.body ?? toUserMessage(error)}</Text>
-      <Text variant="caption" tone="muted" align="center" style={styles.errorDetail}>
-        {copy.detail}
+      <Text align="center" tone={copy.detail ? undefined : 'muted'} style={styles.errorBody}>
+        {copy.body ?? toUserMessage(error)}
       </Text>
+      {copy.detail ? (
+        <Text variant="caption" tone="muted" align="center" style={styles.errorDetail}>
+          {copy.detail}
+        </Text>
+      ) : null}
       {onRetry ? (
         <View style={styles.errorAction}>
           <Button
@@ -1171,6 +1174,8 @@ const styles = StyleSheet.create({
   halo: { position: 'absolute', borderWidth: StyleSheet.hairlineWidth, borderColor: 'transparent' },
   emptyArt: { marginBottom: spacing.xs },
   emptyAction: { marginTop: spacing.md, alignSelf: 'stretch' },
+  errorWrap: { paddingHorizontal: spacing.xs, paddingTop: spacing.lg },
+  errorBody: { maxWidth: 340 },
   errorDetail: { maxWidth: 300, fontSize: 14, lineHeight: 20 },
   errorAction: { marginTop: spacing.lg, alignSelf: 'stretch', paddingHorizontal: spacing.lg },
 });
