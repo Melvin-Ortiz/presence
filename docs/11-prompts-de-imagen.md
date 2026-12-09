@@ -2493,8 +2493,9 @@ outlines, neon colors, any opaque background, stock-photo look.
 
 ```text
 Illustration for the error state of a mobile app screen, shown centered above the error title.
-Subject: a glossy rounded cloud in the primary gradient with a white diagonal slash across it, and
-two small faded wifi arcs below it. Behind the subject, two soft overlapping rounded blob shapes in
+Subject: a glossy round disc in the primary gradient with a white glossy wifi symbol (three arcs
+and a dot) on its face, crossed by a white rounded diagonal slash, two short rounded accent strokes
+beside the top-right edge like a soft spark. Behind the subject, two soft overlapping rounded blob shapes in
 #E0E7FF and #EEF2FF at 60 percent opacity, slightly larger than the subject, giving a gentle
 backdrop that fades to transparent at its edges. A soft violet glow (#7C3AED at 18 percent opacity,
 80 px blur) under the subject. Rendering style: modern soft 3D illustration, clay-like matte
@@ -2523,8 +2524,9 @@ objects, harsh black outlines, neon colors, any opaque background, stock-photo l
 
 ```text
 Illustration for the error state of a mobile app screen, shown centered above the error title.
-Subject: a glossy rounded cloud in the primary gradient with a white diagonal slash across it, and
-two small faded wifi arcs below it. Behind the subject, two soft overlapping rounded blob shapes in
+Subject: a glossy round disc in the primary gradient with a white glossy wifi symbol (three arcs
+and a dot) on its face, crossed by a white rounded diagonal slash, two short rounded accent strokes
+beside the top-right edge like a soft spark. Behind the subject, two soft overlapping rounded blob shapes in
 #1E2550 and #232B55 at 60 percent opacity, slightly larger than the subject, giving a gentle
 backdrop that fades to transparent at its edges. A soft violet glow (#8B5CF6 at 30 percent opacity,
 80 px blur) under the subject. Rendering style: modern soft 3D illustration, clay-like matte
@@ -2715,6 +2717,72 @@ Illustration for the error state of a mobile app screen, shown centered above th
 Subject: a glossy rounded document card in the surface tint with a primary-gradient circular badge
 holding a white curved refresh arrow, and a few small faded dots around it. Behind
 the subject, two soft overlapping rounded blob shapes in #1E2550 and #232B55 at 60 percent opacity,
+slightly larger than the subject, giving a gentle backdrop that fades to transparent at its edges. A
+soft violet glow (#8B5CF6 at 30 percent opacity, 80 px blur) under the subject. Rendering style:
+modern soft 3D illustration, clay-like matte material with a light gloss on the main object, rounded
+geometry with generous corner radii, smooth gradients, no outlines, no strokes, no textures, no
+noise, no film grain. Primary gradient on key objects: linear from #4F46E5 (top-left) to #7C3AED
+(bottom-right). Secondary tints: #232B55 for soft surfaces, #C4B5FD for highlights, #3730A3 for
+shaded sides. Accent colors, used sparingly and only on small elements: coral #F97316, emerald
+#10B981, sky #0EA5E9, pink #EC4899. Soft light from the top-left at about 45 degrees, gentle and
+diffuse; shadows short, cool indigo-tinted and very soft-edged; no hard black shadows. Calm,
+reassuring, premium, never alarming: no red warning signs. Technical: exactly 960 x 720 pixels,
+PNG-32 with an alpha channel (RGBA). Background: fully transparent, alpha 0 in every pixel that is
+not part of the illustration; not a PNG with a painted background. No background color, no white or
+black or grey fill, no checkerboard pattern drawn into the pixels, no vignette, no floor plane, no
+horizon, no backdrop panel and no frame. Soft shadows, glows and the blob shapes are semi-
+transparent pixels that fade smoothly to alpha 0 at their outer edge, so no halo, fringe or colored
+box remains. Edges cleanly anti-aliased with no white, black or #0B1020 fringe. The image will be
+placed on a screen whose background is #0B1020, so every object must stay clearly visible against
+#0B1020. Composition: single subject group, optically centered, at least 10 percent empty
+transparent margin on every side, nothing cropped. Do not include: any text, letters, numbers,
+words, logos, brand marks, watermarks, user-interface chrome, buttons, phone status bars, device
+screenshots, photographs, human faces, hands, duplicated objects, cut-off objects, harsh black
+outlines, neon colors, any opaque background, stock-photo look.
+```
+
+### 10.6 Algo no salió bien (fallo de pantalla)
+
+`error-crash.png` · tema claro
+
+```text
+Illustration for the error state of a mobile app screen, shown centered above the error title.
+Subject: a glossy crossed wrench and screwdriver in the primary gradient with white glossy
+handles, resting on a small soft rounded gear in the surface tint, two short rounded accent strokes
+beside the top-right corner like a soft spark. Behind the
+subject, two soft overlapping rounded blob shapes in #E0E7FF and #EEF2FF at 60 percent opacity,
+slightly larger than the subject, giving a gentle backdrop that fades to transparent at its edges. A
+soft violet glow (#7C3AED at 18 percent opacity, 80 px blur) under the subject. Rendering style:
+modern soft 3D illustration, clay-like matte material with a light gloss on the main object, rounded
+geometry with generous corner radii, smooth gradients, no outlines, no strokes, no textures, no
+noise, no film grain. Primary gradient on key objects: linear from #4F46E5 (top-left) to #7C3AED
+(bottom-right). Secondary tints: #EEF2FF for soft surfaces, #A5B4FC for highlights, #3730A3 for
+shaded sides. Accent colors, used sparingly and only on small elements: coral #F97316, emerald
+#10B981, sky #0EA5E9, pink #EC4899. Soft light from the top-left at about 45 degrees, gentle and
+diffuse; shadows short, cool indigo-tinted and very soft-edged; no hard black shadows. Calm,
+reassuring, premium, never alarming: no red warning signs. Technical: exactly 960 x 720 pixels,
+PNG-32 with an alpha channel (RGBA). Background: fully transparent, alpha 0 in every pixel that is
+not part of the illustration; not a PNG with a painted background. No background color, no white or
+black or grey fill, no checkerboard pattern drawn into the pixels, no vignette, no floor plane, no
+horizon, no backdrop panel and no frame. Soft shadows, glows and the blob shapes are semi-
+transparent pixels that fade smoothly to alpha 0 at their outer edge, so no halo, fringe or colored
+box remains. Edges cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be
+placed on a screen whose background is #F7F7FB, so every object must stay clearly visible against
+#F7F7FB. Composition: single subject group, optically centered, at least 10 percent empty
+transparent margin on every side, nothing cropped. Do not include: any text, letters, numbers,
+words, logos, brand marks, watermarks, user-interface chrome, buttons, phone status bars, device
+screenshots, photographs, human faces, hands, duplicated objects, cut-off objects, harsh black
+outlines, neon colors, any opaque background, stock-photo look.
+```
+
+`error-crash-dark.png` · tema oscuro
+
+```text
+Illustration for the error state of a mobile app screen, shown centered above the error title.
+Subject: a glossy crossed wrench and screwdriver in the primary gradient with white glossy
+handles, resting on a small soft rounded gear in the surface tint, two short rounded accent strokes
+beside the top-right corner like a soft spark. Behind the
+subject, two soft overlapping rounded blob shapes in #1E2550 and #232B55 at 60 percent opacity,
 slightly larger than the subject, giving a gentle backdrop that fades to transparent at its edges. A
 soft violet glow (#8B5CF6 at 30 percent opacity, 80 px blur) under the subject. Rendering style:
 modern soft 3D illustration, clay-like matte material with a light gloss on the main object, rounded

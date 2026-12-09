@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { errorKind } from '@/lib/errors';
+import { errorKind, toUserMessage } from '@/lib/errors';
 
 import { Ripples } from './Halo';
 import { readThemePreference, type ThemePreference } from './preferences';
@@ -32,6 +32,7 @@ function safePreference(): ThemePreference {
   }
 }
 const HALO = BADGE + HALO_PAD;
+const ICON = Math.round(BADGE * 0.44);
 
 /**
  * Shown instead of a crash when a screen throws. Self-contained on purpose: it may render
@@ -43,11 +44,12 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
   const dark = resolveScheme(safePreference(), system) === 'dark';
   const c = dark ? darkPalette : lightPalette;
   const [busy, setBusy] = useState(false);
-  const [details, setDetails] = useState(false);
   const offline = errorKind(error) === 'offline';
 
   const title = offline ? 'Sin conexión' : 'Algo no salió bien';
-  const body = offline ? 'Revisa tu internet y vuelve a intentarlo.' : 'Tus datos están a salvo.';
+  const body = offline
+    ? 'Revisa tu internet y vuelve a intentarlo.'
+    : 'Esta pantalla falló. Tus datos están a salvo.';
 
   function goHome() {
     // The boundary keeps its error until retry() clears it, so navigate and then reset it.
@@ -88,12 +90,11 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
               end={{ x: 0.5, y: 0.6 }}
               style={[StyleSheet.absoluteFill, styles.round]}
             />
-            <Ionicons
-              name={offline ? 'cloud-offline' : 'construct'}
-              size={Math.round(BADGE * 0.44)}
-              color="#FFFFFF"
-            />
+            <Ionicons name={offline ? 'wifi' : 'construct'} size={ICON} color="#FFFFFF" />
+            {offline ? <View style={styles.slash} /> : null}
           </LinearGradient>
+          <View style={[styles.spark, styles.sparkA, { backgroundColor: c.accent }]} />
+          <View style={[styles.spark, styles.sparkB, { backgroundColor: c.accent }]} />
         </View>
 
         <Text style={[styles.title, { color: c.text }]} accessibilityRole="header">
@@ -111,51 +112,53 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
               void retry().finally(() => setBusy(false));
             }}
             style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: c.primary },
+              styles.primaryShadow,
+              { shadowColor: c.primary },
               (pressed || busy) && styles.pressed,
             ]}
           >
-            <Ionicons name="refresh" size={18} color={c.onPrimary} />
-            <Text style={[styles.buttonText, { color: c.onPrimary }]}>
-              {busy ? 'Reintentando…' : 'Reintentar'}
-            </Text>
+            <LinearGradient
+              colors={c.gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.button}
+            >
+              <Ionicons name="refresh" size={18} color={c.onPrimary} />
+              <Text style={[styles.buttonText, { color: c.onPrimary }]}>
+                {busy ? 'Reintentando…' : 'Reintentar'}
+              </Text>
+            </LinearGradient>
           </Pressable>
           <Pressable
             accessibilityRole="button"
             onPress={goHome}
             style={({ pressed }) => [
               styles.button,
-              { backgroundColor: c.surfaceAlt },
+              styles.outlined,
+              { borderColor: c.border, backgroundColor: c.surface },
               pressed && styles.pressed,
             ]}
           >
-            <Ionicons name="home" size={18} color={c.text} />
-            <Text style={[styles.buttonText, { color: c.text }]}>Ir al inicio</Text>
+            <Ionicons name="home-outline" size={18} color={c.primary} />
+            <Text style={[styles.buttonText, { color: c.primary }]}>Ir al inicio</Text>
           </Pressable>
         </View>
 
         {offline ? null : (
-          <View style={styles.detailsWrap}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: details }}
-              onPress={() => setDetails((d) => !d)}
-              hitSlop={8}
-              style={styles.detailsToggle}
-            >
-              <Text style={[styles.link, { color: c.subtle }]}>
-                {details ? 'Ocultar detalles' : 'Ver detalles'}
+          <View
+            style={[styles.details, { backgroundColor: c.surface, borderColor: c.border }]}
+            accessibilityLabel="Detalles técnicos"
+          >
+            <View style={[styles.bug, { backgroundColor: c.primarySoft }]}>
+              <Ionicons name="bug" size={18} color={c.primary} />
+            </View>
+            <View style={styles.detailsText}>
+              <Text style={[styles.detailsLabel, { color: c.subtle }]}>Detalles técnicos</Text>
+              <Text style={[styles.detailsMessage, { color: c.text }]}>{toUserMessage(error)}</Text>
+              <Text selectable numberOfLines={4} style={[styles.code, { color: c.subtle }]}>
+                {`${error.name}: ${error.message}`.slice(0, 400)}
               </Text>
-              <Ionicons name={details ? 'chevron-up' : 'chevron-down'} size={14} color={c.subtle} />
-            </Pressable>
-            {details ? (
-              <View style={[styles.details, { backgroundColor: c.surfaceAlt }]}>
-                <Text selectable style={[styles.code, { color: c.subtle }]}>
-                  {`${error.name}: ${error.message}`.slice(0, 400)}
-                </Text>
-              </View>
-            ) : null}
+            </View>
           </View>
         )}
       </ScrollView>
@@ -185,6 +188,26 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   round: { borderRadius: BADGE / 2 },
+  // Ionicons has no "wifi off", so the slash is drawn over the wifi glyph.
+  slash: {
+    position: 'absolute',
+    width: ICON * 1.15,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#FFFFFF',
+    transform: [{ rotate: '45deg' }],
+  },
+  spark: { position: 'absolute', width: 6, height: 18, borderRadius: 3, opacity: 0.85 },
+  sparkA: {
+    top: HALO / 2 - BADGE / 2 - 18,
+    left: HALO / 2 + BADGE / 2 - 4,
+    transform: [{ rotate: '30deg' }],
+  },
+  sparkB: {
+    top: HALO / 2 - BADGE / 2 - 2,
+    left: HALO / 2 + BADGE / 2 + 12,
+    transform: [{ rotate: '60deg' }],
+  },
   title: { fontSize: 24, fontWeight: '700', textAlign: 'center' },
   text: { fontSize: 16, lineHeight: 23, textAlign: 'center', maxWidth: 320 },
   actions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.sm },
@@ -199,10 +222,33 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontSize: 16, fontWeight: '600' },
   pressed: { opacity: 0.7 },
-  detailsWrap: { alignSelf: 'stretch', alignItems: 'center', gap: spacing.sm },
-  detailsToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: spacing.xs },
-  link: { fontSize: 14, fontWeight: '500' },
-  details: { alignSelf: 'stretch', borderRadius: radius.md, padding: spacing.md, gap: spacing.xs },
+  primaryShadow: {
+    borderRadius: radius.pill,
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
+  outlined: { borderWidth: 1.5 },
+  details: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    gap: spacing.md,
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+  },
+  bug: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  detailsText: { flex: 1, gap: 4 },
+  detailsLabel: { fontSize: 12, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase' },
+  detailsMessage: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
   code: {
     fontSize: 12,
     lineHeight: 17,

@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.3.8",
+    "title": "Pantallas de error renovadas",
+    "date": "2026-12-09",
+    "changes": [
+      "Nuevo diseño para «Sin conexión» y fallos.",
+      "Botones «Reintentar» e «Ir al inicio» más claros."
+    ]
+  },
+  {
     "id": "2.3.7",
     "title": "Errores más claros",
     "date": "2026-12-09",
