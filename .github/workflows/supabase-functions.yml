@@ -33,4 +33,5 @@ jobs:
           version: latest
 
       - name: Deploy
-        run: supabase functions deploy delete-account notify-message --project-ref "$PROJECT_REF"
+        # --yes: CI cannot answer the confirmation prompt.
+        run: supabase functions deploy delete-account notify-message --remote="$PROJECT_REF" --yes
