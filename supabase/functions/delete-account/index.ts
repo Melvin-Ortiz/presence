@@ -1,9 +1,11 @@
-// Deletes the caller's account: avatar files, then the auth user.
+// Deletes the caller's account: their chat photos and avatar files, then the auth user.
 // Every table row cascades from auth.users (profiles -> memberships, locations, own messages,
 // ntfy topic). Circles stay for the other members (see migration 20261207010000).
 // Auth: the caller's session JWT (verify_jwt stays on). The admin client is used only for
 // the caller's own id taken from the verified JWT.
 import { withSupabase } from 'npm:@supabase/server@1';
+
+const REMOVE_BATCH = 500;
 
 export default {
   fetch: withSupabase({ auth: 'user' }, async (req, ctx) => {
@@ -15,8 +17,29 @@ export default {
       return Response.json({ error: 'not_authenticated' }, { status: 401 });
     }
 
+    // Chat photos are files, not rows: the message rows cascade away with the user, so the
+    // paths have to be read first or the photos stay orphaned in storage.
+    const { data: photos, error: photosError } = await ctx.supabaseAdmin
+      .from('messages')
+      .select('payload')
+      .eq('sender_id', userId)
+      .eq('kind', 'image');
+    if (photosError) {
+      return Response.json({ error: 'media_lookup_failed' }, { status: 500 });
+    }
+    const paths = (photos ?? [])
+      .map((m) => (m.payload as { path?: unknown } | null)?.path)
+      .filter((p): p is string => typeof p === 'string');
+    const media = ctx.supabaseAdmin.storage.from('chat-media');
+    for (let i = 0; i < paths.length; i += REMOVE_BATCH) {
+      const { error: mediaError } = await media.remove(paths.slice(i, i + REMOVE_BATCH));
+      if (mediaError) {
+        return Response.json({ error: 'storage_remove_failed' }, { status: 500 });
+      }
+    }
+
     const avatars = ctx.supabaseAdmin.storage.from('avatars');
-    const { data: files, error: listError } = await avatars.list(userId);
+    const { data: files, error: listError } = await avatars.list(userId, { limit: 1000 });
     if (listError) {
       return Response.json({ error: 'storage_list_failed' }, { status: 500 });
     }

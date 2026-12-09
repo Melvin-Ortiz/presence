@@ -11,7 +11,7 @@ import { clearQueue } from './queue';
 import { ensureSharing, refreshSharingOptions, stopSharing } from './service';
 import { reportCurrentPosition } from './services';
 import { cancelStaleAlarm } from './stale-alarm';
-import { cachePause, retryQueue } from './upload';
+import { cachePause, forgetUploadState, retryQueue } from './upload';
 
 // A pause or resume chosen offline: applied locally at once (the task reads the cached value)
 // and sent to the server as soon as there is a connection.
@@ -103,5 +103,6 @@ export async function stopSharingAndForget(): Promise<void> {
   await cancelPauseReminder();
   localStorage.removeItem(PENDING_KEY);
   clearQueue(localStorage);
+  forgetUploadState();
   cachePause(null);
 }

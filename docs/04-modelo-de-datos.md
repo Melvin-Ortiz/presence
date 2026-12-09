@@ -225,6 +225,13 @@ Implementadas en la fase 4 (`20261207030000_chats.sql`):
 - Restricción `messages_content_check`: texto no vacío, o ubicación con `lat` y `lng` (v2: o foto con `path`).
 - Trigger `circle_members_after_delete_directs`: si dos personas dejan de compartir círculo, ambas salen de su chat 1:1.
 
+### Límite de intentos con códigos de invitación (`20261209010000_join_throttle.sql`)
+
+- Unirse a un círculo da acceso a ubicaciones en vivo, y un código tiene 31⁶ combinaciones. Por eso `join_circle` cuenta los códigos fallidos de cada cuenta en `private.join_attempts`.
+- Con 10 fallos en 15 minutos, `join_circle` rechaza cualquier código (incluso uno válido) con `too_many_attempts` hasta que pase la ventana.
+- Un código incorrecto, usado o caducado devuelve `null` en vez de lanzar `invalid_invite`, porque un error desharía el registro del intento. La app convierte ese `null` en el mismo mensaje.
+- `private.purge_old_data()` borra también los intentos de más de un día.
+
 ## Triggers y tareas
 
 - `on_auth_user_created`: crea `profiles` con `display_name` de los metadatos del registro y su fila en `notification_settings`.

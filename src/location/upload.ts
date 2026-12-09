@@ -70,6 +70,11 @@ export async function retryQueue(): Promise<void> {
   if (result === 'sent') await rescheduleStaleAlarm().catch(() => undefined);
 }
 
+/** Sign-out: the history thinning mark belongs to the account that set it. */
+export function forgetUploadState(): void {
+  storage().removeItem(HISTORY_KEY);
+}
+
 /** Number of locations waiting for network (shown on the map). */
 export function pendingCount(): number {
   return pending(storage()).length;
