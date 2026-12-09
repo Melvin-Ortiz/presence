@@ -6,6 +6,12 @@
     "changes": ["Busca tu duda y filtra por tema.", "Revisión rápida de permisos y conexión."]
   },
   {
+    "id": "2.3.11",
+    "title": "Reportes más fáciles",
+    "date": "2026-12-09",
+    "changes": ["Reporta un problema en tres pasos.", "Envía ideas y mira qué datos se comparten."]
+  },
+  {
     "id": "2.3.10",
     "title": "Nuevo chat y grupos renovados",
     "date": "2026-12-09",
