@@ -1496,7 +1496,7 @@ Cada prompt de esta sección es completo e independiente: se pega tal cual, sin 
 Se generan por hojas de 6 avatares (3 columnas × 2 filas) y después se recortan en 512 × 512 con el
 nombre de la tabla; las hojas siguen el orden de la tabla. `avatar-zorro.png` ya está generado, por eso la hoja 1 empieza en el gato.
 
-### 7.1 Hoja 1 de 10
+### 7.1 Hoja 1 de 16
 
 Archivos, en orden de lectura: `avatar-gato.png`, `avatar-perro.png`, `avatar-panda.png`, `avatar-koala.png`, `avatar-leon.png`, `avatar-tigre.png`.
 
@@ -1526,7 +1526,7 @@ elements, photographs, realistic human faces, hands with extra fingers, duplicat
 outlines, neon colors, any opaque background.
 ```
 
-### 7.2 Hoja 2 de 10
+### 7.2 Hoja 2 de 16
 
 Archivos, en orden de lectura: `avatar-oso.png`, `avatar-conejo.png`, `avatar-buho.png`, `avatar-pinguino.png`, `avatar-rana.png`, `avatar-mono.png`.
 
@@ -1556,7 +1556,7 @@ watermarks, user-interface elements, photographs, realistic human faces, hands w
 duplicated subjects, harsh outlines, neon colors, any opaque background.
 ```
 
-### 7.3 Hoja 3 de 10
+### 7.3 Hoja 3 de 16
 
 Archivos, en orden de lectura: `avatar-tortuga.png`, `avatar-pulpo.png`, `avatar-unicornio.png`, `avatar-mariposa.png`, `avatar-abeja.png`, `avatar-persona.png`.
 
@@ -1587,7 +1587,7 @@ elements, photographs, realistic human faces, hands with extra fingers, duplicat
 outlines, neon colors, any opaque background.
 ```
 
-### 7.4 Hoja 4 de 10
+### 7.4 Hoja 4 de 16
 
 Archivos, en orden de lectura: `avatar-mujer.png`, `avatar-hombre.png`, `avatar-nina.png`, `avatar-nino.png`, `avatar-abuela.png`, `avatar-abuelo.png`.
 
@@ -1618,7 +1618,7 @@ realistic human faces, hands with extra fingers, duplicated subjects, harsh outl
 any opaque background.
 ```
 
-### 7.5 Hoja 5 de 10
+### 7.5 Hoja 5 de 16
 
 Archivos, en orden de lectura: `avatar-astronauta.png`, `avatar-artista.png`, `avatar-programador.png`, `avatar-cocinero.png`, `avatar-cantante.png`, `avatar-superheroe.png`.
 
@@ -1649,7 +1649,7 @@ watermarks, user-interface elements, photographs, realistic human faces, hands w
 duplicated subjects, harsh outlines, neon colors, any opaque background.
 ```
 
-### 7.6 Hoja 6 de 10
+### 7.6 Hoja 6 de 16
 
 Archivos, en orden de lectura: `avatar-mago.png`, `avatar-ninja.png`, `avatar-estrella.png`, `avatar-luna.png`, `avatar-sol.png`, `avatar-planeta.png`.
 
@@ -1680,7 +1680,7 @@ elements, photographs, realistic human faces, hands with extra fingers, duplicat
 outlines, neon colors, any opaque background.
 ```
 
-### 7.7 Hoja 7 de 10
+### 7.7 Hoja 7 de 16
 
 Archivos, en orden de lectura: `avatar-rayo.png`, `avatar-fuego.png`, `avatar-arcoiris.png`, `avatar-diamante.png`, `avatar-corazon.png`, `avatar-trebol.png`.
 
@@ -1709,7 +1709,7 @@ watermarks, user-interface elements, photographs, realistic human faces, hands w
 duplicated subjects, harsh outlines, neon colors, any opaque background.
 ```
 
-### 7.8 Hoja 8 de 10
+### 7.8 Hoja 8 de 16
 
 Archivos, en orden de lectura: `avatar-girasol.png`, `avatar-cactus.png`, `avatar-cohete.png`, `avatar-auriculares.png`, `avatar-mando.png`, `avatar-balon.png`.
 
@@ -1738,7 +1738,7 @@ elements, photographs, realistic human faces, hands with extra fingers, duplicat
 outlines, neon colors, any opaque background.
 ```
 
-### 7.9 Hoja 9 de 10
+### 7.9 Hoja 9 de 16
 
 Archivos, en orden de lectura: `avatar-sonrisa.png`, `avatar-gafas-de-sol.png`, `avatar-enamorado.png`, `avatar-lentes.png`, `avatar-dormido.png`, `avatar-vaquero.png`.
 
@@ -1769,7 +1769,7 @@ faces, hands with extra fingers, duplicated subjects, harsh outlines, neon color
 background.
 ```
 
-### 7.10 Hoja 10 de 10
+### 7.10 Hoja 10 de 16
 
 Archivos, en orden de lectura: `avatar-fiesta.png`, `avatar-angelito.png`.
 
@@ -1797,10 +1797,205 @@ watermarks, user-interface elements, photographs, realistic human faces, hands w
 duplicated subjects, harsh outlines, neon colors, any opaque background.
 ```
 
-### 7.11 Avatar suelto (si prefieres uno por imagen)
+### 7.11 Hoja 11 de 16 (avatares nuevos)
+
+Archivos, en orden de lectura: `avatar-mapache.png`, `avatar-perezoso.png`, `avatar-elefante.png`, `avatar-jirafa.png`, `avatar-hamster.png`, `avatar-erizo.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a raccoon head with a dark bandit mask and a mischievous smirk; top-center:
+a sleepy sloth head with half-closed eyes and a calm smile, soft brown and cream fur; top-right: a
+baby elephant head with big floppy ears, a short trunk and a tiny flower on one ear; bottom-left: a
+giraffe head with two small horns, long eyelashes and orange patches; bottom-center: a chubby
+hamster head with stuffed round cheeks and tiny paws holding a sunflower seed; bottom-right: a
+hedgehog head with soft rounded spikes and a tiny red scarf. Every subject is a single object facing
+the viewer, centered in its cell and filling 78 percent of the cell, so it reads well inside a small
+circle (40 px on a map pin). Leave at least 10 percent of empty transparent space between
+neighbouring subjects and from the canvas edge; no subject touches another or the edge, and nothing
+is cropped. Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, simple friendly shapes, no outlines, no strokes, no
+textures, no noise, no film grain. Natural colors for every subject, slightly desaturated and soft;
+small white highlights on the top-left; a soft contact shadow only inside each subject, never a cast
+shadow on a floor. All six subjects share exactly the same camera, scale, lighting and level of
+detail so they look like one family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with
+an alpha channel. Background: fully transparent, alpha 0 in every pixel that is not part of a
+subject; no background color, no white or grey fill, no checkerboard pattern drawn into the pixels,
+no circle, no badge, no frame, no floor, no glow that turns into a colored box. Edges cleanly
+anti-aliased with no white or black fringe. Each subject will later be cut out and shown on a solid
+colored circle (violet, blue, pink, green, orange or grey), so each must stay clearly visible on all
+of them and must not depend on a background. Do not include: any text, letters, numbers, logos,
+watermarks, user-interface elements, photographs, realistic human faces, hands with extra fingers,
+duplicated subjects, harsh outlines, neon colors, any opaque background.
+```
+
+### 7.12 Hoja 12 de 16 (avatares nuevos)
+
+Archivos, en orden de lectura: `avatar-nutria.png`, `avatar-ballena.png`, `avatar-loro.png`, `avatar-cocodrilo.png`, `avatar-dragon.png`, `avatar-lobo.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: an otter head with wet brown fur, whiskers and a small seashell held under
+its chin; top-center: a cheerful blue whale head with a small heart-shaped water spout; top-right: a
+parrot head with red, yellow and blue feathers and a small pirate bandana; bottom-left: a grinning
+green crocodile head wearing a tiny top hat; bottom-center: a baby dragon head, teal scales, two
+small horns and a tiny puff of smoke; bottom-right: a wolf head with grey and white fur, pointed
+ears and a confident half smile. Every subject is a single object facing the viewer, centered in its
+cell and filling 78 percent of the cell, so it reads well inside a small circle (40 px on a map
+pin). Leave at least 10 percent of empty transparent space between neighbouring subjects and from
+the canvas edge; no subject touches another or the edge, and nothing is cropped. Rendering style:
+modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner radii,
+smooth gradients, simple friendly shapes, no outlines, no strokes, no textures, no noise, no film
+grain. Natural colors for every subject, slightly desaturated and soft; small white highlights on
+the top-left; a soft contact shadow only inside each subject, never a cast shadow on a floor. All
+six subjects share exactly the same camera, scale, lighting and level of detail so they look like
+one family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with an alpha channel.
+Background: fully transparent, alpha 0 in every pixel that is not part of a subject; no background
+color, no white or grey fill, no checkerboard pattern drawn into the pixels, no circle, no badge, no
+frame, no floor, no glow that turns into a colored box. Edges cleanly anti-aliased with no white or
+black fringe. Each subject will later be cut out and shown on a solid colored circle (violet, blue,
+pink, green, orange or grey), so each must stay clearly visible on all of them and must not depend
+on a background. Do not include: any text, letters, numbers, logos, watermarks, user-interface
+elements, photographs, realistic human faces, hands with extra fingers, duplicated subjects, harsh
+outlines, neon colors, any opaque background.
+```
+
+### 7.13 Hoja 13 de 16 (avatares nuevos)
+
+Archivos, en orden de lectura: `avatar-sirena.png`, `avatar-hada.png`, `avatar-genio.png`, `avatar-cientifico.png`, `avatar-bombero.png`, `avatar-piloto.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a mermaid head and shoulders with long teal hair, a seashell top and a
+small pearl necklace; top-center: a fairy head and shoulders with short pink hair, small translucent
+wings and a tiny sparkle crown; top-right: a genie head and shoulders with a blue skin tone, a tall
+ponytail and gold bracelets, a wisp of smoke below; bottom-left: a scientist head and shoulders with
+a white lab coat, safety goggles on the forehead and messy hair; bottom-center: a firefighter head
+and shoulders with a red helmet with a small badge and a friendly smile; bottom-right: a pilot head
+and shoulders with a navy captain cap with wings badge and aviator sunglasses pushed up. Every
+subject is a single object facing the viewer, centered in its cell and filling 78 percent of the
+cell, so it reads well inside a small circle (40 px on a map pin). Leave at least 10 percent of
+empty transparent space between neighbouring subjects and from the canvas edge; no subject touches
+another or the edge, and nothing is cropped. Rendering style: modern soft 3D illustration, clay-like
+matte material, rounded geometry with generous corner radii, smooth gradients, simple friendly
+shapes, no outlines, no strokes, no textures, no noise, no film grain. Natural colors for every
+subject, slightly desaturated and soft; small white highlights on the top-left; a soft contact
+shadow only inside each subject, never a cast shadow on a floor. All six subjects share exactly the
+same camera, scale, lighting and level of detail so they look like one family. Technical: one image
+of exactly 1536 x 1024 pixels, PNG-32 with an alpha channel. Background: fully transparent, alpha 0
+in every pixel that is not part of a subject; no background color, no white or grey fill, no
+checkerboard pattern drawn into the pixels, no circle, no badge, no frame, no floor, no glow that
+turns into a colored box. Edges cleanly anti-aliased with no white or black fringe. Each subject
+will later be cut out and shown on a solid colored circle (violet, blue, pink, green, orange or
+grey), so each must stay clearly visible on all of them and must not depend on a background. Do not
+include: any text, letters, numbers, logos, watermarks, user-interface elements, photographs,
+realistic human faces, hands with extra fingers, duplicated subjects, harsh outlines, neon colors,
+any opaque background.
+```
+
+### 7.14 Hoja 14 de 16 (avatares nuevos)
+
+Archivos, en orden de lectura: `avatar-granjero.png`, `avatar-vampiro.png`, `avatar-princesa.png`, `avatar-pirata.png`, `avatar-robot.png`, `avatar-alien.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a farmer head and shoulders with a straw hat, denim overalls and a stalk of
+wheat in the mouth; top-center: a friendly vampire head and shoulders with slicked dark hair, a high
+collar cape and tiny fangs; top-right: a princess head and shoulders with a golden crown, wavy
+auburn hair and a gentle smile; bottom-left: a pirate captain head and shoulders with a tricorn hat,
+an eye patch and a grin; bottom-center: a friendly round robot head with a small antenna, square
+glowing eyes and a tiny speaker mouth; bottom-right: a cute green alien head with big dark almond
+eyes and a tiny curious smile. Every subject is a single object facing the viewer, centered in its
+cell and filling 78 percent of the cell, so it reads well inside a small circle (40 px on a map
+pin). Leave at least 10 percent of empty transparent space between neighbouring subjects and from
+the canvas edge; no subject touches another or the edge, and nothing is cropped. Rendering style:
+modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner radii,
+smooth gradients, simple friendly shapes, no outlines, no strokes, no textures, no noise, no film
+grain. Natural colors for every subject, slightly desaturated and soft; small white highlights on
+the top-left; a soft contact shadow only inside each subject, never a cast shadow on a floor. All
+six subjects share exactly the same camera, scale, lighting and level of detail so they look like
+one family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with an alpha channel.
+Background: fully transparent, alpha 0 in every pixel that is not part of a subject; no background
+color, no white or grey fill, no checkerboard pattern drawn into the pixels, no circle, no badge, no
+frame, no floor, no glow that turns into a colored box. Edges cleanly anti-aliased with no white or
+black fringe. Each subject will later be cut out and shown on a solid colored circle (violet, blue,
+pink, green, orange or grey), so each must stay clearly visible on all of them and must not depend
+on a background. Do not include: any text, letters, numbers, logos, watermarks, user-interface
+elements, photographs, realistic human faces, hands with extra fingers, duplicated subjects, harsh
+outlines, neon colors, any opaque background.
+```
+
+### 7.15 Hoja 15 de 16 (avatares nuevos)
+
+Archivos, en orden de lectura: `avatar-fantasma.png`, `avatar-guitarra.png`, `avatar-pizza.png`, `avatar-dona.png`, `avatar-ola.png`, `avatar-copo.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a cute white ghost with a wavy bottom, round eyes and a shy smile;
+top-center: an electric guitar in violet with a small lightning bolt on the body, seen slightly
+tilted; top-right: a pizza slice with melted cheese, pepperoni and a happy face; bottom-left: a
+donut with pink icing and rainbow sprinkles; bottom-center: a curling blue ocean wave with white
+foam; bottom-right: a six-point snowflake in icy sky blue with soft rounded arms. Every subject is a
+single object facing the viewer, centered in its cell and filling 78 percent of the cell, so it
+reads well inside a small circle (40 px on a map pin). Leave at least 10 percent of empty
+transparent space between neighbouring subjects and from the canvas edge; no subject touches another
+or the edge, and nothing is cropped. Rendering style: modern soft 3D illustration, clay-like matte
+material, rounded geometry with generous corner radii, smooth gradients, simple friendly shapes, no
+outlines, no strokes, no textures, no noise, no film grain. Natural colors for every subject,
+slightly desaturated and soft; small white highlights on the top-left; a soft contact shadow only
+inside each subject, never a cast shadow on a floor. All six subjects share exactly the same camera,
+scale, lighting and level of detail so they look like one family. Technical: one image of exactly
+1536 x 1024 pixels, PNG-32 with an alpha channel. Background: fully transparent, alpha 0 in every
+pixel that is not part of a subject; no background color, no white or grey fill, no checkerboard
+pattern drawn into the pixels, no circle, no badge, no frame, no floor, no glow that turns into a
+colored box. Edges cleanly anti-aliased with no white or black fringe. Each subject will later be
+cut out and shown on a solid colored circle (violet, blue, pink, green, orange or grey), so each
+must stay clearly visible on all of them and must not depend on a background. Do not include: any
+text, letters, numbers, logos, watermarks, user-interface elements, photographs, realistic human
+faces, hands with extra fingers, duplicated subjects, harsh outlines, neon colors, any opaque
+background.
+```
+
+### 7.16 Hoja 16 de 16 (avatares nuevos)
+
+Archivos, en orden de lectura: `avatar-asombro.png`, `avatar-conmovido.png`, `avatar-picaro.png`, `avatar-chistoso.png`, `avatar-curioso.png`, `avatar-disfraz.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a round face with star-shaped eyes and an open amazed smile; top-center: a
+round face with watery shining eyes and a small trembling happy smile; top-right: a round face with
+one raised eyebrow and a sly side smile; bottom-left: a round goofy face with one wide eye, one
+small eye and a tongue sticking out; bottom-center: a round face with a monocle, one raised eyebrow
+and a thoughtful look; bottom-right: a round face with a fake nose, round glasses and a big bushy
+mustache. Every subject is a single object facing the viewer, centered in its cell and filling 78
+percent of the cell, so it reads well inside a small circle (40 px on a map pin). Leave at least 10
+percent of empty transparent space between neighbouring subjects and from the canvas edge; no
+subject touches another or the edge, and nothing is cropped. Rendering style: modern soft 3D
+illustration, clay-like matte material, rounded geometry with generous corner radii, smooth
+gradients, simple friendly shapes, no outlines, no strokes, no textures, no noise, no film grain.
+Natural colors for every subject, slightly desaturated and soft; small white highlights on the
+top-left; a soft contact shadow only inside each subject, never a cast shadow on a floor. All six
+subjects share exactly the same camera, scale, lighting and level of detail so they look like one
+family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with an alpha channel.
+Background: fully transparent, alpha 0 in every pixel that is not part of a subject; no background
+color, no white or grey fill, no checkerboard pattern drawn into the pixels, no circle, no badge, no
+frame, no floor, no glow that turns into a colored box. Edges cleanly anti-aliased with no white or
+black fringe. Each subject will later be cut out and shown on a solid colored circle (violet, blue,
+pink, green, orange or grey), so each must stay clearly visible on all of them and must not depend
+on a background. Do not include: any text, letters, numbers, logos, watermarks, user-interface
+elements, photographs, realistic human faces, hands with extra fingers, duplicated subjects, harsh
+outlines, neon colors, any opaque background.
+```
+
+### 7.17 Avatar suelto (si prefieres uno por imagen)
 
 Mismo resultado en un solo archivo de 512 × 512. Sustituye el tema entre corchetes por la columna «Tema»
-de la tabla del §7.12 y pega el prompt completo.
+de la tabla del §7.18 y pega el prompt completo.
 
 ```text
 Avatar illustration for a profile picture: [SUBJECT FROM THE TABLE]. One single subject, facing the
@@ -1819,7 +2014,7 @@ include: any text, letters, numbers, logos, watermarks, user-interface elements,
 realistic human faces, duplicated subjects, harsh outlines, neon colors, any opaque background.
 ```
 
-### 7.12 Tabla de avatares
+### 7.18 Tabla de avatares
 
 | Archivo | Emoji | Tema |
 | --- | --- | --- |
@@ -1880,6 +2075,42 @@ realistic human faces, duplicated subjects, harsh outlines, neon colors, any opa
 | `avatar-vaquero.png` | 🤠 | a round face with a cowboy hat |
 | `avatar-fiesta.png` | 🥳 | a round face with a party hat |
 | `avatar-angelito.png` | 😇 | a round face with a halo |
+| `avatar-mapache.png` | 🦝 | a raccoon head with a dark bandit mask and a mischievous smirk |
+| `avatar-perezoso.png` | 🦥 | a sleepy sloth head with half-closed eyes and a calm smile, soft brown and cream fur |
+| `avatar-elefante.png` | 🐘 | a baby elephant head with big floppy ears, a short trunk and a tiny flower on one ear |
+| `avatar-jirafa.png` | 🦒 | a giraffe head with two small horns, long eyelashes and orange patches |
+| `avatar-hamster.png` | 🐹 | a chubby hamster head with stuffed round cheeks and tiny paws holding a sunflower seed |
+| `avatar-erizo.png` | 🦔 | a hedgehog head with soft rounded spikes and a tiny red scarf |
+| `avatar-nutria.png` | 🦦 | an otter head with wet brown fur, whiskers and a small seashell held under its chin |
+| `avatar-ballena.png` | 🐳 | a cheerful blue whale head with a small heart-shaped water spout |
+| `avatar-loro.png` | 🦜 | a parrot head with red, yellow and blue feathers and a small pirate bandana |
+| `avatar-cocodrilo.png` | 🐊 | a grinning green crocodile head wearing a tiny top hat |
+| `avatar-dragon.png` | 🐲 | a baby dragon head, teal scales, two small horns and a tiny puff of smoke |
+| `avatar-lobo.png` | 🐺 | a wolf head with grey and white fur, pointed ears and a confident half smile |
+| `avatar-sirena.png` | 🧜 | a mermaid head and shoulders with long teal hair, a seashell top and a small pearl necklace |
+| `avatar-hada.png` | 🧚 | a fairy head and shoulders with short pink hair, small translucent wings and a tiny sparkle crown |
+| `avatar-genio.png` | 🧞 | a genie head and shoulders with a blue skin tone, a tall ponytail and gold bracelets, a wisp of smoke below |
+| `avatar-cientifico.png` | 🧑‍🔬 | a scientist head and shoulders with a white lab coat, safety goggles on the forehead and messy hair |
+| `avatar-bombero.png` | 🧑‍🚒 | a firefighter head and shoulders with a red helmet with a small badge and a friendly smile |
+| `avatar-piloto.png` | 🧑‍✈️ | a pilot head and shoulders with a navy captain cap with wings badge and aviator sunglasses pushed up |
+| `avatar-granjero.png` | 🧑‍🌾 | a farmer head and shoulders with a straw hat, denim overalls and a stalk of wheat in the mouth |
+| `avatar-vampiro.png` | 🧛 | a friendly vampire head and shoulders with slicked dark hair, a high collar cape and tiny fangs |
+| `avatar-princesa.png` | 👸 | a princess head and shoulders with a golden crown, wavy auburn hair and a gentle smile |
+| `avatar-pirata.png` | 🏴‍☠️ | a pirate captain head and shoulders with a tricorn hat, an eye patch and a grin |
+| `avatar-robot.png` | 🤖 | a friendly round robot head with a small antenna, square glowing eyes and a tiny speaker mouth |
+| `avatar-alien.png` | 👽 | a cute green alien head with big dark almond eyes and a tiny curious smile |
+| `avatar-fantasma.png` | 👻 | a cute white ghost with a wavy bottom, round eyes and a shy smile |
+| `avatar-guitarra.png` | 🎸 | an electric guitar in violet with a small lightning bolt on the body, seen slightly tilted |
+| `avatar-pizza.png` | 🍕 | a pizza slice with melted cheese, pepperoni and a happy face |
+| `avatar-dona.png` | 🍩 | a donut with pink icing and rainbow sprinkles |
+| `avatar-ola.png` | 🌊 | a curling blue ocean wave with white foam |
+| `avatar-copo.png` | ❄️ | a six-point snowflake in icy sky blue with soft rounded arms |
+| `avatar-asombro.png` | 🤩 | a round face with star-shaped eyes and an open amazed smile |
+| `avatar-conmovido.png` | 🥹 | a round face with watery shining eyes and a small trembling happy smile |
+| `avatar-picaro.png` | 😏 | a round face with one raised eyebrow and a sly side smile |
+| `avatar-chistoso.png` | 🤪 | a round goofy face with one wide eye, one small eye and a tongue sticking out |
+| `avatar-curioso.png` | 🧐 | a round face with a monocle, one raised eyebrow and a thoughtful look |
+| `avatar-disfraz.png` | 🥸 | a round face with a fake nose, round glasses and a big bushy mustache |
 
 ## 8. Encabezados y iconos restantes
 
