@@ -1,5 +1,11 @@
 [
   {
+    "id": "2.3.12",
+    "title": "Centro de ayuda nuevo",
+    "date": "2026-12-09",
+    "changes": ["Busca tu duda y filtra por tema.", "Revisión rápida de permisos y conexión."]
+  },
+  {
     "id": "2.3.10",
     "title": "Nuevo chat y grupos renovados",
     "date": "2026-12-09",
