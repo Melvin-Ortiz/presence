@@ -15,6 +15,13 @@ describe('toUserMessage', () => {
     [new Error('Request timed out'), 'La conexión tardó demasiado. Vuelve a intentarlo.'],
     [new Error('image_too_large'), 'La foto pesa más de 5 MB. Elige otra.'],
     [new Error('image_type_unsupported'), 'Formato de foto no compatible. Usa JPG, PNG o WebP.'],
+    [{ message: 'too_many_members' }, 'Un grupo admite hasta 50 personas.'],
+    [{ message: 'invalid_location' }, 'No se pudo leer tu ubicación. Prueba de nuevo.'],
+    [
+      { message: 'new row violates row-level security policy for table "messages"' },
+      'No tienes permiso para hacer esto.',
+    ],
+    [{ message: 'JWT expired' }, 'Tu sesión caducó. Vuelve a iniciar sesión.'],
     ['weird', 'Algo salió mal. Vuelve a intentarlo.'],
     [null, 'Algo salió mal. Vuelve a intentarlo.'],
   ])('maps %p', (input, expected) => {
