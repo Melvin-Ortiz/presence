@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.2.8",
+    "title": "Ilustraciones nuevas",
+    "date": "2026-12-09",
+    "changes": [
+      "Nuevas ilustraciones en Ajustes, Mis círculos y Pausa.",
+      "La tarjeta de privacidad de Pausa ahora tiene su propia imagen."
+    ]
+  },
+  {
     "id": "2.2.7",
     "title": "Textos más claros",
     "date": "2026-12-08",

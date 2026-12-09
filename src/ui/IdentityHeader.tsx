@@ -6,73 +6,17 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { mix, withAlpha } from './color';
-import { Glow, GroundHalo } from './Halo';
+import { Glow } from './Halo';
+import { Illustration } from './Illustration';
 import { Icon, Text } from './components';
 import { spacing, type Theme } from './theme';
 import { useTheme } from './ThemeProvider';
 
-/**
- * Glossy location pin standing on its waves, drawn in code. Stands in for the per-screen 3D
- * illustration (docs/11, section 6) until the PNG is added.
- */
-export function Pin3D({ size = 72 }: { size?: number }) {
-  const t = useTheme();
-  const head = size * 0.62;
+/** Per-screen 3D element for the header's right side (docs/11, sections 6 and 8). */
+export function HeaderArt({ name }: { name: 'headerSettings' | 'headerCircles' }) {
   return (
-    <View
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{ width: size * 1.9, height: size * 1.25, alignItems: 'center' }}
-    >
-      <GroundHalo
-        width={size * 1.9}
-        color={t.colors.primary}
-        style={{ position: 'absolute', bottom: 0 }}
-      />
-      {/* Teardrop: a square with three round corners, turned 45°, so the sharp one points down. */}
-      <View
-        style={{
-          width: head,
-          height: head,
-          marginTop: size * 0.17,
-          borderTopLeftRadius: head / 2,
-          borderTopRightRadius: head / 2,
-          borderBottomLeftRadius: head / 2,
-          borderBottomRightRadius: head * 0.08,
-          transform: [{ rotate: '45deg' }],
-          overflow: 'hidden',
-          shadowColor: t.colors.primary,
-          shadowOpacity: 0.45,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: 10 },
-          elevation: 10,
-        }}
-      >
-        <LinearGradient
-          colors={[t.colors.gradient[0], t.colors.gradient[1]]}
-          start={{ x: 0, y: 1 }}
-          end={{ x: 1, y: 0 }}
-          style={StyleSheet.absoluteFill}
-        />
-        {/* Soft specular highlight on the upper-left. */}
-        <LinearGradient
-          colors={['rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0.6, y: 0.6 }}
-          style={StyleSheet.absoluteFill}
-        />
-      </View>
-      <View
-        style={{
-          position: 'absolute',
-          top: size * 0.17 + head / 2 - head * 0.17 - head * 0.06,
-          width: head * 0.34,
-          height: head * 0.34,
-          borderRadius: head,
-          backgroundColor: '#FFFFFF',
-        }}
-      />
+    <View style={styles.artSlot}>
+      <Illustration name={name} height={100} halo={false} priority="high" />
     </View>
   );
 }
@@ -85,7 +29,7 @@ export function IdentityHeader({
   style,
 }: {
   children: ReactNode;
-  /** Decorative element on the right (3D pin by default; `false` for none). */
+  /** Decorative element on the right (settings art by default; `false` for none). */
   art?: ReactNode;
   /** Horizontal padding of the screen, so the wash reaches the screen edges. */
   bleed?: number;
@@ -113,7 +57,7 @@ export function IdentityHeader({
           </View>
         )}
       </View>
-      <View style={styles.art}>{art ?? <Pin3D size={64} />}</View>
+      <View style={styles.art}>{art ?? <HeaderArt name="headerSettings" />}</View>
       <View style={{ paddingHorizontal: bleed, paddingTop: contentTop, paddingBottom: spacing.xl }}>
         {children}
       </View>
@@ -154,7 +98,8 @@ export function PresenceChip({ live, label }: { live: boolean; label: string }) 
 const styles = StyleSheet.create({
   wrap: { overflow: 'hidden' },
   glowAnchor: { position: 'absolute', right: 59, top: 62, width: 0, height: 0 },
-  art: { position: 'absolute', top: 10, right: -2 },
+  art: { position: 'absolute', top: -6, right: 0 },
+  artSlot: { width: 150, height: 100 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

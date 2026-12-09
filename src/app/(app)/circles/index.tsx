@@ -21,9 +21,8 @@ import {
   Text,
   type IconName,
 } from '@/ui/components';
-import { GroundHalo } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
-import { IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
+import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -42,7 +41,11 @@ export default function CircleList() {
   return (
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
-      <IdentityHeader art={<CirclesArt />} bleed={spacing.lg} style={styles.header}>
+      <IdentityHeader
+        art={<HeaderArt name="headerCircles" />}
+        bleed={spacing.lg}
+        style={styles.header}
+      >
         <View style={styles.heroText}>
           <Text variant="title" accessibilityRole="header">
             Mis círculos
@@ -106,45 +109,6 @@ export default function CircleList() {
         />
       </View>
     </Screen>
-  );
-}
-
-/**
- * Header art drawn in code until the generated image arrives (docs/11, 6.2): a glossy sphere
- * with people inside, a ring around it and a small pin on the ground.
- */
-function CirclesArt() {
-  const t = useTheme();
-  const size = 76;
-  return (
-    <View
-      style={styles.art}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <GroundHalo width={150} color={t.colors.primary} style={styles.artGround} />
-      <LinearGradient
-        colors={[mix(t.colors.gradient[0], '#FFFFFF', 0.15), t.colors.gradient[1]]}
-        start={{ x: 0.2, y: 0 }}
-        end={{ x: 0.8, y: 1 }}
-        style={[
-          styles.sphere,
-          { width: size, height: size, borderRadius: size / 2, shadowColor: t.colors.primary },
-        ]}
-      >
-        <LinearGradient
-          colors={['rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']}
-          start={{ x: 0.3, y: 0 }}
-          end={{ x: 0.5, y: 0.55 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]}
-        />
-        <Icon name="people" size={size * 0.46} color="#FFFFFF" />
-      </LinearGradient>
-      <View
-        pointerEvents="none"
-        style={[styles.orbit, { borderColor: withAlpha(t.colors.accent, 0.75) }]}
-      />
-    </View>
   );
 }
 
@@ -313,26 +277,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 4,
     borderRadius: radius.pill,
-  },
-  art: { width: 150, height: 120, alignItems: 'center', justifyContent: 'center' },
-  artGround: { position: 'absolute', bottom: 0 },
-  sphere: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 18,
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 10,
-  },
-  orbit: {
-    position: 'absolute',
-    width: 124,
-    height: 124,
-    top: -6,
-    borderRadius: 62,
-    borderWidth: 3,
-    transform: [{ scaleY: 0.3 }, { rotate: '-14deg' }],
   },
   quick: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
   quickCard: {

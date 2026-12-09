@@ -130,6 +130,54 @@ export const ILLUSTRATIONS = {
       box: [129, 47, 655, 569],
     },
   },
+  headerSettings: {
+    light: {
+      source: require('../../assets/images/illustrations/header-settings.png'),
+      size: [720, 480],
+      box: [232, 85, 677, 401],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-settings-dark.png'),
+      size: [720, 480],
+      box: [241, 76, 715, 411],
+    },
+  },
+  headerCircles: {
+    light: {
+      source: require('../../assets/images/illustrations/header-circles.png'),
+      size: [720, 480],
+      box: [224, 94, 705, 420],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-circles-dark.png'),
+      size: [1536, 1024],
+      box: [443, 193, 1534, 897],
+    },
+  },
+  pauseHero: {
+    light: {
+      source: require('../../assets/images/illustrations/pause-hero.png'),
+      size: [800, 800],
+      box: [159, 150, 670, 622],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/pause-hero-dark.png'),
+      size: [800, 800],
+      box: [152, 174, 662, 653],
+    },
+  },
+  pausePrivacy: {
+    light: {
+      source: require('../../assets/images/illustrations/pause-privacy.png'),
+      size: [1448, 1086],
+      box: [352, 238, 1140, 859],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/pause-privacy-dark.png'),
+      size: [1448, 1086],
+      box: [329, 222, 1201, 882],
+    },
+  },
 } as const satisfies Record<string, ArtPair>;
 
 export type IllustrationName = keyof typeof ILLUSTRATIONS;
