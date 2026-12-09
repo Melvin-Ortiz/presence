@@ -20,6 +20,7 @@ export const chatKeys = {
   members: (id: string) => ['chat-members', id] as const,
   reactions: (id: string) => ['reactions', id] as const,
   media: (path: string) => ['chat-media', path] as const,
+  photos: (id: string) => ['chat-photos', id] as const,
 };
 
 const MESSAGE_COLUMNS =
@@ -40,6 +41,24 @@ export async function fetchMessages(conversationId: string, before?: string): Pr
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .limit(PAGE);
+  if (before) q = q.lt('created_at', before);
+  const { data, error } = await q;
+  if (error) throw error;
+  return data as Message[];
+}
+
+export const PHOTOS_PAGE = 60;
+
+/** Photo messages of a chat, newest first, a page at a time (all of them, not only loaded ones). */
+export async function fetchChatPhotos(conversationId: string, before?: string): Promise<Message[]> {
+  let q = supabase
+    .from('messages')
+    .select(MESSAGE_COLUMNS)
+    .eq('conversation_id', conversationId)
+    .eq('kind', 'image')
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(PHOTOS_PAGE);
   if (before) q = q.lt('created_at', before);
   const { data, error } = await q;
   if (error) throw error;

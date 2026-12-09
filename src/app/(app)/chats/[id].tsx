@@ -199,6 +199,7 @@ function Chat({
     setError(null);
     try {
       chat.addLocal(await sendImage(conversationId, myId, result.assets[0], replyTo?.id ?? null));
+      void queryClient.invalidateQueries({ queryKey: chatKeys.photos(conversationId) });
       setReplyTo(null);
       haptics.success();
     } catch (e) {
@@ -243,10 +244,15 @@ function Chat({
         style: 'destructive',
         onPress: () => {
           chat.removeLocal(message.id);
-          deleteMessage(message).catch((e) => {
-            setError(toUserMessage(e));
-            void queryClient.invalidateQueries({ queryKey: chatKeys.messages(conversationId) });
-          });
+          deleteMessage(message)
+            .then(() => {
+              if (message.kind === 'image')
+                void queryClient.invalidateQueries({ queryKey: chatKeys.photos(conversationId) });
+            })
+            .catch((e) => {
+              setError(toUserMessage(e));
+              void queryClient.invalidateQueries({ queryKey: chatKeys.messages(conversationId) });
+            });
         },
       },
     ]);
