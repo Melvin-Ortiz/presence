@@ -815,7 +815,7 @@ type ErrorCopy = {
   icon: IconName;
   /** Draw a slash over the icon (Ionicons has no "wifi off"). */
   slashed?: boolean;
-  /** 3D art for this case; until it exists the animated icon badge stands in. */
+  /** 3D art for this case; without it the animated icon badge stands in. */
   art?: IllustrationName;
   title: string;
   /** One line under the title; the generic case shows the mapped error message instead. */
@@ -827,6 +827,7 @@ type ErrorCopy = {
 const ERROR_COPY: Record<ErrorKind, ErrorCopy> = {
   offline: {
     icon: 'wifi',
+    art: 'errorOffline',
     slashed: true,
     title: 'Sin conexión',
     body: 'Revisa tu internet.',
@@ -834,23 +835,27 @@ const ERROR_COPY: Record<ErrorKind, ErrorCopy> = {
   },
   session: {
     icon: 'key',
+    art: 'errorSession',
     title: 'Tu sesión caducó',
     body: 'Vuelve a iniciar sesión.',
     detail: 'Por seguridad, las sesiones caducan después de un tiempo.',
   },
   permission: {
     icon: 'lock-closed',
+    art: 'errorPermission',
     title: 'Sin acceso',
     body: 'Ya no puedes ver este contenido.',
     detail: 'Es posible que no tengas permisos o que el contenido ya no esté disponible.',
   },
   server: {
     icon: 'server',
+    art: 'errorServer',
     title: 'Servicio no disponible',
     body: 'Estamos presentando algunas dificultades. Suele volver en un momento.',
   },
   generic: {
     icon: 'alert-circle',
+    art: 'errorGeneric',
     title: 'No se pudo cargar',
     detail: 'Si vuelve a pasar, cierra y abre la app.',
   },
@@ -865,10 +870,13 @@ export function ErrorState({
   error,
   onRetry,
   title,
+  secondary,
 }: {
   error: unknown;
   onRetry?: () => unknown;
   title?: string;
+  /** A second action that still works without this data (e.g. "Nuevo chat"), under Reintentar. */
+  secondary?: { label: string; icon: IconName; onPress: () => void };
 }) {
   const [busy, setBusy] = useState(false);
   const kind = errorKind(error);
@@ -876,7 +884,7 @@ export function ErrorState({
   return (
     <View style={[styles.empty, styles.errorWrap]} accessibilityLiveRegion="polite">
       {copy.art ? (
-        <Illustration name={copy.art} height={200} maxWidth={320} style={styles.emptyArt} />
+        <Illustration name={copy.art} height={160} maxWidth={260} style={styles.emptyArt} />
       ) : (
         <HeroIcon icon={copy.icon} size={88} slashed={copy.slashed} sparks />
       )}
@@ -903,6 +911,15 @@ export function ErrorState({
               void Promise.resolve(onRetry()).finally(() => setBusy(false));
             }}
           />
+          {secondary ? (
+            <Button
+              label={secondary.label}
+              icon={secondary.icon}
+              variant="secondary"
+              pill
+              onPress={secondary.onPress}
+            />
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -1177,5 +1194,10 @@ const styles = StyleSheet.create({
   errorWrap: { paddingHorizontal: spacing.xs, paddingTop: spacing.lg },
   errorBody: { maxWidth: 340 },
   errorDetail: { maxWidth: 300, fontSize: 14, lineHeight: 20 },
-  errorAction: { marginTop: spacing.lg, alignSelf: 'stretch', paddingHorizontal: spacing.lg },
+  errorAction: {
+    marginTop: spacing.lg,
+    alignSelf: 'stretch',
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm,
+  },
 });

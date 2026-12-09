@@ -101,3 +101,61 @@ export function buildProblemReport(
   if (diagnostics) parts.push('', '———', diagnostics);
   return parts.join('\n');
 }
+
+export type HealthArea = {
+  id: 'connection' | 'permissions' | 'location' | 'app';
+  label: string;
+  value: string;
+  status: 'ok' | 'warn' | 'neutral';
+};
+
+const UPLOAD_LATE_MS = 15 * 60_000;
+
+/**
+ * The four things that explain most problems, each with a one-word verdict. Required
+ * permissions decide the permissions verdict; a late or queued upload flags location.
+ */
+export function diagnosticHealth(
+  i: DiagnosticInfo,
+  required: PermissionId[],
+  now: Date = new Date(),
+): HealthArea[] {
+  const granted = i.permissions.filter((p) => p.state === 'granted').length;
+  const missing = i.permissions.filter((p) => required.includes(p.id) && p.state !== 'granted');
+  const known = i.permissions.some((p) => p.state !== undefined);
+  const late = i.lastUpload ? now.getTime() - i.lastUpload.getTime() > UPLOAD_LATE_MS : false;
+  return [
+    {
+      id: 'connection',
+      label: 'Conexión',
+      value: i.online ? 'En línea' : 'Sin conexión',
+      status: i.online ? 'ok' : 'warn',
+    },
+    {
+      id: 'permissions',
+      label: 'Permisos',
+      value: known ? `${granted} de ${i.permissions.length}` : 'Sin datos',
+      status: !known ? 'neutral' : missing.length ? 'warn' : 'ok',
+    },
+    {
+      id: 'location',
+      label: 'Ubicación',
+      value: i.paused
+        ? 'En pausa'
+        : i.queued > 0
+          ? `${i.queued} en espera`
+          : !i.lastUpload
+            ? 'Sin envíos'
+            : late
+              ? 'Atrasada'
+              : 'Al día',
+      status: i.paused || !i.lastUpload ? 'neutral' : i.queued > 0 || late ? 'warn' : 'ok',
+    },
+    {
+      id: 'app',
+      label: 'App',
+      value: i.releaseId === '—' ? i.appVersion : `v${i.releaseId}`,
+      status: 'ok',
+    },
+  ];
+}

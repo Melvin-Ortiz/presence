@@ -351,7 +351,17 @@ export default function Conversations() {
         </View>
       );
     if (list.error && !list.data)
-      return <ErrorState error={list.error} onRetry={() => list.refetch()} />;
+      return (
+        <ErrorState
+          error={list.error}
+          onRetry={() => list.refetch()}
+          secondary={{
+            label: 'Nuevo chat',
+            icon: 'create-outline',
+            onPress: () => router.push('/chats/new'),
+          }}
+        />
+      );
     if (data.length === 0)
       return (
         <EmptyState
@@ -515,7 +525,8 @@ export default function Conversations() {
         {body()}
       </ScrollView>
 
-      {showArchived ? null : (
+      {/* With the error state on screen, «Nuevo chat» moves into it so nothing overlaps. */}
+      {showArchived || (list.error && !list.data) ? null : (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Nuevo chat"
