@@ -23,6 +23,7 @@ describe('toUserMessage', () => {
     ],
     [{ message: 'JWT expired' }, 'Tu sesión caducó. Vuelve a iniciar sesión.'],
     ['weird', 'Algo salió mal. Vuelve a intentarlo.'],
+    [{ message: 'too_many_attempts' }, 'Demasiados intentos. Espera 15 minutos.'],
     [null, 'Algo salió mal. Vuelve a intentarlo.'],
   ])('maps %p', (input, expected) => {
     expect(toUserMessage(input)).toBe(expected);

@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.3.6",
+    "title": "Más seguridad",
+    "date": "2026-12-09",
+    "changes": [
+      "Límite de intentos al unirte con un código.",
+      "Borrar tu cuenta borra también tus fotos del chat.",
+      "Al cambiar de cuenta no quedan datos de la anterior."
+    ]
+  },
+  {
     "id": "2.3.5",
     "title": "Errores más claros",
     "date": "2026-12-09",

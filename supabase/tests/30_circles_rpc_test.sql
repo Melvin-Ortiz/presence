@@ -71,11 +71,11 @@ select pg_temp.expect_error(
 
 -- reused code ------------------------------------------------------------------
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
-select pg_temp.expect_error(
-  format('select public.join_circle(%L)', (select code from t_ids)),
+select pg_temp.expect(
+  public.join_circle((select code from t_ids)) is null,
   'a used code cannot be redeemed again');
-select pg_temp.expect_error(
-  'select public.join_circle(''ZZZZZZ'')', 'an unknown code is rejected');
+select pg_temp.expect(
+  public.join_circle('ZZZZZZ') is null, 'an unknown code is rejected');
 
 -- leave_circle ------------------------------------------------------------------
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e');
@@ -101,9 +101,15 @@ insert into t_code select public.create_invite('10000000-0000-0000-0000-00000000
 reset role;
 update public.circle_invites set expires_at = now() - interval '1 second';
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000e');
-select pg_temp.expect_error(
-  format('select public.join_circle(%L)', (select code from t_code)),
+select pg_temp.expect(
+  public.join_circle((select code from t_code)) is null,
   'an expired code is rejected');
+reset role;
+select pg_temp.expect(
+  not exists (select 1 from public.circle_members
+              where user_id = '00000000-0000-0000-0000-00000000000e'
+                and circle_id = '10000000-0000-0000-0000-000000000001'),
+  'a rejected code adds no membership');
 rollback;
 
 -- clients cannot create circles or memberships directly -------------------------

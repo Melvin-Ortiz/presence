@@ -11,6 +11,7 @@ import {
   type Recipient,
 } from '../_shared/notify-rules.ts';
 
+const NTFY_TIMEOUT_MS = 8000;
 const NTFY_BASE_URL = (Deno.env.get('NTFY_BASE_URL') ?? 'https://ntfy.sh').replace(/\/+$/, '');
 
 export default {
@@ -86,6 +87,8 @@ export default {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ topic: r.ntfy_topic, ...n }),
+          // A slow ntfy must not hold the function (and the sender's request) open.
+          signal: AbortSignal.timeout(NTFY_TIMEOUT_MS),
         }).then((res) => {
           if (!res.ok) throw new Error(`ntfy ${res.status}`);
         }),

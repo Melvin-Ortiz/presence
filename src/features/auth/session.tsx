@@ -1,7 +1,10 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
+import { queryClient } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
+
+import { accountChanged } from './account-change';
 
 type SessionState = { session: Session | null; isLoading: boolean };
 
@@ -13,15 +16,24 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     let active = true;
+    let userId: string | null = null;
+    const track = (session: Session | null) => {
+      const next = session?.user.id ?? null;
+      if (accountChanged(userId, next)) queryClient.clear();
+      userId = next;
+    };
     // Never leave the splash screen up: if storage fails, start signed out.
     supabase.auth
       .getSession()
       .then(({ data }) => data.session)
       .catch(() => null)
       .then((session) => {
-        if (active) setState({ session, isLoading: false });
+        if (!active) return;
+        track(session);
+        setState({ session, isLoading: false });
       });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      track(session);
       setState({ session, isLoading: false });
     });
     return () => {

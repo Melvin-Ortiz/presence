@@ -7,6 +7,7 @@ export function toUserMessage(error: unknown): string {
   const message = raw.toLowerCase();
 
   if (message.includes('invalid_invite')) return 'El código no existe, ya se usó o caducó.';
+  if (message.includes('too_many_attempts')) return 'Demasiados intentos. Espera 15 minutos.';
   if (message.includes('not_circle_admin'))
     return 'Solo quien administra el círculo puede hacer esto.';
   if (message.includes('not_circle_mate'))

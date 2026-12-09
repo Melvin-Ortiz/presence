@@ -63,6 +63,8 @@ export async function createInvite(circleId: string): Promise<string> {
 export async function joinCircle(code: string): Promise<string> {
   const { data, error } = await supabase.rpc('join_circle', { code: normalizeInviteCode(code) });
   if (error) throw error;
+  // A wrong code returns null instead of raising, so the server can count the miss.
+  if (!data) throw new Error('invalid_invite');
   return data as string;
 }
 
