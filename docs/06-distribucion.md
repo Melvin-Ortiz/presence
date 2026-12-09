@@ -79,6 +79,8 @@ Desde la v2.0.0, la app usa **EAS Update** (plan gratuito de Expo, sin tarjeta).
    npx supabase functions deploy delete-account notify-message
    ```
    `db push` aplica todas las migraciones de `supabase/migrations/`. Las funciones usan la *secret key* que Supabase les da automáticamente: no hay que copiarla en ningún sitio.
+
+   El despliegue de las funciones lo hace el flujo `.github/workflows/supabase-functions.yml` cada vez que cambia `supabase/functions/` en `main` (también se puede lanzar a mano desde Actions). Usa el secreto `SUPABASE_ACCESS_TOKEN` del repositorio.
 3. Authentication (Dashboard > Authentication), igual que `supabase/config.jsonc`:
    - URL Configuration: **Site URL** `presence://` y **Redirect URLs** `presence://**`.
    - Sign In / Providers > Email: **Confirm email** desactivado (el plan Free envía muy pocos correos por hora y el enlace no abriría la app) y contraseña mínima de **8** caracteres.
