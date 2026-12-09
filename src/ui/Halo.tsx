@@ -236,7 +236,12 @@ export function LivePulse({
   );
 }
 
-/** Soft radial glow faked with stacked translucent discs (no blur, no SVG). */
+/**
+ * Soft radial glow faked with many stacked, barely visible discs (no blur, no SVG): each step is
+ * too faint to read as an edge, so together they fade out smoothly.
+ */
+const GLOW_STEPS = Array.from({ length: 18 }, (_, i) => 1 - i * 0.05);
+
 export function Glow({
   size,
   color,
@@ -248,7 +253,7 @@ export function Glow({
   strength?: number;
   style?: StyleProp<ViewStyle>;
 }) {
-  const steps = [1, 0.82, 0.64, 0.48, 0.34];
+  const steps = GLOW_STEPS;
   return (
     <View pointerEvents="none" style={[styles.center0, style]}>
       {steps.map((k) => (
@@ -262,7 +267,7 @@ export function Glow({
               left: (-size * k) / 2,
               top: (-size * k) / 2,
               borderRadius: size,
-              backgroundColor: withAlpha(color, 0.07 * strength),
+              backgroundColor: withAlpha(color, 0.02 * strength),
             },
           ]}
         />

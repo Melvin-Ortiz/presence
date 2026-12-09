@@ -53,7 +53,7 @@ export function IdentityHeader({
         {/* Violet glow behind the art, for depth. */}
         {art === false ? null : (
           <View style={styles.glowAnchor}>
-            <Glow size={190} color={t.colors.accent} strength={dark ? 1.4 : 1} />
+            <Glow size={200} color={t.colors.accent} strength={dark ? 1.3 : 0.9} />
           </View>
         )}
       </View>
@@ -97,8 +97,8 @@ export function PresenceChip({ live, label }: { live: boolean; label: string }) 
 
 const styles = StyleSheet.create({
   wrap: { overflow: 'hidden' },
-  glowAnchor: { position: 'absolute', right: 59, top: 62, width: 0, height: 0 },
-  art: { position: 'absolute', top: -6, right: 0 },
+  glowAnchor: { position: 'absolute', right: 75, top: 60, width: 0, height: 0 },
+  art: { position: 'absolute', top: 10, right: 0 },
   artSlot: { width: 150, height: 100 },
   chip: {
     flexDirection: 'row',
