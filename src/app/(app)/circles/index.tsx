@@ -12,7 +12,7 @@ import { PermissionBanner } from '@/features/permissions/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import type { Circle, CircleMember } from '@/lib/types';
-import { EmptyState, ErrorText, Icon, Screen, Skeleton, Text } from '@/ui/components';
+import { EmptyState, ErrorState, ErrorText, Icon, Screen, Skeleton, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { CARD_ICONS, type CardIconName } from '@/ui/card-icons';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -69,12 +69,14 @@ export default function CircleList() {
           onPress={() => router.push('/circles/join')}
         />
       </View>
-      {circles.error ? <ErrorText>{toUserMessage(circles.error)}</ErrorText> : null}
+      {circles.error && circles.data ? <ErrorText>{toUserMessage(circles.error)}</ErrorText> : null}
       {circles.isPending ? (
         <View style={styles.list}>
           <Skeleton width="100%" height={120} rounded={radius.xl} />
           <Skeleton width="100%" height={120} rounded={radius.xl} />
         </View>
+      ) : circles.error && !circles.data ? (
+        <ErrorState error={circles.error} onRetry={() => circles.refetch()} />
       ) : list.length === 0 ? (
         <EmptyState
           icon="people-circle-outline"

@@ -78,6 +78,23 @@ export function seed(client: QueryClient) {
     client.setQueryData(chatKeys.list, []);
     client.setQueryData(['circle-mates', ME], []);
   }
+  // `?fail=offline` (or server, permission) previews the load-error states.
+  const fail = typeof window !== 'undefined' && /fail=(\w+)/.exec(window.location.search)?.[1];
+  if (fail) {
+    const error =
+      {
+        offline: new TypeError('Network request failed'),
+        server: Object.assign(new Error('upstream'), { status: 503 }),
+        permission: new Error('permission denied for table circles'),
+      }[fail] ?? new Error('boom');
+    for (const key of [queryKeys.circles, chatKeys.list, ['circle-mates', ME]]) {
+      client.removeQueries({ queryKey: key, exact: true });
+      client
+        .getQueryCache()
+        .build(client, { queryKey: key })
+        .setState({ status: 'error', error, fetchStatus: 'idle', data: undefined });
+    }
+  }
 }
 
 function seedAll(client: QueryClient) {

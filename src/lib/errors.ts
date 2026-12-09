@@ -45,3 +45,31 @@ export function toUserMessage(error: unknown): string {
   }
   return 'Algo salió mal. Vuelve a intentarlo.';
 }
+
+export type ErrorKind = 'offline' | 'session' | 'permission' | 'server' | 'generic';
+
+/** Groups an error into the few situations the UI explains differently. */
+export function errorKind(error: unknown): ErrorKind {
+  if (typeof error !== 'object' || error === null) return 'generic';
+  const e = error as { message?: unknown; status?: unknown; statusCode?: unknown; code?: unknown };
+  const message = String(e.message ?? '').toLowerCase();
+  const status = Number(e.status ?? e.statusCode);
+  if (
+    message.includes('network request failed') ||
+    message.includes('failed to fetch') ||
+    message.includes('timed out') ||
+    message.includes('timeout')
+  )
+    return 'offline';
+  if (message.includes('jwt expired') || message.includes('invalid jwt') || status === 401)
+    return 'session';
+  if (
+    message.includes('row-level security') ||
+    message.includes('permission denied') ||
+    status === 403
+  )
+    return 'permission';
+  if (status >= 500 || status === 429 || /^PGRST00[0-3]$/.test(String(e.code ?? '')))
+    return 'server';
+  return 'generic';
+}

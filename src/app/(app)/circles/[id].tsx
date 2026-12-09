@@ -48,7 +48,7 @@ import { useOnline } from '@/lib/network';
 import { queryKeys } from '@/lib/query';
 import type { CircleMember } from '@/lib/types';
 import { ActionSheet, type SheetAction } from '@/ui/ActionSheet';
-import { Avatar, Button, ErrorText, Field, Skeleton, Text } from '@/ui/components';
+import { Avatar, Button, ErrorState, ErrorText, Field, Skeleton, Text } from '@/ui/components';
 import { useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -280,18 +280,14 @@ export default function CircleDetail() {
         )}
 
         {loadError ? (
-          <View style={styles.gap}>
+          circle.data && members.data ? (
             <ErrorText>{toUserMessage(loadError)}</ErrorText>
-            <Button
-              label="Reintentar"
-              icon="refresh"
-              variant="secondary"
-              onPress={() => {
-                void circle.refetch();
-                void members.refetch();
-              }}
+          ) : (
+            <ErrorState
+              error={loadError}
+              onRetry={() => Promise.all([circle.refetch(), members.refetch()])}
             />
-          </View>
+          )
         ) : null}
 
         {members.data ? (

@@ -13,6 +13,7 @@ import {
   Button,
   Divider,
   EmptyState,
+  ErrorState,
   ErrorText,
   Field,
   Icon,
@@ -77,7 +78,9 @@ export default function NewGroup() {
         onChangeText={setTitle}
         maxLength={60}
       />
-      {people.length === 0 ? (
+      {mates.error && !mates.data ? (
+        <ErrorState error={mates.error} onRetry={() => mates.refetch()} />
+      ) : people.length === 0 ? (
         <EmptyState
           icon="people-outline"
           illustration="emptyGroupPeople"

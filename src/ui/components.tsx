@@ -24,6 +24,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { initials } from '@/features/profile/colors';
+import { errorKind, toUserMessage, type ErrorKind } from '@/lib/errors';
 
 import { mix, ringStops } from './color';
 import { avatarArt, avatarBackground } from './avatar-art';
@@ -806,6 +807,58 @@ export function EmptyState({
         </Text>
       ) : null}
       {action ? <View style={styles.emptyAction}>{action}</View> : null}
+    </View>
+  );
+}
+
+const ERROR_COPY: Record<ErrorKind, { icon: IconName; title: string; body?: string }> = {
+  offline: { icon: 'cloud-offline', title: 'Sin conexión', body: 'Se cargará al volver internet.' },
+  session: { icon: 'key', title: 'Tu sesión caducó', body: 'Vuelve a iniciar sesión.' },
+  permission: { icon: 'lock-closed', title: 'Sin acceso', body: 'Ya no puedes ver esto.' },
+  server: { icon: 'server', title: 'Servicio no disponible', body: 'Suele volver en un momento.' },
+  generic: { icon: 'alert-circle', title: 'No se pudo cargar' },
+};
+
+/**
+ * Full-height state for a screen whose data failed to load: explains the cause in plain words
+ * and offers a retry. Use it only when there is nothing cached to show; with stale data on
+ * screen, an inline ErrorText is enough.
+ */
+export function ErrorState({
+  error,
+  onRetry,
+  title,
+}: {
+  error: unknown;
+  onRetry?: () => unknown;
+  title?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const kind = errorKind(error);
+  const copy = ERROR_COPY[kind];
+  return (
+    <View style={styles.empty} accessibilityLiveRegion="polite">
+      <HeroIcon icon={copy.icon} />
+      <Text variant="heading" align="center" accessibilityRole="header">
+        {title ?? copy.title}
+      </Text>
+      <Text tone="muted" align="center">
+        {copy.body ?? toUserMessage(error)}
+      </Text>
+      {onRetry ? (
+        <View style={styles.emptyAction}>
+          <Button
+            label="Reintentar"
+            icon="refresh"
+            variant="secondary"
+            loading={busy}
+            onPress={() => {
+              setBusy(true);
+              void Promise.resolve(onRetry()).finally(() => setBusy(false));
+            }}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
