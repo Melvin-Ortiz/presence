@@ -10,6 +10,15 @@
     ]
   },
   {
+    "id": "2.3.4",
+    "title": "Avatares mejor recortados",
+    "date": "2026-12-09",
+    "changes": [
+      "Los retratos se recortan en curva, sin cortes rectos.",
+      "La cuadrícula de avatares usa todo el ancho."
+    ]
+  },
+  {
     "id": "2.3.3",
     "title": "Encabezados nuevos",
     "date": "2026-12-09",
@@ -316,7 +325,9 @@
     "id": "2.0.3",
     "title": "Bienvenida guiada",
     "date": "2026-12-07",
-    "changes": ["Presentación de Presence y un permiso por pantalla, con su explicación."]
+    "changes": [
+      "Presentación de Presence y un permiso por pantalla, con su explicación."
+    ]
   },
   {
     "id": "2.0.2",
@@ -332,6 +343,8 @@
     "id": "2.0.1",
     "title": "Primera versión",
     "date": "2026-12-06",
-    "changes": ["Círculos, mapa en tiempo real, chat de círculo y avisos por ntfy."]
+    "changes": [
+      "Círculos, mapa en tiempo real, chat de círculo y avisos por ntfy."
+    ]
   }
 ]
