@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.3.15",
+    "title": "Privacidad y términos claros",
+    "date": "2026-12-09",
+    "changes": [
+      "Mira qué datos usa Presence y quién los ve.",
+      "Términos en reglas cortas y fáciles de leer."
+    ]
+  },
+  {
     "id": "2.3.14",
     "title": "Errores ilustrados",
     "date": "2026-12-09",
