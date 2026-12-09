@@ -14,14 +14,23 @@ describe('avatar art', () => {
   it('has art files for every illustrated avatar', () => {
     const dir = join(__dirname, '../../assets/images/avatars');
     const files = Object.keys(AVATAR_ART).length;
-    expect(files).toBeGreaterThanOrEqual(57);
+    expect(files).toBe(AVATAR_PACK.length);
     expect(existsSync(join(dir, 'avatar-zorro.png'))).toBe(true);
+    expect(existsSync(join(dir, 'avatar-mujer-1.webp'))).toBe(true);
   });
 
   it('falls back to the emoji when there is no art', () => {
     expect(avatarArt('🦊')).not.toBeNull();
-    expect(avatarArt('🦝')).toBeNull();
+    expect(avatarArt('🦖')).toBeNull();
     expect(avatarArt(null)).toBeNull();
+  });
+});
+
+describe('avatar keys', () => {
+  it('fit the 16 characters of the profile column and never repeat', () => {
+    const keys = AVATAR_PACK.map((a) => a.emoji);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const k of keys) expect([...k].join('').length).toBeLessThanOrEqual(16);
   });
 });
 
@@ -32,6 +41,6 @@ describe('avatar backgrounds', () => {
       expect(bg).not.toBeNull();
       expect(bg?.[0]).toMatch(/^#[0-9A-F]{6}$/);
     }
-    expect(avatarBackground('🦝')).toBeNull();
+    expect(avatarBackground('🦖')).toBeNull();
   });
 });
