@@ -67,6 +67,10 @@ describe('conversation list', () => {
     expect(previewText(conv({ last_kind: 'location', last_sender: 'ana' }), 'me')).toBe(
       'Ubicación compartida',
     );
+    expect(previewText(conv({ last_kind: 'audio', last_sender: 'me' }), 'me')).toBe(
+      'Tú: 🎤 Nota de voz',
+    );
+    expect(messageSummary({ kind: 'audio', body: null, deleted_at: null })).toBe('🎤 Nota de voz');
   });
   it('adds unread counts (bigint arrives as string or number)', () => {
     expect(totalUnread([{ unread_count: 2 }, { unread_count: '3' as unknown as number }])).toBe(5);

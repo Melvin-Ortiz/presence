@@ -1,5 +1,11 @@
 [
   {
+    "id": "2.3.19",
+    "title": "Listos para notas de voz",
+    "date": "2026-12-09",
+    "changes": ["Las notas de voz se muestran en tus chats.", "Pronto podrás grabarlas y oírlas."]
+  },
+  {
     "id": "2.3.18",
     "title": "Fotos del chat renovadas",
     "date": "2026-12-09",

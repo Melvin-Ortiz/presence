@@ -315,6 +315,14 @@ const msg = (id: string, sender: string, min: number, body: string | null, extra
 
 // Newest first, as fetchMessages returns them.
 const messages = [
+  msg('m8', ME, 1, null, {
+    kind: 'audio',
+    payload: { path: `${CHAT}/${ME}-8.m4a`, duration_ms: 7400, waveform: [] },
+  }),
+  msg('m7', 'u2', 1, null, {
+    kind: 'audio',
+    payload: { path: `${CHAT}/u2-7.m4a`, duration_ms: 23_000, waveform: [] },
+  }),
   msg('m6', 'u3', 2, '¡Ya casi llego! Pidan sin mí 🍕'),
   msg('m5', 'u2', 12, 'Perfecto, te veo en el mapa', { reply_to: 'm4' }),
   msg('m4', ME, 30, null, {
