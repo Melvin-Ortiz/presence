@@ -11,6 +11,7 @@ import {
   type Reaction,
   type ReadMarker,
 } from './model';
+import { buildMates, type Mate, type MateRow } from './people';
 
 export const chatKeys = {
   list: ['conversations'] as const,
@@ -246,20 +247,16 @@ export async function leaveGroup(conversationId: string) {
 }
 
 /** Everyone who shares at least one circle with me (candidates for a group). */
-export async function fetchCircleMates(myId: string) {
+/** Everyone who shares a circle with me, with their profile and the circles we share. */
+export async function fetchCircleMates(myId: string): Promise<Mate[]> {
   const { data, error } = await supabase
     .from('circle_members')
-    .select('user_id, profile:profiles(display_name)')
+    .select(
+      'user_id, circle:circles(id, name), profile:profiles(display_name, avatar_url, avatar_emoji, color, status_text)',
+    )
     .neq('user_id', myId);
   if (error) throw error;
-  const seen = new Map<string, string>();
-  for (const row of data as unknown as {
-    user_id: string;
-    profile: { display_name: string } | null;
-  }[]) {
-    if (row.profile && !seen.has(row.user_id)) seen.set(row.user_id, row.profile.display_name);
-  }
-  return [...seen].map(([user_id, display_name]) => ({ user_id, display_name }));
+  return buildMates(data as unknown as MateRow[]);
 }
 
 export async function fetchNtfyTopic(): Promise<string | null> {

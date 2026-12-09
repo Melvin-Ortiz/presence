@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.3.10",
+    "title": "Nuevo chat y grupos renovados",
+    "date": "2026-12-09",
+    "changes": [
+      "Busca y filtra personas por círculo.",
+      "Elige grupos más rápido y sin duplicados.",
+      "Ilustraciones más limpias, sin resplandor."
+    ]
+  },
+  {
     "id": "2.3.9",
     "title": "Servicio no disponible",
     "date": "2026-12-09",

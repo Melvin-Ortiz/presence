@@ -1,7 +1,5 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Stack, router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
@@ -14,8 +12,8 @@ import { queryKeys } from '@/lib/query';
 import type { Circle, CircleMember } from '@/lib/types';
 import { EmptyState, ErrorState, ErrorText, Icon, Screen, Skeleton, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
-import { CARD_ICONS, type CardIconName } from '@/ui/card-icons';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
+import { QuickAction } from '@/ui/QuickAction';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -56,14 +54,14 @@ export default function CircleList() {
       <PermissionBanner />
       <View style={styles.quick}>
         <QuickAction
-          icon="createCircle"
+          art="createCircle"
           title="Crear círculo"
           body="Tú lo administras"
           primary
           onPress={() => router.push('/circles/new')}
         />
         <QuickAction
-          icon="joinCircle"
+          art="joinCircle"
           title="Unirme"
           body="Con un código"
           onPress={() => router.push('/circles/join')}
@@ -104,84 +102,6 @@ export default function CircleList() {
         />
       </View>
     </Screen>
-  );
-}
-
-function QuickAction({
-  icon,
-  title,
-  body,
-  primary,
-  onPress,
-}: {
-  icon: CardIconName;
-  title: string;
-  body: string;
-  primary?: boolean;
-  onPress: () => void;
-}) {
-  const t = useTheme();
-  const content = (
-    <>
-      <View style={styles.quickTop}>
-        <View
-          style={[
-            styles.quickIcon,
-            { backgroundColor: primary ? 'rgba(255,255,255,0.92)' : t.colors.primarySoft },
-          ]}
-        >
-          <Image source={CARD_ICONS[icon]} style={styles.quickArt} contentFit="contain" />
-        </View>
-        <Icon name="chevron-forward" size={18} color={primary ? '#FFFFFF' : t.colors.primary} />
-      </View>
-      <View style={styles.quickFoot}>
-        <View style={styles.flex}>
-          <Text variant="bodyStrong" color={primary ? '#FFFFFF' : undefined} numberOfLines={1}>
-            {title}
-          </Text>
-          <Text
-            variant="caption"
-            color={primary ? 'rgba(255,255,255,0.85)' : t.colors.muted}
-            numberOfLines={1}
-          >
-            {body}
-          </Text>
-        </View>
-      </View>
-    </>
-  );
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityHint={body}
-      onPress={() => {
-        haptics.tap();
-        onPress();
-      }}
-      style={({ pressed }) => [styles.flex, pressed && styles.pressed]}
-    >
-      {primary ? (
-        <LinearGradient
-          colors={t.colors.gradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.quickCard, { shadowColor: t.colors.primary }, styles.quickShadow]}
-        >
-          {content}
-        </LinearGradient>
-      ) : (
-        <View
-          style={[
-            styles.quickCard,
-            { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-            styles.quickBorder,
-          ]}
-        >
-          {content}
-        </View>
-      )}
-    </Pressable>
   );
 }
 
@@ -274,34 +194,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   quick: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg },
-  quickCard: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.xl,
-    minHeight: 116,
-    justifyContent: 'space-between',
-  },
-  quickShadow: {
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
-  quickBorder: { borderWidth: StyleSheet.hairlineWidth },
-  quickArt: { width: 40, height: 40 },
-  quickIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  quickFoot: { flexDirection: 'row' },
-  quickTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
   header: { marginTop: -spacing.lg },
   list: { gap: spacing.md },
   card: {

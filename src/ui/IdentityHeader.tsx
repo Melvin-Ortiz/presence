@@ -6,7 +6,6 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { mix, withAlpha } from './color';
-import { Glow } from './Halo';
 import { Illustration } from './Illustration';
 import { Icon, Text } from './components';
 import { spacing, type Theme } from './theme';
@@ -54,12 +53,6 @@ export function IdentityHeader({
           locations={[0, 0.6, 1]}
           style={StyleSheet.absoluteFill}
         />
-        {/* Violet glow behind the art, for depth. */}
-        {art === false ? null : (
-          <View style={styles.glowAnchor}>
-            <Glow size={150} color={t.colors.accent} strength={dark ? 1.1 : 0.8} />
-          </View>
-        )}
       </View>
       <View style={styles.art}>{art ?? <HeaderArt name="headerSettings" />}</View>
       <View style={{ paddingHorizontal: bleed, paddingTop: contentTop, paddingBottom: spacing.xl }}>
@@ -101,7 +94,6 @@ export function PresenceChip({ live, label }: { live: boolean; label: string }) 
 
 const styles = StyleSheet.create({
   wrap: { overflow: 'hidden' },
-  glowAnchor: { position: 'absolute', right: 75, top: 60, width: 0, height: 0 },
   art: { position: 'absolute', top: 10, right: 0 },
   artSlot: { width: 150, height: 100 },
   chip: {
