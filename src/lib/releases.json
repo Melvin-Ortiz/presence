@@ -1,5 +1,11 @@
 [
   {
+    "id": "2.3.16",
+    "title": "Botones sin choques",
+    "date": "2026-12-09",
+    "changes": ["Con un error en Chats, «Nuevo chat» queda bajo «Reintentar»."]
+  },
+  {
     "id": "2.3.15",
     "title": "Privacidad y términos claros",
     "date": "2026-12-09",
