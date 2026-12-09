@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { frameArt } from './art-frame';
-import { withAlpha } from './color';
+import { Glow } from './Halo';
 import { ILLUSTRATIONS, type IllustrationName } from './illustrations';
 import { useTheme } from './ThemeProvider';
 
@@ -114,28 +114,11 @@ export function Illustration({
         <Animated.View
           style={[
             styles.halo,
-            {
-              width: haloSize,
-              height: haloSize,
-              borderRadius: haloSize / 2,
-              left: (width - haloSize) / 2,
-              top: (height - haloSize) / 2,
-              backgroundColor: withAlpha(t.colors.primary, dark ? 0.12 : 0.06),
-            },
+            { left: width / 2, top: height / 2, width: 0, height: 0 },
             haloStyle,
           ]}
         >
-          <View
-            style={[
-              styles.haloCore,
-              {
-                width: haloSize * 0.62,
-                height: haloSize * 0.62,
-                borderRadius: haloSize * 0.31,
-                backgroundColor: withAlpha(t.colors.accent, dark ? 0.16 : 0.07),
-              },
-            ]}
-          />
+          <Glow size={haloSize * 0.9} color={t.colors.primary} strength={dark ? 1.1 : 0.8} />
         </Animated.View>
       ) : null}
       {frame ? (
@@ -164,7 +147,6 @@ export function Illustration({
 const styles = StyleSheet.create({
   slot: { width: '100%', alignSelf: 'center', overflow: 'visible' },
   halo: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  haloCore: {},
   art: { position: 'absolute' },
   fill: { width: '100%', height: '100%' },
 });
