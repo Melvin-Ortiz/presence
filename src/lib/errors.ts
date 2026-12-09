@@ -13,6 +13,14 @@ export function toUserMessage(error: unknown): string {
     return 'Solo puedes escribir a personas de tus círculos.';
   if (message.includes('invalid_title')) return 'El nombre debe tener entre 1 y 60 caracteres.';
   if (message.includes('no_members')) return 'Elige al menos una persona.';
+  if (message.includes('too_many_members')) return 'Un grupo admite hasta 50 personas.';
+  if (message.includes('invalid_location')) return 'No se pudo leer tu ubicación. Prueba de nuevo.';
+  if (message.includes('location_permission_missing'))
+    return 'Permite el acceso a tu ubicación para compartirla.';
+  if (message.includes('row-level security') || message.includes('permission denied'))
+    return 'No tienes permiso para hacer esto.';
+  if (message.includes('jwt expired') || message.includes('invalid jwt'))
+    return 'Tu sesión caducó. Vuelve a iniciar sesión.';
   if (message.includes('not_a_group')) return 'Solo puedes salir de grupos que creaste a mano.';
   if (message.includes('image_too_large')) return 'La foto pesa más de 5 MB. Elige otra.';
   if (message.includes('image_type_unsupported'))

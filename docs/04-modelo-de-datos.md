@@ -192,6 +192,14 @@ Activar `alter table … enable row level security` en todas.
 - La política de pausa está pendiente de la decisión del dueño (ver pregunta 1 en [09-decisiones.md](09-decisiones.md)); hoy oculta la ubicación.
 - Pruebas: `supabase/tests/` corre la migración en un Postgres local con un sustituto mínimo de Supabase (roles, `auth.users`, `auth.uid()`), sin Docker. CI lo ejecuta con un contenedor `postgres:16`.
 
+### Auditoría posterior al rediseño (`20261209000000_hardening.sql`)
+
+- Índices en las claves foráneas que no tenían (`circles.created_by`, `circle_invites.created_by` y `used_by`, `conversations.created_by`, `messages.reply_to`) y en `location_history.recorded_at` para la purga diaria. Sin ellos, borrar una cuenta o un mensaje recorría la tabla entera.
+- Las políticas de lectura comprueban la membresía con conjuntos calculados una vez por consulta (`private.my_circles()`, `private.my_conversations()`, `private.my_circle_mates()`), no con una función por fila. Misma visibilidad, menos trabajo por consulta.
+- `create_group` admite hasta 50 personas (`too_many_members`).
+- Un mensaje de ubicación debe traer `lat` y `lng` numéricos y en rango (`invalid_location`).
+- Nadie tiene `execute` sobre las funciones de trigger.
+
 ## RPC (funciones SQL `security definer`)
 
 Implementadas en la fase 1 (`20261207010000_circles_and_avatars.sql`): `create_circle`, `create_invite`, `join_circle` y `leave_circle`. Detalles:
