@@ -1,5 +1,11 @@
 [
   {
+    "id": "2.3.17",
+    "title": "Versiones y licencias",
+    "date": "2026-12-09",
+    "changes": ["Historial con línea de tiempo y buscador.", "Licencias ordenadas por tema."]
+  },
+  {
     "id": "2.3.16",
     "title": "Botones sin choques",
     "date": "2026-12-09",
