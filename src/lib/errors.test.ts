@@ -1,4 +1,4 @@
-import { toUserMessage } from './errors';
+import { errorKind, toUserMessage } from './errors';
 
 describe('toUserMessage', () => {
   it.each([
@@ -26,5 +26,23 @@ describe('toUserMessage', () => {
     [null, 'Algo salió mal. Vuelve a intentarlo.'],
   ])('maps %p', (input, expected) => {
     expect(toUserMessage(input)).toBe(expected);
+  });
+});
+
+describe('errorKind', () => {
+  it.each([
+    [new TypeError('Network request failed'), 'offline'],
+    [{ message: 'Request timed out' }, 'offline'],
+    [{ message: 'JWT expired' }, 'session'],
+    [{ message: 'x', status: 401 }, 'session'],
+    [{ message: 'new row violates row-level security policy' }, 'permission'],
+    [{ message: 'x', status: 403 }, 'permission'],
+    [{ message: 'x', status: 503 }, 'server'],
+    [{ message: 'x', code: 'PGRST001' }, 'server'],
+    [{ message: 'invalid_invite' }, 'generic'],
+    [null, 'generic'],
+    ['boom', 'generic'],
+  ])('classifies %p', (input, expected) => {
+    expect(errorKind(input)).toBe(expected);
   });
 });

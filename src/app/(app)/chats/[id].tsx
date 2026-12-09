@@ -59,7 +59,15 @@ import type { SheetAction } from '@/ui/ActionSheet';
 import { PopoverMenu } from '@/ui/PopoverMenu';
 import { withAlpha } from '@/ui/color';
 import { clockTime } from '@/features/map/model';
-import { Avatar, ErrorText, Icon, IconButton, Loading, Text as UIText } from '@/ui/components';
+import {
+  Avatar,
+  ErrorState,
+  ErrorText,
+  Icon,
+  IconButton,
+  Loading,
+  Text as UIText,
+} from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { KeyboardAware } from '@/ui/keyboard';
 import { fontFamily, spacing } from '@/ui/theme';
@@ -356,6 +364,10 @@ function Chat({
       <KeyboardAware>
         {chat.messages.isPending ? (
           <Loading />
+        ) : chat.messages.error && !chat.messages.data ? (
+          <View style={styles.flex}>
+            <ErrorState error={chat.messages.error} onRetry={() => chat.messages.refetch()} />
+          </View>
         ) : (
           <FlatList
             ref={listRef}
@@ -446,7 +458,8 @@ function Chat({
           </Animated.View>
         ) : null}
         <ErrorText>
-          {error ?? (chat.messages.error ? toUserMessage(chat.messages.error) : null)}
+          {error ??
+            (chat.messages.error && chat.messages.data ? toUserMessage(chat.messages.error) : null)}
         </ErrorText>
         {replyTo ? (
           <View style={styles.replyBar}>

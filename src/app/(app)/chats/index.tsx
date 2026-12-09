@@ -31,6 +31,7 @@ import { mix } from '@/ui/color';
 import {
   Avatar,
   EmptyState,
+  ErrorState,
   ErrorText,
   Icon,
   type IconName,
@@ -349,6 +350,8 @@ export default function Conversations() {
           ))}
         </View>
       );
+    if (list.error && !list.data)
+      return <ErrorState error={list.error} onRetry={() => list.refetch()} />;
     if (data.length === 0)
       return (
         <EmptyState
@@ -442,7 +445,9 @@ export default function Conversations() {
                     ? unreadTotal === 1
                       ? '1 sin leer'
                       : `${unreadTotal} sin leer`
-                    : 'Todo al día.'}
+                    : list.data
+                      ? 'Todo al día.'
+                      : ' '}
                 </Text>
               </View>
             </IdentityHeader>
@@ -504,7 +509,9 @@ export default function Conversations() {
           </>
         )}
 
-        {list.error || error ? <ErrorText>{error ?? toUserMessage(list.error)}</ErrorText> : null}
+        {error || (list.error && list.data) ? (
+          <ErrorText>{error ?? toUserMessage(list.error)}</ErrorText>
+        ) : null}
         {body()}
       </ScrollView>
 
