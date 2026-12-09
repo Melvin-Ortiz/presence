@@ -33,7 +33,7 @@ export function Illustration({
   height,
   maxWidth,
   motion = 'float',
-  halo = true,
+  halo = false,
   priority = 'normal',
   delay = 0,
   style,

@@ -1,54 +1,88 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Stack, router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
-import { chatKeys, createGroup, fetchCircleMates } from '@/features/chat/api';
-import { foldText } from '@/features/chat/model';
-import { colorFor } from '@/features/profile/colors';
+import { chatKeys, createGroup, fetchCircleMates, fetchConversations } from '@/features/chat/api';
+import { circleChatFor, circleFilters, filterMates } from '@/features/chat/people';
+import { MateAvatar, MateListRow, NoMatch, PeopleSkeleton } from '@/features/chat/people-ui';
 import { toUserMessage } from '@/lib/errors';
 import {
-  Avatar,
   Button,
-  Divider,
   EmptyState,
   ErrorState,
   ErrorText,
   Field,
   Icon,
-  Loading,
   Screen,
-  Section,
   Text,
 } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
+import { FilterChips, SearchField } from '@/ui/SearchField';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
+
+const ALL = 'all';
+/** Name ideas the person can tap instead of typing; they can still edit the result. */
+const IDEAS = ['Plan del sábado 🎉', 'Viaje ✈️', 'Cumpleaños 🎂', 'Compras 🛒', 'Estudio 📚'];
 
 export default function NewGroup() {
   const t = useTheme();
   const myId = useUserId();
+  const headerOptions = useIdentityHeaderOptions();
   const queryClient = useQueryClient();
   const mates = useQuery({
     queryKey: ['circle-mates', myId],
     queryFn: () => fetchCircleMates(myId),
   });
+  const conversations = useQuery({ queryKey: chatKeys.list, queryFn: fetchConversations });
   const [title, setTitle] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
   const [query, setQuery] = useState('');
+  const [circle, setCircle] = useState<string>(ALL);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (mates.isPending) return <Loading />;
+  const people = useMemo(() => mates.data ?? [], [mates.data]);
+  const circles = useMemo(() => circleFilters(people), [people]);
+  const shown = filterMates(people, query, circle === ALL ? null : circle);
+  const pickedMates = picked
+    .map((id) => people.find((m) => m.user_id === id))
+    .filter((m): m is NonNullable<typeof m> => !!m);
+  const sameAsCircle = circleChatFor(picked, people, conversations.data);
+  const circleName = circles.find((c) => c.id === circle)?.name;
+  const inCircle = circle === ALL ? [] : shown.map((m) => m.user_id);
+  const allInCircle = inCircle.length > 0 && inCircle.every((id) => picked.includes(id));
+
+  const missing = !title.trim()
+    ? 'Ponle un nombre al grupo.'
+    : picked.length === 0
+      ? 'Elige al menos una persona.'
+      : null;
+
+  const toggle = (id: string) => {
+    haptics.tap();
+    setError(null);
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  };
+
+  function toggleCircle() {
+    haptics.tap();
+    setError(null);
+    setPicked((p) =>
+      allInCircle ? p.filter((id) => !inCircle.includes(id)) : [...new Set([...p, ...inCircle])],
+    );
+  }
 
   async function onCreate() {
-    if (!title.trim()) return setError('Ponle un nombre al grupo.');
-    if (picked.length === 0) return setError('Elige al menos una persona.');
+    if (missing) return setError(missing);
     setBusy(true);
     setError(null);
     try {
-      const id = await createGroup(title, picked);
+      const id = await createGroup(title.trim(), picked);
+      haptics.success();
       await queryClient.invalidateQueries({ queryKey: chatKeys.list });
       router.replace({ pathname: '/chats/[id]', params: { id } });
     } catch (e) {
@@ -58,136 +92,265 @@ export default function NewGroup() {
     }
   }
 
-  const people = mates.data ?? [];
-  const q = foldText(query.trim());
-  const shown = q ? people.filter((m) => foldText(m.display_name).includes(q)) : people;
-  const nameOf = (id: string) => people.find((m) => m.user_id === id)?.display_name ?? '';
-  const toggle = (id: string) => {
-    haptics.tap();
-    setError(null);
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  };
-
   return (
     <Screen>
-      <Field
-        label="Nombre del grupo"
-        icon="chatbubbles-outline"
-        placeholder="Plan del sábado"
-        value={title}
-        onChangeText={setTitle}
-        maxLength={60}
-      />
-      {mates.error && !mates.data ? (
+      <Stack.Screen options={{ title: '', ...headerOptions }} />
+      <IdentityHeader
+        art={<HeaderArt name="headerCreate" />}
+        bleed={spacing.lg}
+        style={styles.header}
+      >
+        <View style={styles.heroText}>
+          <Text variant="title" accessibilityRole="header">
+            Nuevo grupo
+          </Text>
+          <Text tone="muted">Un chat para varios.</Text>
+        </View>
+      </IdentityHeader>
+
+      <View style={styles.block}>
+        <Field
+          label="Nombre del grupo"
+          icon="chatbubbles-outline"
+          placeholder="Plan del sábado"
+          value={title}
+          onChangeText={(v) => {
+            setTitle(v);
+            setError(null);
+          }}
+          maxLength={60}
+          returnKeyType="done"
+          hint={`${title.trim().length}/60`}
+        />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.ideasScroll}
+          contentContainerStyle={styles.ideas}
+          accessibilityLabel="Ideas de nombre"
+        >
+          {IDEAS.map((idea) => {
+            const on = title === idea;
+            return (
+              <Pressable
+                key={idea}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                onPress={() => {
+                  haptics.tap();
+                  setTitle(idea);
+                  setError(null);
+                }}
+                style={({ pressed }) => [
+                  styles.idea,
+                  on
+                    ? { backgroundColor: t.colors.primarySoft, borderColor: t.colors.primary }
+                    : { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text variant="label" tone={on ? 'primary' : undefined}>
+                  {idea}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      {mates.isPending ? (
+        <PeopleSkeleton />
+      ) : mates.error && !mates.data ? (
         <ErrorState error={mates.error} onRetry={() => mates.refetch()} />
       ) : people.length === 0 ? (
         <EmptyState
           icon="people-outline"
           illustration="emptyGroupPeople"
-          title="Aún no compartes círculo con nadie"
-          body="Los grupos se forman con personas de tus círculos."
+          title="Aún no hay nadie aquí"
+          body="Los grupos se arman con personas de tus círculos."
         />
       ) : (
         <>
-          {picked.length > 0 ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chips}
-              accessibilityLabel="Personas elegidas"
-            >
-              {picked.map((id) => (
+          <View
+            style={[
+              styles.tray,
+              { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+            ]}
+          >
+            <View style={styles.trayHead}>
+              <Text variant="overline" tone="subtle">
+                {picked.length === 0 ? 'En el grupo' : `En el grupo · ${picked.length + 1} contigo`}
+              </Text>
+              {picked.length > 0 ? (
                 <Pressable
-                  key={id}
                   accessibilityRole="button"
-                  accessibilityLabel={`Quitar a ${nameOf(id)}`}
-                  onPress={() => toggle(id)}
-                  style={({ pressed }) => [
-                    styles.chip,
-                    { backgroundColor: t.colors.primarySoft, borderColor: t.colors.primary },
-                    pressed && styles.pressed,
-                  ]}
+                  hitSlop={8}
+                  onPress={() => {
+                    haptics.tap();
+                    setPicked([]);
+                  }}
                 >
-                  <Avatar name={nameOf(id)} url={null} color={colorFor(id)} size={24} />
                   <Text variant="label" tone="primary">
-                    {nameOf(id).split(' ')[0]}
+                    Quitar todo
                   </Text>
-                  <Icon name="close" size={14} color={t.colors.primary} />
                 </Pressable>
-              ))}
-            </ScrollView>
-          ) : null}
-          {people.length > 5 ? (
+              ) : null}
+            </View>
+            {pickedMates.length === 0 ? (
+              <View style={styles.trayEmpty}>
+                <View style={[styles.trayIcon, { backgroundColor: t.colors.primarySoft }]}>
+                  <Icon name="person-add-outline" size={18} color={t.colors.primary} />
+                </View>
+                <Text tone="muted" style={styles.flex}>
+                  Toca a quien quieras sumar.
+                </Text>
+              </View>
+            ) : (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.trayList}
+                accessibilityLabel="Personas elegidas"
+              >
+                {pickedMates.map((m) => (
+                  <Pressable
+                    key={m.user_id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Quitar a ${m.display_name}`}
+                    onPress={() => toggle(m.user_id)}
+                    style={({ pressed }) => [styles.trayItem, pressed && styles.pressed]}
+                  >
+                    <View>
+                      <MateAvatar mate={m} size={52} ring />
+                      <View
+                        style={[
+                          styles.remove,
+                          { backgroundColor: t.colors.text, borderColor: t.colors.surface },
+                        ]}
+                      >
+                        <Icon name="close" size={11} color={t.colors.background} />
+                      </View>
+                    </View>
+                    <Text variant="caption" numberOfLines={1} style={styles.trayName}>
+                      {m.display_name.split(' ')[0]}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+
+          {sameAsCircle ? (
             <View
               style={[
-                styles.search,
-                { backgroundColor: t.colors.surfaceAlt, borderColor: t.colors.border },
+                styles.notice,
+                { backgroundColor: t.colors.primarySoft, borderColor: t.colors.primary },
               ]}
             >
-              <Icon name="search" size={18} color={t.colors.subtle} />
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Buscar personas"
-                placeholderTextColor={t.colors.subtle}
-                selectionColor={t.colors.primary}
-                accessibilityLabel="Buscar personas"
-                style={[styles.searchInput, { color: t.colors.text }]}
-              />
+              <Icon name="information-circle" size={20} color={t.colors.primary} />
+              <View style={styles.flex}>
+                <Text variant="label">{`Es todo el círculo ${sameAsCircle.circle_name ?? ''}`}</Text>
+                <Text variant="caption" tone="muted">
+                  Ese círculo ya tiene su chat.
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={() => {
+                  haptics.tap();
+                  router.replace({ pathname: '/chats/[id]', params: { id: sameAsCircle.id } });
+                }}
+              >
+                <Text variant="label" tone="primary">
+                  Abrir
+                </Text>
+              </Pressable>
             </View>
           ) : null}
-          <Section
-            title={`Personas · ${picked.length === 1 ? '1 elegida' : `${picked.length} elegidas`}`}
-            footer="Solo aparecen personas de tus círculos."
-          >
-            {shown.length === 0 ? (
-              <Text tone="muted" style={styles.none}>
-                Nadie coincide con “{query.trim()}”.
+
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder="Buscar por nombre"
+            label="Buscar personas"
+          />
+          {circles.length > 1 ? (
+            <FilterChips
+              label="Filtrar por círculo"
+              value={circle}
+              onChange={setCircle}
+              options={[
+                { value: ALL, label: 'Todos', count: people.length },
+                ...circles.map((c) => ({ value: c.id, label: c.name, count: c.count })),
+              ]}
+            />
+          ) : null}
+
+          <View style={styles.block}>
+            <View style={styles.listHead}>
+              <Text variant="overline" tone="subtle" style={styles.flex}>
+                {circleName ?? (query.trim() ? 'Resultados' : 'Tus círculos')}
               </Text>
-            ) : null}
-            {shown.map((m, i) => {
-              const on = picked.includes(m.user_id);
-              return (
-                <View key={m.user_id}>
-                  {i > 0 ? <Divider inset={76} /> : null}
-                  <Pressable
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: on }}
-                    accessibilityLabel={m.display_name}
+              {inCircle.length > 1 ? (
+                <Pressable accessibilityRole="button" hitSlop={8} onPress={toggleCircle}>
+                  <Text variant="label" tone="primary">
+                    {allInCircle ? 'Quitar a todos' : `Sumar a los ${inCircle.length}`}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+            <View
+              style={[
+                styles.card,
+                { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+              ]}
+            >
+              {shown.length === 0 ? <NoMatch query={query} /> : null}
+              {shown.map((m, i) => {
+                const on = picked.includes(m.user_id);
+                return (
+                  <MateListRow
+                    key={m.user_id}
+                    mate={m}
+                    first={i === 0}
+                    role="checkbox"
+                    checked={on}
                     onPress={() => toggle(m.user_id)}
-                    style={({ pressed }) => [
-                      styles.option,
-                      pressed && { backgroundColor: t.colors.surfaceAlt },
-                    ]}
-                  >
-                    <Avatar name={m.display_name} url={null} color={colorFor(m.user_id)} ring />
-                    <Text variant="label" style={styles.flex}>
-                      {m.display_name}
-                    </Text>
-                    <View
-                      style={[
-                        styles.check,
-                        on
-                          ? { backgroundColor: t.colors.primary, borderColor: t.colors.primary }
-                          : { borderColor: t.colors.border },
-                      ]}
-                    >
-                      {on ? <Icon name="checkmark" size={16} color={t.colors.onPrimary} /> : null}
-                    </View>
-                  </Pressable>
-                </View>
-              );
-            })}
-          </Section>
+                    right={
+                      <View
+                        style={[
+                          styles.check,
+                          on
+                            ? { backgroundColor: t.colors.primary, borderColor: t.colors.primary }
+                            : { borderColor: t.colors.border },
+                        ]}
+                      >
+                        {on ? <Icon name="checkmark" size={16} color={t.colors.onPrimary} /> : null}
+                      </View>
+                    }
+                  />
+                );
+              })}
+            </View>
+          </View>
+
+          <ErrorText>{error}</ErrorText>
+          <View style={styles.cta}>
+            <Button
+              label={picked.length > 0 ? `Crear grupo de ${picked.length + 1}` : 'Crear grupo'}
+              icon="checkmark"
+              pill
+              onPress={onCreate}
+              loading={busy}
+              disabled={!!missing}
+            />
+            <Text variant="caption" tone="subtle" align="center">
+              {missing ?? 'Solo ustedes verán los mensajes.'}
+            </Text>
+          </View>
         </>
       )}
-      <ErrorText>{error}</ErrorText>
-      <Button
-        label={picked.length > 0 ? `Crear grupo con ${picked.length + 1} personas` : 'Crear grupo'}
-        icon="checkmark"
-        onPress={onCreate}
-        loading={busy}
-      />
     </Screen>
   );
 }
@@ -195,35 +358,57 @@ export default function NewGroup() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   pressed: { opacity: 0.75 },
-  chips: { gap: spacing.xs + 2, paddingVertical: 2 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingLeft: 4,
-    paddingRight: 10,
+  header: { marginTop: -spacing.lg },
+  heroText: { gap: spacing.xs, maxWidth: '58%' },
+  block: { gap: spacing.sm },
+  ideasScroll: { marginHorizontal: -spacing.lg, flexGrow: 0 },
+  ideas: { gap: spacing.xs + 2, paddingHorizontal: spacing.lg },
+  idea: {
     minHeight: 34,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md - 4,
     borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  search: {
+  tray: {
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  trayHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  trayEmpty: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  trayIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trayList: { gap: spacing.md, paddingTop: 4 },
+  trayItem: { alignItems: 'center', width: 60, gap: 4 },
+  trayName: { maxWidth: 60 },
+  remove: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    minHeight: 46,
-    borderRadius: radius.pill,
+    padding: spacing.md,
+    borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  searchInput: { flex: 1, fontSize: 16, paddingVertical: 10 },
-  none: { padding: spacing.md },
-  option: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md - 4,
-    minHeight: 60,
-    paddingHorizontal: spacing.md,
-  },
+  listHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.xs },
+  card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   check: {
     width: 26,
     height: 26,
@@ -232,4 +417,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  cta: { gap: spacing.sm, marginTop: spacing.xs },
 });
