@@ -19,6 +19,7 @@ import {
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import type { Profile } from '@/lib/types';
+import { avatarArt } from '@/ui/avatar-art';
 import {
   Avatar,
   Badge,
@@ -235,7 +236,9 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
               })}
             </ScrollView>
             <View style={styles.emojiGrid} accessibilityRole="radiogroup">
-              {AVATAR_PACK.filter((a) => a.category === category).map((a) => {
+              {AVATAR_PACK.filter(
+                (a) => a.category === category && avatarArt(a.emoji) !== null,
+              ).map((a) => {
                 const on = profile.avatar_emoji === a.emoji;
                 return (
                   <Pressable
