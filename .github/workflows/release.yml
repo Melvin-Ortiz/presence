@@ -1,11 +1,16 @@
 name: Release
 
 # Builds the APK and the unsigned IPA and publishes both on a GitHub Release (free, also on
-# private repos). Run by pushing a tag like v1.0.0, or by hand. Uses macOS minutes once per
-# release (docs/07-costo-cero.md).
+# private repos). Uses macOS minutes once per release (docs/07-costo-cero.md). Runs:
+# - by itself when a new package.json "version" reaches main (tag v<version>, once per version);
+# - by pushing a tag like v1.0.0, or by hand with any tag (also to add a missing IPA).
 on:
   push:
     tags: ['v*']
+    branches: [main]
+    paths:
+      - 'package.json'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
       tag:
@@ -16,23 +21,55 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      go: ${{ steps.tag.outputs.go }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: tag
+        # A push to main releases only a version that has no release yet; tags and manual
+        # runs always go ahead (a manual run with an existing tag replaces its files).
+        run: |
+          if [ -n "$INPUT_TAG" ]; then tag="$INPUT_TAG"
+          elif [ "${{ github.ref_type }}" = tag ]; then tag="${{ github.ref_name }}"
+          else tag="v$(node -p 'require("./package.json").version')"; fi
+          go=true
+          if [ "${{ github.event_name }}" = push ] && [ "${{ github.ref_type }}" = branch ] \
+            && gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            go=false
+            echo "Release $tag already exists: nothing to do."
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
   android:
+    needs: version
+    if: ${{ needs.version.outputs.go == 'true' }}
     uses: ./.github/workflows/android-apk.yml
     secrets: inherit
   ios:
+    needs: version
+    if: ${{ needs.version.outputs.go == 'true' }}
     uses: ./.github/workflows/ios-unsigned.yml
     secrets: inherit
 
   publish:
-    needs: [android, ios]
+    needs: [version, android, ios]
     # macOS runners are sometimes not available (the job is cancelled after waiting): the APK
     # is still published, and the IPA is added by running this workflow again with the same tag.
-    if: ${{ !cancelled() && needs.android.result == 'success' }}
+    # always(): with !cancelled() a cancelled iOS job also skipped this job, so nothing was
+    # published even when the APK was ready.
+    if: ${{ always() && needs.version.outputs.go == 'true' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     env:
-      TAG: ${{ inputs.tag || github.ref_name }}
+      TAG: ${{ needs.version.outputs.tag }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/download-artifact@v5
