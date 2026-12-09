@@ -148,9 +148,39 @@ function seedAll(client: QueryClient) {
     })),
   );
   client.setQueryData(['ntfy-topic'], 'presence-7f3k9q2m8x');
+  const fam = { id: CIRCLE, name: 'Familia 🏡' };
+  const work = { id: 'c2', name: 'Trabajo' };
   client.setQueryData(
     ['circle-mates', ME],
-    people.slice(1).map((p) => ({ user_id: p.id, display_name: p.name })),
+    [
+      ...people.slice(1).map((p) => ({
+        user_id: p.id,
+        display_name: p.name,
+        avatar_url: null,
+        avatar_emoji: p.id === 'u3' ? '🦊' : null,
+        color: p.color,
+        status_text: p.status,
+        circles: p.id === 'u3' ? [fam, work] : [fam],
+      })),
+      {
+        user_id: 'u5',
+        display_name: 'Andrés Castro',
+        avatar_url: null,
+        avatar_emoji: null,
+        color: '#0891B2',
+        status_text: null,
+        circles: [work],
+      },
+      {
+        user_id: 'u6',
+        display_name: 'Sofía Herrera',
+        avatar_url: null,
+        avatar_emoji: '🐼',
+        color: '#7C3AED',
+        status_text: 'En reunión',
+        circles: [work],
+      },
+    ].sort((a, b) => a.display_name.localeCompare(b.display_name, 'es')),
   );
   client.setQueryData(['pending-locations'], 0);
   client.setQueryData(queryKeys.profile(ME), profile);
