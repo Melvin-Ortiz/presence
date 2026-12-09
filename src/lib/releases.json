@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.3.1",
+    "title": "Avatares más grandes",
+    "date": "2026-12-09",
+    "changes": [
+      "Cada avatar llena su círculo y se ve más nítido.",
+      "Cada uno tiene un fondo que lo hace resaltar."
+    ]
+  },
+  {
     "id": "2.3.0",
     "title": "Avatares ilustrados",
     "date": "2026-12-09",

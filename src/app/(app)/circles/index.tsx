@@ -11,7 +11,6 @@ import { PermissionBanner } from '@/features/permissions/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import type { Circle, CircleMember } from '@/lib/types';
-import { mix, withAlpha } from '@/ui/color';
 import {
   EmptyState,
   ErrorText,
