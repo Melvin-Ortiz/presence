@@ -69,4 +69,12 @@ describe('diagnostic report', () => {
     );
     expect(buildProblemReport('map', 'x', 'DIAG')).toContain('———\nDIAG');
   });
+  it('adds how often it happens, but not to suggestions', () => {
+    expect(buildProblemReport('map', 'x', null, 'sometimes')).toBe(
+      'Problema en Presence · Mapa y ubicación\n\nx\n\nFrecuencia: A veces',
+    );
+    expect(buildProblemReport('idea', 'Modo noche', null, 'always')).toBe(
+      'Sugerencia para Presence\n\nModo noche',
+    );
+  });
 });
