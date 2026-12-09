@@ -15,13 +15,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorKind, toUserMessage } from '@/lib/errors';
 
-import { Ripples } from './Halo';
+import { Illustration } from './Illustration';
 import { readThemePreference, type ThemePreference } from './preferences';
 import { darkPalette, lightPalette, radius, spacing } from './theme';
 import { resolveScheme } from './ThemeProvider';
-
-const BADGE = 84;
-const HALO_PAD = 96;
 
 /** The saved theme, or the system one if storage is what failed. */
 function safePreference(): ThemePreference {
@@ -31,8 +28,6 @@ function safePreference(): ThemePreference {
     return 'system';
   }
 }
-const HALO = BADGE + HALO_PAD;
-const ICON = Math.round(BADGE * 0.44);
 
 /**
  * Shown instead of a crash when a screen throws. Self-contained on purpose: it may render
@@ -64,38 +59,13 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: c.background }]}>
       <ScrollView contentContainerStyle={styles.body} bounces={false}>
-        <View
-          style={styles.hero}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Ripples
-            size={HALO}
-            color={c.primary}
-            count={3}
-            duration={3400}
-            from={BADGE / HALO}
-            fill={dark ? 0.07 : 0.05}
-            maxOpacity={dark ? 0.75 : 0.55}
-          />
-          <LinearGradient
-            colors={c.gradient}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.badge, { shadowColor: c.primary }]}
-          >
-            <LinearGradient
-              colors={['rgba(255,255,255,0.32)', 'rgba(255,255,255,0)']}
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 0.6 }}
-              style={[StyleSheet.absoluteFill, styles.round]}
-            />
-            <Ionicons name={offline ? 'wifi' : 'construct'} size={ICON} color="#FFFFFF" />
-            {offline ? <View style={styles.slash} /> : null}
-          </LinearGradient>
-          <View style={[styles.spark, styles.sparkA, { backgroundColor: c.accent }]} />
-          <View style={[styles.spark, styles.sparkB, { backgroundColor: c.accent }]} />
-        </View>
+        <Illustration
+          name={offline ? 'errorOffline' : 'errorCrash'}
+          scheme={dark ? 'dark' : 'light'}
+          height={200}
+          maxWidth={320}
+          priority="high"
+        />
 
         <Text style={[styles.title, { color: c.text }]} accessibilityRole="header">
           {title}
@@ -174,39 +144,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.xl,
     gap: spacing.md,
-  },
-  hero: { width: HALO, height: HALO, alignItems: 'center', justifyContent: 'center' },
-  badge: {
-    width: BADGE,
-    height: BADGE,
-    borderRadius: BADGE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowOpacity: 0.45,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
-  },
-  round: { borderRadius: BADGE / 2 },
-  // Ionicons has no "wifi off", so the slash is drawn over the wifi glyph.
-  slash: {
-    position: 'absolute',
-    width: ICON * 1.15,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#FFFFFF',
-    transform: [{ rotate: '45deg' }],
-  },
-  spark: { position: 'absolute', width: 6, height: 18, borderRadius: 3, opacity: 0.85 },
-  sparkA: {
-    top: HALO / 2 - BADGE / 2 - 18,
-    left: HALO / 2 + BADGE / 2 - 4,
-    transform: [{ rotate: '30deg' }],
-  },
-  sparkB: {
-    top: HALO / 2 - BADGE / 2 - 2,
-    left: HALO / 2 + BADGE / 2 + 12,
-    transform: [{ rotate: '60deg' }],
   },
   title: { fontSize: 24, fontWeight: '700', textAlign: 'center' },
   text: { fontSize: 16, lineHeight: 23, textAlign: 'center', maxWidth: 320 },

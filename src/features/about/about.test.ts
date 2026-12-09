@@ -1,4 +1,9 @@
-import { buildProblemReport, buildReport, type DiagnosticInfo } from './diagnostics';
+import {
+  buildProblemReport,
+  buildReport,
+  diagnosticHealth,
+  type DiagnosticInfo,
+} from './diagnostics';
 import { formatCheckTime, lastCheck, saveLastCheck, updateView } from './update-state';
 
 function memory() {
@@ -76,5 +81,22 @@ describe('diagnostic report', () => {
     expect(buildProblemReport('idea', 'Modo noche', null, 'always')).toBe(
       'Sugerencia para Presence\n\nModo noche',
     );
+  });
+  it('sums up health per area', () => {
+    const now = new Date(Date.UTC(2026, 11, 8, 12, 30, 0));
+    const by = (list: ReturnType<typeof diagnosticHealth>) =>
+      Object.fromEntries(list.map((a) => [a.id, a]));
+    const base = by(diagnosticHealth(info, ['notifications'], now));
+    expect(base.connection).toMatchObject({ value: 'En línea', status: 'ok' });
+    expect(base.permissions).toMatchObject({ value: '0 de 1', status: 'warn' });
+    expect(base.location).toMatchObject({ value: '3 en espera', status: 'warn' });
+    expect(base.app.value).toBe('v2.2.1');
+    const late = by(diagnosticHealth({ ...info, queued: 0 }, [], now));
+    expect(late.location).toMatchObject({ value: 'Atrasada', status: 'warn' });
+    expect(late.permissions.status).toBe('ok');
+    const fresh = by(diagnosticHealth({ ...info, queued: 0 }, [], info.generatedAt));
+    expect(fresh.location).toMatchObject({ value: 'Al día', status: 'ok' });
+    const paused = by(diagnosticHealth({ ...info, paused: true }, [], now));
+    expect(paused.location).toMatchObject({ value: 'En pausa', status: 'neutral' });
   });
 });
