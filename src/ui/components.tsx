@@ -813,6 +813,8 @@ export function EmptyState({
 
 type ErrorCopy = {
   icon: IconName;
+  /** Draw a slash over the icon (Ionicons has no "wifi off"). */
+  slashed?: boolean;
   /** 3D art for this case; until it exists the animated icon badge stands in. */
   art?: IllustrationName;
   title: string;
@@ -824,7 +826,8 @@ type ErrorCopy = {
 
 const ERROR_COPY: Record<ErrorKind, ErrorCopy> = {
   offline: {
-    icon: 'cloud-offline',
+    icon: 'wifi',
+    slashed: true,
     title: 'Sin conexión',
     body: 'Revisa tu internet.',
     detail: 'Esta pantalla se actualizará sola cuando vuelva la conexión.',
@@ -876,7 +879,7 @@ export function ErrorState({
       {copy.art ? (
         <Illustration name={copy.art} height={200} maxWidth={320} style={styles.emptyArt} />
       ) : (
-        <HeroIcon icon={copy.icon} size={88} />
+        <HeroIcon icon={copy.icon} size={88} slashed={copy.slashed} sparks />
       )}
       <Text variant="title" align="center" accessibilityRole="header">
         {title ?? copy.title}
@@ -907,7 +910,19 @@ export function ErrorState({
  * The badge at the top of a screen or empty state: location waves that keep travelling outward
  * from a lit gradient disc with a white icon, so every hero reads as part of the same family.
  */
-export function HeroIcon({ icon, size = 76 }: { icon: IconName; size?: number }) {
+export function HeroIcon({
+  icon,
+  size = 76,
+  slashed,
+  sparks,
+}: {
+  icon: IconName;
+  size?: number;
+  /** A white slash across the icon, for "off" states. */
+  slashed?: boolean;
+  /** Two small accent strokes at the upper right, as on the error screens. */
+  sparks?: boolean;
+}) {
   const t = useTheme();
   const dark = t.scheme === 'dark';
   const p = t.colors.primary;
@@ -955,7 +970,41 @@ export function HeroIcon({ icon, size = 76 }: { icon: IconName; size?: number })
           style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]}
         />
         <Ionicons name={icon} size={Math.round(size * 0.44)} color="#FFFFFF" />
+        {slashed ? (
+          <View
+            style={[
+              styles.slash,
+              { width: Math.round(size * 0.5), height: Math.max(3, Math.round(size / 22)) },
+            ]}
+          />
+        ) : null}
       </LinearGradient>
+      {sparks ? (
+        <>
+          <View
+            style={[
+              styles.spark,
+              {
+                backgroundColor: t.colors.accent,
+                top: outer / 2 - size / 2 - 18,
+                left: outer / 2 + size / 2 - 4,
+                transform: [{ rotate: '30deg' }],
+              },
+            ]}
+          />
+          <View
+            style={[
+              styles.spark,
+              {
+                backgroundColor: t.colors.accent,
+                top: outer / 2 - size / 2 - 2,
+                left: outer / 2 + size / 2 + 12,
+                transform: [{ rotate: '60deg' }],
+              },
+            ]}
+          />
+        </>
+      ) : null}
     </View>
   );
 }
@@ -1011,6 +1060,13 @@ export function Icon({
 }
 
 const styles = StyleSheet.create({
+  slash: {
+    position: 'absolute',
+    borderRadius: 2,
+    backgroundColor: '#FFFFFF',
+    transform: [{ rotate: '45deg' }],
+  },
+  spark: { position: 'absolute', width: 6, height: 18, borderRadius: 3, opacity: 0.85 },
   flex: { flex: 1 },
   fill: { width: '100%', height: '100%', borderRadius: 999, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
