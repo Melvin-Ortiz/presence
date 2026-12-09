@@ -679,7 +679,7 @@ export function Avatar({
         >
           {art ? (
             <Image source={art} style={styles.fill} contentFit="cover" />
-          ) : emoji ? (
+          ) : emoji && !emoji.startsWith('av:') ? (
             <RNText style={{ fontSize: inner * 0.52 }} allowFontScaling={false}>
               {emoji}
             </RNText>

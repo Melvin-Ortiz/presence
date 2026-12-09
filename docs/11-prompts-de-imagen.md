@@ -2414,3 +2414,7 @@ white or black fringe; it must read clearly on white (#FFFFFF) and on dark blue 
 include: any text, letters, numbers, logos, watermarks, extra objects, harsh outlines, neon colors,
 any opaque background.
 ```
+
+## 9. Avatares recibidos (hojas de 6)
+
+Las 22 hojas de la entrega del 9 dic 2026 (132 avatares) se separan con `watershed` sobre el canal alfa, se recortan al círculo mínimo que contiene cada dibujo y se guardan como WebP sin pérdida (`assets/images/avatars/avatar-<nombre>.webp`, 442 a 664 px). Las claves nuevas se guardan como `av:<nombre>` (16 caracteres como máximo, el límite de la columna `avatar_emoji`). Categorías nuevas: Fantasía y Retratos.
