@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.3.0",
+    "title": "Avatares ilustrados",
+    "date": "2026-12-09",
+    "changes": [
+      "57 avatares ilustrados en 3D para tu foto de perfil.",
+      "Se ven en el mapa, en los círculos y en los chats."
+    ]
+  },
+  {
     "id": "2.2.9",
     "title": "Más avatares",
     "date": "2026-12-09",
