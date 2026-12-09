@@ -53,7 +53,7 @@ export function IdentityHeader({
         {/* Violet glow behind the art, for depth. */}
         {art === false ? null : (
           <View style={styles.glowAnchor}>
-            <Glow size={200} color={t.colors.accent} strength={dark ? 1.3 : 0.9} />
+            <Glow size={150} color={t.colors.accent} strength={dark ? 1.1 : 0.8} />
           </View>
         )}
       </View>
