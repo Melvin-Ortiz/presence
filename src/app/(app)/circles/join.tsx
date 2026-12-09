@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
-import { router } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -13,8 +13,9 @@ import {
 } from '@/features/circles/invite-code';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { Button, EmptyState, ErrorText, Field, Icon, Screen, Text } from '@/ui/components';
+import { Button, ErrorText, Field, Icon, Screen, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -27,6 +28,7 @@ function codeFrom(text: string): string | null {
 
 export default function JoinCircle() {
   const t = useTheme();
+  const headerOptions = useIdentityHeaderOptions();
   const queryClient = useQueryClient();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -66,11 +68,19 @@ export default function JoinCircle() {
 
   return (
     <Screen>
-      <EmptyState
-        icon="key"
-        title="Únete con un código"
-        body="Pídelo a alguien del círculo. Dura 48 h y sirve una vez."
-      />
+      <Stack.Screen options={{ title: '', ...headerOptions }} />
+      <IdentityHeader
+        art={<HeaderArt name="headerJoin" />}
+        bleed={spacing.lg}
+        style={styles.header}
+      >
+        <View style={styles.heroText}>
+          <Text variant="title" accessibilityRole="header">
+            Unirme
+          </Text>
+          <Text tone="muted">Con el código de alguien del círculo. Dura 48 h.</Text>
+        </View>
+      </IdentityHeader>
       <Field
         label="Código de invitación"
         icon="keypad-outline"
@@ -126,6 +136,8 @@ export default function JoinCircle() {
 }
 
 const styles = StyleSheet.create({
+  header: { marginTop: -spacing.lg },
+  heroText: { gap: spacing.xs, maxWidth: '58%' },
   codeInput: { fontSize: 22, letterSpacing: 4 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: -spacing.xs },
 });

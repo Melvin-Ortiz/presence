@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
@@ -38,6 +38,7 @@ import {
   Text,
 } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -245,6 +246,7 @@ function Group({ title, children }: { title?: string; children: React.ReactNode 
 export default function Conversations() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
+  const headerOptions = useIdentityHeaderOptions();
   const myId = useUserId();
   const queryClient = useQueryClient();
   const list = useConversations();
@@ -425,6 +427,25 @@ export default function Conversations() {
           </Pressable>
         ) : (
           <>
+            <Stack.Screen options={{ title: '', ...headerOptions }} />
+            <IdentityHeader
+              art={<HeaderArt name="headerChats" />}
+              bleed={spacing.md}
+              style={styles.header}
+            >
+              <View style={styles.heroText}>
+                <Text variant="title" accessibilityRole="header">
+                  Chats
+                </Text>
+                <Text tone="muted">
+                  {unreadTotal > 0
+                    ? unreadTotal === 1
+                      ? '1 sin leer'
+                      : `${unreadTotal} sin leer`
+                    : 'Todo al día.'}
+                </Text>
+              </View>
+            </IdentityHeader>
             <View style={[styles.search, { backgroundColor: t.colors.surfaceAlt }]}>
               <Icon name="search" size={18} color={t.colors.subtle} />
               <TextInput
@@ -534,6 +555,8 @@ const styles = StyleSheet.create({
   medium: { fontFamily: fontFamily.medium },
   gap: { height: 6 },
   content: { padding: spacing.md, gap: spacing.md },
+  header: { marginTop: -spacing.md, marginBottom: -spacing.sm },
+  heroText: { gap: spacing.xs, maxWidth: '58%' },
   search: {
     flexDirection: 'row',
     alignItems: 'center',

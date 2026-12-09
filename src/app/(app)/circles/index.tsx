@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Stack, router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
@@ -11,16 +12,9 @@ import { PermissionBanner } from '@/features/permissions/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import type { Circle, CircleMember } from '@/lib/types';
-import {
-  EmptyState,
-  ErrorText,
-  Icon,
-  Screen,
-  Skeleton,
-  Text,
-  type IconName,
-} from '@/ui/components';
+import { EmptyState, ErrorText, Icon, Screen, Skeleton, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { CARD_ICONS, type CardIconName } from '@/ui/card-icons';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -62,14 +56,14 @@ export default function CircleList() {
       <PermissionBanner />
       <View style={styles.quick}>
         <QuickAction
-          icon="add"
+          icon="createCircle"
           title="Crear círculo"
           body="Tú lo administras"
           primary
           onPress={() => router.push('/circles/new')}
         />
         <QuickAction
-          icon="key"
+          icon="joinCircle"
           title="Unirme"
           body="Con un código"
           onPress={() => router.push('/circles/join')}
@@ -118,7 +112,7 @@ function QuickAction({
   primary,
   onPress,
 }: {
-  icon: IconName;
+  icon: CardIconName;
   title: string;
   body: string;
   primary?: boolean;
@@ -131,10 +125,10 @@ function QuickAction({
         <View
           style={[
             styles.quickIcon,
-            { backgroundColor: primary ? 'rgba(255,255,255,0.2)' : t.colors.primarySoft },
+            { backgroundColor: primary ? 'rgba(255,255,255,0.92)' : t.colors.primarySoft },
           ]}
         >
-          <Icon name={icon} size={20} color={primary ? '#FFFFFF' : t.colors.primary} />
+          <Image source={CARD_ICONS[icon]} style={styles.quickArt} contentFit="contain" />
         </View>
         <Icon name="chevron-forward" size={18} color={primary ? '#FFFFFF' : t.colors.primary} />
       </View>
@@ -292,10 +286,11 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   quickBorder: { borderWidth: StyleSheet.hairlineWidth },
+  quickArt: { width: 40, height: 40 },
   quickIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
