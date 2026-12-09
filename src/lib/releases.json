@@ -1,5 +1,11 @@
 [
   {
+    "id": "2.3.11",
+    "title": "Reportes más fáciles",
+    "date": "2026-12-09",
+    "changes": ["Reporta un problema en tres pasos.", "Envía ideas y mira qué datos se comparten."]
+  },
+  {
     "id": "2.3.9",
     "title": "Servicio no disponible",
     "date": "2026-12-09",

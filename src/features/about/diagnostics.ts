@@ -60,22 +60,44 @@ export function buildReport(i: DiagnosticInfo): string {
 }
 
 export const REPORT_CATEGORIES = [
-  { id: 'map', label: 'Mapa y ubicación' },
-  { id: 'chat', label: 'Chats' },
-  { id: 'notifications', label: 'Avisos' },
-  { id: 'account', label: 'Cuenta' },
-  { id: 'other', label: 'Otro' },
+  { id: 'map', label: 'Mapa y ubicación', short: 'Mapa', icon: 'map-outline' },
+  { id: 'chat', label: 'Chats', short: 'Chats', icon: 'chatbubbles-outline' },
+  { id: 'notifications', label: 'Avisos', short: 'Avisos', icon: 'notifications-outline' },
+  { id: 'account', label: 'Cuenta', short: 'Cuenta', icon: 'person-circle-outline' },
+  { id: 'idea', label: 'Sugerencia', short: 'Una idea', icon: 'bulb-outline' },
+  { id: 'other', label: 'Otro', short: 'Otro', icon: 'ellipsis-horizontal-circle-outline' },
 ] as const;
 export type ReportCategory = (typeof REPORT_CATEGORIES)[number]['id'];
 
-/** Text of a problem report; the diagnostic block only when the person ticks it. */
+export const REPORT_FREQUENCIES = [
+  { id: 'always', label: 'Siempre' },
+  { id: 'sometimes', label: 'A veces' },
+  { id: 'once', label: 'Una vez' },
+] as const;
+export type ReportFrequency = (typeof REPORT_FREQUENCIES)[number]['id'];
+
+/** What the field asks, per category, so people describe what helps fix it. */
+export const REPORT_PROMPTS: Record<ReportCategory, string> = {
+  map: '¿Quién no aparece o se ve mal, y desde cuándo?',
+  chat: '¿Qué intentabas enviar o ver?',
+  notifications: '¿Qué aviso esperabas y no llegó?',
+  account: '¿Qué intentabas cambiar?',
+  idea: '¿Qué te gustaría que hiciera Presence?',
+  other: 'Cuéntanos qué pasó.',
+};
+
+/** Text of a report; frequency only for problems, diagnostics only when the person ticks it. */
 export function buildProblemReport(
   category: ReportCategory,
   description: string,
   diagnostics: string | null,
+  frequency: ReportFrequency | null = null,
 ): string {
   const label = REPORT_CATEGORIES.find((c) => c.id === category)?.label ?? 'Otro';
-  const parts = [`Problema en Presence · ${label}`, '', description.trim()];
+  const head = category === 'idea' ? 'Sugerencia para Presence' : `Problema en Presence · ${label}`;
+  const parts = [head, '', description.trim()];
+  const freq = REPORT_FREQUENCIES.find((f) => f.id === frequency)?.label;
+  if (freq && category !== 'idea') parts.push('', `Frecuencia: ${freq}`);
   if (diagnostics) parts.push('', '———', diagnostics);
   return parts.join('\n');
 }
