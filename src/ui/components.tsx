@@ -811,12 +811,47 @@ export function EmptyState({
   );
 }
 
-const ERROR_COPY: Record<ErrorKind, { icon: IconName; title: string; body?: string }> = {
-  offline: { icon: 'cloud-offline', title: 'Sin conexión', body: 'Se cargará al volver internet.' },
-  session: { icon: 'key', title: 'Tu sesión caducó', body: 'Vuelve a iniciar sesión.' },
-  permission: { icon: 'lock-closed', title: 'Sin acceso', body: 'Ya no puedes ver esto.' },
-  server: { icon: 'server', title: 'Servicio no disponible', body: 'Suele volver en un momento.' },
-  generic: { icon: 'alert-circle', title: 'No se pudo cargar' },
+type ErrorCopy = {
+  icon: IconName;
+  /** 3D art for this case; until it exists the animated icon badge stands in. */
+  art?: IllustrationName;
+  title: string;
+  /** One line under the title; the generic case shows the mapped error message instead. */
+  body?: string;
+  /** Why it may have happened, in smaller type. */
+  detail: string;
+};
+
+const ERROR_COPY: Record<ErrorKind, ErrorCopy> = {
+  offline: {
+    icon: 'cloud-offline',
+    title: 'Sin conexión',
+    body: 'Revisa tu internet.',
+    detail: 'Esta pantalla se actualizará sola cuando vuelva la conexión.',
+  },
+  session: {
+    icon: 'key',
+    title: 'Tu sesión caducó',
+    body: 'Vuelve a iniciar sesión.',
+    detail: 'Por seguridad, las sesiones caducan después de un tiempo.',
+  },
+  permission: {
+    icon: 'lock-closed',
+    title: 'Sin acceso',
+    body: 'Ya no puedes ver este contenido.',
+    detail: 'Es posible que no tengas permisos o que el contenido ya no esté disponible.',
+  },
+  server: {
+    icon: 'server',
+    title: 'Servicio no disponible',
+    body: 'Suele volver en un momento.',
+    detail: 'El servidor no responde ahora mismo. Tus datos están a salvo.',
+  },
+  generic: {
+    icon: 'alert-circle',
+    title: 'No se pudo cargar',
+    detail: 'Si vuelve a pasar, cierra y abre la app.',
+  },
 };
 
 /**
@@ -838,19 +873,24 @@ export function ErrorState({
   const copy = ERROR_COPY[kind];
   return (
     <View style={styles.empty} accessibilityLiveRegion="polite">
-      <HeroIcon icon={copy.icon} />
-      <Text variant="heading" align="center" accessibilityRole="header">
+      {copy.art ? (
+        <Illustration name={copy.art} height={200} maxWidth={320} style={styles.emptyArt} />
+      ) : (
+        <HeroIcon icon={copy.icon} size={88} />
+      )}
+      <Text variant="title" align="center" accessibilityRole="header">
         {title ?? copy.title}
       </Text>
-      <Text tone="muted" align="center">
-        {copy.body ?? toUserMessage(error)}
+      <Text align="center">{copy.body ?? toUserMessage(error)}</Text>
+      <Text variant="caption" tone="muted" align="center" style={styles.errorDetail}>
+        {copy.detail}
       </Text>
       {onRetry ? (
-        <View style={styles.emptyAction}>
+        <View style={styles.errorAction}>
           <Button
             label="Reintentar"
             icon="refresh"
-            variant="secondary"
+            pill
             loading={busy}
             onPress={() => {
               setBusy(true);
@@ -1075,4 +1115,6 @@ const styles = StyleSheet.create({
   halo: { position: 'absolute', borderWidth: StyleSheet.hairlineWidth, borderColor: 'transparent' },
   emptyArt: { marginBottom: spacing.xs },
   emptyAction: { marginTop: spacing.md, alignSelf: 'stretch' },
+  errorDetail: { maxWidth: 300, fontSize: 14, lineHeight: 20 },
+  errorAction: { marginTop: spacing.lg, alignSelf: 'stretch', paddingHorizontal: spacing.lg },
 });
