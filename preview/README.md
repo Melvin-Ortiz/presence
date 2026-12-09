@@ -18,3 +18,4 @@ Luego sirve `dist-preview/` con cualquier servidor estático y abre, por ejemplo
 - `metro.config.js` y `app.config.ts` solo cambian con `PRESENCE_PREVIEW=1`.
 
 `?empty=1` muestra los estados vacíos (sin círculos, chats ni personas).
+`?fail=offline` (o `server`, `permission`) muestra los estados de error de carga, y `/crash` la pantalla de fallo.

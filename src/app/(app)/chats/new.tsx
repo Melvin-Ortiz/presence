@@ -12,6 +12,7 @@ import {
   Avatar,
   Divider,
   EmptyState,
+  ErrorState,
   ErrorText,
   Icon,
   ListRow,
@@ -84,8 +85,10 @@ export default function NewChat() {
           />
         </View>
       ) : null}
-      <ErrorText>{error ?? (mates.error ? toUserMessage(mates.error) : null)}</ErrorText>
-      {people.length === 0 ? (
+      <ErrorText>{error}</ErrorText>
+      {mates.error && !mates.data ? (
+        <ErrorState error={mates.error} onRetry={() => mates.refetch()} />
+      ) : people.length === 0 ? (
         <EmptyState
           icon="people-outline"
           illustration="emptyGroupPeople"

@@ -18,7 +18,9 @@ const theme = new URLSearchParams(globalThis.location?.search ?? '').get('theme'
 saveThemePreference(theme === 'dark' ? 'dark' : 'light');
 
 const client = new QueryClient({
-  defaultOptions: { queries: { staleTime: Infinity, retry: false, refetchInterval: false } },
+  defaultOptions: {
+    queries: { staleTime: Infinity, retry: false, retryOnMount: false, refetchInterval: false },
+  },
 });
 seed(client);
 
@@ -57,6 +59,7 @@ function Screens() {
       <Stack.Screen name="chats/new-group" options={{ title: 'Nuevo grupo' }} />
       <Stack.Screen name="chats/new" options={{ title: 'Nuevo chat' }} />
       <Stack.Screen name="chats/media" options={{ title: 'Fotos del chat' }} />
+      <Stack.Screen name="crash" options={{ title: 'Error' }} />
     </Stack>
   );
 }

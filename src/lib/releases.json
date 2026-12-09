@@ -1,5 +1,24 @@
 [
   {
+    "id": "2.3.5",
+    "title": "Errores más claros",
+    "date": "2026-12-09",
+    "changes": [
+      "Si algo no carga, verás la causa y un botón para reintentar.",
+      "Nueva pantalla de fallo con opción de volver al inicio.",
+      "Un error de red ya no parece una lista vacía."
+    ]
+  },
+  {
+    "id": "2.3.4",
+    "title": "Avatares mejor recortados",
+    "date": "2026-12-09",
+    "changes": [
+      "Los retratos se recortan en curva, sin cortes rectos.",
+      "La cuadrícula de avatares usa todo el ancho."
+    ]
+  },
+  {
     "id": "2.3.3",
     "title": "Encabezados nuevos",
     "date": "2026-12-09",
