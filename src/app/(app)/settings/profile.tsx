@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
 import { validateDisplayName } from '@/features/auth/validation';
@@ -33,6 +33,7 @@ import {
   Segmented,
   Text,
 } from '@/ui/components';
+import { gridLayout } from '@/ui/grid';
 import { haptics } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -149,6 +150,9 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
   }
 
   const [category, setCategory] = useState(() => avatarCategory(profile.avatar_emoji));
+  const [gridWidth, setGridWidth] = useState(0);
+  const grid = gridLayout(gridWidth, { minCell: GRID_MIN_CELL, gap: GRID_GAP });
+  const avatarSize = Math.min(64, Math.floor(grid.cell - 10));
   const shownUrl = mode === 'photo' ? profile.avatar_url : null;
   const shownEmoji = mode === 'emoji' ? profile.avatar_emoji : null;
 
@@ -206,12 +210,7 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
         ) : null}
         {mode === 'emoji' ? (
           <>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.tabs}
-              accessibilityRole="tablist"
-            >
+            <View style={styles.tabs} accessibilityRole="tablist">
               {AVATAR_CATEGORIES.map((c) => {
                 const on = category === c.id;
                 return (
@@ -225,6 +224,7 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
                     }}
                     style={[
                       styles.chip,
+                      styles.tab,
                       { backgroundColor: on ? t.colors.primary : t.colors.surfaceAlt },
                     ]}
                   >
@@ -234,29 +234,53 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
                   </Pressable>
                 );
               })}
-            </ScrollView>
-            <View style={styles.emojiGrid} accessibilityRole="radiogroup">
-              {AVATAR_PACK.filter(
-                (a) => a.category === category && avatarArt(a.emoji) !== null,
-              ).map((a) => {
-                const on = profile.avatar_emoji === a.emoji;
-                return (
-                  <Pressable
-                    key={a.emoji}
-                    accessibilityRole="radio"
-                    accessibilityLabel={a.label}
-                    accessibilityState={{ selected: on }}
-                    disabled={busy !== null}
-                    onPress={() => {
-                      haptics.tap();
-                      void saveAvatar({ avatar_emoji: a.emoji, avatar_url: null });
-                    }}
-                    style={[styles.emoji, on && { borderColor: t.colors.primary }]}
-                  >
-                    <Avatar name={name || '?'} url={null} emoji={a.emoji} color={color} size={48} />
-                  </Pressable>
-                );
-              })}
+            </View>
+            <View
+              style={styles.emojiGrid}
+              accessibilityRole="radiogroup"
+              onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}
+            >
+              {gridWidth > 0
+                ? AVATAR_PACK.filter(
+                    (a) => a.category === category && avatarArt(a.emoji) !== null,
+                  ).map((a) => {
+                    const on = profile.avatar_emoji === a.emoji;
+                    return (
+                      <Pressable
+                        key={a.emoji}
+                        accessibilityRole="radio"
+                        accessibilityLabel={a.label}
+                        accessibilityState={{ selected: on }}
+                        disabled={busy !== null}
+                        onPress={() => {
+                          haptics.tap();
+                          void saveAvatar({ avatar_emoji: a.emoji, avatar_url: null });
+                        }}
+                        style={[styles.cell, { width: grid.cell, height: grid.cell }]}
+                      >
+                        <View
+                          style={[
+                            styles.emoji,
+                            {
+                              width: avatarSize + 8,
+                              height: avatarSize + 8,
+                              borderRadius: (avatarSize + 8) / 2,
+                            },
+                            on && { borderColor: t.colors.primary },
+                          ]}
+                        >
+                          <Avatar
+                            name={name || '?'}
+                            url={null}
+                            emoji={a.emoji}
+                            color={color}
+                            size={avatarSize}
+                          />
+                        </View>
+                      </Pressable>
+                    );
+                  })
+                : null}
             </View>
           </>
         ) : null}
@@ -344,6 +368,10 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
   );
 }
 
+/** Avatar picker grid: cells of at least 60 dp, stretched to fill each row. */
+const GRID_MIN_CELL = 60;
+const GRID_GAP = spacing.sm;
+
 const styles = StyleSheet.create({
   center: { alignItems: 'center' },
   avatarRow: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
@@ -358,18 +386,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
+  cell: { alignItems: 'center', justifyContent: 'center' },
   emoji: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  tabs: { gap: spacing.xs + 2 },
+  // Six categories in a 3 x 2 grid: all visible, none cut off at the card edge.
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs + 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs + 2 },
+  tab: { flexGrow: 1, flexBasis: '30%', alignItems: 'center' },
   chip: { paddingHorizontal: spacing.sm + 4, paddingVertical: spacing.xs + 2, borderRadius: 999 },
   colors: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm + 4 },
   swatch: {

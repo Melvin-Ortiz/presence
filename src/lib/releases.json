@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.3.4",
+    "title": "Avatares mejor recortados",
+    "date": "2026-12-09",
+    "changes": [
+      "Los retratos se recortan en curva, sin cortes rectos.",
+      "La cuadrícula de avatares usa todo el ancho."
+    ]
+  },
+  {
     "id": "2.3.3",
     "title": "Encabezados nuevos",
     "date": "2026-12-09",
