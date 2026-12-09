@@ -154,6 +154,42 @@ export const ILLUSTRATIONS = {
       box: [443, 193, 1534, 897],
     },
   },
+  headerChats: {
+    light: {
+      source: require('../../assets/images/illustrations/header-chats.png'),
+      size: [720, 480],
+      box: [190, 94, 694, 418],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-chats-dark.png'),
+      size: [720, 480],
+      box: [194, 105, 708, 424],
+    },
+  },
+  headerJoin: {
+    light: {
+      source: require('../../assets/images/illustrations/header-join.png'),
+      size: [720, 480],
+      box: [194, 99, 709, 408],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-join-dark.png'),
+      size: [720, 480],
+      box: [184, 94, 709, 421],
+    },
+  },
+  headerCreate: {
+    light: {
+      source: require('../../assets/images/illustrations/header-create.png'),
+      size: [720, 480],
+      box: [195, 104, 710, 420],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-create-dark.png'),
+      size: [720, 480],
+      box: [175, 100, 714, 435],
+    },
+  },
   pauseHero: {
     light: {
       source: require('../../assets/images/illustrations/pause-hero.png'),

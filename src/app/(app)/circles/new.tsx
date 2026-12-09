@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,8 +8,9 @@ import { createCircle } from '@/features/circles/api';
 import { StepsCard } from '@/features/circles/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { Button, EmptyState, ErrorText, Field, Screen, Text } from '@/ui/components';
+import { Button, ErrorText, Field, Screen, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -18,6 +19,7 @@ const IDEAS = ['Familia 🏡', 'Amigos 🎉', 'Pareja ❤️', 'Trabajo 💼', '
 
 export default function NewCircle() {
   const t = useTheme();
+  const headerOptions = useIdentityHeaderOptions();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -42,11 +44,19 @@ export default function NewCircle() {
 
   return (
     <Screen>
-      <EmptyState
-        icon="people"
-        title="Nuevo círculo"
-        body="Sus miembros se ven en el mapa y comparten un chat."
-      />
+      <Stack.Screen options={{ title: '', ...headerOptions }} />
+      <IdentityHeader
+        art={<HeaderArt name="headerCreate" />}
+        bleed={spacing.lg}
+        style={styles.header}
+      >
+        <View style={styles.heroText}>
+          <Text variant="title" accessibilityRole="header">
+            Nuevo círculo
+          </Text>
+          <Text tone="muted">Se ven en el mapa y comparten un chat.</Text>
+        </View>
+      </IdentityHeader>
       <Field
         label="Nombre del círculo"
         icon="pricetag-outline"
@@ -106,6 +116,8 @@ export default function NewCircle() {
 }
 
 const styles = StyleSheet.create({
+  header: { marginTop: -spacing.lg },
+  heroText: { gap: spacing.xs, maxWidth: '58%' },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs + 2 },
   idea: {
     paddingHorizontal: spacing.sm + 4,

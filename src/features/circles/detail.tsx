@@ -1,6 +1,7 @@
 // Parts of the circle detail screen: identity hero, quick stats, invite, members and rename.
 // Balanced and factual: everything shown is real data or a real action.
 import * as Clipboard from 'expo-clipboard';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import {
@@ -15,6 +16,7 @@ import {
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import type { CircleMember } from '@/lib/types';
+import { CARD_ICONS } from '@/ui/card-icons';
 import { mix, withAlpha } from '@/ui/color';
 import { Avatar, Button, Field, Icon, Skeleton, Text, type IconName } from '@/ui/components';
 import { GroundHalo } from '@/ui/Halo';
@@ -259,7 +261,7 @@ export function InviteCard({
       <View style={s.card}>
         <View style={styles.inviteRow}>
           <View style={[styles.iconBox, { backgroundColor: t.colors.primarySoft }]}>
-            <Icon name="person-add" size={22} color={t.colors.primary} />
+            <Image source={CARD_ICONS.invite} style={styles.inviteArt} contentFit="contain" />
           </View>
           <View style={styles.flex}>
             <Text variant="bodyStrong">Invita a alguien</Text>
@@ -563,6 +565,7 @@ const styles = StyleSheet.create({
   more: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
   moreText: { fontFamily: fontFamily.semibold },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
+  inviteArt: { width: 34, height: 34 },
   inviteRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   iconBox: {
     width: 44,

@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.3.3",
+    "title": "Encabezados nuevos",
+    "date": "2026-12-09",
+    "changes": [
+      "Chats, Unirme y Crear círculo estrenan encabezado ilustrado.",
+      "Las tarjetas de círculos e invitación tienen iconos 3D."
+    ]
+  },
+  {
     "id": "2.3.2",
     "title": "189 avatares",
     "date": "2026-12-09",

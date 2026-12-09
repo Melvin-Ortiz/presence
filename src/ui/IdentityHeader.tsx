@@ -13,7 +13,11 @@ import { spacing, type Theme } from './theme';
 import { useTheme } from './ThemeProvider';
 
 /** Per-screen 3D element for the header's right side (docs/11, sections 6 and 8). */
-export function HeaderArt({ name }: { name: 'headerSettings' | 'headerCircles' }) {
+export function HeaderArt({
+  name,
+}: {
+  name: 'headerSettings' | 'headerCircles' | 'headerChats' | 'headerJoin' | 'headerCreate';
+}) {
   return (
     <View style={styles.artSlot}>
       <Illustration name={name} height={100} halo={false} priority="high" />
