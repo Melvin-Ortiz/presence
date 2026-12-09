@@ -870,10 +870,13 @@ export function ErrorState({
   error,
   onRetry,
   title,
+  secondary,
 }: {
   error: unknown;
   onRetry?: () => unknown;
   title?: string;
+  /** A second action that still works without this data (e.g. "Nuevo chat"), under Reintentar. */
+  secondary?: { label: string; icon: IconName; onPress: () => void };
 }) {
   const [busy, setBusy] = useState(false);
   const kind = errorKind(error);
@@ -908,6 +911,15 @@ export function ErrorState({
               void Promise.resolve(onRetry()).finally(() => setBusy(false));
             }}
           />
+          {secondary ? (
+            <Button
+              label={secondary.label}
+              icon={secondary.icon}
+              variant="secondary"
+              pill
+              onPress={secondary.onPress}
+            />
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -1182,5 +1194,10 @@ const styles = StyleSheet.create({
   errorWrap: { paddingHorizontal: spacing.xs, paddingTop: spacing.lg },
   errorBody: { maxWidth: 340 },
   errorDetail: { maxWidth: 300, fontSize: 14, lineHeight: 20 },
-  errorAction: { marginTop: spacing.lg, alignSelf: 'stretch', paddingHorizontal: spacing.lg },
+  errorAction: {
+    marginTop: spacing.lg,
+    alignSelf: 'stretch',
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm,
+  },
 });

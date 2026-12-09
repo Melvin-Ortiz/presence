@@ -1,64 +1,243 @@
-import { StyleSheet, View } from 'react-native';
+import { Stack, router, type Href } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Screen, Text } from '@/ui/components';
+import { Icon, Screen, Text, type IconName } from '@/ui/components';
+import { haptics } from '@/ui/haptics';
+import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
-const TERMS: { title: string; text: string }[] = [
+const SUMMARY: { icon: IconName; value: string; label: string }[] = [
+  { icon: 'gift-outline', value: 'Gratis', label: 'Sin anuncios' },
+  { icon: 'hand-left-outline', value: 'Permiso', label: 'De todos' },
+  { icon: 'heart-outline', value: 'Respeto', label: 'En los chats' },
+];
+
+const RULES: { icon: IconName; title: string; text: string }[] = [
   {
+    icon: 'gift-outline',
     title: 'Un servicio gratuito',
-    text: 'Presence es gratis y no tiene anuncios. Se ofrece tal cual, sin garantía de que esté siempre disponible ni libre de errores.',
+    text: 'Presence es gratis y sin anuncios. Se ofrece tal cual, sin garantía de que esté siempre disponible ni libre de errores.',
   },
   {
+    icon: 'hand-left-outline',
     title: 'Comparte con consentimiento',
-    text: 'Únete solo a círculos de personas que conoces y que quieren compartir contigo. No uses Presence para vigilar a nadie sin su permiso.',
+    text: 'Únete solo a círculos de gente que conoces y que quiere compartir contigo. No uses Presence para vigilar a nadie sin su permiso.',
   },
   {
+    icon: 'chatbubbles-outline',
     title: 'Respeto en los chats',
-    text: 'No envíes contenido ilegal, acoso ni spam. Quien gestiona Presence puede eliminar cuentas que lo hagan.',
+    text: 'Nada de contenido ilegal, acoso ni spam. Quien gestiona Presence puede eliminar las cuentas que lo hagan.',
   },
   {
-    title: 'Tu cuenta, tu responsabilidad',
+    icon: 'key-outline',
+    title: 'Tu cuenta es tuya',
     text: 'Protege tu contraseña y no compartas tu cuenta. Puedes eliminarla cuando quieras desde Ajustes.',
   },
   {
-    title: 'No es un servicio de emergencias',
-    text: 'La ubicación puede retrasarse o fallar por la señal, la batería o el sistema del teléfono. No dependas de Presence en una emergencia.',
-  },
-  {
-    title: 'Cambios',
-    text: 'Si estos términos cambian, lo verás en las novedades de la app.',
+    icon: 'sparkles-outline',
+    title: 'Si algo cambia',
+    text: 'Te lo contamos en el historial de versiones.',
   },
 ];
 
 export default function Terms() {
   const t = useTheme();
+  const headerOptions = useIdentityHeaderOptions();
+
   return (
     <Screen>
-      <Text tone="muted">Las reglas básicas para usar Presence, en lenguaje claro.</Text>
-      {TERMS.map((s, i) => (
-        <View
-          key={s.title}
-          style={[styles.item, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
-        >
-          <Text variant="label" color={t.colors.primary}>{`${i + 1}`}</Text>
-          <View style={styles.flex}>
-            <Text variant="bodyStrong">{s.title}</Text>
-            <Text tone="muted">{s.text}</Text>
-          </View>
+      <Stack.Screen options={{ title: '', ...headerOptions }} />
+      <IdentityHeader
+        art={<HeaderArt name="headerSettings" />}
+        bleed={spacing.lg}
+        style={styles.header}
+      >
+        <View style={styles.heroText}>
+          <Text variant="title" accessibilityRole="header">
+            Términos
+          </Text>
+          <Text tone="muted">Las reglas, en claro.</Text>
         </View>
-      ))}
+      </IdentityHeader>
+
+      <View
+        style={[
+          styles.card,
+          styles.summary,
+          { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+        ]}
+      >
+        {SUMMARY.map((s, i) => (
+          <View
+            key={s.value}
+            accessible
+            accessibilityLabel={`${s.value}, ${s.label}`}
+            style={[
+              styles.pillar,
+              i > 0 && {
+                borderLeftWidth: StyleSheet.hairlineWidth,
+                borderLeftColor: t.colors.border,
+              },
+            ]}
+          >
+            <View style={[styles.pillarIcon, { backgroundColor: t.colors.primarySoft }]}>
+              <Icon name={s.icon} size={18} color={t.colors.primary} />
+            </View>
+            <Text variant="bodyStrong" numberOfLines={1}>
+              {s.value}
+            </Text>
+            <Text variant="caption" tone="muted" numberOfLines={1}>
+              {s.label}
+            </Text>
+          </View>
+        ))}
+      </View>
+
+      <View
+        accessible
+        accessibilityRole="alert"
+        style={[
+          styles.card,
+          styles.warning,
+          { backgroundColor: t.colors.warnSoft, borderColor: t.colors.warn },
+        ]}
+      >
+        <Icon name="medkit-outline" size={22} color={t.colors.warn} />
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">No es para emergencias</Text>
+          <Text variant="caption" tone="muted">
+            La ubicación puede retrasarse o fallar por la señal, la batería o el teléfono. En una
+            emergencia, llama a los servicios de tu país.
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.group}>
+        <Text variant="overline" tone="subtle" accessibilityRole="header" style={styles.groupTitle}>
+          Las reglas
+        </Text>
+        <View
+          style={[
+            styles.card,
+            styles.rules,
+            { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+          ]}
+        >
+          {RULES.map((r, i) => (
+            <View key={r.title} accessible style={styles.rule}>
+              <View style={styles.rail}>
+                <View style={[styles.ruleIcon, { backgroundColor: t.colors.primarySoft }]}>
+                  <Icon name={r.icon} size={16} color={t.colors.primary} />
+                </View>
+                {i < RULES.length - 1 ? (
+                  <View style={[styles.line, { backgroundColor: t.colors.border }]} />
+                ) : null}
+              </View>
+              <View style={[styles.flex, styles.ruleText]}>
+                <Text variant="caption" tone="primary">
+                  {`Regla ${i + 1}`}
+                </Text>
+                <Text variant="bodyStrong">{r.title}</Text>
+                <Text tone="muted">{r.text}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.links}>
+        <LinkCard
+          icon="shield-checkmark-outline"
+          label="Privacidad y datos"
+          href="/settings/privacy"
+        />
+        <LinkCard
+          icon="sparkles-outline"
+          label="Historial de versiones"
+          href="/settings/releases"
+        />
+      </View>
     </Screen>
   );
 }
 
+function LinkCard({ icon, label, href }: { icon: IconName; label: string; href: Href }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() => {
+        haptics.tap();
+        router.push(href);
+      }}
+      style={({ pressed }) => [
+        styles.card,
+        styles.link,
+        { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+        pressed && { backgroundColor: t.colors.surfaceAlt },
+      ]}
+    >
+      <Icon name={icon} size={18} color={t.colors.primary} />
+      <Text variant="bodyStrong" numberOfLines={1} style={styles.flex}>
+        {label}
+      </Text>
+      <Icon name="chevron-forward" size={16} color={t.colors.subtle} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  flex: { flex: 1, gap: 4 },
-  item: {
+  flex: { flex: 1, gap: 2 },
+  header: { marginTop: -spacing.lg },
+  heroText: { gap: spacing.xs, maxWidth: '58%' },
+  card: {
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
+  summary: { flexDirection: 'row', marginTop: -spacing.md },
+  pillar: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
+  },
+  pillarIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+  },
+  warning: {
     flexDirection: 'row',
     gap: spacing.sm + 4,
     padding: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
+  },
+  group: { gap: spacing.sm },
+  groupTitle: { paddingHorizontal: spacing.xs },
+  rules: { padding: spacing.md, paddingBottom: spacing.xs },
+  rule: { flexDirection: 'row', gap: spacing.sm + 4 },
+  rail: { alignItems: 'center' },
+  ruleIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  line: { width: 2, flex: 1, minHeight: 12, marginVertical: 4 },
+  ruleText: { paddingBottom: spacing.md, paddingTop: 1 },
+  links: { gap: spacing.sm },
+  link: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 6,
   },
 });
