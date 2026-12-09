@@ -1485,35 +1485,343 @@ counts stated, cut-off objects, harsh black outlines, neon colors, any opaque ba
 backdrop shape behind the subject, stock-photo look.
 ```
 
-## 7.1 Paquete de avatares
+## 7. Avatares
 
-Ilustraciones para quien no quiere subir una foto (Perfil → Avatar). Cada archivo se dibuja dentro de un
-círculo sobre el color que eligió la persona, así que el fondo debe ser transparente y el tema debe
-quedar bien sobre cualquiera de los colores de perfil. Guarda los archivos en `assets/images/avatars/` con
-el nombre de la tabla. Hasta que lleguen, la app muestra el emoji equivalente.
+Ilustraciones para quien no quiere subir una foto (Perfil → Avatar). Cada una se dibuja dentro de un
+círculo sobre el color que eligió la persona, así que el fondo debe ser transparente. Guarda los
+archivos en `assets/images/avatars/` con el nombre de la tabla. Hasta que lleguen, la app muestra el
+emoji equivalente.
 
-Usa el mismo prompt base para todos y sustituye `{SUBJECT}` por la columna «Tema».
+Cada prompt de esta sección es completo e independiente: se pega tal cual, sin mezclar con otros.
+Se generan por hojas de 6 avatares (3 columnas × 2 filas) y después se recortan en 512 × 512 con el
+nombre de la tabla; las hojas siguen el orden de la tabla. `avatar-zorro.png` ya está generado, por eso la hoja 1 empieza en el gato.
+
+### 7.1 Hoja 1 de 10
+
+Archivos, en orden de lectura: `avatar-gato.png`, `avatar-perro.png`, `avatar-panda.png`, `avatar-koala.png`, `avatar-leon.png`, `avatar-tigre.png`.
 
 ```text
-Avatar illustration for a profile picture: {SUBJECT}. One single subject, facing the viewer, centered,
-filling 78 percent of the canvas so it reads well inside a small circle (40 px on a map pin). Rendering
-style: modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner
-radii, smooth gradients, simple friendly shapes, no outlines, no strokes, no textures, no noise, no
-film grain. Natural colors for the subject, slightly desaturated and soft; small white highlights on
-the top-left; a soft contact shadow only inside the subject, never a cast shadow on a floor. The image
-will be shown on a solid colored circle (violet, blue, pink, green, orange or grey), so the subject
-must stay clearly visible on all of them and must not depend on a background. Technical: exactly 512 x
-512 pixels, PNG-32 with transparency (RGBA). Background: fully transparent, alpha 0 in every pixel that
-is not part of the subject; no background color, no circle, no badge, no frame, no checkerboard drawn
-into the pixels, no glow that turns into a colored box. Edges cleanly anti-aliased with no white or
-black fringe. Composition: optical center at 50 percent width and 52 percent height, at least 8
-percent transparent margin on every side, nothing cropped. Same camera, scale and lighting for every
-avatar of the set so they look like one family. Do not include: any text, letters, numbers, logos,
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a cat head, soft grey fur, green eyes; top-center: a puppy head, golden
+fur, floppy ears; top-right: a panda head, black and white fur; bottom-left: a koala head, grey fur,
+big round ears; bottom-center: a lion head with a round golden mane; bottom-right: a tiger cub head,
+orange with soft dark stripes. Every subject is a single object facing the viewer, centered in its
+cell and filling 78 percent of the cell, so it reads well inside a small circle (40 px on a map
+pin). Leave at least 10 percent of empty transparent space between neighbouring subjects and from
+the canvas edge; no subject touches another or the edge, and nothing is cropped. Rendering style:
+modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner radii,
+smooth gradients, simple friendly shapes, no outlines, no strokes, no textures, no noise, no film
+grain. Natural colors for every subject, slightly desaturated and soft; small white highlights on
+the top-left; a soft contact shadow only inside each subject, never a cast shadow on a floor. All
+six subjects share exactly the same camera, scale, lighting and level of detail so they look like
+one family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with an alpha channel.
+Background: fully transparent, alpha 0 in every pixel that is not part of a subject; no background
+color, no white or grey fill, no checkerboard pattern drawn into the pixels, no circle, no badge, no
+frame, no floor, no glow that turns into a colored box. Edges cleanly anti-aliased with no white or
+black fringe. Each subject will later be cut out and shown on a solid colored circle (violet, blue,
+pink, green, orange or grey), so each must stay clearly visible on all of them and must not depend
+on a background. Do not include: any text, letters, numbers, logos, watermarks, user-interface
+elements, photographs, realistic human faces, hands with extra fingers, duplicated subjects, harsh
+outlines, neon colors, any opaque background.
+```
+
+### 7.2 Hoja 2 de 10
+
+Archivos, en orden de lectura: `avatar-oso.png`, `avatar-conejo.png`, `avatar-buho.png`, `avatar-pinguino.png`, `avatar-rana.png`, `avatar-mono.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a brown bear cub head; top-center: a white rabbit head with tall ears, pink
+inner ears; top-right: an owl head, warm brown feathers, big amber eyes; bottom-left: a penguin
+head, black and white, small orange beak; bottom-center: a green frog head, big round eyes;
+bottom-right: a monkey head, brown fur, beige face. Every subject is a single object facing the
+viewer, centered in its cell and filling 78 percent of the cell, so it reads well inside a small
+circle (40 px on a map pin). Leave at least 10 percent of empty transparent space between
+neighbouring subjects and from the canvas edge; no subject touches another or the edge, and nothing
+is cropped. Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, simple friendly shapes, no outlines, no strokes, no
+textures, no noise, no film grain. Natural colors for every subject, slightly desaturated and soft;
+small white highlights on the top-left; a soft contact shadow only inside each subject, never a cast
+shadow on a floor. All six subjects share exactly the same camera, scale, lighting and level of
+detail so they look like one family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with
+an alpha channel. Background: fully transparent, alpha 0 in every pixel that is not part of a
+subject; no background color, no white or grey fill, no checkerboard pattern drawn into the pixels,
+no circle, no badge, no frame, no floor, no glow that turns into a colored box. Edges cleanly
+anti-aliased with no white or black fringe. Each subject will later be cut out and shown on a solid
+colored circle (violet, blue, pink, green, orange or grey), so each must stay clearly visible on all
+of them and must not depend on a background. Do not include: any text, letters, numbers, logos,
 watermarks, user-interface elements, photographs, realistic human faces, hands with extra fingers,
 duplicated subjects, harsh outlines, neon colors, any opaque background.
 ```
 
-| Archivo | Emoji | Tema (`{SUBJECT}`) |
+### 7.3 Hoja 3 de 10
+
+Archivos, en orden de lectura: `avatar-tortuga.png`, `avatar-pulpo.png`, `avatar-unicornio.png`, `avatar-mariposa.png`, `avatar-abeja.png`, `avatar-persona.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a turtle head and front shell, mint green; top-center: a pink octopus with
+curled tentacles; top-right: a white unicorn head with a pastel gradient mane and a golden horn;
+bottom-left: a butterfly seen from the front, violet and sky-blue wings; bottom-center: a round bee,
+yellow and dark brown stripes, small wings; bottom-right: a person head and shoulders, short neutral
+hair, neutral sweater. Every subject is a single object facing the viewer, centered in its cell and
+filling 78 percent of the cell, so it reads well inside a small circle (40 px on a map pin). Leave
+at least 10 percent of empty transparent space between neighbouring subjects and from the canvas
+edge; no subject touches another or the edge, and nothing is cropped. Rendering style: modern soft
+3D illustration, clay-like matte material, rounded geometry with generous corner radii, smooth
+gradients, simple friendly shapes, no outlines, no strokes, no textures, no noise, no film grain.
+Natural colors for every subject, slightly desaturated and soft; small white highlights on the
+top-left; a soft contact shadow only inside each subject, never a cast shadow on a floor. All six
+subjects share exactly the same camera, scale, lighting and level of detail so they look like one
+family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with an alpha channel.
+Background: fully transparent, alpha 0 in every pixel that is not part of a subject; no background
+color, no white or grey fill, no checkerboard pattern drawn into the pixels, no circle, no badge, no
+frame, no floor, no glow that turns into a colored box. Edges cleanly anti-aliased with no white or
+black fringe. Each subject will later be cut out and shown on a solid colored circle (violet, blue,
+pink, green, orange or grey), so each must stay clearly visible on all of them and must not depend
+on a background. Do not include: any text, letters, numbers, logos, watermarks, user-interface
+elements, photographs, realistic human faces, hands with extra fingers, duplicated subjects, harsh
+outlines, neon colors, any opaque background.
+```
+
+### 7.4 Hoja 4 de 10
+
+Archivos, en orden de lectura: `avatar-mujer.png`, `avatar-hombre.png`, `avatar-nina.png`, `avatar-nino.png`, `avatar-abuela.png`, `avatar-abuelo.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a woman head and shoulders, long dark hair; top-center: a man head and
+shoulders, short hair, short beard; top-right: a girl head and shoulders, two pigtails; bottom-left:
+a boy head and shoulders, messy short hair; bottom-center: a grandmother head and shoulders, grey
+bun, round glasses; bottom-right: a grandfather head and shoulders, white hair, round glasses. Every
+subject is a single object facing the viewer, centered in its cell and filling 78 percent of the
+cell, so it reads well inside a small circle (40 px on a map pin). Leave at least 10 percent of
+empty transparent space between neighbouring subjects and from the canvas edge; no subject touches
+another or the edge, and nothing is cropped. Rendering style: modern soft 3D illustration, clay-like
+matte material, rounded geometry with generous corner radii, smooth gradients, simple friendly
+shapes, no outlines, no strokes, no textures, no noise, no film grain. Natural colors for every
+subject, slightly desaturated and soft; small white highlights on the top-left; a soft contact
+shadow only inside each subject, never a cast shadow on a floor. All six subjects share exactly the
+same camera, scale, lighting and level of detail so they look like one family. Technical: one image
+of exactly 1536 x 1024 pixels, PNG-32 with an alpha channel. Background: fully transparent, alpha 0
+in every pixel that is not part of a subject; no background color, no white or grey fill, no
+checkerboard pattern drawn into the pixels, no circle, no badge, no frame, no floor, no glow that
+turns into a colored box. Edges cleanly anti-aliased with no white or black fringe. Each subject
+will later be cut out and shown on a solid colored circle (violet, blue, pink, green, orange or
+grey), so each must stay clearly visible on all of them and must not depend on a background. Do not
+include: any text, letters, numbers, logos, watermarks, user-interface elements, photographs,
+realistic human faces, hands with extra fingers, duplicated subjects, harsh outlines, neon colors,
+any opaque background.
+```
+
+### 7.5 Hoja 5 de 10
+
+Archivos, en orden de lectura: `avatar-astronauta.png`, `avatar-artista.png`, `avatar-programador.png`, `avatar-cocinero.png`, `avatar-cantante.png`, `avatar-superheroe.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: an astronaut head and shoulders in a white helmet with a reflective visor;
+top-center: an artist head and shoulders with a beret and a paint brush; top-right: a person head
+and shoulders with headphones and a small laptop glow; bottom-left: a cook head and shoulders with a
+white chef hat; bottom-center: a singer head and shoulders holding a microphone; bottom-right: a
+superhero head and shoulders with a cape and a small mask. Every subject is a single object facing
+the viewer, centered in its cell and filling 78 percent of the cell, so it reads well inside a small
+circle (40 px on a map pin). Leave at least 10 percent of empty transparent space between
+neighbouring subjects and from the canvas edge; no subject touches another or the edge, and nothing
+is cropped. Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, simple friendly shapes, no outlines, no strokes, no
+textures, no noise, no film grain. Natural colors for every subject, slightly desaturated and soft;
+small white highlights on the top-left; a soft contact shadow only inside each subject, never a cast
+shadow on a floor. All six subjects share exactly the same camera, scale, lighting and level of
+detail so they look like one family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with
+an alpha channel. Background: fully transparent, alpha 0 in every pixel that is not part of a
+subject; no background color, no white or grey fill, no checkerboard pattern drawn into the pixels,
+no circle, no badge, no frame, no floor, no glow that turns into a colored box. Edges cleanly
+anti-aliased with no white or black fringe. Each subject will later be cut out and shown on a solid
+colored circle (violet, blue, pink, green, orange or grey), so each must stay clearly visible on all
+of them and must not depend on a background. Do not include: any text, letters, numbers, logos,
+watermarks, user-interface elements, photographs, realistic human faces, hands with extra fingers,
+duplicated subjects, harsh outlines, neon colors, any opaque background.
+```
+
+### 7.6 Hoja 6 de 10
+
+Archivos, en orden de lectura: `avatar-mago.png`, `avatar-ninja.png`, `avatar-estrella.png`, `avatar-luna.png`, `avatar-sol.png`, `avatar-planeta.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a wizard head and shoulders with a violet pointed hat and a white beard;
+top-center: a ninja head and shoulders in a dark violet hood, only the eyes visible; top-right: a
+five-point star with rounded tips, golden; bottom-left: a crescent moon, pale yellow; bottom-center:
+a round sun with short rounded rays, warm yellow; bottom-right: a planet with a tilted ring, violet
+and sky blue. Every subject is a single object facing the viewer, centered in its cell and filling
+78 percent of the cell, so it reads well inside a small circle (40 px on a map pin). Leave at least
+10 percent of empty transparent space between neighbouring subjects and from the canvas edge; no
+subject touches another or the edge, and nothing is cropped. Rendering style: modern soft 3D
+illustration, clay-like matte material, rounded geometry with generous corner radii, smooth
+gradients, simple friendly shapes, no outlines, no strokes, no textures, no noise, no film grain.
+Natural colors for every subject, slightly desaturated and soft; small white highlights on the
+top-left; a soft contact shadow only inside each subject, never a cast shadow on a floor. All six
+subjects share exactly the same camera, scale, lighting and level of detail so they look like one
+family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with an alpha channel.
+Background: fully transparent, alpha 0 in every pixel that is not part of a subject; no background
+color, no white or grey fill, no checkerboard pattern drawn into the pixels, no circle, no badge, no
+frame, no floor, no glow that turns into a colored box. Edges cleanly anti-aliased with no white or
+black fringe. Each subject will later be cut out and shown on a solid colored circle (violet, blue,
+pink, green, orange or grey), so each must stay clearly visible on all of them and must not depend
+on a background. Do not include: any text, letters, numbers, logos, watermarks, user-interface
+elements, photographs, realistic human faces, hands with extra fingers, duplicated subjects, harsh
+outlines, neon colors, any opaque background.
+```
+
+### 7.7 Hoja 7 de 10
+
+Archivos, en orden de lectura: `avatar-rayo.png`, `avatar-fuego.png`, `avatar-arcoiris.png`, `avatar-diamante.png`, `avatar-corazon.png`, `avatar-trebol.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a lightning bolt, yellow; top-center: a flame, coral to yellow; top-right:
+a rainbow arc with two small clouds; bottom-left: a cut diamond, sky blue; bottom-center: a rounded
+heart, pink-red; bottom-right: a four-leaf clover, emerald. Every subject is a single object facing
+the viewer, centered in its cell and filling 78 percent of the cell, so it reads well inside a small
+circle (40 px on a map pin). Leave at least 10 percent of empty transparent space between
+neighbouring subjects and from the canvas edge; no subject touches another or the edge, and nothing
+is cropped. Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, simple friendly shapes, no outlines, no strokes, no
+textures, no noise, no film grain. Natural colors for every subject, slightly desaturated and soft;
+small white highlights on the top-left; a soft contact shadow only inside each subject, never a cast
+shadow on a floor. All six subjects share exactly the same camera, scale, lighting and level of
+detail so they look like one family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with
+an alpha channel. Background: fully transparent, alpha 0 in every pixel that is not part of a
+subject; no background color, no white or grey fill, no checkerboard pattern drawn into the pixels,
+no circle, no badge, no frame, no floor, no glow that turns into a colored box. Edges cleanly
+anti-aliased with no white or black fringe. Each subject will later be cut out and shown on a solid
+colored circle (violet, blue, pink, green, orange or grey), so each must stay clearly visible on all
+of them and must not depend on a background. Do not include: any text, letters, numbers, logos,
+watermarks, user-interface elements, photographs, realistic human faces, hands with extra fingers,
+duplicated subjects, harsh outlines, neon colors, any opaque background.
+```
+
+### 7.8 Hoja 8 de 10
+
+Archivos, en orden de lectura: `avatar-girasol.png`, `avatar-cactus.png`, `avatar-cohete.png`, `avatar-auriculares.png`, `avatar-mando.png`, `avatar-balon.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a sunflower head; top-center: a small cactus in a round pot; top-right: a
+rocket flying upward with a small flame; bottom-left: over-ear headphones; bottom-center: a game
+controller; bottom-right: a soccer ball. Every subject is a single object facing the viewer,
+centered in its cell and filling 78 percent of the cell, so it reads well inside a small circle (40
+px on a map pin). Leave at least 10 percent of empty transparent space between neighbouring subjects
+and from the canvas edge; no subject touches another or the edge, and nothing is cropped. Rendering
+style: modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner
+radii, smooth gradients, simple friendly shapes, no outlines, no strokes, no textures, no noise, no
+film grain. Natural colors for every subject, slightly desaturated and soft; small white highlights
+on the top-left; a soft contact shadow only inside each subject, never a cast shadow on a floor. All
+six subjects share exactly the same camera, scale, lighting and level of detail so they look like
+one family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with an alpha channel.
+Background: fully transparent, alpha 0 in every pixel that is not part of a subject; no background
+color, no white or grey fill, no checkerboard pattern drawn into the pixels, no circle, no badge, no
+frame, no floor, no glow that turns into a colored box. Edges cleanly anti-aliased with no white or
+black fringe. Each subject will later be cut out and shown on a solid colored circle (violet, blue,
+pink, green, orange or grey), so each must stay clearly visible on all of them and must not depend
+on a background. Do not include: any text, letters, numbers, logos, watermarks, user-interface
+elements, photographs, realistic human faces, hands with extra fingers, duplicated subjects, harsh
+outlines, neon colors, any opaque background.
+```
+
+### 7.9 Hoja 9 de 10
+
+Archivos, en orden de lectura: `avatar-sonrisa.png`, `avatar-gafas-de-sol.png`, `avatar-enamorado.png`, `avatar-lentes.png`, `avatar-dormido.png`, `avatar-vaquero.png`.
+
+```text
+A sheet of 6 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a round face with a big smile; top-center: a round face wearing sunglasses;
+top-right: a round face smiling with small floating hearts; bottom-left: a round face with round
+glasses and a toothy smile; bottom-center: a round face sleeping with closed eyes and a small zzz
+cloud (no letters, just round puffs); bottom-right: a round face with a cowboy hat. Every subject is
+a single object facing the viewer, centered in its cell and filling 78 percent of the cell, so it
+reads well inside a small circle (40 px on a map pin). Leave at least 10 percent of empty
+transparent space between neighbouring subjects and from the canvas edge; no subject touches another
+or the edge, and nothing is cropped. Rendering style: modern soft 3D illustration, clay-like matte
+material, rounded geometry with generous corner radii, smooth gradients, simple friendly shapes, no
+outlines, no strokes, no textures, no noise, no film grain. Natural colors for every subject,
+slightly desaturated and soft; small white highlights on the top-left; a soft contact shadow only
+inside each subject, never a cast shadow on a floor. All six subjects share exactly the same camera,
+scale, lighting and level of detail so they look like one family. Technical: one image of exactly
+1536 x 1024 pixels, PNG-32 with an alpha channel. Background: fully transparent, alpha 0 in every
+pixel that is not part of a subject; no background color, no white or grey fill, no checkerboard
+pattern drawn into the pixels, no circle, no badge, no frame, no floor, no glow that turns into a
+colored box. Edges cleanly anti-aliased with no white or black fringe. Each subject will later be
+cut out and shown on a solid colored circle (violet, blue, pink, green, orange or grey), so each
+must stay clearly visible on all of them and must not depend on a background. Do not include: any
+text, letters, numbers, logos, watermarks, user-interface elements, photographs, realistic human
+faces, hands with extra fingers, duplicated subjects, harsh outlines, neon colors, any opaque
+background.
+```
+
+### 7.10 Hoja 10 de 10
+
+Archivos, en orden de lectura: `avatar-fiesta.png`, `avatar-angelito.png`.
+
+```text
+A sheet of 2 separate avatar illustrations for profile pictures, arranged on an invisible grid of 3
+columns by 2 rows, each subject centered in its own cell of 512 x 512 pixels. The subjects, in
+reading order: top-left: a round face with a party hat; top-center: a round face with a halo. The
+remaining 4 cells stay empty and fully transparent. Every subject is a single object facing the
+viewer, centered in its cell and filling 78 percent of the cell, so it reads well inside a small
+circle (40 px on a map pin). Leave at least 10 percent of empty transparent space between
+neighbouring subjects and from the canvas edge; no subject touches another or the edge, and nothing
+is cropped. Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, simple friendly shapes, no outlines, no strokes, no
+textures, no noise, no film grain. Natural colors for every subject, slightly desaturated and soft;
+small white highlights on the top-left; a soft contact shadow only inside each subject, never a cast
+shadow on a floor. All six subjects share exactly the same camera, scale, lighting and level of
+detail so they look like one family. Technical: one image of exactly 1536 x 1024 pixels, PNG-32 with
+an alpha channel. Background: fully transparent, alpha 0 in every pixel that is not part of a
+subject; no background color, no white or grey fill, no checkerboard pattern drawn into the pixels,
+no circle, no badge, no frame, no floor, no glow that turns into a colored box. Edges cleanly
+anti-aliased with no white or black fringe. Each subject will later be cut out and shown on a solid
+colored circle (violet, blue, pink, green, orange or grey), so each must stay clearly visible on all
+of them and must not depend on a background. Do not include: any text, letters, numbers, logos,
+watermarks, user-interface elements, photographs, realistic human faces, hands with extra fingers,
+duplicated subjects, harsh outlines, neon colors, any opaque background.
+```
+
+### 7.11 Avatar suelto (si prefieres uno por imagen)
+
+Mismo resultado en un solo archivo de 512 × 512. Sustituye el tema entre corchetes por la columna «Tema»
+de la tabla del §7.12 y pega el prompt completo.
+
+```text
+Avatar illustration for a profile picture: [SUBJECT FROM THE TABLE]. One single subject, facing the
+viewer, centered, filling 78 percent of the canvas so it reads well inside a small circle (40 px on
+a map pin). Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, simple friendly shapes, no outlines, no strokes, no
+textures, no noise, no film grain. Natural colors for the subject, slightly desaturated and soft;
+small white highlights on the top-left; a soft contact shadow only inside the subject, never a cast
+shadow on a floor. Technical: exactly 512 x 512 pixels, PNG-32 with an alpha channel. Background:
+fully transparent, alpha 0 in every pixel that is not part of the subject; no background color, no
+circle, no badge, no frame, no checkerboard drawn into the pixels. Edges cleanly anti-aliased with
+no white or black fringe. Composition: optical center at 50 percent width and 52 percent height, at
+least 8 percent transparent margin on every side, nothing cropped. The subject will be shown on a
+solid colored circle, so it must stay visible on violet, blue, pink, green, orange and grey. Do not
+include: any text, letters, numbers, logos, watermarks, user-interface elements, photographs,
+realistic human faces, duplicated subjects, harsh outlines, neon colors, any opaque background.
+```
+
+### 7.12 Tabla de avatares
+
+| Archivo | Emoji | Tema |
 | --- | --- | --- |
 | `avatar-zorro.png` | 🦊 | a friendly fox head, orange fur with cream cheeks |
 | `avatar-gato.png` | 🐱 | a cat head, soft grey fur, green eyes |
@@ -1573,68 +1881,305 @@ duplicated subjects, harsh outlines, neon colors, any opaque background.
 | `avatar-fiesta.png` | 🥳 | a round face with a party hat |
 | `avatar-angelito.png` | 😇 | a round face with a halo |
 
-## 8. Encabezados restantes y piezas pequeñas
+## 8. Encabezados y iconos restantes
 
-Para que todo tenga la misma familia visual sin recargar las pantallas, solo se generan las piezas
-de esta tabla. Lo demás se queda en código a propósito: los emblemas de círculo (llevan iniciales),
-los pines del mapa, los anillos y pulsos animados y los avatares de color.
+Solo se generan las piezas de esta sección. Lo demás se queda en código a propósito: los emblemas
+de círculo (llevan iniciales), los pines del mapa, los anillos y pulsos animados y los avatares de
+color. Cada prompt es completo e independiente: se pega tal cual. Los de encabezado vienen en dos
+versiones, clara y oscura. Los encabezados van en `assets/images/illustrations/` y los iconos, que
+sirven para los dos temas, en `assets/images/icons/`.
 
-Usa el prompt base de cada tamaño y sustituye `{SUBJECT}`. Para el tema oscuro, aplica los mismos
-cambios que separan los dos prompts del 6.2: superficies `#232B55`, brillos `#C4B5FD`, degradado
-`#6366F1 → #8B5CF6`, luz de borde violeta y fondo de referencia `#0B1020`. Guarda los archivos en
-`assets/images/illustrations/` con el sufijo `-dark` para el oscuro.
+### 8.1 Encabezado: Chats
 
-### 8.1 Encabezados (720 × 480, esquina superior derecha)
-
-| Archivo | Pantalla | Tema (`{SUBJECT}`) |
-| --- | --- | --- |
-| `header-chats.png` | Chats | two overlapping glossy speech bubbles, the front one in primary gradient with three white dots, the back one in #EEF2FF, and a small glossy location pin beside them |
-| `header-join.png` | Unirme a un círculo | a glossy sphere in primary gradient with a rounded white key in front of it, tilted 20 degrees |
-| `header-create.png` | Crear círculo | a glossy sphere in primary gradient with three small white person silhouettes inside and a round emerald #10B981 badge with a white plus sign on its lower right |
-
-Prompt base:
+`header-chats.png` · tema claro
 
 ```text
 Decorative 3D element for the identity header of a mobile app screen, placed at the top-right corner
-beside the screen title. Subject: {SUBJECT}, standing on a low circular platform seen from a 30
-degree angle above. The platform is a soft rounded disc 46 percent of the canvas width wide, surface
-#EEF2FF with a thin #A5B4FC rim. Around it, three concentric location-wave rings lie flat on the same
-plane as thin 4 px lines in #A5B4FC fading outward (70, 45 and 20 percent opacity). A soft violet glow
-(#7C3AED at 18 percent opacity, 80 px blur) under the subject. Two tiny four-point sparkle stars.
-The group sits in the right two thirds of the canvas; the left third stays empty and transparent.
-Rendering style: modern soft 3D illustration, clay-like matte material, rounded geometry, smooth
-gradients, no outlines, no textures, no noise. Primary gradient: #4F46E5 (top-left) to #7C3AED
-(bottom-right); shaded sides #3730A3. Soft daylight from the top-left; short, soft, indigo-tinted
-shadows (#4F46E5 at 12 percent opacity). Technical: exactly 720 x 480 pixels, PNG-32 with an alpha
-channel; alpha 0 in every pixel outside the illustration; no background color, no checkerboard, no
-floor, no frame; shadows and glows fade smoothly to alpha 0 with no fringe; must read clearly on
-#F7F7FB. At least 10 percent transparent margin, nothing cropped. Do not include: any text, letters,
-numbers, logos, watermarks, user-interface elements, photographs, realistic faces, hands, duplicated
-objects, harsh outlines, neon colors, any opaque background.
+beside the screen title. Subject: two overlapping glossy speech bubbles, the front one in the
+primary gradient with three white dots, the back one in the soft surface tint, and a small glossy
+location pin beside them, standing on a low circular platform seen from a 30 degree angle above. The
+platform is a soft rounded disc 46 percent of the canvas width wide, surface #EEF2FF with a thin
+#A5B4FC rim. Around the platform, three concentric location-wave rings lie flat on the same plane,
+as thin 4 px lines in #A5B4FC fading outward (70, 45 and 20 percent opacity), the largest ring 90
+percent of the canvas width wide. A soft violet glow (#7C3AED at 18 percent opacity, 80 px blur)
+under the subject. Two tiny four-point sparkle stars float near the subject. The whole group sits in
+the right two thirds of the canvas, leaving the left third empty and transparent. Rendering style:
+modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner radii,
+smooth gradients, no outlines, no strokes, no textures, no noise, no film grain. Primary gradient on
+key objects: linear from #4F46E5 (top-left) to #7C3AED (bottom-right). Secondary tints: #EEF2FF for
+soft surfaces, #A5B4FC for highlights, #3730A3 for shaded sides. Accent colors, used sparingly and
+only on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight
+from the top-left at about 45 degrees, gentle and diffuse; cast shadows are short, cool
+indigo-tinted (#4F46E5 at 12 percent opacity) and very soft-edged; no hard black shadows. Bright,
+airy, clean, friendly. Technical: exactly 720 x 480 pixels, PNG-32 with an alpha channel (RGBA).
+Background: fully transparent, alpha 0 in every pixel that is not part of the illustration; not a
+PNG with a painted background. No background color, no white or black or grey fill, no checkerboard
+pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no sky, no
+backdrop panel and no frame. Soft shadows and glows are semi-transparent pixels that fade smoothly
+to alpha 0 at their outer edge, so no halo, fringe, outline or colored box remains on any flat
+color. Edges cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be placed
+on a screen whose background is #F7F7FB, so every object must stay clearly visible against #F7F7FB.
+Composition: single subject group, optical center at 62 percent of the width and 47 percent of the
+height, at least 10 percent empty transparent margin on every side, nothing cropped. Do not include:
+any text, letters, numbers, words, logos, brand marks, watermarks, signatures, user-interface
+chrome, phone status bars, buttons, device screenshots, photographs, realistic human faces, hands,
+fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black
+outlines, neon colors, any opaque background, any backdrop shape behind the subject, stock-photo
+look.
 ```
 
-### 8.2 Iconos de tarjeta (256 × 256, se muestran a 44–56 dp)
-
-| Archivo | Dónde | Tema (`{SUBJECT}`) |
-| --- | --- | --- |
-| `icon-create-circle.png` | Mis círculos → «Crear círculo» | a rounded white plus sign over a small glossy sphere |
-| `icon-join-circle.png` | Mis círculos → «Unirme» | a rounded white key over a small glossy sphere |
-| `icon-privacy.png` | Tarjetas de privacidad | a rounded shield with a small white check mark |
-| `icon-invite.png` | Detalle del círculo → invitación | a rounded ticket with a small location pin cut-out |
-
-Prompt base:
+`header-chats-dark.png` · tema oscuro
 
 ```text
-Small 3D icon for a card in a mobile app: {SUBJECT}. Main shape in a glossy primary gradient from
-#4F46E5 (top-left) to #7C3AED (bottom-right), white details, one small soft highlight on the top-left.
-Single subject, centered, filling 70 percent of the canvas, slightly tilted toward the viewer. Must
-stay recognizable at 44 px: simple bold shapes, no fine detail, no thin lines. Rendering style: soft
-3D, clay-like matte material, rounded geometry, no outlines, no textures, no noise. Soft contact
-shadow inside the shape only, no cast shadow, no glow box. Technical: exactly 256 x 256 pixels,
-PNG-32 with an alpha channel; alpha 0 everywhere outside the icon; no background, no circle or tile
-behind it, no checkerboard; clean anti-aliased edges with no fringe; must read on #FFFFFF and on
-#151B33. Do not include: any text, letters, numbers, logos, watermarks, extra objects, harsh outlines,
-neon colors, any opaque background.
+Decorative 3D element for the identity header of a mobile app screen, placed at the top-right corner
+beside the screen title. Subject: two overlapping glossy speech bubbles, the front one in the
+primary gradient with three white dots, the back one in the soft surface tint, and a small glossy
+location pin beside them, standing on a low circular platform seen from a 30 degree angle above. The
+platform is a soft rounded disc 46 percent of the canvas width wide, surface #232B55 with a thin
+#C4B5FD rim. Around the platform, three concentric location-wave rings lie flat on the same plane,
+as thin 4 px lines in #C4B5FD fading outward (70, 45 and 20 percent opacity), the largest ring 90
+percent of the canvas width wide. A soft violet glow (#8B5CF6 at 30 percent opacity, 80 px blur)
+under the subject. Two tiny four-point sparkle stars float near the subject. The whole group sits in
+the right two thirds of the canvas, leaving the left third empty and transparent. Rendering style:
+modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner radii,
+smooth gradients, no outlines, no strokes, no textures, no noise, no film grain. Primary gradient on
+key objects: linear from #6366F1 (top-left) to #8B5CF6 (bottom-right). Secondary tints: #232B55 for
+soft surfaces, #C4B5FD for highlights, #4338CA for shaded sides. Accent colors, used sparingly and
+only on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Night-time
+lighting: a soft violet rim light (#8B5CF6) from the top-left edges every object, plus a faint
+violet glow (#8B5CF6 at 35 percent opacity, 60 px blur) behind the main object; cast shadows are
+deep and soft (#000000 at 40 percent opacity). Calm, premium, softly glowing, never neon. Technical:
+exactly 720 x 480 pixels, PNG-32 with an alpha channel (RGBA). Background: fully transparent, alpha
+0 in every pixel that is not part of the illustration; not a PNG with a painted background. No
+background color, no white or black or grey fill, no checkerboard pattern drawn into the pixels, no
+gradient, no vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft
+shadows and glows are semi-transparent pixels that fade smoothly to alpha 0 at their outer edge, so
+no halo, fringe, outline or colored box remains on any flat color. Edges cleanly anti-aliased with
+no white, black or #0B1020 fringe. The image will be placed on a screen whose background is #0B1020,
+so every object must stay clearly visible against #0B1020. Composition: single subject group,
+optical center at 62 percent of the width and 47 percent of the height, at least 10 percent empty
+transparent margin on every side, nothing cropped. Do not include: any text, letters, numbers,
+words, logos, brand marks, watermarks, signatures, user-interface chrome, phone status bars,
+buttons, device screenshots, photographs, realistic human faces, hands, fingers, extra limbs,
+duplicated objects beyond the counts stated, cut-off objects, harsh black outlines, neon colors, any
+opaque background, any backdrop shape behind the subject, stock-photo look.
 ```
 
-Los iconos sirven para los dos temas; no hace falta versión oscura.
+### 8.2 Encabezado: Unirme a un círculo
+
+`header-join.png` · tema claro
+
+```text
+Decorative 3D element for the identity header of a mobile app screen, placed at the top-right corner
+beside the screen title. Subject: a glossy sphere in the primary gradient with a rounded white key
+in front of it, tilted 20 degrees, standing on a low circular platform seen from a 30 degree angle
+above. The platform is a soft rounded disc 46 percent of the canvas width wide, surface #EEF2FF with
+a thin #A5B4FC rim. Around the platform, three concentric location-wave rings lie flat on the same
+plane, as thin 4 px lines in #A5B4FC fading outward (70, 45 and 20 percent opacity), the largest
+ring 90 percent of the canvas width wide. A soft violet glow (#7C3AED at 18 percent opacity, 80 px
+blur) under the subject. Two tiny four-point sparkle stars float near the subject. The whole group
+sits in the right two thirds of the canvas, leaving the left third empty and transparent. Rendering
+style: modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner
+radii, smooth gradients, no outlines, no strokes, no textures, no noise, no film grain. Primary
+gradient on key objects: linear from #4F46E5 (top-left) to #7C3AED (bottom-right). Secondary tints:
+#EEF2FF for soft surfaces, #A5B4FC for highlights, #3730A3 for shaded sides. Accent colors, used
+sparingly and only on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899.
+Soft daylight from the top-left at about 45 degrees, gentle and diffuse; cast shadows are short,
+cool indigo-tinted (#4F46E5 at 12 percent opacity) and very soft-edged; no hard black shadows.
+Bright, airy, clean, friendly. Technical: exactly 720 x 480 pixels, PNG-32 with an alpha channel
+(RGBA). Background: fully transparent, alpha 0 in every pixel that is not part of the illustration;
+not a PNG with a painted background. No background color, no white or black or grey fill, no
+checkerboard pattern drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no
+sky, no backdrop panel and no frame. Soft shadows and glows are semi-transparent pixels that fade
+smoothly to alpha 0 at their outer edge, so no halo, fringe, outline or colored box remains on any
+flat color. Edges cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be
+placed on a screen whose background is #F7F7FB, so every object must stay clearly visible against
+#F7F7FB. Composition: single subject group, optical center at 62 percent of the width and 47 percent
+of the height, at least 10 percent empty transparent margin on every side, nothing cropped. Do not
+include: any text, letters, numbers, words, logos, brand marks, watermarks, signatures,
+user-interface chrome, phone status bars, buttons, device screenshots, photographs, realistic human
+faces, hands, fingers, extra limbs, duplicated objects beyond the counts stated, cut-off objects,
+harsh black outlines, neon colors, any opaque background, any backdrop shape behind the subject,
+stock-photo look.
+```
+
+`header-join-dark.png` · tema oscuro
+
+```text
+Decorative 3D element for the identity header of a mobile app screen, placed at the top-right corner
+beside the screen title. Subject: a glossy sphere in the primary gradient with a rounded white key
+in front of it, tilted 20 degrees, standing on a low circular platform seen from a 30 degree angle
+above. The platform is a soft rounded disc 46 percent of the canvas width wide, surface #232B55 with
+a thin #C4B5FD rim. Around the platform, three concentric location-wave rings lie flat on the same
+plane, as thin 4 px lines in #C4B5FD fading outward (70, 45 and 20 percent opacity), the largest
+ring 90 percent of the canvas width wide. A soft violet glow (#8B5CF6 at 30 percent opacity, 80 px
+blur) under the subject. Two tiny four-point sparkle stars float near the subject. The whole group
+sits in the right two thirds of the canvas, leaving the left third empty and transparent. Rendering
+style: modern soft 3D illustration, clay-like matte material, rounded geometry with generous corner
+radii, smooth gradients, no outlines, no strokes, no textures, no noise, no film grain. Primary
+gradient on key objects: linear from #6366F1 (top-left) to #8B5CF6 (bottom-right). Secondary tints:
+#232B55 for soft surfaces, #C4B5FD for highlights, #4338CA for shaded sides. Accent colors, used
+sparingly and only on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899.
+Night-time lighting: a soft violet rim light (#8B5CF6) from the top-left edges every object, plus a
+faint violet glow (#8B5CF6 at 35 percent opacity, 60 px blur) behind the main object; cast shadows
+are deep and soft (#000000 at 40 percent opacity). Calm, premium, softly glowing, never neon.
+Technical: exactly 720 x 480 pixels, PNG-32 with an alpha channel (RGBA). Background: fully
+transparent, alpha 0 in every pixel that is not part of the illustration; not a PNG with a painted
+background. No background color, no white or black or grey fill, no checkerboard pattern drawn into
+the pixels, no gradient, no vignette, no floor plane, no horizon, no sky, no backdrop panel and no
+frame. Soft shadows and glows are semi-transparent pixels that fade smoothly to alpha 0 at their
+outer edge, so no halo, fringe, outline or colored box remains on any flat color. Edges cleanly
+anti-aliased with no white, black or #0B1020 fringe. The image will be placed on a screen whose
+background is #0B1020, so every object must stay clearly visible against #0B1020. Composition:
+single subject group, optical center at 62 percent of the width and 47 percent of the height, at
+least 10 percent empty transparent margin on every side, nothing cropped. Do not include: any text,
+letters, numbers, words, logos, brand marks, watermarks, signatures, user-interface chrome, phone
+status bars, buttons, device screenshots, photographs, realistic human faces, hands, fingers, extra
+limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black outlines, neon
+colors, any opaque background, any backdrop shape behind the subject, stock-photo look.
+```
+
+### 8.3 Encabezado: Crear círculo
+
+`header-create.png` · tema claro
+
+```text
+Decorative 3D element for the identity header of a mobile app screen, placed at the top-right corner
+beside the screen title. Subject: a glossy sphere in the primary gradient with three small white
+person silhouettes inside it and a round emerald #10B981 badge with a white plus sign on its lower
+right, standing on a low circular platform seen from a 30 degree angle above. The platform is a soft
+rounded disc 46 percent of the canvas width wide, surface #EEF2FF with a thin #A5B4FC rim. Around
+the platform, three concentric location-wave rings lie flat on the same plane, as thin 4 px lines in
+#A5B4FC fading outward (70, 45 and 20 percent opacity), the largest ring 90 percent of the canvas
+width wide. A soft violet glow (#7C3AED at 18 percent opacity, 80 px blur) under the subject. Two
+tiny four-point sparkle stars float near the subject. The whole group sits in the right two thirds
+of the canvas, leaving the left third empty and transparent. Rendering style: modern soft 3D
+illustration, clay-like matte material, rounded geometry with generous corner radii, smooth
+gradients, no outlines, no strokes, no textures, no noise, no film grain. Primary gradient on key
+objects: linear from #4F46E5 (top-left) to #7C3AED (bottom-right). Secondary tints: #EEF2FF for soft
+surfaces, #A5B4FC for highlights, #3730A3 for shaded sides. Accent colors, used sparingly and only
+on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Soft daylight from the
+top-left at about 45 degrees, gentle and diffuse; cast shadows are short, cool indigo-tinted
+(#4F46E5 at 12 percent opacity) and very soft-edged; no hard black shadows. Bright, airy, clean,
+friendly. Technical: exactly 720 x 480 pixels, PNG-32 with an alpha channel (RGBA). Background:
+fully transparent, alpha 0 in every pixel that is not part of the illustration; not a PNG with a
+painted background. No background color, no white or black or grey fill, no checkerboard pattern
+drawn into the pixels, no gradient, no vignette, no floor plane, no horizon, no sky, no backdrop
+panel and no frame. Soft shadows and glows are semi-transparent pixels that fade smoothly to alpha 0
+at their outer edge, so no halo, fringe, outline or colored box remains on any flat color. Edges
+cleanly anti-aliased with no white, black or #F7F7FB fringe. The image will be placed on a screen
+whose background is #F7F7FB, so every object must stay clearly visible against #F7F7FB. Composition:
+single subject group, optical center at 62 percent of the width and 47 percent of the height, at
+least 10 percent empty transparent margin on every side, nothing cropped. Do not include: any text,
+letters, numbers, words, logos, brand marks, watermarks, signatures, user-interface chrome, phone
+status bars, buttons, device screenshots, photographs, realistic human faces, hands, fingers, extra
+limbs, duplicated objects beyond the counts stated, cut-off objects, harsh black outlines, neon
+colors, any opaque background, any backdrop shape behind the subject, stock-photo look.
+```
+
+`header-create-dark.png` · tema oscuro
+
+```text
+Decorative 3D element for the identity header of a mobile app screen, placed at the top-right corner
+beside the screen title. Subject: a glossy sphere in the primary gradient with three small white
+person silhouettes inside it and a round emerald #10B981 badge with a white plus sign on its lower
+right, standing on a low circular platform seen from a 30 degree angle above. The platform is a soft
+rounded disc 46 percent of the canvas width wide, surface #232B55 with a thin #C4B5FD rim. Around
+the platform, three concentric location-wave rings lie flat on the same plane, as thin 4 px lines in
+#C4B5FD fading outward (70, 45 and 20 percent opacity), the largest ring 90 percent of the canvas
+width wide. A soft violet glow (#8B5CF6 at 30 percent opacity, 80 px blur) under the subject. Two
+tiny four-point sparkle stars float near the subject. The whole group sits in the right two thirds
+of the canvas, leaving the left third empty and transparent. Rendering style: modern soft 3D
+illustration, clay-like matte material, rounded geometry with generous corner radii, smooth
+gradients, no outlines, no strokes, no textures, no noise, no film grain. Primary gradient on key
+objects: linear from #6366F1 (top-left) to #8B5CF6 (bottom-right). Secondary tints: #232B55 for soft
+surfaces, #C4B5FD for highlights, #4338CA for shaded sides. Accent colors, used sparingly and only
+on small elements: coral #F97316, emerald #10B981, sky #0EA5E9, pink #EC4899. Night-time lighting: a
+soft violet rim light (#8B5CF6) from the top-left edges every object, plus a faint violet glow
+(#8B5CF6 at 35 percent opacity, 60 px blur) behind the main object; cast shadows are deep and soft
+(#000000 at 40 percent opacity). Calm, premium, softly glowing, never neon. Technical: exactly 720 x
+480 pixels, PNG-32 with an alpha channel (RGBA). Background: fully transparent, alpha 0 in every
+pixel that is not part of the illustration; not a PNG with a painted background. No background
+color, no white or black or grey fill, no checkerboard pattern drawn into the pixels, no gradient,
+no vignette, no floor plane, no horizon, no sky, no backdrop panel and no frame. Soft shadows and
+glows are semi-transparent pixels that fade smoothly to alpha 0 at their outer edge, so no halo,
+fringe, outline or colored box remains on any flat color. Edges cleanly anti-aliased with no white,
+black or #0B1020 fringe. The image will be placed on a screen whose background is #0B1020, so every
+object must stay clearly visible against #0B1020. Composition: single subject group, optical center
+at 62 percent of the width and 47 percent of the height, at least 10 percent empty transparent
+margin on every side, nothing cropped. Do not include: any text, letters, numbers, words, logos,
+brand marks, watermarks, signatures, user-interface chrome, phone status bars, buttons, device
+screenshots, photographs, realistic human faces, hands, fingers, extra limbs, duplicated objects
+beyond the counts stated, cut-off objects, harsh black outlines, neon colors, any opaque background,
+any backdrop shape behind the subject, stock-photo look.
+```
+
+### 8.4 Iconos de tarjeta
+
+`icon-create-circle.png`
+
+```text
+Small 3D icon for a card in a mobile app: a rounded white plus sign over a small glossy sphere. Main
+shape in a glossy primary gradient from #4F46E5 (top-left) to #7C3AED (bottom-right), white details,
+one small soft highlight on the top-left. Single subject, centered, filling 70 percent of the
+canvas, slightly tilted toward the viewer. It must stay recognizable at 44 px: simple bold shapes,
+no fine detail, no thin lines. Rendering style: soft 3D, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, no outlines, no textures, no noise. Soft contact
+shadow inside the shape only, no cast shadow, no glow box. Technical: exactly 256 x 256 pixels,
+PNG-32 with an alpha channel (RGBA); alpha 0 in every pixel outside the icon; no background, no
+circle or tile behind it, no checkerboard drawn into the pixels; clean anti-aliased edges with no
+white or black fringe; it must read clearly on white (#FFFFFF) and on dark blue (#151B33). Do not
+include: any text, letters, numbers, logos, watermarks, extra objects, harsh outlines, neon colors,
+any opaque background.
+```
+
+`icon-join-circle.png`
+
+```text
+Small 3D icon for a card in a mobile app: a rounded white key over a small glossy sphere. Main shape
+in a glossy primary gradient from #4F46E5 (top-left) to #7C3AED (bottom-right), white details, one
+small soft highlight on the top-left. Single subject, centered, filling 70 percent of the canvas,
+slightly tilted toward the viewer. It must stay recognizable at 44 px: simple bold shapes, no fine
+detail, no thin lines. Rendering style: soft 3D, clay-like matte material, rounded geometry with
+generous corner radii, smooth gradients, no outlines, no textures, no noise. Soft contact shadow
+inside the shape only, no cast shadow, no glow box. Technical: exactly 256 x 256 pixels, PNG-32 with
+an alpha channel (RGBA); alpha 0 in every pixel outside the icon; no background, no circle or tile
+behind it, no checkerboard drawn into the pixels; clean anti-aliased edges with no white or black
+fringe; it must read clearly on white (#FFFFFF) and on dark blue (#151B33). Do not include: any
+text, letters, numbers, logos, watermarks, extra objects, harsh outlines, neon colors, any opaque
+background.
+```
+
+`icon-privacy.png`
+
+```text
+Small 3D icon for a card in a mobile app: a rounded shield with a small white check mark. Main shape
+in a glossy primary gradient from #4F46E5 (top-left) to #7C3AED (bottom-right), white details, one
+small soft highlight on the top-left. Single subject, centered, filling 70 percent of the canvas,
+slightly tilted toward the viewer. It must stay recognizable at 44 px: simple bold shapes, no fine
+detail, no thin lines. Rendering style: soft 3D, clay-like matte material, rounded geometry with
+generous corner radii, smooth gradients, no outlines, no textures, no noise. Soft contact shadow
+inside the shape only, no cast shadow, no glow box. Technical: exactly 256 x 256 pixels, PNG-32 with
+an alpha channel (RGBA); alpha 0 in every pixel outside the icon; no background, no circle or tile
+behind it, no checkerboard drawn into the pixels; clean anti-aliased edges with no white or black
+fringe; it must read clearly on white (#FFFFFF) and on dark blue (#151B33). Do not include: any
+text, letters, numbers, logos, watermarks, extra objects, harsh outlines, neon colors, any opaque
+background.
+```
+
+`icon-invite.png`
+
+```text
+Small 3D icon for a card in a mobile app: a rounded ticket with a small location pin cut-out. Main
+shape in a glossy primary gradient from #4F46E5 (top-left) to #7C3AED (bottom-right), white details,
+one small soft highlight on the top-left. Single subject, centered, filling 70 percent of the
+canvas, slightly tilted toward the viewer. It must stay recognizable at 44 px: simple bold shapes,
+no fine detail, no thin lines. Rendering style: soft 3D, clay-like matte material, rounded geometry
+with generous corner radii, smooth gradients, no outlines, no textures, no noise. Soft contact
+shadow inside the shape only, no cast shadow, no glow box. Technical: exactly 256 x 256 pixels,
+PNG-32 with an alpha channel (RGBA); alpha 0 in every pixel outside the icon; no background, no
+circle or tile behind it, no checkerboard drawn into the pixels; clean anti-aliased edges with no
+white or black fringe; it must read clearly on white (#FFFFFF) and on dark blue (#151B33). Do not
+include: any text, letters, numbers, logos, watermarks, extra objects, harsh outlines, neon colors,
+any opaque background.
+```
