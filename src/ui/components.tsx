@@ -26,7 +26,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { initials } from '@/features/profile/colors';
 
 import { mix, ringStops } from './color';
-import { avatarArt } from './avatar-art';
+import { avatarArt, avatarBackground } from './avatar-art';
 import { Glow, Ripples, SpinRing, spinStops } from './Halo';
 import { haptics } from './haptics';
 import { fontFamily, radius, spacing, type TextVariant } from './theme';
@@ -661,13 +661,18 @@ export function Avatar({
     status === 'live' ? t.colors.ok : status === 'stale' ? t.colors.warn : t.colors.subtle;
   const dotIcon = status === 'stale' ? 'time' : status === 'off' ? 'pause' : null;
   const art = avatarArt(emoji);
+  const artBg = avatarBackground(emoji);
   const face = (
     <View style={[styles.fill, { width: inner, height: inner }]}>
       {url ? (
         <Image source={{ uri: url }} style={styles.fill} contentFit="cover" transition={150} />
       ) : (
         <LinearGradient
-          colors={[mix(color, '#FFFFFF', 0.18), mix(color, '#000000', 0.12)]}
+          colors={
+            art && artBg
+              ? [artBg[0], artBg[1]]
+              : [mix(color, '#FFFFFF', 0.18), mix(color, '#000000', 0.12)]
+          }
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[styles.fill, styles.center]}

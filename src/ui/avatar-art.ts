@@ -64,3 +64,71 @@ export const AVATAR_ART: Readonly<Partial<Record<string, number>>> = {
 export function avatarArt(emoji: string | null | undefined): number | null {
   return (emoji && AVATAR_ART[emoji]) || null;
 }
+
+// Background gradient (top-left, bottom-right) chosen per illustration so the subject stands out:
+// the opposite hue of the artwork, lighter behind dark subjects and deeper behind pale ones.
+export const AVATAR_BG: Readonly<Record<string, readonly [string, string]>> = {
+  '🦊': ['#98E1DB', '#51CDC2'],
+  '🐱': ['#98E1D5', '#51CDB8'],
+  '🐶': ['#989EE1', '#515BCD'],
+  '🐼': ['#98E1BD', '#51CD8F'],
+  '🐨': ['#E1C998', '#CDA351'],
+  '🦁': ['#C398E1', '#9951CD'],
+  '🐯': ['#98C3E1', '#5199CD'],
+  '🐻': ['#E198C9', '#CD51A3'],
+  '🐰': ['#36A198', '#246B65'],
+  '🦉': ['#989EE1', '#515BCD'],
+  '🐧': ['#C398E1', '#9951CD'],
+  '🐸': ['#98C3E1', '#5199CD'],
+  '🐵': ['#E198C9', '#CD51A3'],
+  '🐢': ['#98E1DB', '#51CDC2'],
+  '🐙': ['#989EE1', '#515BCD'],
+  '🦄': ['#367DA1', '#24536B'],
+  '🦋': ['#E1A498', '#CD6651'],
+  '🐝': ['#C398E1', '#9951CD'],
+  '🧑': ['#98C3E1', '#5199CD'],
+  '👩': ['#EFBEDE', '#DE7CBE'],
+  '👨': ['#98E1DB', '#51CDC2'],
+  '👧': ['#989EE1', '#515BCD'],
+  '👦': ['#C398E1', '#9951CD'],
+  '👵': ['#98C3E1', '#5199CD'],
+  '👴': ['#E198C9', '#CD51A3'],
+  '🧑‍🚀': ['#98E1DB', '#51CDC2'],
+  '🧑‍🎨': ['#989EE1', '#515BCD'],
+  '🧑‍💻': ['#DABEEF', '#B67CDE'],
+  '🧑‍🍳': ['#3674A1', '#244D6B'],
+  '🧑‍🎤': ['#EFBEDE', '#DE7CBE'],
+  '🦸': ['#BDE198', '#8FCD51'],
+  '🧙': ['#98E1D5', '#51CDB8'],
+  '🥷': ['#EFD2BE', '#DEA57C'],
+  '⭐': ['#98E1DB', '#51CDC2'],
+  '🌙': ['#7FD6C8', '#3FA899'],
+  '☀️': ['#C398E1', '#9951CD'],
+  '🪐': ['#E198B1', '#CD517A'],
+  '⚡': ['#98C3E1', '#5199CD'],
+  '🔥': ['#E198C9', '#CD51A3'],
+  '🌈': ['#98E1DB', '#51CDC2'],
+  '💎': ['#E1C998', '#CDA351'],
+  '❤️': ['#989EE1', '#515BCD'],
+  '🍀': ['#E198B7', '#CD5185'],
+  '🌻': ['#C398E1', '#9951CD'],
+  '🌵': ['#98C3E1', '#5199CD'],
+  '🚀': ['#E198C9', '#CD51A3'],
+  '🎧': ['#EFC6BE', '#DE8D7C'],
+  '🎮': ['#E1B798', '#CD8551'],
+  '⚽': ['#E198B1', '#CD517A'],
+  '😀': ['#98E1DB', '#51CDC2'],
+  '😎': ['#989EE1', '#515BCD'],
+  '🥰': ['#C398E1', '#9951CD'],
+  '🤓': ['#98C3E1', '#5199CD'],
+  '😴': ['#E198C9', '#CD51A3'],
+  '🤠': ['#98E1DB', '#51CDC2'],
+  '🥳': ['#989EE1', '#515BCD'],
+  '😇': ['#C398E1', '#9951CD'],
+};
+
+export function avatarBackground(
+  emoji: string | null | undefined,
+): readonly [string, string] | null {
+  return (avatarArt(emoji) !== null && emoji && AVATAR_BG[emoji]) || null;
+}
