@@ -147,6 +147,28 @@ function seedAll(client: QueryClient) {
       },
     })),
   );
+  // Chat photos: gradient placeholders standing in for signed URLs.
+  const hues = ['#F59E0B', '#6366F1', '#10B981', '#EC4899', '#0EA5E9', '#8B5CF6', '#F43F5E'];
+  const shots = Array.from({ length: 14 }, (_, i) => {
+    const sender = ['u2', ME, 'u3', 'u2', 'u4'][i % 5];
+    const path = `${CHAT}/${sender}-${i}.jpg`;
+    const a = hues[i % hues.length];
+    const b = hues[(i + 3) % hues.length];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="300" height="300" fill="url(#g)"/><circle cx="${80 + ((i * 37) % 140)}" cy="${90 + ((i * 53) % 120)}" r="46" fill="#fff" opacity=".35"/></svg>`;
+    client.setQueryData(chatKeys.media(path), `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`);
+    return {
+      id: `p${i}`,
+      conversation_id: CHAT,
+      sender_id: sender,
+      kind: 'image' as const,
+      body: null,
+      payload: { path, width: 1200, height: 1200 },
+      created_at: ago(i < 6 ? i * 600 + 30 : 60 * 24 * (20 + i * 3)),
+      deleted_at: null,
+      reply_to: null,
+    };
+  });
+  client.setQueryData(chatKeys.photos(CHAT), { pages: [shots], pageParams: [undefined] });
   client.setQueryData(['ntfy-topic'], 'presence-7f3k9q2m8x');
   const fam = { id: CIRCLE, name: 'Familia 🏡' };
   const work = { id: 'c2', name: 'Trabajo' };
