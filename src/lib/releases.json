@@ -1,5 +1,11 @@
 [
   {
+    "id": "2.3.13",
+    "title": "Diagnóstico más claro",
+    "date": "2026-12-09",
+    "changes": ["Resumen por área: conexión, permisos y ubicación.", "Toca un área para revisarla."]
+  },
+  {
     "id": "2.3.11",
     "title": "Reportes más fáciles",
     "date": "2026-12-09",
