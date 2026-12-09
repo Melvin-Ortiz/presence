@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
+import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 
 import { mergeLocation, type LiveLocation, type MapMember } from './model';
@@ -79,6 +80,11 @@ export function useCircleMap(circleId: string | null) {
     };
     // Only INSERT/UPDATE: Realtime filters those through RLS, while DELETE events are not
     // filtered and would reveal ids of people outside the circle.
+    // Pause, permission or profile changes: refetch members and visibility, once per burst.
+    const refresh = debounce(() => {
+      void queryClient.invalidateQueries({ queryKey: mapKeys.members(circleId) });
+      void queryClient.invalidateQueries({ queryKey: locationsKey });
+    }, 500);
     const channel = supabase
       .channel(`map:${circleId}`)
       .on(
@@ -91,13 +97,10 @@ export function useCircleMap(circleId: string | null) {
         { event: 'UPDATE', schema: 'public', table: 'live_locations' },
         onLocation,
       )
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, () => {
-        // Pause or permission change: profile data and visibility both change.
-        void queryClient.invalidateQueries({ queryKey: mapKeys.members(circleId) });
-        void queryClient.invalidateQueries({ queryKey: locationsKey });
-      })
-      .subscribe();
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, refresh);
+    subscribeWithRecovery(channel, refresh);
     return () => {
+      refresh.cancel();
       void supabase.removeChannel(channel);
     };
   }, [circleId, queryClient]);

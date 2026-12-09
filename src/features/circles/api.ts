@@ -1,13 +1,31 @@
+import { queryClient, queryKeys } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 import type { Circle, CircleMember } from '@/lib/types';
 
 import { normalizeInviteCode } from './invite-code';
 
+const MEMBER_COLUMNS =
+  'user_id, role, joined_at, profile:profiles(id, display_name, avatar_url, avatar_emoji, color)';
+
+type CircleWithMembers = Circle & { circle_members: CircleMember[] };
+
+/**
+ * My circles, with their members in the same request (RLS only returns circles the caller
+ * belongs to). The members seed each circle's members query, so the list and the detail
+ * screen need no extra round trip per circle.
+ */
 export async function fetchMyCircles(): Promise<Circle[]> {
-  // RLS only returns circles the caller belongs to.
-  const { data, error } = await supabase.from('circles').select('id, name').order('created_at');
+  const { data, error } = await supabase
+    .from('circles')
+    .select(`id, name, circle_members(${MEMBER_COLUMNS})`)
+    .order('created_at')
+    .order('joined_at', { referencedTable: 'circle_members' });
   if (error) throw error;
-  return data;
+  const rows = data as unknown as CircleWithMembers[];
+  for (const c of rows) {
+    queryClient.setQueryData(queryKeys.members(c.id), c.circle_members);
+  }
+  return rows.map(({ id, name }) => ({ id, name }));
 }
 
 export async function fetchCircle(circleId: string): Promise<Circle> {
@@ -23,9 +41,7 @@ export async function fetchCircle(circleId: string): Promise<Circle> {
 export async function fetchMembers(circleId: string): Promise<CircleMember[]> {
   const { data, error } = await supabase
     .from('circle_members')
-    .select(
-      'user_id, role, joined_at, profile:profiles(id, display_name, avatar_url, avatar_emoji, color)',
-    )
+    .select(MEMBER_COLUMNS)
     .eq('circle_id', circleId)
     .order('joined_at');
   if (error) throw error;

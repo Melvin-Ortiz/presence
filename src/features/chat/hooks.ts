@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
+import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 
 import {
@@ -27,13 +28,18 @@ export function useConversations() {
   // supabase.channel() reuses an existing channel with the same name.
   const instance = useId();
   useEffect(() => {
-    const channel = supabase
-      .channel(`conversations${instance}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => {
-        void queryClient.invalidateQueries({ queryKey: chatKeys.list });
-      })
-      .subscribe();
+    // One refetch per burst of messages, not one per message.
+    const refresh = debounce(() => {
+      void queryClient.invalidateQueries({ queryKey: chatKeys.list });
+    }, 700);
+    const channel = subscribeWithRecovery(
+      supabase
+        .channel(`conversations${instance}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, refresh),
+      refresh,
+    );
     return () => {
+      refresh.cancel();
       void supabase.removeChannel(channel);
     };
   }, [queryClient, instance]);
@@ -134,10 +140,17 @@ export function useChat(conversationId: string, myId: string, myName: string) {
       })
       .on('presence', { event: 'sync' }, () => {
         setOnline(Object.keys(channel.presenceState()).filter((k) => k !== myId));
-      })
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') void channel.track({ online_at: new Date().toISOString() });
       });
+    subscribeWithRecovery(
+      channel,
+      () => {
+        // Back after a drop: fetch what arrived meanwhile.
+        void queryClient.invalidateQueries({ queryKey: chatKeys.messages(conversationId) });
+        void queryClient.invalidateQueries({ queryKey: chatKeys.members(conversationId) });
+        void queryClient.invalidateQueries({ queryKey: chatKeys.reactions(conversationId) });
+      },
+      () => void channel.track({ online_at: new Date().toISOString() }),
+    );
     channelRef.current = channel;
     return () => {
       channelRef.current = null;
