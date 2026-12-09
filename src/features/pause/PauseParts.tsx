@@ -13,8 +13,8 @@ import Animated, {
 
 import { withAlpha } from '@/ui/color';
 import { Icon, Skeleton, Text, type IconName } from '@/ui/components';
-import { Glow, Ripples } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
+import { Illustration } from '@/ui/Illustration';
 import { radius, spacing } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
 
@@ -22,62 +22,14 @@ const SELECT_MS = 180;
 
 // ---------------------------------------------------------------- hero art
 
-/**
- * Shield with a pause sign and two floating pins, drawn in code. Stands in for the
- * illustration described in docs/11 (5.1) until the generated PNG is added.
- */
-export function PauseHero({ paused, size = 104 }: { paused: boolean; size?: number }) {
-  const t = useTheme();
-  const disc = size * 0.74;
+/** Shield with a pause sign over a map tile. Floats while sharing; holds still when paused. */
+export function PauseHero({ paused, size = 112 }: { paused: boolean; size?: number }) {
   return (
-    <View
-      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <Glow size={size * 1.2} color={t.colors.primary} strength={t.scheme === 'dark' ? 1.3 : 0.9} />
-      {/* Waves travel while sharing; paused, they hold still: the signal is on hold. */}
-      <Ripples
-        size={size * 1.15}
-        color={t.colors.primary}
-        count={3}
-        duration={3200}
-        active={!paused}
-        from={0.6}
-        fill={0.05}
-        maxOpacity={paused ? 0.35 : 0.65}
-      />
-      <LinearGradient
-        colors={t.colors.gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{
-          width: disc,
-          height: disc,
-          borderRadius: disc * 0.34,
-          alignItems: 'center',
-          justifyContent: 'center',
-          transform: [{ rotate: '-6deg' }],
-        }}
-      >
-        <Icon name="shield" size={disc * 0.66} color="#FFFFFF" />
-        <View style={StyleSheet.absoluteFill}>
-          <View style={styles.center}>
-            <Icon name={paused ? 'pause' : 'radio'} size={disc * 0.3} color={t.colors.primary} />
-          </View>
-        </View>
-      </LinearGradient>
-      <View style={[styles.pin, { top: 2, right: 4 }]}>
-        <Icon name="location" size={size * 0.2} color={t.colors.primary} />
-      </View>
-      <View style={[styles.pin, { bottom: 6, left: 0, opacity: 0.6 }]}>
-        <Icon name="location" size={size * 0.15} color={t.colors.primary} />
-      </View>
+    <View style={{ width: size }}>
+      <Illustration name="pauseHero" height={size} motion={paused ? 'still' : 'float'} />
     </View>
   );
 }
-
-// ---------------------------------------------------------------- status card
 
 export function PauseStatusCard({
   paused,
@@ -275,7 +227,7 @@ export function PauseScheduleRow({
 // ---------------------------------------------------------------- privacy notice
 
 const PRIVACY: { icon: IconName; text: string }[] = [
-  { icon: 'eye-off-outline', text: 'Nadie te ve durante la pausa.' },
+  { icon: 'eye-off-outline', text: 'Nadie te ve en pausa.' },
   { icon: 'chatbubbles-outline', text: 'Los chats siguen activos.' },
   { icon: 'play-circle-outline', text: 'Reanuda cuando quieras.' },
 ];
@@ -289,22 +241,24 @@ export function PrivacyNotice() {
       accessible
       accessibilityLabel={`Tu privacidad, primero. ${PRIVACY.map((p) => p.text).join(' ')}`}
     >
-      <View style={styles.privacyHead}>
-        <View style={[s.privacyIcon, { backgroundColor: t.colors.surface }]}>
-          <Icon name="shield-checkmark-outline" size={22} color={t.colors.primary} />
-        </View>
-        <Text variant="bodyStrong" style={styles.flex}>
-          Tu privacidad, primero
-        </Text>
-      </View>
-      {PRIVACY.map((p) => (
-        <View key={p.icon} style={styles.privacyRow}>
-          <Icon name={p.icon} size={18} color={t.colors.primary} />
-          <Text variant="caption" tone="muted" style={styles.flex}>
-            {p.text}
+      <View style={styles.privacyText}>
+        <View style={styles.privacyHead}>
+          <Text variant="bodyStrong" style={styles.flex}>
+            Tu privacidad, primero
           </Text>
         </View>
-      ))}
+        {PRIVACY.map((p) => (
+          <View key={p.icon} style={styles.privacyRow}>
+            <Icon name={p.icon} size={18} color={t.colors.primary} />
+            <Text variant="caption" tone="muted" style={styles.flex}>
+              {p.text}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <View style={styles.privacyArt}>
+        <Illustration name="pausePrivacy" height={84} motion="still" halo={false} />
+      </View>
     </View>
   );
 }
@@ -340,8 +294,8 @@ export function PauseSkeleton() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 4 },
-  pin: { position: 'absolute' },
+  privacyText: { flex: 1, gap: spacing.sm + 2 },
+  privacyArt: { width: 92, alignSelf: 'center' },
   pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
   sectionHeader: {
     flexDirection: 'row',
@@ -420,17 +374,12 @@ const useStyles = makeStyles((t) => ({
     borderWidth: 2,
   },
   privacy: {
-    gap: spacing.sm + 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.xl,
     backgroundColor: t.colors.primarySoft,
-  },
-  privacyIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   skeleton: { gap: spacing.md, padding: spacing.md },
 }));
