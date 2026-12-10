@@ -27,6 +27,7 @@ import { initials } from '@/features/profile/colors';
 import { errorKind, toUserMessage, type ErrorKind } from '@/lib/errors';
 
 import { mix, ringStops } from './color';
+import { raised } from './depth';
 import { avatarArt, avatarBackground } from './avatar-art';
 import { Glow, Ripples, SpinRing, spinStops } from './Halo';
 import { haptics } from './haptics';
@@ -165,6 +166,7 @@ export function Card({
   const base = [
     styles.card,
     { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+    raised(t),
     style,
   ];
   if (!onPress) return <View style={base}>{children}</View>;
@@ -545,7 +547,10 @@ export function Segmented<T extends string>({
               haptics.tap();
               onChange(o.value);
             }}
-            style={[styles.segment, selected && { backgroundColor: t.colors.surface }]}
+            style={[
+              styles.segment,
+              selected && [{ backgroundColor: t.colors.surface }, raised(t, 2)],
+            ]}
           >
             {o.icon ? (
               <Ionicons

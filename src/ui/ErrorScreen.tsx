@@ -18,6 +18,7 @@ import { errorKind, toUserMessage } from '@/lib/errors';
 import { Illustration } from './Illustration';
 import { readThemePreference, type ThemePreference } from './preferences';
 import { darkPalette, lightPalette, radius, spacing } from './theme';
+import { Gloss, raisedColor } from './depth';
 import { resolveScheme } from './ThemeProvider';
 
 /** The saved theme, or the system one if storage is what failed. */
@@ -87,8 +88,9 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
               colors={c.gradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={styles.button}
+              style={[styles.button, raisedColor(c.gradient[1])]}
             >
+              <Gloss radius={radius.pill} />
               <Ionicons name="refresh" size={18} color={c.onPrimary} />
               <Text style={[styles.buttonText, { color: c.onPrimary }]}>
                 {busy ? 'Reintentando…' : 'Reintentar'}

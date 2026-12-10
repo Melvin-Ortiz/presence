@@ -23,6 +23,7 @@ import { GroundHalo } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
 import { IdentityHeader } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
+import { raisedColor } from '@/ui/depth';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
 
 import { formatInviteCode } from './invite-code';
@@ -45,6 +46,7 @@ export function CircleEmblem({ id, name, size = 76 }: { id: string; name: string
           height: size,
           borderRadius: size * 0.32,
         },
+        raisedColor(b, Math.max(2, Math.round(size * 0.05))),
       ]}
     >
       <LinearGradient

@@ -15,6 +15,7 @@ import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { QuickAction } from '@/ui/QuickAction';
 import { radius, spacing } from '@/ui/theme';
+import { raised } from '@/ui/depth';
 import { useTheme } from '@/ui/ThemeProvider';
 
 export default function CircleList() {
@@ -138,6 +139,7 @@ function CircleCard({
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+        raised(t),
         pressed && styles.pressed,
       ]}
     >
