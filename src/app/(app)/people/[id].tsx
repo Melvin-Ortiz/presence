@@ -9,6 +9,7 @@ import { fetchCircleMates, openDirectChat } from '@/features/chat/api';
 import {
   blockUser,
   cancelFriendRequest,
+  fetchPublicProfile,
   fetchRelationship,
   friendKeys,
   removeFriend,
@@ -39,6 +40,8 @@ type Card = {
   avatar_emoji: string | null;
   color: string;
   status_text: string | null;
+  username?: string | null;
+  bio?: string | null;
 };
 
 /** Someone's profile, with what I can do depending on our relationship. */
@@ -52,7 +55,12 @@ export default function Person() {
     queryKey: friendKeys.relationship(id),
     queryFn: () => fetchRelationship(id),
   });
-  // Readable by RLS when we share a circle or are friends; otherwise null.
+  // What their privacy settings let me see; null when blocked or private.
+  const publicProfile = useQuery({
+    queryKey: friendKeys.profile(id),
+    queryFn: () => fetchPublicProfile(id).catch(() => null),
+  });
+  // Fallback readable by RLS when we share a circle or are friends.
   const profile = useQuery({
     queryKey: friendKeys.person(id),
     queryFn: () => fetchProfile(id).catch(() => null),
@@ -68,18 +76,24 @@ export default function Person() {
   const request = requests.data?.find((r) => r.user_id === id);
   const friend = friends.data?.find((f) => f.user_id === id);
   const mate = mates.data?.find((m) => m.user_id === id);
-  const card: Card | null = profile.data
-    ? profile.data
-    : request
-      ? { ...request, status_text: null }
-      : null;
+  const card: Card | null = publicProfile.data
+    ? publicProfile.data
+    : profile.data
+      ? profile.data
+      : request
+        ? { ...request, status_text: null }
+        : null;
   const state = relation.data?.state ?? 'none';
   const requestId = relation.data?.requestId ?? null;
   const action = primaryAction(state);
   const presence = friend ? presenceLabel(friend.last_seen_at, new Date()) : null;
-  const subtitle = [relationLabel(state), request ? mutualLabel(request.mutual_friends) : null]
-    .filter(Boolean)
-    .join(' · ');
+  const mutual = publicProfile.data?.mutual_friends ?? request?.mutual_friends ?? 0;
+  const canWrite =
+    state !== 'friends' &&
+    state !== 'blocked' &&
+    (publicProfile.data?.message_permission === 'allowed' ||
+      publicProfile.data?.message_permission === 'request');
+  const subtitle = [relationLabel(state), mutualLabel(mutual)].filter(Boolean).join(' · ');
 
   async function refresh() {
     await Promise.all([
@@ -88,6 +102,7 @@ export default function Person() {
       queryClient.invalidateQueries({ queryKey: friendKeys.friends }),
       queryClient.invalidateQueries({ queryKey: friendKeys.blocked }),
       queryClient.invalidateQueries({ queryKey: friendKeys.person(id) }),
+      queryClient.invalidateQueries({ queryKey: friendKeys.profile(id) }),
     ]);
   }
 
@@ -115,11 +130,15 @@ export default function Person() {
       case 'unblock':
         return void run(() => unblockUser(id));
       case 'message':
-        return void run(async () => {
-          const conv = await openDirectChat(id);
-          router.push({ pathname: '/chats/[id]', params: { id: conv } });
-        });
+        return onWrite();
     }
+  }
+
+  function onWrite() {
+    void run(async () => {
+      const conv = await openDirectChat(id);
+      router.push({ pathname: '/chats/[id]', params: { id: conv } });
+    });
   }
 
   const name = card?.display_name ?? 'esta persona';
@@ -150,7 +169,8 @@ export default function Person() {
     );
   }
 
-  const loading = relation.isPending || profile.isPending || requests.isPending;
+  const loading =
+    relation.isPending || publicProfile.isPending || profile.isPending || requests.isPending;
 
   return (
     <SafeAreaView
@@ -186,6 +206,11 @@ export default function Person() {
               <Text variant="title" align="center" accessibilityRole="header" numberOfLines={2}>
                 {card?.display_name ?? 'Persona bloqueada'}
               </Text>
+              {card?.username ? (
+                <Text tone="muted" align="center" numberOfLines={1}>
+                  @{card.username}
+                </Text>
+              ) : null}
               {card?.status_text ? (
                 <Text tone="muted" align="center" numberOfLines={2}>
                   {card.status_text}
@@ -228,8 +253,29 @@ export default function Person() {
                   onPress={() => void run(() => respondFriendRequest(requestId, false))}
                 />
               ) : null}
+              {canWrite ? (
+                <Button
+                  label="Escribir"
+                  icon="chatbubble-ellipses"
+                  variant="secondary"
+                  disabled={busy}
+                  onPress={onWrite}
+                />
+              ) : null}
             </View>
             <ErrorText>{error}</ErrorText>
+
+            {card?.bio ? (
+              <ListCard title="Sobre mí">
+                <View style={styles.bio}>
+                  <Text>{card.bio}</Text>
+                </View>
+              </ListCard>
+            ) : publicProfile.data && !publicProfile.data.full_view ? (
+              <Text tone="muted" align="center" variant="caption">
+                Perfil limitado.
+              </Text>
+            ) : null}
 
             {mate && mate.circles.length > 0 ? (
               <ListCard title="Círculos en común">
@@ -296,4 +342,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   buttons: { gap: spacing.sm },
+  bio: { padding: spacing.md },
 });

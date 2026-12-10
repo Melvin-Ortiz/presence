@@ -11,6 +11,13 @@ export function toUserMessage(error: unknown): string {
   if (message.includes('not_circle_admin'))
     return 'Solo quien administra el círculo puede hacer esto.';
   if (message.includes('not_circle_mate')) return 'Solo con tus amigos o tus círculos.';
+  if (message.includes('profiles_username_key')) return 'Ese usuario ya está en uso.';
+  if (message.includes('username_reserved')) return 'Ese nombre está reservado.';
+  if (message.includes('username_cooldown')) return 'Puedes cambiar tu usuario cada 14 días.';
+  if (message.includes('birth_year_locked')) return 'El año de nacimiento no se puede cambiar.';
+  if (message.includes('search_requires_adult'))
+    return 'Agrega tu año de nacimiento; las búsquedas son para mayores.';
+  if (message.includes('rate_limited')) return 'Vas muy rápido. Espera un momento.';
   if (message.includes('messages_closed')) return 'Esta persona no recibe mensajes.';
   if (message.includes('invalid_title')) return 'El nombre debe tener entre 1 y 60 caracteres.';
   if (message.includes('no_members')) return 'Elige al menos una persona.';

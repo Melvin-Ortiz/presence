@@ -7,6 +7,10 @@ export type Profile = {
   color: string;
   sharing_paused_until: string | null;
   permission_status: Record<string, unknown>;
+  /** Social phase 3. */
+  username?: string | null;
+  bio?: string | null;
+  birth_year?: number | null;
 };
 
 export type CircleRole = 'admin' | 'member';

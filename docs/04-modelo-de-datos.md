@@ -18,7 +18,7 @@ profiles  1─1 notification_settings
 
 | Tabla | Propósito | Columnas clave |
 |---|---|---|
-| `profiles` | Datos públicos de cada usuario | `id` (= auth.users.id), `display_name`, `avatar_url`, `avatar_emoji` (v2, máx. 16), `status_text` (v2, 1-60 caracteres o null), `color`, `sharing_paused_until` (null = compartiendo; `'infinity'` = pausa indefinida), `permission_status` jsonb, `created_at` |
+| `profiles` | Datos públicos de cada usuario | `id` (= auth.users.id), `display_name`, `avatar_url`, `avatar_emoji` (v2, máx. 16), `status_text` (v2, 1-60 caracteres o null), `color`, `sharing_paused_until` (null = compartiendo; `'infinity'` = pausa indefinida), `permission_status` jsonb, `username` (fase 3 social, único, 3-24), `username_changed_at`, `bio` (1-160), `birth_year`, `created_at` |
 | `circles` | Grupos que comparten ubicación | `id`, `name`, `created_by`, `created_at` |
 | `circle_members` | Quién está en cada círculo | `circle_id`, `user_id`, `role` (`admin`/`member`), `joined_at`. PK (`circle_id`, `user_id`) |
 | `circle_invites` | Códigos de invitación | `id`, `circle_id`, `code` (6 caracteres, único), `created_by`, `expires_at`, `used_by`, `used_at` |
@@ -254,6 +254,14 @@ Diseño completo en [SOCIAL.md](SOCIAL.md). Resumen:
 - `messages_insert` exige además `private.can_post(...)`: bloqueos, `message_policy`, y para las solicitudes solo texto y 3 mensajes como máximo.
 - Nuevas RPC `respond_message_request` y `direct_chat_status`. Cambian `get_or_create_direct` y `create_group` (amigos) y `list_conversations` (devuelve el estado de la solicitud).
 - `private.message_request_log`: 20 solicitudes nuevas al día. Se purga a diario.
+
+### Red social, fase 3 (`20261213000000_social_profiles.sql`)
+
+- Extensiones `pg_trgm` y `unaccent` en el esquema `extensions`. `private.fold(t)` quita acentos y mayúsculas.
+- `profiles` gana `username`, `username_changed_at`, `bio` y `birth_year`, con índices de trigramas sobre `username` y el nombre.
+- Triggers `profiles_before_update_social`, `profiles_after_birth_year` y `privacy_settings_minor_guard` (protección de menores).
+- `private.message_permission` nunca devuelve `request` hacia menores.
+- Nuevas RPC `username_status`, `search_people` y `get_profile`. Límite de 30 consultas por minuto y 500 al día en `private.search_log`, que se purga a diario.
 
 ## Triggers y tareas
 

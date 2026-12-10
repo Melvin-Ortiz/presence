@@ -168,3 +168,53 @@ En todos los casos, un bloqueo en cualquier sentido corta los mensajes directos.
   - salir del círculo sin perder el chat de un amigo;
   - límite diario.
 - Unidad: `src/features/chat/requests.test.ts`, `people.test.ts` (amigos en "Nuevo chat") y `notify-rules.test.ts`.
+
+## Fase 3: búsqueda y perfiles
+
+### Qué hacen las apps de referencia (diciembre de 2026)
+
+- **Instagram**: `@usuario` de hasta 30 caracteres con letras, números, puntos y guiones bajos, sin puntos al inicio, al final ni seguidos. Limita la frecuencia con la que se cambia ([Later](https://later.com/blog/instagram-usernames/), [Linktree](https://linktr.ee/blog/how-to-change-instagram-handle)).
+- **Signal y WhatsApp**: buscarte es opcional. Signal usa nombres de usuario que no revelan tu teléfono.
+- **OWASP**: un nombre de usuario público no se puede ocultar, así que la defensa es limitar la frecuencia de las consultas y no devolver datos de más ([OWASP WSTG, enumeración de cuentas](https://wiki.owasp.org/index.php/Testing_for_Account_Enumeration_and_Guessable_User_Account_(OTG-IDENT-004)), [OWASP Credential Stuffing Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html)).
+- **PostgreSQL `pg_trgm`**: índices GIN `gin_trgm_ops` para búsquedas por parecido y por prefijo, sin servicios externos ([documentación](https://www.postgresql.org/docs/current/pgtrgm.html)).
+
+### Lo que adoptamos
+
+| Práctica | En Presence |
+|---|---|
+| `@usuario` único | 3-24 caracteres: minúsculas, números, `.` y `_`. Sin punto al inicio, al final ni `..`. Nombres reservados (`admin`, `soporte`, `presence`…) |
+| Cambio limitado | Un cambio cada 14 días |
+| Buscarte es opcional | `discoverable` está apagado por defecto. Solo lo activan personas adultas con perfil no privado |
+| Protección de menores | Quien tiene menos de 18 años nunca aparece en búsquedas ni recibe solicitudes de mensaje de desconocidos. Sus ajustes `public` y `everyone` pasan a `friends`. Entre 18 y 19 años (año de nacimiento sin fecha exacta) se trata como menor por prudencia |
+| El año de nacimiento no se cambia | Una vez guardado queda fijo, para que nadie lo baje o suba a su favor |
+| Búsqueda tolerante | Sin acentos ni mayúsculas (`unaccent`), con `@` opcional, por prefijo y por parecido (`pg_trgm`) |
+| Anti-enumeración | 30 búsquedas por minuto y 500 al día, comprobaciones de `@usuario` incluidas. Mínimo 2 letras y 5 páginas de 20 resultados como máximo. Nunca devuelve correo ni teléfono |
+| Perfil por niveles | `get_profile` muestra foto y bio solo a amigos, compañeros de círculo o si el perfil es público. Un perfil privado o un bloqueo responde `not_found`, igual que una cuenta inexistente |
+
+### Quién ve tu perfil (`profile_visibility`)
+
+| Ajuste | Pantalla | Qué ve alguien sin relación contigo |
+|---|---|---|
+| `public` | Todos | Nombre, `@usuario`, foto y bio |
+| `friends` (por defecto) | Conocidos | Nombre y `@usuario`. Foto y bio solo para conocidos |
+| `private` | Privado | Nada: no apareces en búsquedas y tu perfil "no existe" |
+
+### Reglas en la base de datos
+
+- `profiles.username`, `username_changed_at`, `bio` (1-160) y `birth_year`. Trigger `profiles_before_update_social` (formato, reservados, 14 días, año fijo, recorte de la bio).
+- Trigger `privacy_settings_minor_guard`: `search_requires_adult` si alguien no adulto intenta activar `discoverable`.
+- `username_status(name)`: `available`, `taken`, `reserved`, `invalid` o `mine`, con límite de frecuencia.
+- `search_people(query, page)` y `get_profile(target)`: `security definer`, solo para `authenticated`.
+- `private.search_log` registra cada consulta para el límite y se purga a diario.
+
+### Pantallas
+
+- **Agregar amigos**: un solo buscador. Primero tus círculos y, con 2 letras o más, "En Presence" con quienes activaron la búsqueda.
+- **Perfil de otra persona**: `@usuario`, bio, amigos en común y "Escribir" si su ajuste de mensajes lo permite.
+- **Editar perfil**: `@usuario` con disponibilidad en vivo, "Sobre ti" y año de nacimiento.
+- **Privacidad social**: "Quién ve tu perfil" y "Aparecer en búsquedas", con el motivo cuando no se puede activar.
+
+### Pruebas
+
+- SQL: `supabase/tests/9c_social_profiles_test.sql`. Cubre formato y unicidad de `@usuario`, cooldown, bio, año fijo, menores, búsqueda (prefijo, acentos, `@`, paginación, exclusiones), visibilidad del perfil, bloqueos y límite de frecuencia.
+- Unidad: `src/features/profile/handle.test.ts` y `src/features/friends/profile-privacy.test.ts`.
