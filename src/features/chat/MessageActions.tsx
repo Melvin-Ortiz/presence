@@ -9,9 +9,9 @@ import { makeStyles, useTheme } from '@/ui/ThemeProvider';
 
 import { messageSummary, QUICK_REACTIONS, type Message } from './model';
 
-export type MessageAction = 'reply' | 'copy' | 'delete';
+export type MessageAction = 'reply' | 'copy' | 'delete' | 'report';
 
-/** Long-press menu: one-tap reactions plus reply / copy / delete (own messages only). */
+/** Long-press menu: one-tap reactions plus reply / copy, and delete (mine) or report (theirs). */
 export function MessageActions({
   message,
   mine,
@@ -43,7 +43,16 @@ export function MessageActions({
             danger: true,
           },
         ]
-      : []),
+      : message && !message.deleted_at
+        ? [
+            {
+              id: 'report' as const,
+              label: 'Reportar',
+              icon: 'flag-outline' as IconName,
+              danger: true,
+            },
+          ]
+        : []),
   ];
   return (
     <Modal visible={!!message} transparent animationType="none" onRequestClose={onClose}>

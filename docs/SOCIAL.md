@@ -218,3 +218,72 @@ En todos los casos, un bloqueo en cualquier sentido corta los mensajes directos.
 
 - SQL: `supabase/tests/9c_social_profiles_test.sql`. Cubre formato y unicidad de `@usuario`, cooldown, bio, año fijo, menores, búsqueda (prefijo, acentos, `@`, paginación, exclusiones), visibilidad del perfil, bloqueos y límite de frecuencia.
 - Unidad: `src/features/profile/handle.test.ts` y `src/features/friends/profile-privacy.test.ts`.
+
+## Fase 4: moderación
+
+El proceso para el equipo (prioridades, escalera de medidas, menores, apelaciones) está en [MODERACION.md](MODERACION.md).
+
+### Qué hacen las apps de referencia y la regulación (diciembre de 2026)
+
+- **WhatsApp**: "Reportar" y "Reportar y bloquear". Al reportar se envían los últimos 5 mensajes del chat, y nadie sabe quién reportó ([WhatsApp FAQ](https://faq.whatsapp.com/1142481766359885/?cms_platform=iphone)).
+- **Discord**: se reporta un mensaje concreto desde su menú, eligiendo el tipo de abuso ([Discord](https://discord.com/safety/360044103651-reporting-abusive-behavior-to-discord)).
+- **Ley de Servicios Digitales de la UE (DSA)**: no aplica hoy a Presence, pero marca el estándar:
+  - toda medida debe ir con una "declaración de motivos" que cite la norma y dé una vía de apelación;
+  - la Comisión insiste en reportes fáciles, lenguaje claro y plazos de revisión ([RPC sobre los hallazgos de la Comisión](https://www.rpclegal.com/snapshots/technology-digital/winter-2025/commission-presses-platforms-on-appeals-notice-and-action-and-transparency-under-dsa/), [Comisión Europea, transparencia DSA](https://digital-strategy.ec.europa.eu/en/policies/dsa-brings-transparency)).
+- **Menores**: las normas de Signal, WhatsApp e Instagram priorizan los reportes de riesgo para menores. En República Dominicana se denuncian ante el DICAT (Policía Nacional) o la PEDATEC (Procuraduría), bajo la Ley 53-07 ([Policía Nacional](https://www.policianacional.gob.do/unas-cuatro-mil-personas-han-sido-sometidas-por-delito-informatico-desde-creacion-del-dicat/?print=pdf), [Acento](https://acento.com.do/actualidad/procurador-para-delitos-de-alta-tecnologia-llama-a-denunciar-casos-de-extorsion-8952817.html)).
+
+### Lo que adoptamos
+
+| Práctica | En Presence |
+|---|---|
+| Reportar desde el mensaje o el perfil | "Reportar" al mantener pulsado un mensaje ajeno y en el perfil, con la opción de bloquear a la vez |
+| Contexto sin abrir los chats | Un reporte de mensaje guarda los últimos 5 mensajes de esa persona en ese chat, solo texto. El equipo no tiene acceso general a los chats |
+| Anonimato de quien reporta | Nunca se revela. La persona sancionada ve la norma y el motivo, no el reporte |
+| Cola por gravedad | Primero el riesgo para menores; dentro de cada nivel, quien acumula más personas que lo reportan |
+| Declaración de motivos | Cada medida guarda la norma incumplida y un mensaje obligatorio para la persona |
+| Apelación | Una vez en 30 días. La decide otra persona del equipo cuando hay más de una |
+| Auditoría | Registro de solo inserción con cada paso del equipo, incluido abrir un reporte |
+| Transparencia para quien reporta | "Recibido", "En revisión", "Tomamos medidas" o "Sin infracción" en Avisos y reportes |
+| Filtros automáticos | Ráfagas, el mismo texto a muchos chats y enlaces en solicitudes de mensaje |
+| Minimización | Las pruebas se vacían a los 90 días del cierre, y el reporte se borra al año |
+
+### Reglas en la base de datos (`20261214000000_social_moderation.sql`)
+
+- Tablas:
+  - `reports`: quien reporta solo ve las suyas y sin escribir;
+  - `moderation_actions`, `appeals` y `account_restrictions`: esta última solo la ve su dueño;
+  - privadas: `private.moderators`, `private.moderation_audit` y `private.report_log`.
+- RPC para todos: `report_user`, `my_reports`, `my_moderation_notices` (sin notas internas), `appeal_action` y `am_i_moderator`.
+- RPC para moderadores (`private.require_moderator`): `mod_list_reports`, `mod_get_report`, `mod_set_report_status`, `mod_take_action`, `mod_revert_action`, `mod_list_appeals` y `mod_decide_appeal`.
+- Las restricciones se recalculan siempre desde las medidas vivas (`private.recompute_restrictions`), así revertir o ganar una apelación las levanta al instante.
+- Efectos:
+  - `can_post` deja escribir en el chat de círculo a quien está silenciado, pero no a quien está suspendido;
+  - un trigger impide crear chats y solicitudes a quien está silenciado;
+  - `search_people` oculta a quien está suspendido.
+- **Arreglo de privacidad**: el año de nacimiento pasó de `profiles` a `profile_private`, que solo ve su dueño. En `profiles` lo podían leer los compañeros de círculo, y el tiempo real lo enviaba con cada cambio de perfil.
+
+### Pantallas
+
+- **Reportar** (`/report`): motivo, detalles, "Bloquear a…" y confirmación ("No le diremos quién reportó").
+- **Avisos y reportes** (`/settings/notices`):
+  - aviso de restricción;
+  - avisos con norma, motivo, duración y "Apelar";
+  - tus reportes con su estado;
+  - enlace a las Normas.
+- **Moderación** (`/admin`, solo moderadores):
+  - cola con las pestañas Nuevos, Revisión, Cerrados y Apelaciones;
+  - detalle con las pruebas, las medidas, la duración, la norma, el mensaje para la persona y la nota interna.
+- Chat: si la cuenta está restringida, el cuadro de texto muestra hasta cuándo y lleva a los avisos.
+- Avisos push por ntfy: "Hay un aviso sobre tu cuenta", sin motivo ni nombre del moderador.
+
+### Pruebas
+
+- SQL: `supabase/tests/9d_social_moderation_test.sql`. Cubre:
+  - reportes, pruebas, duplicados y permisos;
+  - cola por prioridad;
+  - silencio (chat privado no, círculo sí, sin solicitudes);
+  - avisos, apelación y reversión;
+  - eliminar mensaje, suspensión permanente y auditoría;
+  - filtros de spam;
+  - año de nacimiento privado.
+- Unidad: `src/features/moderation/model.test.ts`, `social-rules.test.ts` (aviso push) y `legal.test.ts`.

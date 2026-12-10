@@ -10,7 +10,6 @@ export type Profile = {
   /** Social phase 3. */
   username?: string | null;
   bio?: string | null;
-  birth_year?: number | null;
 };
 
 export type CircleRole = 'admin' | 'member';

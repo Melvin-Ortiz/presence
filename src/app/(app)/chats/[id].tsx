@@ -69,6 +69,8 @@ import {
 } from '@/features/chat/VoiceComposer';
 import { ClosedComposer, RequestBar } from '@/features/chat/RequestBar';
 import { composerMode } from '@/features/chat/requests';
+import { fetchRestriction, modKeys } from '@/features/moderation/api';
+import { restrictionState, restrictionText } from '@/features/moderation/model';
 import { blockUser, unblockUser } from '@/features/friends/api';
 import { useVoiceTrack, VoiceNoteBubble } from '@/features/chat/VoiceNoteBubble';
 import { forgetVoice, pauseVoice, setVoiceQueue } from '@/features/chat/voice-player';
@@ -130,6 +132,14 @@ function Chat({
     enabled: isDirect,
   });
   const mode = composerMode(isDirect ? status.data : null);
+  // A moderation restriction closes the composer (circle chats stay open while muted).
+  const restriction = useQuery({ queryKey: modKeys.restriction, queryFn: fetchRestriction });
+  const restricted = restrictionState(restriction.data);
+  const restrictedNote =
+    restricted.level === 'suspended' ||
+    (restricted.level === 'muted' && conversation && conversation.kind !== 'circle')
+      ? restrictionText(restricted)
+      : null;
   const [requestBusy, setRequestBusy] = useState<'accept' | 'delete' | 'block' | 'unblock' | null>(
     null,
   );
@@ -354,6 +364,17 @@ function Chat({
     if (action === 'copy') {
       await Clipboard.setStringAsync(message.body ?? '');
       haptics.success();
+      return;
+    }
+    if (action === 'report') {
+      router.push({
+        pathname: '/report',
+        params: {
+          user: message.sender_id,
+          name: names.get(message.sender_id) ?? '',
+          message: message.id,
+        },
+      });
       return;
     }
     Alert.alert('¿Eliminar el mensaje?', 'Desaparecerá para todas las personas del chat.', [
@@ -672,7 +693,12 @@ function Chat({
             {mode.hint}
           </UIText>
         ) : null}
-        {mode.kind === 'respond' ? (
+        {restrictedNote ? (
+          <ClosedComposer
+            note={restrictedNote}
+            action={{ label: 'Ver', onPress: () => router.push('/settings/notices') }}
+          />
+        ) : mode.kind === 'respond' ? (
           <RequestBar
             name={title}
             busy={requestBusy === 'unblock' ? null : requestBusy}

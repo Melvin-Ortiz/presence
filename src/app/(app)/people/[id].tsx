@@ -322,6 +322,19 @@ export default function Person() {
                     onPress={onBlock}
                   />
                 )}
+                <RowDivider />
+                <SettingsRow
+                  icon="flag-outline"
+                  title="Reportar"
+                  subtitle="No se le dice quién fue."
+                  tone="danger"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/report',
+                      params: { user: id, name: card?.display_name ?? '' },
+                    })
+                  }
+                />
               </SettingsCard>
             </SettingsSection>
           </>

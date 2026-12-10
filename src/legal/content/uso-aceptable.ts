@@ -19,13 +19,30 @@ Presence sirve para que personas que se conocen y **quieren** compartir su ubica
 - Copiar, descompilar, modificar o redistribuir la app, o usarla para crear un producto competidor (ver el Aviso de Propiedad Intelectual).
 - Usar Presence con fines comerciales sin autorización escrita de Quisoft One.
 
+Las **Normas de la comunidad** explican estas reglas con ejemplos y son parte de esta política.
+
 ## 3. Qué pasa si se incumple
 
-Según la gravedad, podemos eliminar contenido, suspender o cerrar la cuenta y, cuando corresponda, informar a las autoridades.
+Según la gravedad y si se repite, podemos:
 
-## 4. Cómo informar
+- enviar una **advertencia**;
+- **silenciar** la cuenta: no puede escribir por privado ni en grupos, ni enviar solicitudes, durante un tiempo;
+- **suspenderla** de forma temporal o **permanente**;
+- **eliminar** el contenido que incumple;
+- informar a las autoridades cuando la ley lo exija o haya un riesgo para alguien, en especial para un menor.
 
-Si alguien incumple esta política, escríbenos a **quisoftone@gmail.com** o usa **Ajustes > Informar de un problema**. También puedes salir del círculo o eliminar el chat.
+Moderar nunca corta tu ubicación con tu círculo: Presence también sirve para la seguridad de las familias.
+
+## 4. Aviso y apelación
+
+Cuando tomamos una medida, te avisamos en **Ajustes > Avisos y reportes** con la norma incumplida, el motivo y cuánto dura. Puedes **apelar una vez en los 30 días siguientes**. Cuando hay más de una persona en el equipo, la apelación la revisa alguien distinto de quien tomó la medida. Si la apelación prospera, se retira la medida.
+
+## 5. Cómo informar
+
+- En la app: **Reportar** en el perfil de la persona o al mantener pulsado un mensaje.
+- Por correo: **quisoftone+abuso@gmail.com**.
+
+No le decimos a nadie quién lo reportó. También puedes bloquear, salir del círculo o eliminar el chat.
 
 Si estás en peligro, contacta primero a los servicios de emergencia de tu país.
 `;

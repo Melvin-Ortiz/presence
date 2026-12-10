@@ -24,9 +24,8 @@ import {
   SettingsSection,
   SettingsSwitchRow,
 } from '@/features/settings/components';
-import { fetchProfile } from '@/features/profile/api';
+import { birthYearKey, fetchBirthYear } from '@/features/profile/api';
 import { ageGroup } from '@/features/profile/handle';
-import { queryKeys } from '@/lib/query';
 import { toUserMessage } from '@/lib/errors';
 import { ErrorState, ErrorText, Screen, Segmented, Skeleton, Text } from '@/ui/components';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -39,7 +38,7 @@ export default function SocialPrivacy() {
   const queryClient = useQueryClient();
   const settings = useQuery({ queryKey: friendKeys.privacy, queryFn: fetchPrivacySettings });
   const blocked = useBlocked();
-  const profile = useQuery({ queryKey: queryKeys.profile(me), queryFn: () => fetchProfile(me) });
+  const profile = useQuery({ queryKey: birthYearKey(me), queryFn: () => fetchBirthYear(me) });
   const [error, setError] = useState<string | null>(null);
 
   const s = settings.data ?? DEFAULT_PRIVACY;
@@ -57,10 +56,7 @@ export default function SocialPrivacy() {
     }
   }
 
-  const discoverReason = discoverBlockedReason(
-    ageGroup(profile.data?.birth_year),
-    s.profile_visibility,
-  );
+  const discoverReason = discoverBlockedReason(ageGroup(profile.data), s.profile_visibility);
   const blockedCount = blocked.data?.length ?? 0;
 
   return (
