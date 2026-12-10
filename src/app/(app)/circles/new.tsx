@@ -4,7 +4,11 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { validateCircleName } from '@/features/auth/validation';
+import { useUserId } from '@/features/auth/session';
 import { createCircle } from '@/features/circles/api';
+import { createCircleWithFriends } from '@/features/friends/api';
+import { FriendPicker } from '@/features/friends/FriendPicker';
+import { useFriends } from '@/features/friends/hooks';
 import { StepsCard } from '@/features/circles/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
@@ -24,6 +28,9 @@ export default function NewCircle() {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const me = useUserId();
+  const friends = useFriends();
+  const [picked, setPicked] = useState<string[]>([]);
 
   async function onSubmit() {
     const invalid = validateCircleName(name);
@@ -31,7 +38,10 @@ export default function NewCircle() {
     setBusy(true);
     setError(null);
     try {
-      const id = await createCircle(name.trim());
+      const id =
+        picked.length > 0
+          ? await createCircleWithFriends(name.trim(), me, picked)
+          : await createCircle(name.trim());
       haptics.success();
       await queryClient.invalidateQueries({ queryKey: queryKeys.circles });
       router.replace({ pathname: '/circles/[id]', params: { id } });
@@ -102,13 +112,27 @@ export default function NewCircle() {
         })}
       </View>
       <ErrorText>{error}</ErrorText>
-      <Button label="Crear círculo" icon="add" onPress={onSubmit} loading={busy} />
+      {friends.data && friends.data.length > 0 ? (
+        <FriendPicker
+          friends={friends.data}
+          picked={picked}
+          onToggle={(id) =>
+            setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
+          }
+        />
+      ) : null}
+      <Button
+        label={picked.length > 0 ? `Crear e invitar (${picked.length})` : 'Crear círculo'}
+        icon="add"
+        onPress={onSubmit}
+        loading={busy}
+      />
       <StepsCard
         title="Qué pasa después"
         steps={[
           'Serás su administrador.',
-          'Compartes un código de un uso.',
-          'Quien entre te verá en el mapa.',
+          'Invitas con un código o a tus amigos.',
+          'Quien acepte te verá en el mapa.',
         ]}
       />
     </Screen>

@@ -32,26 +32,25 @@ export function useSocialInbox(myId: string) {
       void queryClient.invalidateQueries({ queryKey: friendKeys.friends });
       void queryClient.invalidateQueries({ queryKey: friendKeys.circleRequests });
     }, 500);
-    const channel = subscribeWithRecovery(
-      supabase
-        .channel(`social${instance}`)
-        .on(
+    // Only INSERT and UPDATE: Supabase does not filter DELETE events with RLS
+    // (see docs/04). A cancelled request or a removed friend shows up on the
+    // next refetch (screen focus, app foreground or another change).
+    let builder = supabase.channel(`social${instance}`);
+    const watched = [
+      ['friendships', `addressee_id=eq.${myId}`],
+      ['friendships', `requester_id=eq.${myId}`],
+      ['circle_requests', `user_id=eq.${myId}`],
+    ] as const;
+    for (const [table, filter] of watched) {
+      for (const event of ['INSERT', 'UPDATE'] as const) {
+        builder = builder.on(
           'postgres_changes',
-          { event: '*', schema: 'public', table: 'friendships', filter: `addressee_id=eq.${myId}` },
+          { event, schema: 'public', table, filter },
           refresh,
-        )
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'friendships', filter: `requester_id=eq.${myId}` },
-          refresh,
-        )
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'circle_requests', filter: `user_id=eq.${myId}` },
-          refresh,
-        ),
-      refresh,
-    );
+        );
+      }
+    }
+    const channel = subscribeWithRecovery(builder, refresh);
     return () => {
       refresh.cancel();
       void supabase.removeChannel(channel);

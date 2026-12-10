@@ -86,6 +86,24 @@ async function collect(admin: Admin, userId: string) {
       'document, version, accepted_at',
       'accepted_at',
     ),
+    privacy_settings: await one('privacy_settings'),
+    friendships: await all((from, to) =>
+      admin
+        .from('friendships')
+        .select('requester_id, addressee_id, status, created_at, responded_at')
+        .or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
+        .order('created_at')
+        .range(from, to),
+    ),
+    blocks: await all((from, to) =>
+      admin
+        .from('blocks')
+        .select('blocked_id, created_at')
+        .eq('blocker_id', userId)
+        .order('created_at')
+        .range(from, to),
+    ),
+    circle_invitations_received: await many('circle_requests', 'circle_id, invited_by, created_at'),
   };
 }
 

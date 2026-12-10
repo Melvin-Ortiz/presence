@@ -1,0 +1,112 @@
+# Red social de Presence
+
+Presence era una app de círculos cerrados: solo veías a quien entraba con un código. Esta parte suma amistades, mensajes privados, búsqueda, perfiles y moderación **sin cambiar cómo funcionan los círculos ni los códigos de invitación**.
+
+Se entrega en cuatro fases, una PR por fase:
+
+| Fase | Contenido | Migración |
+|---|---|---|
+| 1 | Amistades, privacidad social, bloqueos, invitar amigos a círculos, presencia | `20261211000000_social_friends.sql` |
+| 2 | Mensajes privados entre amigos y política de mensajes | (fase 2) |
+| 3 | Nombre de usuario, biografía, búsqueda y perfiles con visibilidad | (fase 3) |
+| 4 | Denuncias, cola de moderación, sanciones, apelaciones y filtros | (fase 4) |
+
+Este documento se amplía con cada fase.
+
+## Principios
+
+1. **La base de datos decide.** Toda regla (quién puede pedir amistad, escribir o verte) está en RLS y en funciones `security definer`. La app solo muestra lo que la base ya permite.
+2. **Privado por defecto.** No apareces en búsquedas, tu perfil solo lo ven tus amigos y solo te escriben tus amigos, hasta que cambies los ajustes.
+3. **Un bloqueo lo corta todo.** Borra la amistad y las invitaciones entre ambos. Impide solicitudes, mensajes y búsquedas, y oculta la ubicación aunque compartan un círculo. Dura hasta que lo quites.
+4. **Nada de correo ni teléfono.** Ninguna consulta de otra persona devuelve datos de `auth.users`.
+5. **Sin errores que delaten.** Si alguien te bloqueó, su perfil responde igual que una cuenta inexistente (`not_found`) y su relación contigo se lee como `none`.
+
+## Fase 1: amistades
+
+### Modelo
+
+- `friendships`: una fila por pareja (índice único sobre `least/greatest`). Estados `pending`, `accepted` y `rejected`. Se lee solo si eres una de las dos partes; se escribe solo con RPC.
+- `privacy_settings`: una fila por persona, creada con el perfil.
+  - `request_policy`: `everyone`, `friends_of_friends` o `nobody`. Por defecto `everyone`.
+  - `message_policy`: `everyone`, `friends` o `nobody`. Por defecto `friends` (se aplica en la fase 2).
+  - `show_presence`: por defecto activado.
+  - `discoverable`: por defecto desactivado (fase 3).
+  - `profile_visibility`: `public`, `friends` o `private`. Por defecto `friends` (fase 3).
+- `blocks`: quién bloqueó a quién. Cada persona ve solo sus propios bloqueos, nunca quién la bloqueó.
+- `circle_requests`: invitación de un admin a un amigo para entrar a su círculo. No comparte nada hasta que se acepta.
+- `profiles.last_seen_at`: la escribe `touch_presence()` como mucho una vez cada 2 minutos.
+
+### Reglas de las solicitudes
+
+| Caso | Resultado |
+|---|---|
+| A sí mismo | `self_request` |
+| Ya son amigos | `already_friends` |
+| Hay un bloqueo en cualquier sentido | `not_found` (no se distingue de una cuenta inexistente) |
+| El destinatario no acepta solicitudes de esa persona | `requests_closed` |
+| Te rechazó hace menos de 7 días | `cooldown` |
+| Más de 30 solicitudes en 24 horas | `daily_limit` |
+| Más de 100 solicitudes pendientes enviadas | `too_many_pending` |
+| Repetir una solicitud pendiente | Devuelve la misma, sin duplicar ni volver a avisar |
+| Ambos se envían solicitud | La segunda acepta la primera |
+
+"Amigos de amigos" acepta a quien tenga al menos un amigo en común o comparta un círculo contigo.
+
+Un bloqueo de pareja con `pg_advisory_xact_lock` evita duplicados cuando las dos personas pulsan a la vez.
+
+### Presencia
+
+`list_friends()` devuelve `last_seen_at` solo si **las dos** personas tienen `show_presence` activado. Si lo apagas, tampoco ves la de los demás. La app muestra "En línea" (menos de 5 minutos), "Activo hace 12 min", "Activo ayer" o "Activo el 3 dic".
+
+### Círculos con amigos
+
+- `create_circle_with_friends(name, members[])` crea el círculo e invita a los amigos elegidos.
+- `invite_friends_to_circle(circle, members[])`: solo para admins, solo amigos, como mucho 50 a la vez. No duplica invitaciones ni invita a quien ya es miembro.
+- `respond_circle_request(request, accept)`: aceptar une al círculo y a su chat, igual que un código.
+- Salir de un círculo y expulsar miembros siguen como antes (`leave_circle` y la acción de admin).
+
+### Avisos
+
+La app llama a la Edge Function `notify-social` después de cada RPC con aviso. Igual que `notify-message`, marca la fila con `*_notified_at` (así cada evento avisa una sola vez), comprueba que el evento tenga menos de 10 minutos y publica en el tema ntfy privado del destinatario.
+
+| Evento | Texto | Abre |
+|---|---|---|
+| `friend_request` | "Ana quiere ser tu amigo" | `presence://friends` |
+| `friend_accepted` | "Ana aceptó tu solicitud" | `presence://friends` |
+| `circle_request` | "Ana te invitó a «Casa»" | `presence://friends` |
+
+Dentro de la app, el mapa muestra un botón "Amigos" con el número de solicitudes e invitaciones pendientes, actualizado en tiempo real.
+
+### Tiempo real
+
+La app escucha solo INSERT y UPDATE de `friendships` y `circle_requests` filtrados por tu id. Los DELETE no se escuchan porque Supabase no los filtra con RLS (ver [04-modelo-de-datos.md](04-modelo-de-datos.md)). Una solicitud cancelada se refleja al volver a la pantalla o a la app.
+
+### Limpieza diaria
+
+`private.purge_old_data()` borra además:
+- el registro de solicitudes de más de un día;
+- los rechazos de más de 7 días (termina la espera y se puede volver a pedir);
+- las invitaciones a círculos de más de 30 días.
+
+### Datos y cuenta
+
+- "Descargar mis datos" incluye ajustes de privacidad, amistades, bloqueos e invitaciones a círculos recibidas.
+- Borrar la cuenta borra en cascada amistades, bloqueos, ajustes e invitaciones.
+
+### Pantallas
+
+| Ruta | Contenido |
+|---|---|
+| `/friends` | Amigos (en línea primero) y Solicitudes (invitaciones a círculos, recibidas y enviadas) |
+| `/friends/add` | Personas de tus círculos que aún no son amigos |
+| `/people/[id]` | Perfil con la acción que corresponde a la relación, círculos en común, eliminar y bloquear |
+| `/settings/social` | Quién puede enviarte solicitudes, mostrar actividad y personas bloqueadas |
+| `/settings/blocked` | Personas bloqueadas, con "Desbloquear" |
+| `/circles/invite-friends` | Invitar amigos a un círculo y ver las invitaciones pendientes |
+
+Cada pantalla tiene estados de carga (esqueleto), vacío (ilustración y acción) y error (reintentar).
+
+### Pruebas
+
+- SQL: `supabase/tests/9a_social_friends_test.sql` (aislamiento entre usuarios, límites, esperas, bloqueos, ubicación oculta, invitaciones a círculos, borrado de cuenta y limpieza).
+- Unidad: `src/features/friends/model.test.ts` (etiquetas de presencia, orden, acciones por relación) y `src/features/friends/social-rules.test.ts` (textos y ventana de los avisos).

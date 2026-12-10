@@ -16,6 +16,7 @@ import { useUserId } from '@/features/auth/session';
 import { useConversations } from '@/features/chat/hooks';
 import { totalUnread } from '@/features/chat/model';
 import { fetchMyCircles } from '@/features/circles/api';
+import { useSocialInbox } from '@/features/friends/hooks';
 import { PermissionBanner } from '@/features/permissions/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
@@ -200,6 +201,7 @@ function LiveMap({
   });
   const conversations = useConversations();
   const unread = totalUnread(conversations.data ?? []);
+  const { pending: socialPending } = useSocialInbox(userId);
   const me = members.find((m) => m.user_id === userId);
   const paused = isPaused(me?.sharing_paused_until);
   const selectedMember = members.find((m) => m.user_id === selected) ?? null;
@@ -340,6 +342,19 @@ function LiveMap({
               a11yLabel={unread > 0 ? `Chats, ${unread} sin leer` : 'Chats'}
               badge={unread}
               onPress={() => router.push('/chats')}
+            />
+            <MapControl
+              icon="heart-outline"
+              label="Amigos"
+              a11yLabel={socialPending > 0 ? `Amigos, ${socialPending} pendientes` : 'Amigos'}
+              badge={socialPending}
+              onPress={() =>
+                router.push(
+                  socialPending > 0
+                    ? { pathname: '/friends', params: { tab: 'requests' } }
+                    : '/friends',
+                )
+              }
             />
             <MapControl
               icon="people-outline"
