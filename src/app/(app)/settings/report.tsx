@@ -24,6 +24,7 @@ import {
 } from '@/features/about/diagnostics';
 import { readSnapshot } from '@/permissions/system';
 import { Button, Icon, Screen, Text, type IconName } from '@/ui/components';
+import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
@@ -295,9 +296,7 @@ function Step({
 }) {
   const t = useTheme();
   return (
-    <View
-      style={[styles.step, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
-    >
+    <Tile style={[styles.step]}>
       <View style={styles.stepHead}>
         <View
           style={[
@@ -325,7 +324,7 @@ function Step({
         ) : null}
       </View>
       {children}
-    </View>
+    </Tile>
   );
 }
 

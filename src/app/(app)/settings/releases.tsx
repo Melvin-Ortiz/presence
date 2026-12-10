@@ -8,6 +8,8 @@ import { EmptyState, Icon, Screen, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { SearchField } from '@/ui/SearchField';
+import { Gem, Tile } from '@/ui/depth';
+import { mix, withAlpha } from '@/ui/color';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 import { ChangeList } from '@/ui/UpdateSheet';
@@ -43,17 +45,11 @@ export default function Releases() {
       </IdentityHeader>
 
       {latest ? (
-        <View
-          style={[
-            styles.card,
-            styles.summary,
-            { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-          ]}
-        >
+        <Tile style={[styles.card, styles.summary]}>
           <View style={styles.current}>
-            <View style={[styles.currentIcon, { backgroundColor: t.colors.okSoft }]}>
-              <Icon name="checkmark-circle" size={22} color={t.colors.ok} />
-            </View>
+            <Gem color={t.colors.ok} size={42} round>
+              <Icon name="checkmark" size={22} color="#FFFFFF" />
+            </Gem>
             <View style={styles.flex}>
               <Text variant="caption" color={t.colors.ok}>
                 {`Tienes la ${latest.id}`}
@@ -72,7 +68,7 @@ export default function Releases() {
               divider
             />
           </View>
-        </View>
+        </Tile>
       ) : null}
 
       <SearchField
@@ -143,7 +139,7 @@ function Stat({ value, label, divider }: { value: string; label: string; divider
         divider && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.colors.border },
       ]}
     >
-      <Text variant="bodyStrong" numberOfLines={1}>
+      <Text variant="subheading" numberOfLines={1}>
         {value}
       </Text>
       <Text variant="caption" tone="muted" numberOfLines={1}>
@@ -175,7 +171,7 @@ function ReleaseNode({
           style={[
             styles.dot,
             current
-              ? { backgroundColor: t.colors.ok, borderColor: t.colors.okSoft }
+              ? { backgroundColor: t.colors.ok, borderColor: withAlpha(t.colors.ok, 0.25) }
               : { backgroundColor: t.colors.background, borderColor: t.colors.primary },
           ]}
         />
@@ -189,28 +185,37 @@ function ReleaseNode({
           haptics.tap();
           onToggle();
         }}
-        style={({ pressed }) => [
-          styles.card,
-          styles.release,
-          {
-            backgroundColor: t.colors.surface,
-            borderColor: current ? t.colors.ok : t.colors.border,
-          },
-          pressed && { backgroundColor: t.colors.surfaceAlt },
-        ]}
+        style={styles.releaseSlot}
       >
-        <View style={styles.head}>
-          <View style={styles.flex}>
-            <Text variant="bodyStrong" numberOfLines={2}>
-              {r.title}
-            </Text>
-            <Text variant="caption" tone="subtle" numberOfLines={1}>
-              {`${r.id} · ${releaseDate(r.date)} · ${count} ${count === 1 ? 'cambio' : 'cambios'}`}
-            </Text>
-          </View>
-          <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={t.colors.subtle} />
-        </View>
-        {expanded ? <ChangeList release={r} /> : null}
+        {({ pressed }) => (
+          <Tile
+            style={[styles.card, styles.release]}
+            pressed={pressed}
+            tint={
+              current
+                ? mix(t.colors.surface, t.colors.ok, t.scheme === 'light' ? 0.04 : 0.08)
+                : undefined
+            }
+            borderColor={current ? t.colors.ok : undefined}
+          >
+            <View style={styles.head}>
+              <View style={styles.flex}>
+                <Text variant="bodyStrong" numberOfLines={2}>
+                  {r.title}
+                </Text>
+                <Text variant="caption" tone="subtle" numberOfLines={1}>
+                  {`${r.id} · ${releaseDate(r.date)} · ${count} ${count === 1 ? 'cambio' : 'cambios'}`}
+                </Text>
+              </View>
+              <Icon
+                name={expanded ? 'chevron-up' : 'chevron-down'}
+                size={18}
+                color={t.colors.subtle}
+              />
+            </View>
+            {expanded ? <ChangeList release={r} /> : null}
+          </Tile>
+        )}
       </Pressable>
     </View>
   );
@@ -230,13 +235,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm + 4,
     padding: spacing.md,
   },
-  currentIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   stats: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
   stat: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm + 4, gap: 2 },
   group: { gap: spacing.sm },
@@ -245,9 +243,8 @@ const styles = StyleSheet.create({
   rail: { width: DOT, alignItems: 'center', paddingTop: spacing.md + 4 },
   dot: { width: DOT, height: DOT, borderRadius: DOT / 2, borderWidth: 3 },
   line: { width: 2, flex: 1, marginTop: 4, marginBottom: -spacing.md - 4 },
+  releaseSlot: { flex: 1, marginBottom: spacing.sm },
   release: {
-    flex: 1,
-    marginBottom: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 4,
     gap: spacing.sm + 4,

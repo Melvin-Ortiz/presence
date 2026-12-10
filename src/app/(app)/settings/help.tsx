@@ -13,6 +13,7 @@ import { pauseLabel } from '@/location/pause';
 import { currentPlatform } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
 import { Button, Divider, Icon, Screen, Text, type IconName } from '@/ui/components';
+import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { FilterChips, SearchField } from '@/ui/SearchField';
@@ -65,12 +66,7 @@ export default function Help() {
       />
 
       {shown.length === 0 ? (
-        <View
-          style={[
-            styles.empty,
-            { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-          ]}
-        >
+        <Tile style={[styles.empty]}>
           <Icon name="search-outline" size={24} color={t.colors.subtle} />
           <Text variant="bodyStrong" align="center">
             Sin resultados
@@ -78,7 +74,7 @@ export default function Help() {
           <Text tone="muted" align="center">
             Prueba otras palabras o cuéntanos tu caso.
           </Text>
-        </View>
+        </Tile>
       ) : browsing ? (
         HELP_TOPICS.map((x) => {
           const items = shown.filter((f) => f.topic === x.id);
@@ -106,12 +102,7 @@ export default function Help() {
         </View>
       )}
 
-      <View
-        style={[
-          styles.contact,
-          { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-        ]}
-      >
+      <Tile style={[styles.contact]}>
         <View style={[styles.contactIcon, { backgroundColor: t.colors.primarySoft }]}>
           <Icon name="chatbubble-ellipses" size={22} color={t.colors.primary} />
         </View>
@@ -135,7 +126,7 @@ export default function Help() {
             onPress={() => router.push('/settings/diagnostics')}
           />
         </View>
-      </View>
+      </Tile>
     </Screen>
   );
 }
@@ -203,9 +194,7 @@ function HealthCard() {
   const soft = issues ? t.colors.warnSoft : t.colors.okSoft;
 
   return (
-    <View
-      style={[styles.health, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
-    >
+    <Tile style={[styles.health]}>
       <View style={styles.healthHead}>
         <View style={[styles.healthBadge, { backgroundColor: soft }]}>
           <Icon name={issues ? 'alert-circle' : 'checkmark-circle'} size={22} color={tone} />
@@ -250,7 +239,7 @@ function HealthCard() {
           </Pressable>
         ))}
       </View>
-    </View>
+    </Tile>
   );
 }
 

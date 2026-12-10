@@ -2,6 +2,7 @@ import { Stack, router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Screen, Text, type IconName } from '@/ui/components';
+import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
@@ -61,13 +62,7 @@ export default function Terms() {
         </View>
       </IdentityHeader>
 
-      <View
-        style={[
-          styles.card,
-          styles.summary,
-          { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-        ]}
-      >
+      <Tile style={[styles.card, styles.summary]}>
         {SUMMARY.map((s, i) => (
           <View
             key={s.value}
@@ -92,7 +87,7 @@ export default function Terms() {
             </Text>
           </View>
         ))}
-      </View>
+      </Tile>
 
       <View
         accessible
@@ -117,13 +112,7 @@ export default function Terms() {
         <Text variant="overline" tone="subtle" accessibilityRole="header" style={styles.groupTitle}>
           Las reglas
         </Text>
-        <View
-          style={[
-            styles.card,
-            styles.rules,
-            { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-          ]}
-        >
+        <Tile style={[styles.card, styles.rules]}>
           {RULES.map((r, i) => (
             <View key={r.title} accessible style={styles.rule}>
               <View style={styles.rail}>
@@ -143,7 +132,7 @@ export default function Terms() {
               </View>
             </View>
           ))}
-        </View>
+        </Tile>
       </View>
 
       <View style={styles.links}>

@@ -16,6 +16,7 @@ import { permissionsFor } from '@/permissions/catalog';
 import { currentPlatform } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
 import { Button, Divider, Icon, Screen, Text, type IconName } from '@/ui/components';
+import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
@@ -73,12 +74,7 @@ export default function Diagnostics() {
         </View>
       </IdentityHeader>
 
-      <View
-        style={[
-          styles.summary,
-          { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-        ]}
-      >
+      <Tile style={[styles.summary]}>
         <View style={styles.summaryHead}>
           <View style={[styles.summaryBadge, { backgroundColor: soft(issues ? 'warn' : 'ok') }]}>
             <Icon
@@ -139,7 +135,7 @@ export default function Diagnostics() {
             );
           })}
         </View>
-      </View>
+      </Tile>
 
       <Group title="Permisos" aside={`${granted} de ${info.permissions.length}`}>
         <View style={[styles.bar, { backgroundColor: t.colors.surfaceAlt }]}>
@@ -253,7 +249,6 @@ function Group({
   aside?: string;
   children: React.ReactNode;
 }) {
-  const t = useTheme();
   return (
     <View style={styles.group}>
       <View style={styles.groupHead}>
@@ -266,11 +261,7 @@ function Group({
           </Text>
         ) : null}
       </View>
-      <View
-        style={[styles.card, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
-      >
-        {children}
-      </View>
+      <Tile style={[styles.card]}>{children}</Tile>
     </View>
   );
 }

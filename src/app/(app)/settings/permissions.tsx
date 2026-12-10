@@ -24,6 +24,7 @@ import {
   type IconName,
 } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { Tile } from '@/ui/depth';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -80,8 +81,8 @@ export default function PermissionStatus() {
 
   return (
     <Screen>
-      <View
-        style={[styles.hero, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
+      <Tile
+        style={[styles.hero]}
         accessible
         accessibilityLabel={`${ready.length} de ${list.length} permisos activados`}
       >
@@ -122,7 +123,7 @@ export default function PermissionStatus() {
             return <View key={p.id} style={[styles.segment, { backgroundColor: c }]} />;
           })}
         </View>
-      </View>
+      </Tile>
 
       {permissions.error ? <ErrorText>{toUserMessage(permissions.error)}</ErrorText> : null}
       <ErrorText>{error}</ErrorText>

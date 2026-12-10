@@ -4,10 +4,11 @@
 // Pressing pushes the face down onto its base, like a key.
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 
 import { mix } from './color';
-import type { Theme } from './theme';
+import { radius as radii, type Theme } from './theme';
+import { useTheme } from './ThemeProvider';
 
 /** Default height of the visible edge, in points. */
 export const EDGE = 3;
@@ -77,6 +78,101 @@ export function Gloss({ radius }: { radius: number }) {
   );
 }
 
+/**
+ * Small glossy badge for an icon or a letter: a gradient of `color` with a top highlight and a
+ * deeper edge, so it reads as a little 3D piece next to flat text. `round` makes it a disc.
+ */
+export function Gem({
+  color,
+  size = 40,
+  round = false,
+  children,
+}: {
+  color: string;
+  size?: number;
+  round?: boolean;
+  children: ReactNode;
+}) {
+  const r = round ? size / 2 : Math.round(size * 0.3);
+  return (
+    <Raised radius={r} base={colorBase(color)} edge={2} style={{ width: size }}>
+      <LinearGradient
+        colors={[mix(color, '#FFFFFF', 0.2), mix(color, '#000000', 0.06)]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.gem, { width: size, height: size, borderRadius: r }]}
+      >
+        <Gloss radius={r} />
+        {children}
+      </LinearGradient>
+    </Raised>
+  );
+}
+
+// Style keys that place a tile among its siblings: they go on the wrapper, not on the face.
+const LAYOUT_KEYS = new Set([
+  'margin',
+  'marginTop',
+  'marginBottom',
+  'marginLeft',
+  'marginRight',
+  'marginHorizontal',
+  'marginVertical',
+  'flex',
+  'flexGrow',
+  'flexShrink',
+  'flexBasis',
+  'alignSelf',
+  'width',
+  'maxWidth',
+  'minWidth',
+]);
+
+/**
+ * A raised surface card: the face (surface color, hairline border, clipped corners) on its base.
+ * Pass the card's usual style; placement keys (margins, flex, width) move to the wrapper.
+ * `tint` replaces the surface color, `borderColor` the hairline color.
+ */
+export function Tile({
+  style,
+  tint,
+  borderColor,
+  pressed,
+  children,
+  ...a11y
+}: Pick<ViewProps, 'accessible' | 'accessibilityLabel' | 'accessibilityRole'> & {
+  style?: StyleProp<ViewStyle>;
+  tint?: string;
+  borderColor?: string;
+  pressed?: boolean;
+  children?: ReactNode;
+}) {
+  const t = useTheme();
+  const flat = StyleSheet.flatten(style) ?? {};
+  const outer: Record<string, unknown> = {};
+  const face: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(flat)) (LAYOUT_KEYS.has(k) ? outer : face)[k] = v;
+  const r = typeof flat.borderRadius === 'number' ? flat.borderRadius : radii.lg;
+  return (
+    <Raised radius={r} base={surfaceBase(t)} pressed={pressed} style={outer as ViewStyle}>
+      <View
+        {...a11y}
+        style={[
+          styles.tile,
+          { borderRadius: r, backgroundColor: t.colors.surface, borderColor: t.colors.border },
+          face as ViewStyle,
+          tint ? { backgroundColor: tint } : null,
+          borderColor ? { borderColor } : null,
+        ]}
+      >
+        {children}
+      </View>
+    </Raised>
+  );
+}
+
 const styles = StyleSheet.create({
+  tile: { borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  gem: { alignItems: 'center', justifyContent: 'center' },
   face: { flexGrow: 1 },
 });

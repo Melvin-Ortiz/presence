@@ -4,15 +4,18 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Icon, Screen, Text, type IconName } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
+import { Gem, Tile } from '@/ui/depth';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
 type Credit = { name: string; role: string; license: string; url: string };
 
 // Licenses checked against each package's own package.json / LICENSE.
-const GROUPS: { title: string; icon: IconName; items: Credit[] }[] = [
+// Each group has its own accent, used on the letter badges.
+const GROUPS: { title: string; icon: IconName; color: string; items: Credit[] }[] = [
   {
     title: 'Mapa',
+    color: '#0EA5E9',
     icon: 'map-outline',
     items: [
       {
@@ -43,6 +46,7 @@ const GROUPS: { title: string; icon: IconName; items: Credit[] }[] = [
   },
   {
     title: 'App',
+    color: '#6366F1',
     icon: 'phone-portrait-outline',
     items: [
       {
@@ -68,6 +72,7 @@ const GROUPS: { title: string; icon: IconName; items: Credit[] }[] = [
   },
   {
     title: 'Servicios',
+    color: '#10B981',
     icon: 'cloud-outline',
     items: [
       {
@@ -81,6 +86,7 @@ const GROUPS: { title: string; icon: IconName; items: Credit[] }[] = [
   },
   {
     title: 'Diseño',
+    color: '#EC4899',
     icon: 'color-palette-outline',
     items: [
       { name: 'Inter', role: 'Tipografía', license: 'OFL', url: 'https://rsms.me/inter/' },
@@ -116,23 +122,17 @@ export default function Licenses() {
         </View>
       </IdentityHeader>
 
-      <View
-        style={[
-          styles.card,
-          styles.thanks,
-          { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-        ]}
-      >
-        <View style={[styles.thanksIcon, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name="heart" size={20} color={t.colors.primary} />
-        </View>
+      <Tile style={[styles.card, styles.thanks]}>
+        <Gem color={t.colors.primary} size={42} round>
+          <Icon name="heart" size={20} color="#FFFFFF" />
+        </Gem>
         <View style={styles.flex}>
           <Text variant="bodyStrong">{`Gracias a ${TOTAL} proyectos`}</Text>
           <Text variant="caption" tone="muted">
             Toca uno para ver su licencia.
           </Text>
         </View>
-      </View>
+      </Tile>
 
       {GROUPS.map((g) => (
         <View key={g.title} style={styles.group}>
@@ -142,12 +142,7 @@ export default function Licenses() {
               {g.title}
             </Text>
           </View>
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-            ]}
-          >
+          <Tile style={[styles.card]}>
             {g.items.map((c, i) => (
               <Pressable
                 key={c.name}
@@ -166,11 +161,11 @@ export default function Licenses() {
                   pressed && { backgroundColor: t.colors.surfaceAlt },
                 ]}
               >
-                <View style={[styles.initial, { backgroundColor: t.colors.surfaceAlt }]}>
-                  <Text variant="label" tone="primary">
+                <Gem color={g.color} size={36}>
+                  <Text variant="label" color="#FFFFFF">
                     {c.name.charAt(0).toUpperCase()}
                   </Text>
-                </View>
+                </Gem>
                 <View style={styles.flex}>
                   <Text variant="bodyStrong" numberOfLines={1}>
                     {c.name}
@@ -187,7 +182,7 @@ export default function Licenses() {
                 <Icon name="open-outline" size={16} color={t.colors.subtle} />
               </Pressable>
             ))}
-          </View>
+          </Tile>
         </View>
       ))}
 
@@ -210,13 +205,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm + 4,
     padding: spacing.md,
   },
-  thanksIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   group: { gap: spacing.sm },
   groupTitle: {
     flexDirection: 'row',
@@ -230,13 +218,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm + 4,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 4,
-  },
-  initial: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   chip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill },
   footer: { paddingHorizontal: spacing.lg },

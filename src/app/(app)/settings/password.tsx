@@ -12,6 +12,7 @@ import {
 import { toUserMessage } from '@/lib/errors';
 import { Button, EmptyState, ErrorText, Icon, Screen, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
+import { Tile } from '@/ui/depth';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -101,9 +102,7 @@ export default function ChangePassword() {
         returnKeyType="done"
         onSubmitEditing={onSubmit}
       />
-      <View
-        style={[styles.checks, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
-      >
+      <Tile style={[styles.checks]}>
         {checks.map((c) => (
           <View
             key={c.label}
@@ -121,7 +120,7 @@ export default function ChangePassword() {
             </Text>
           </View>
         ))}
-      </View>
+      </Tile>
       <ErrorText>{error}</ErrorText>
       <Button label="Guardar contraseña" icon="checkmark" onPress={onSubmit} loading={busy} />
     </Screen>
