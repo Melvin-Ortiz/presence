@@ -364,14 +364,7 @@ export default function Conversations() {
           }}
         />
       );
-    if (data.length === 0)
-      return (
-        <EmptyState
-          illustration="emptyChats"
-          title="Aún no tienes chats"
-          body="Cada círculo tiene su chat. Toca «Nuevo chat» para escribir a alguien."
-        />
-      );
+    // The archive keeps its own empty state even when there are no chats at all.
     if (showArchived)
       return allArchived.length === 0 ? (
         <EmptyState
@@ -381,6 +374,14 @@ export default function Conversations() {
         />
       ) : (
         <Group>{allArchived.map(row)}</Group>
+      );
+    if (data.length === 0)
+      return (
+        <EmptyState
+          illustration="emptyChats"
+          title="Aún no tienes chats"
+          body="Cada círculo tiene su chat. Toca «Nuevo chat» para escribir a alguien."
+        />
       );
     if (arranged.pinned.length + arranged.recent.length === 0 && !allArchived.length)
       return (
