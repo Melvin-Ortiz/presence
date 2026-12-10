@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { Avatar, Icon, Skeleton, Text, type IconName } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { IdentityHeader, PresenceChip } from '@/ui/IdentityHeader';
+import { Tile } from '@/ui/depth';
 import { fontFamily, radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -32,18 +33,7 @@ export function SettingsSection({
 
 /** White (or raised, in dark) card that holds rows separated by inset hairlines. */
 export function SettingsCard({ children }: { children: ReactNode }) {
-  const t = useTheme();
-  return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-        t.scheme === 'light' && t.shadows.sm,
-      ]}
-    >
-      {children}
-    </View>
-  );
+  return <Tile style={styles.card}>{children}</Tile>;
 }
 
 /** Hairline between rows, aligned with the row text (not with the icon). */
@@ -362,7 +352,6 @@ export function ProfileHeroCard({
               style={({ pressed }) => [
                 styles.idEdit,
                 { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-                t.scheme === 'light' && t.shadows.sm,
                 pressed && styles.pressed,
               ]}
             >

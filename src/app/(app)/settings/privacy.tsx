@@ -2,6 +2,7 @@ import { Stack, router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, Screen, Text, type IconName } from '@/ui/components';
+import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
@@ -100,13 +101,7 @@ export default function Privacy() {
         </View>
       </IdentityHeader>
 
-      <View
-        style={[
-          styles.card,
-          styles.pillars,
-          { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-        ]}
-      >
+      <Tile style={[styles.card, styles.pillars]}>
         {PILLARS.map((p, i) => (
           <View
             key={p.label}
@@ -131,7 +126,7 @@ export default function Privacy() {
             </Text>
           </View>
         ))}
-      </View>
+      </Tile>
 
       <Group title="Qué usa y quién lo ve">
         {DATA.map((d, i) => {
@@ -237,17 +232,12 @@ function divider(color: string) {
 }
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  const t = useTheme();
   return (
     <View style={styles.group}>
       <Text variant="overline" tone="subtle" accessibilityRole="header" style={styles.groupTitle}>
         {title}
       </Text>
-      <View
-        style={[styles.card, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
-      >
-        {children}
-      </View>
+      <Tile style={[styles.card]}>{children}</Tile>
     </View>
   );
 }
