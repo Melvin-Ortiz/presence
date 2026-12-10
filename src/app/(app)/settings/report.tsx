@@ -296,7 +296,7 @@ function Step({
 }) {
   const t = useTheme();
   return (
-    <Tile style={[styles.step]}>
+    <Tile flat style={[styles.step]}>
       <View style={styles.stepHead}>
         <View
           style={[

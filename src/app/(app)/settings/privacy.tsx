@@ -237,7 +237,9 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
       <Text variant="overline" tone="subtle" accessibilityRole="header" style={styles.groupTitle}>
         {title}
       </Text>
-      <Tile style={[styles.card]}>{children}</Tile>
+      <Tile flat style={[styles.card]}>
+        {children}
+      </Tile>
     </View>
   );
 }

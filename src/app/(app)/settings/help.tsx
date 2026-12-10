@@ -66,7 +66,7 @@ export default function Help() {
       />
 
       {shown.length === 0 ? (
-        <Tile style={[styles.empty]}>
+        <Tile flat style={[styles.empty]}>
           <Icon name="search-outline" size={24} color={t.colors.subtle} />
           <Text variant="bodyStrong" align="center">
             Sin resultados
@@ -102,7 +102,7 @@ export default function Help() {
         </View>
       )}
 
-      <Tile style={[styles.contact]}>
+      <Tile flat style={[styles.contact]}>
         <View style={[styles.contactIcon, { backgroundColor: t.colors.primarySoft }]}>
           <Icon name="chatbubble-ellipses" size={22} color={t.colors.primary} />
         </View>
