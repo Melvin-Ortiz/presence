@@ -52,7 +52,7 @@ const DATA: { icon: IconName; title: string; text: string; audience: Audience }[
   {
     icon: 'chatbubbles-outline',
     title: 'Chats',
-    text: 'Mensajes y fotos.',
+    text: 'Mensajes, fotos y voz.',
     audience: 'chat',
   },
 ];

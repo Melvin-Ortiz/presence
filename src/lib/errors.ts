@@ -26,6 +26,13 @@ export function toUserMessage(error: unknown): string {
   if (message.includes('image_too_large')) return 'La foto pesa más de 5 MB. Elige otra.';
   if (message.includes('image_type_unsupported'))
     return 'Formato de foto no compatible. Usa JPG, PNG o WebP.';
+  if (message.includes('voice_too_large'))
+    return 'La nota de voz pesa demasiado. Grábala más corta.';
+  if (message.includes('voice_too_short')) return 'La nota de voz es muy corta.';
+  if (message.includes('voice_too_long')) return 'Las notas de voz duran como máximo 10 minutos.';
+  if (message.includes('voice_empty')) return 'La grabación quedó vacía. Prueba de nuevo.';
+  if (message.includes('invalid_voice_note') || message.includes('invalid_media_path'))
+    return 'No se pudo enviar la nota de voz. Prueba de nuevo.';
   if (message.includes('reply_to must be')) return 'No se puede responder a ese mensaje.';
   if (message.includes('ntfy')) return 'No se pudo contactar con ntfy. Vuelve a intentarlo.';
   if (message.includes('timeout') || message.includes('timed out')) {

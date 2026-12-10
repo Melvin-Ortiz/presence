@@ -5,17 +5,19 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   AppState,
   FlatList,
   Alert,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
@@ -28,6 +30,7 @@ import {
   sendCurrentLocation,
   sendImage,
   sendText,
+  sendVoiceNote,
   setMuted,
   unreact,
 } from '@/features/chat/api';
@@ -52,7 +55,18 @@ import {
   type ReactionGroup,
 } from '@/features/chat/model';
 import { ReactionChips } from '@/features/chat/ReactionChips';
-import { VoiceNoteBubble } from '@/features/chat/VoiceNoteBubble';
+import { useVoiceRecorder } from '@/features/chat/useVoiceRecorder';
+import { nextVoiceNote } from '@/features/chat/voice';
+import {
+  VoiceHint,
+  VoiceHoldPanel,
+  VoiceLockedPanel,
+  VoiceLockHint,
+  VoiceMicButton,
+  VoiceReviewPanel,
+} from '@/features/chat/VoiceComposer';
+import { useVoiceTrack, VoiceNoteBubble } from '@/features/chat/VoiceNoteBubble';
+import { forgetVoice, pauseVoice, setVoiceQueue } from '@/features/chat/voice-player';
 import { fetchProfile } from '@/features/profile/api';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
@@ -112,6 +126,54 @@ function Chat({
   const [showMenu, setShowMenu] = useState(false);
   const [showJump, setShowJump] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
+  const replyRef = useRef<Message | null>(null);
+  useEffect(() => {
+    replyRef.current = replyTo;
+  }, [replyTo]);
+  const [screenReader, setScreenReader] = useState(false);
+  const [composerHeight, setComposerHeight] = useState(60);
+  const dragX = useSharedValue(0);
+  const dragY = useSharedValue(0);
+  const makeTrack = useVoiceTrack();
+  const voice = useVoiceRecorder({
+    onSend: async (note) => {
+      const sent = await sendVoiceNote(conversationId, myId, note, replyRef.current?.id ?? null);
+      chat.addLocal(sent);
+      setReplyTo(null);
+      haptics.success();
+    },
+    onError: setError,
+  });
+  const voiceSendMode =
+    voice.phase === 'locked' || voice.phase === 'review' || voice.phase === 'sending';
+
+  useEffect(() => {
+    // react-native-web always answers true; the app itself only ships on phones.
+    if (Platform.OS === 'web') return;
+    void AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader);
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged', setScreenReader);
+    return () => sub.remove();
+  }, []);
+
+  // A run of incoming voice notes plays one after another; leaving the chat stops playback.
+  const messagesRef = useRef<Message[]>([]);
+  useEffect(() => {
+    messagesRef.current = chat.messages.data ?? [];
+  }, [chat.messages.data]);
+  useEffect(() => {
+    setVoiceQueue((id) => {
+      const next = nextVoiceNote(messagesRef.current, id, myId);
+      return next?.payload?.path
+        ? makeTrack(next.id, next.payload.path, next.payload.duration_ms)
+        : null;
+    });
+    const sub = AppState.addEventListener('change', (s) => s === 'background' && pauseVoice());
+    return () => {
+      sub.remove();
+      setVoiceQueue(null);
+      pauseVoice();
+    };
+  }, [myId, makeTrack]);
 
   const memberData = chat.members.data;
   const members = useMemo(() => memberData ?? [], [memberData]);
@@ -245,6 +307,7 @@ function Chat({
         style: 'destructive',
         onPress: () => {
           chat.removeLocal(message.id);
+          if (message.kind === 'audio') forgetVoice(message.id);
           deleteMessage(message)
             .then(() => {
               if (message.kind === 'image')
@@ -438,6 +501,7 @@ function Chat({
                       haptics.impact();
                       setActionFor(item);
                     }}
+                    onMore={() => setActionFor(item)}
                     onToggleReaction={(emoji, mine) => void onToggleReaction(item, emoji, mine)}
                   />
                 </View>
@@ -545,79 +609,115 @@ function Chat({
           </Animated.View>
         ) : null}
         {showEmojis ? <EmojiBar onPick={(e) => setDraft((d) => d + e)} /> : null}
-        <View style={styles.composer}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={showAttach ? 'Cerrar adjuntos' : 'Adjuntar foto o ubicación'}
-            accessibilityState={{ expanded: showAttach }}
-            onPress={() => {
-              haptics.tap();
-              setShowEmojis(false);
-              setShowAttach((v) => !v);
-            }}
-            disabled={sending !== null}
-            style={styles.iconButton}
-          >
-            {sending === 'location' || sending === 'image' ? (
-              <ActivityIndicator color={t.colors.primary} />
-            ) : (
-              <Icon
-                name={showAttach ? 'close' : 'add'}
-                size={28}
-                color={showAttach ? t.colors.text : t.colors.primary}
-              />
-            )}
-          </Pressable>
-          <View style={styles.inputWrap}>
-            <TextInput
-              style={styles.input}
-              value={draft}
-              onChangeText={(text) => {
-                setDraft(text);
-                if (text.trim()) chat.sendTyping();
-              }}
-              placeholder={replyTo ? 'Escribe tu respuesta' : 'Escribe un mensaje'}
-              placeholderTextColor={t.colors.subtle}
-              selectionColor={t.colors.primary}
-              multiline
-              maxLength={4000}
-              accessibilityLabel="Mensaje"
-            />
+        {voice.phase === 'holding' ? <VoiceLockHint dy={dragY} bottom={composerHeight} /> : null}
+        {voice.hint ? <VoiceHint text={voice.hint} bottom={composerHeight} /> : null}
+        <View
+          style={styles.composer}
+          onLayout={(e) => setComposerHeight(Math.round(e.nativeEvent.layout.height))}
+        >
+          {voice.phase === 'holding' ? (
+            <VoiceHoldPanel voice={voice} dx={dragX} />
+          ) : voice.phase === 'locked' ? (
+            <VoiceLockedPanel voice={voice} />
+          ) : voice.phase === 'review' || voice.phase === 'sending' ? (
+            <VoiceReviewPanel voice={voice} />
+          ) : (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={showAttach ? 'Cerrar adjuntos' : 'Adjuntar foto o ubicación'}
+                accessibilityState={{ expanded: showAttach }}
+                onPress={() => {
+                  haptics.tap();
+                  setShowEmojis(false);
+                  setShowAttach((v) => !v);
+                }}
+                disabled={sending !== null}
+                style={styles.iconButton}
+              >
+                {sending === 'location' || sending === 'image' ? (
+                  <ActivityIndicator color={t.colors.primary} />
+                ) : (
+                  <Icon
+                    name={showAttach ? 'close' : 'add'}
+                    size={28}
+                    color={showAttach ? t.colors.text : t.colors.primary}
+                  />
+                )}
+              </Pressable>
+              <View style={styles.inputWrap}>
+                <TextInput
+                  style={styles.input}
+                  value={draft}
+                  onChangeText={(text) => {
+                    setDraft(text);
+                    if (text.trim()) chat.sendTyping();
+                  }}
+                  placeholder={replyTo ? 'Escribe tu respuesta' : 'Escribe un mensaje'}
+                  placeholderTextColor={t.colors.subtle}
+                  selectionColor={t.colors.primary}
+                  multiline
+                  maxLength={4000}
+                  accessibilityLabel="Mensaje"
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={showEmojis ? 'Ocultar emojis' : 'Mostrar emojis'}
+                  accessibilityState={{ expanded: showEmojis }}
+                  onPress={() => {
+                    haptics.tap();
+                    setShowAttach(false);
+                    setShowEmojis((v) => !v);
+                  }}
+                  hitSlop={6}
+                  style={styles.emojiToggle}
+                >
+                  <Icon
+                    name={showEmojis ? 'happy' : 'happy-outline'}
+                    size={24}
+                    color={showEmojis ? t.colors.primary : t.colors.subtle}
+                  />
+                </Pressable>
+              </View>
+            </>
+          )}
+          {voiceSendMode ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={showEmojis ? 'Ocultar emojis' : 'Mostrar emojis'}
-              accessibilityState={{ expanded: showEmojis }}
+              accessibilityLabel="Enviar nota de voz"
               onPress={() => {
-                haptics.tap();
-                setShowAttach(false);
-                setShowEmojis((v) => !v);
+                haptics.impact();
+                voice.dispatch({ type: 'send' });
               }}
-              hitSlop={6}
-              style={styles.emojiToggle}
+              disabled={voice.phase === 'sending' || (voice.phase === 'review' && !voice.review)}
+              style={styles.send}
             >
-              <Icon
-                name={showEmojis ? 'happy' : 'happy-outline'}
-                size={24}
-                color={showEmojis ? t.colors.primary : t.colors.subtle}
-              />
+              {voice.phase === 'sending' ? (
+                <ActivityIndicator color={t.colors.onPrimary} />
+              ) : (
+                <Icon name="send" size={20} color={t.colors.onPrimary} />
+              )}
             </Pressable>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Enviar"
-            onPress={() => {
-              haptics.impact();
-              void onSend();
-            }}
-            disabled={sending !== null || !draft.trim()}
-            style={[styles.send, (!draft.trim() || sending !== null) && styles.dimmed]}
-          >
-            {sending === 'text' ? (
-              <ActivityIndicator color={t.colors.onPrimary} />
-            ) : (
-              <Icon name="arrow-up" size={22} color={t.colors.onPrimary} />
-            )}
-          </Pressable>
+          ) : draft.trim() || sending === 'text' ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Enviar"
+              onPress={() => {
+                haptics.impact();
+                void onSend();
+              }}
+              disabled={sending !== null || !draft.trim()}
+              style={[styles.send, sending !== null && styles.dimmed]}
+            >
+              {sending === 'text' ? (
+                <ActivityIndicator color={t.colors.onPrimary} />
+              ) : (
+                <Icon name="arrow-up" size={22} color={t.colors.onPrimary} />
+              )}
+            </Pressable>
+          ) : (
+            <VoiceMicButton voice={voice} screenReader={screenReader} dx={dragX} dy={dragY} />
+          )}
         </View>
       </KeyboardAware>
       <MessageActions
@@ -665,6 +765,7 @@ function Bubble({
   quote,
   reactions,
   onLongPress,
+  onMore,
   onToggleReaction,
 }: {
   firstInBlock: boolean;
@@ -679,6 +780,7 @@ function Bubble({
   quote: { name: string; text: string } | null;
   reactions: readonly ReactionGroup[];
   onLongPress: () => void;
+  onMore: () => void;
   onToggleReaction: (emoji: string, mine: boolean) => void;
 }) {
   const styles = useStyles();
@@ -739,7 +841,16 @@ function Bubble({
           meta={meta(true)}
         />
       ) : isAudio ? (
-        <VoiceNoteBubble durationMs={p?.duration_ms} mine={mine} meta={meta(false)} />
+        <VoiceNoteBubble
+          id={message.id}
+          path={p?.path}
+          durationMs={p?.duration_ms}
+          waveform={p?.waveform}
+          mine={mine}
+          senderLabel={mine ? 'ti' : senderName}
+          meta={meta(false)}
+          onMore={onMore}
+        />
       ) : (
         // Short texts keep the time on the same line; long ones push it under the text.
         <View style={styles.textRow}>
@@ -776,6 +887,7 @@ function Bubble({
         <Pressable
           onLongPress={onLongPress}
           delayLongPress={300}
+          accessible={!isAudio}
           accessibilityRole="button"
           accessibilityHint="Mantén pulsado para reaccionar, responder o más opciones"
           accessibilityLabel={`${mine ? 'Tú' : senderName}, ${time}${

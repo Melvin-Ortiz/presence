@@ -14,6 +14,9 @@ const BUILD_NUMBER = Number(process.env.PRESENCE_BUILD_NUMBER ?? '1') || 1;
 const EAS_PROJECT_ID = '1a866af6-4071-4496-bce3-7f3eac0b5fcd';
 const EXPO_OWNER = 'quisoft-one';
 const UPDATE_CHANNEL = 'production';
+// System text for the microphone (docs/03-permisos.md, "Textos del sistema").
+const MICROPHONE_TEXT =
+  'Presence usa el micrófono solo mientras grabas una nota de voz en un chat.';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -100,11 +103,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-image-picker',
       {
-        // Only the system photo picker is used: no camera, no microphone.
+        // Only the system photo picker is used: no camera. The microphone text must match
+        // expo-audio's below: `false` here would block RECORD_AUDIO and break voice notes.
         photosPermission:
           'Presence usa tus fotos solo cuando eliges una para tu perfil o para enviarla en un chat.',
         cameraPermission: false,
-        microphonePermission: false,
+        microphonePermission: MICROPHONE_TEXT,
+      },
+    ],
+    [
+      'expo-audio',
+      {
+        // Voice notes in chats (docs/03-permisos.md). Recording and playback stay in the
+        // foreground: no background audio service or extra notification.
+        microphonePermission: MICROPHONE_TEXT,
+        recordAudioAndroid: true,
+        enableBackgroundRecording: false,
+        enableBackgroundPlayback: false,
       },
     ],
     [

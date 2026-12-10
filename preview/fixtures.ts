@@ -168,6 +168,13 @@ function seedAll(client: QueryClient) {
       reply_to: null,
     };
   });
+  for (const [name, ms] of [
+    [`${ME}-8`, 7400],
+    ['u2-7b', 4200],
+    ['u2-7', 23_000],
+  ] as const) {
+    client.setQueryData(chatKeys.media(`${CHAT}/${name}.m4a`), voiceWav(ms));
+  }
   client.setQueryData(chatKeys.photos(CHAT), { pages: [shots], pageParams: [undefined] });
   client.setQueryData(['ntfy-topic'], 'presence-7f3k9q2m8x');
   const fam = { id: CIRCLE, name: 'Familia 🏡' };
@@ -300,6 +307,49 @@ const conversations = [
   },
 ];
 
+// Voice notes: a speech-like loudness envelope (syllables and pauses), as levels 0..100 and
+// as a playable 8 kHz WAV so the player works in the browser.
+function voiceLevel(t: number): number {
+  const syllable = Math.abs(Math.sin(t * 9.3)) * (0.55 + 0.45 * Math.sin(t * 1.7 + 1));
+  const pause = Math.sin(t * 0.8) > 0.85 ? 0.08 : 1;
+  return Math.max(0, Math.min(1, syllable * pause));
+}
+function voiceWave(ms: number, bars = 48): number[] {
+  return Array.from({ length: bars }, (_, i) =>
+    Math.round(8 + 92 * voiceLevel(((i + 0.5) / bars) * (ms / 1000))),
+  );
+}
+export function voiceWav(ms: number): string {
+  const rate = 8000;
+  const n = Math.floor((rate * ms) / 1000);
+  const bytes = new Uint8Array(44 + n);
+  const view = new DataView(bytes.buffer);
+  const text = (o: number, v: string) =>
+    [...v].forEach((c, i) => view.setUint8(o + i, c.charCodeAt(0)));
+  text(0, 'RIFF');
+  view.setUint32(4, 36 + n, true);
+  text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate, true);
+  view.setUint16(32, 1, true);
+  view.setUint16(34, 8, true);
+  text(36, 'data');
+  view.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) {
+    const t = i / rate;
+    const tone = Math.sin(2 * Math.PI * 180 * t) + 0.4 * Math.sin(2 * Math.PI * 360 * t);
+    bytes[44 + i] = 128 + Math.round(40 * voiceLevel(t) * tone);
+  }
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return `data:audio/wav;base64,${btoa(bin)}`;
+}
+
 const msg = (id: string, sender: string, min: number, body: string | null, extra = {}) => ({
   id,
   conversation_id: CHAT,
@@ -317,11 +367,15 @@ const msg = (id: string, sender: string, min: number, body: string | null, extra
 const messages = [
   msg('m8', ME, 1, null, {
     kind: 'audio',
-    payload: { path: `${CHAT}/${ME}-8.m4a`, duration_ms: 7400, waveform: [] },
+    payload: { path: `${CHAT}/${ME}-8.m4a`, duration_ms: 7400, waveform: voiceWave(7400) },
+  }),
+  msg('m7b', 'u2', 1, null, {
+    kind: 'audio',
+    payload: { path: `${CHAT}/u2-7b.m4a`, duration_ms: 4200, waveform: voiceWave(4200) },
   }),
   msg('m7', 'u2', 1, null, {
     kind: 'audio',
-    payload: { path: `${CHAT}/u2-7.m4a`, duration_ms: 23_000, waveform: [] },
+    payload: { path: `${CHAT}/u2-7.m4a`, duration_ms: 23_000, waveform: voiceWave(23_000) },
   }),
   msg('m6', 'u3', 2, '¡Ya casi llego! Pidan sin mí 🍕'),
   msg('m5', 'u2', 12, 'Perfecto, te veo en el mapa', { reply_to: 'm4' }),

@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.4.0",
+    "title": "Notas de voz",
+    "date": "2026-12-10",
+    "changes": [
+      "Mantén pulsado el micrófono para grabar y suelta para enviar.",
+      "Desliza para cancelar o hacia arriba para grabar sin manos.",
+      "Escúchalas a 1×, 1,5× o 2×, y salta a cualquier punto."
+    ]
+  },
+  {
     "id": "2.3.19",
     "title": "Listos para notas de voz",
     "date": "2026-12-09",
