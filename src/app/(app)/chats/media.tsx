@@ -127,7 +127,7 @@ export default function ChatMedia() {
   } else if (photos.length === 0) {
     body = (
       <EmptyState
-        icon="images-outline"
+        illustration="headerPhotos"
         title="Aún no hay fotos"
         body="Las fotos que se envíen en este chat aparecerán aquí."
       />

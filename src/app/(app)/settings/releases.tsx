@@ -80,13 +80,12 @@ export default function Releases() {
 
       {RELEASES.length === 0 ? (
         <EmptyState
-          icon="sparkles-outline"
+          illustration="headerReleases"
           title="Sin versiones aún"
           body="Aquí verás lo nuevo de cada versión."
         />
       ) : groups.length === 0 ? (
         <EmptyState
-          icon="search-outline"
           illustration="emptySearch"
           title="Sin resultados"
           body={`Nada coincide con «${query.trim()}».`}

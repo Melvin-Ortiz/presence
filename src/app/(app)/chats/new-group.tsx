@@ -164,7 +164,6 @@ export default function NewGroup() {
         <ErrorState error={mates.error} onRetry={() => mates.refetch()} />
       ) : people.length === 0 ? (
         <EmptyState
-          icon="people-outline"
           illustration="emptyGroupPeople"
           title="Aún no hay nadie aquí"
           body="Los grupos se arman con personas de tus círculos."

@@ -93,7 +93,6 @@ function NoCircle() {
     <Screen>
       <PermissionBanner />
       <EmptyState
-        icon="map-outline"
         illustration="emptyMap"
         title="Tu mapa está listo"
         body="Crea uno o únete con un código."

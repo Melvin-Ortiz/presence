@@ -78,7 +78,6 @@ export default function CircleList() {
         <ErrorState error={circles.error} onRetry={() => circles.refetch()} />
       ) : list.length === 0 ? (
         <EmptyState
-          icon="people-circle-outline"
           illustration="emptyCircles"
           title="Aún no tienes círculos"
           body="Crea uno o únete con un código."

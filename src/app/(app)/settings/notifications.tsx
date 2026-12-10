@@ -97,7 +97,6 @@ export default function NotificationsGuide() {
   return (
     <Screen>
       <EmptyState
-        icon="notifications"
         illustration="ntfyGuide"
         title="Avisos de mensajes"
         body="Los avisos llegan por la app gratuita ntfy. Configúralo una vez."

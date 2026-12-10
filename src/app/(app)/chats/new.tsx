@@ -118,7 +118,6 @@ export default function NewChat() {
         <ErrorState error={mates.error} onRetry={() => mates.refetch()} />
       ) : people.length === 0 ? (
         <EmptyState
-          icon="people-outline"
           illustration="emptyGroupPeople"
           title="Aún no hay nadie aquí"
           body="Invita a alguien a un círculo y podrás escribirle."
