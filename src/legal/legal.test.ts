@@ -45,17 +45,17 @@ describe('legal documents', () => {
     expect(documentBody(legalDocument('privacidad')!)).toContain(LEGAL_EMAIL);
   });
 
-  it('fills in the minimum age and keeps the company placeholders visible', () => {
+  it('fills in every value and leaves no placeholder behind', () => {
     const terms = documentBody(legalDocument('terminos')!);
-    expect(terms).toContain('16 años');
-    expect(terms).not.toContain('{EDAD_MÍNIMA}');
-    expect(pendingPlaceholders(terms)).toEqual(
-      expect.arrayContaining([
-        '{RAZÓN_SOCIAL}',
-        '{RNC/ID_FISCAL}',
-        '{DIRECCIÓN}',
-        '{PAÍS/JURISDICCIÓN}',
-      ]),
+    expect(terms).toContain('13 años');
+    expect(terms).toContain('República Dominicana');
+    expect(documentBody(legalDocument('eliminacion')!)).toContain('más de 2 años');
+    for (const d of LEGAL_DOCUMENTS) {
+      expect(pendingPlaceholders(documentMarkdown(d))).toEqual([]);
+    }
+    expect(pendingPlaceholders(allDocumentsMarkdown())).toEqual([]);
+    expect(documentMarkdown(legalDocument('terminos')!)).toContain(
+      'Vigente desde el 10 de diciembre de 2026, por tiempo indefinido.',
     );
   });
 

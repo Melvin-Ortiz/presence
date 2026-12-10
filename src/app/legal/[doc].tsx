@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CopyrightFooter } from '@/legal/CopyrightFooter';
 import {
-  EFFECTIVE_DATE,
+  EFFECTIVE_DATE_SHORT,
   LEGAL_DOCUMENTS,
   documentBody,
   documentFileName,
@@ -46,7 +46,7 @@ export default function LegalDocumentScreen() {
         .map(blockText),
     [body],
   );
-  const pending = useMemo(() => pendingPlaceholders(`${EFFECTIVE_DATE} ${body}`), [body]);
+  const pending = useMemo(() => pendingPlaceholders(body), [body]);
 
   if (!doc) {
     return (
@@ -138,9 +138,7 @@ export default function LegalDocumentScreen() {
             </View>
             <View style={[styles.chip, { backgroundColor: t.colors.surface }]}>
               <Text variant="caption" tone="muted">
-                {pending.includes(EFFECTIVE_DATE)
-                  ? 'Vigencia por definir'
-                  : `Vigente desde ${EFFECTIVE_DATE}`}
+                {`Vigente desde ${EFFECTIVE_DATE_SHORT}`}
               </Text>
             </View>
             {doc.required ? (

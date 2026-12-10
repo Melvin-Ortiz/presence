@@ -1,10 +1,12 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
-// Template: must be reviewed by a lawyer before publishing (placeholders in {LLAVES}).
+// Reviewed by a lawyer. Values in {LLAVES} are filled in from LEGAL_VALUES (src/legal/documents.ts).
 
 export default `
 ## 1. Edad mínima
 
 Presence está pensado para personas de **{EDAD_MÍNIMA} años o más**. Si tienes menos, no crees una cuenta.
+
+Si tienes menos de 18 años, usa Presence con el conocimiento de tu padre, madre o tutor.
 
 Si la ley de tu país fija una edad mayor para dar consentimiento sobre tus datos, se aplica esa edad.
 

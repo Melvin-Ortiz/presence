@@ -1,6 +1,6 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
-// Legal documents shown at /legal (public, no session needed). The texts are templates:
-// placeholders in {LLAVES} must be filled in and a lawyer must review them before publishing.
+// Legal documents shown at /legal (public, no session needed). Reviewed by a lawyer; every
+// {LLAVE} in the texts is filled in from LEGAL_VALUES.
 // Bump a document's `version` whenever its meaning changes; for `required` documents the app
 // then asks everyone to accept the new version (src/features/legal).
 import type { IconName } from '@/ui/components';
@@ -19,12 +19,17 @@ export const PRODUCT = 'Presence';
 export const LEGAL_EMAIL = 'quisoftone@gmail.com';
 export const COPYRIGHT_YEAR = 2026;
 export const COPYRIGHT = `© ${COPYRIGHT_YEAR} ${COMPANY}. Todos los derechos reservados.`;
-/** Effective date of the current versions; stays a placeholder until the texts are approved. */
-export const EFFECTIVE_DATE = '{FECHA_VIGENCIA}';
+/** Effective date of the current versions. They have no end date: they apply until replaced. */
+export const EFFECTIVE_DATE = '10 de diciembre de 2026';
+export const EFFECTIVE_DATE_SHORT = '10 dic 2026';
 
-/** Values decided in code, substituted in every document. The rest stay as {PLACEHOLDERS}. */
+/** Values substituted in every document. Quisoft One has no registered legal entity or tax ID
+ * yet: once it does, add them to the owner line of terminos and privacidad and bump versions. */
 export const LEGAL_VALUES: Record<string, string> = {
-  EDAD_MÍNIMA: '16',
+  EDAD_MÍNIMA: '13',
+  DIRECCIÓN: 'República Dominicana',
+  'PAÍS/JURISDICCIÓN': 'República Dominicana',
+  PLAZO_INACTIVIDAD: '2 años',
 };
 
 export type LegalSlug =
@@ -144,7 +149,7 @@ function header(doc: LegalDocument): string {
   return [
     `# ${doc.title}`,
     '',
-    `${PRODUCT}™, un producto de ${COMPANY}™. Versión ${doc.version}. Vigente desde ${EFFECTIVE_DATE}.`,
+    `${PRODUCT}™, un producto de ${COMPANY}™. Versión ${doc.version}. Vigente desde el ${EFFECTIVE_DATE}, por tiempo indefinido.`,
   ].join('\n');
 }
 

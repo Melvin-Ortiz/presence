@@ -1,12 +1,12 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
-// Template: must be reviewed by a lawyer before publishing (placeholders in {LLAVES}).
+// Reviewed by a lawyer. Values in {LLAVES} are filled in from LEGAL_VALUES (src/legal/documents.ts).
 
 export default `
 ## 1. Titular
 
 **Copyright © 2026 Quisoft One. Todos los derechos reservados.**
 
-Quisoft One ({RAZÓN_SOCIAL}, identificación fiscal {RNC/ID_FISCAL}) es el **único titular** de Presence: la app, su código fuente y compilado, su diseño, interfaz, ilustraciones, iconos, textos, documentación y bases de datos.
+Quisoft One es el **único titular** de Presence: la app, su código fuente y compilado, su diseño, interfaz, ilustraciones, iconos, textos, documentación y bases de datos.
 
 ## 2. Marcas
 

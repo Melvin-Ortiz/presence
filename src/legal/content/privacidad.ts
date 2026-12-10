@@ -1,10 +1,10 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
-// Template: must be reviewed by a lawyer before publishing (placeholders in {LLAVES}).
+// Reviewed by a lawyer. Values in {LLAVES} are filled in from LEGAL_VALUES (src/legal/documents.ts).
 
 export default `
 ## 1. Responsable
 
-El responsable de tus datos es **Quisoft One** ({RAZÓN_SOCIAL}, identificación fiscal {RNC/ID_FISCAL}, con domicilio en {DIRECCIÓN}). Contacto para privacidad: **quisoftone@gmail.com**.
+El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio en {DIRECCIÓN}). Contacto para privacidad: **quisoftone@gmail.com**.
 
 ## 2. Resumen
 

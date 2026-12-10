@@ -1,10 +1,10 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
-// Template: must be reviewed by a lawyer before publishing (placeholders in {LLAVES}).
+// Reviewed by a lawyer. Values in {LLAVES} are filled in from LEGAL_VALUES (src/legal/documents.ts).
 
 export default `
 ## 1. Quiénes somos
 
-Presence es un producto de **Quisoft One** ({RAZÓN_SOCIAL}, identificación fiscal {RNC/ID_FISCAL}, con domicilio en {DIRECCIÓN}), en adelante "Quisoft One", "nosotros" o "la empresa". Quisoft One es el único titular de la app, su código, su marca y su contenido.
+Presence es un producto de **Quisoft One** (nombre comercial, con domicilio en {DIRECCIÓN}), en adelante "Quisoft One", "nosotros" o "la empresa". Quisoft One es el único titular de la app, su código, su marca y su contenido.
 
 Contacto: **quisoftone@gmail.com**.
 
