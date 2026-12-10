@@ -77,7 +77,7 @@ export default function NewChat() {
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
       <IdentityHeader
-        art={<HeaderArt name="headerChats" />}
+        art={<HeaderArt name="headerNewChat" />}
         bleed={spacing.lg}
         style={styles.header}
       >
@@ -98,7 +98,7 @@ export default function NewChat() {
 
       <QuickActions>
         <QuickAction
-          icon="people"
+          art="newGroup"
           title="Nuevo grupo"
           body="Varias personas"
           primary

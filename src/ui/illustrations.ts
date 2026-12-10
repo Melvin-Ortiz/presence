@@ -190,6 +190,126 @@ export const ILLUSTRATIONS = {
       box: [175, 100, 714, 435],
     },
   },
+  headerNewChat: {
+    light: {
+      source: require('../../assets/images/illustrations/header-new-chat.png'),
+      size: [720, 480],
+      box: [240, 82, 705, 401],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-new-chat-dark.png'),
+      size: [720, 480],
+      box: [239, 85, 705, 401],
+    },
+  },
+  headerNewGroup: {
+    light: {
+      source: require('../../assets/images/illustrations/header-new-group.png'),
+      size: [1536, 1024],
+      box: [467, 214, 1479, 859],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-new-group-dark.png'),
+      size: [1536, 1024],
+      box: [474, 214, 1519, 874],
+    },
+  },
+  headerReport: {
+    light: {
+      source: require('../../assets/images/illustrations/header-report.png'),
+      size: [1536, 1024],
+      box: [460, 180, 1483, 923],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-report-dark.png'),
+      size: [720, 480],
+      box: [225, 78, 707, 431],
+    },
+  },
+  headerHelp: {
+    light: {
+      source: require('../../assets/images/illustrations/header-help.png'),
+      size: [720, 480],
+      box: [209, 107, 708, 431],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-help-dark.png'),
+      size: [720, 480],
+      box: [222, 107, 718, 418],
+    },
+  },
+  headerDiagnostics: {
+    light: {
+      source: require('../../assets/images/illustrations/header-diagnostics.png'),
+      size: [720, 480],
+      box: [182, 84, 711, 434],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-diagnostics-dark.png'),
+      size: [720, 480],
+      box: [192, 95, 711, 438],
+    },
+  },
+  headerPrivacy: {
+    light: {
+      source: require('../../assets/images/illustrations/header-privacy.png'),
+      size: [720, 480],
+      box: [209, 74, 720, 430],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-privacy-dark.png'),
+      size: [720, 480],
+      box: [217, 82, 715, 433],
+    },
+  },
+  headerTerms: {
+    light: {
+      source: require('../../assets/images/illustrations/header-terms.png'),
+      size: [1536, 1024],
+      box: [466, 147, 1493, 879],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-terms-dark.png'),
+      size: [1536, 1024],
+      box: [463, 147, 1510, 901],
+    },
+  },
+  headerReleases: {
+    light: {
+      source: require('../../assets/images/illustrations/header-releases.png'),
+      size: [720, 480],
+      box: [236, 62, 697, 445],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-releases-dark.png'),
+      size: [720, 480],
+      box: [234, 67, 705, 447],
+    },
+  },
+  headerLicenses: {
+    light: {
+      source: require('../../assets/images/illustrations/header-licenses.png'),
+      size: [720, 480],
+      box: [210, 52, 711, 435],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-licenses-dark.png'),
+      size: [720, 480],
+      box: [219, 56, 709, 439],
+    },
+  },
+  headerPhotos: {
+    light: {
+      source: require('../../assets/images/illustrations/header-photos.png'),
+      size: [720, 480],
+      box: [179, 75, 706, 432],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/header-photos-dark.png'),
+      size: [720, 480],
+      box: [203, 80, 709, 432],
+    },
+  },
   pauseHero: {
     light: {
       source: require('../../assets/images/illustrations/pause-hero.png'),

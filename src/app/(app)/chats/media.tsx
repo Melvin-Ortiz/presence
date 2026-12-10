@@ -79,7 +79,7 @@ export default function ChatMedia() {
   const more = photosQuery.hasNextPage ? '+' : '';
   const header = (
     <View style={styles.headerWrap}>
-      <IdentityHeader art={<HeaderArt name="headerChats" />} bleed={PAD} style={styles.header}>
+      <IdentityHeader art={<HeaderArt name="headerPhotos" />} bleed={PAD} style={styles.header}>
         <View style={styles.heroText}>
           <Text variant="title" accessibilityRole="header">
             Fotos

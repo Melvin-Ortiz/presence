@@ -62,7 +62,7 @@ export default function Diagnostics() {
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
       <IdentityHeader
-        art={<HeaderArt name="headerSettings" />}
+        art={<HeaderArt name="headerDiagnostics" />}
         bleed={spacing.lg}
         style={styles.header}
       >

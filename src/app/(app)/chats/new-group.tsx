@@ -96,7 +96,7 @@ export default function NewGroup() {
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
       <IdentityHeader
-        art={<HeaderArt name="headerCreate" />}
+        art={<HeaderArt name="headerNewGroup" />}
         bleed={spacing.lg}
         style={styles.header}
       >

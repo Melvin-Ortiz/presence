@@ -50,7 +50,7 @@ export default function Terms() {
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
       <IdentityHeader
-        art={<HeaderArt name="headerSettings" />}
+        art={<HeaderArt name="headerTerms" />}
         bleed={spacing.lg}
         style={styles.header}
       >

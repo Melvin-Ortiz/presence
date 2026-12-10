@@ -89,7 +89,7 @@ export default function Privacy() {
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
       <IdentityHeader
-        art={<HeaderArt name="headerSettings" />}
+        art={<HeaderArt name="headerPrivacy" />}
         bleed={spacing.lg}
         style={styles.header}
       >
