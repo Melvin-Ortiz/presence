@@ -1,12 +1,23 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
 import { validateDisplayName } from '@/features/auth/validation';
-import { fetchProfile, updateProfile, uploadAvatar } from '@/features/profile/api';
+import { checkUsername, fetchProfile, updateProfile, uploadAvatar } from '@/features/profile/api';
+import {
+  BIO_MAX,
+  bioError,
+  birthYearError,
+  normalizeBio,
+  normalizeUsername,
+  parseBirthYear,
+  USERNAME_MAX,
+  usernameError,
+  usernameStatusLabel,
+} from '@/features/profile/handle';
 import { COLOR_NAMES, PROFILE_COLORS } from '@/features/profile/colors';
 import {
   AVATAR_CATEGORIES,
@@ -61,12 +72,35 @@ export default function ProfileScreen() {
 
 type AvatarMode = 'photo' | 'emoji' | 'initials';
 
+/** Asks the server whether a username is free, 500 ms after typing stops. */
+function useUsernameCheck(username: string, current: string) {
+  const [result, setResult] = useState<{ name: string; text: string; ok: boolean } | null>(null);
+  useEffect(() => {
+    if (!username || username === current || usernameError(username)) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      checkUsername(username)
+        .then((s) => live && setResult({ name: username, ...usernameStatusLabel(s) }))
+        .catch((e) => live && setResult({ name: username, text: toUserMessage(e), ok: false }));
+    }, 500);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [username, current]);
+  return result && result.name === username ? result : null;
+}
+
 function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) {
   const t = useTheme();
   const queryClient = useQueryClient();
   const [name, setName] = useState(profile.display_name);
   const [color, setColor] = useState(profile.color);
   const [status, setStatus] = useState(profile.status_text ?? '');
+  const [username, setUsername] = useState(profile.username ?? '');
+  const [bio, setBio] = useState(profile.bio ?? '');
+  const [birthYear, setBirthYear] = useState('');
+  const handle = useUsernameCheck(username, profile.username ?? '');
   const [mode, setMode] = useState<AvatarMode>(
     profile.avatar_url ? 'photo' : profile.avatar_emoji ? 'emoji' : 'initials',
   );
@@ -95,7 +129,14 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
   }
 
   async function onSave() {
-    const invalid = validateDisplayName(name) ?? validateStatus(status);
+    const usernameChanged = username !== (profile.username ?? '');
+    const invalid =
+      validateDisplayName(name) ??
+      validateStatus(status) ??
+      (usernameChanged && username ? usernameError(username) : null) ??
+      (usernameChanged && handle && !handle.ok ? handle.text : null) ??
+      bioError(bio) ??
+      (profile.birth_year ? null : birthYearError(birthYear));
     if (invalid) return setError(invalid);
     setBusy('save');
     setError(null);
@@ -105,7 +146,13 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
         display_name: name.trim(),
         color,
         status_text: normalizeStatus(status),
+        bio: normalizeBio(bio),
+        ...(usernameChanged ? { username: username || null } : {}),
+        ...(!profile.birth_year && parseBirthYear(birthYear)
+          ? { birth_year: parseBirthYear(birthYear) }
+          : {}),
       });
+      setBirthYear('');
       await refresh();
       haptics.success();
       setSaved(true);
@@ -285,6 +332,74 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
         maxLength={40}
       />
 
+      <View>
+        <Field
+          label="Usuario"
+          icon="at-outline"
+          placeholder="tu.usuario"
+          value={username}
+          onChangeText={(v) => setUsername(normalizeUsername(v))}
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={USERNAME_MAX}
+          hint="Con él te encuentran en Agregar amigos."
+        />
+        {username && username !== (profile.username ?? '') ? (
+          <Text
+            variant="caption"
+            numberOfLines={1}
+            color={
+              usernameError(username)
+                ? t.colors.danger
+                : handle
+                  ? handle.ok
+                    ? t.colors.ok
+                    : t.colors.danger
+                  : t.colors.subtle
+            }
+            style={styles.handleNote}
+          >
+            {usernameError(username) ?? handle?.text ?? 'Comprobando…'}
+          </Text>
+        ) : null}
+      </View>
+
+      <Card>
+        <Text variant="label">Sobre ti</Text>
+        <Field
+          label="Una frase corta para tu perfil"
+          icon="document-text-outline"
+          placeholder="Me gusta la playa y el café"
+          value={bio}
+          onChangeText={setBio}
+          maxLength={BIO_MAX}
+          multiline
+        />
+        <Text variant="caption" tone="subtle" style={styles.counter}>
+          {`${bio.trim().length}/${BIO_MAX}`}
+        </Text>
+      </Card>
+
+      {profile.birth_year ? (
+        <Card>
+          <Text variant="label">Año de nacimiento</Text>
+          <Text tone="muted" numberOfLines={1}>
+            {`${profile.birth_year} · No se muestra a nadie`}
+          </Text>
+        </Card>
+      ) : (
+        <Field
+          label="Año de nacimiento"
+          icon="calendar-outline"
+          placeholder="1995"
+          value={birthYear}
+          onChangeText={(v) => setBirthYear(v.replace(/\D/g, '').slice(0, 4))}
+          keyboardType="number-pad"
+          maxLength={4}
+          hint="Protege a menores. No se muestra y no se puede cambiar."
+        />
+      )}
+
       <Card>
         <Text variant="label">Estado</Text>
         <Field
@@ -462,6 +577,8 @@ const HERO_SIZE = 168;
 const HERO_RIM = 5;
 
 const styles = StyleSheet.create({
+  handleNote: { marginTop: spacing.xs },
+  counter: { textAlign: 'right' },
   hero: {
     alignItems: 'center',
     gap: spacing.md,

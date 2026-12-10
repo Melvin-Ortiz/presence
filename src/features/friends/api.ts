@@ -15,6 +15,8 @@ export const friendKeys = {
   friends: ['friends'] as const,
   requests: ['friend-requests'] as const,
   circleRequests: ['circle-requests'] as const,
+  search: (q: string) => ['people-search', q] as const,
+  profile: (id: string) => ['people-profile', id] as const,
   blocked: ['blocked'] as const,
   privacy: ['privacy-settings'] as const,
   relationship: (id: string) => ['relationship', id] as const,
@@ -202,4 +204,52 @@ export async function fetchPendingCircleInvites(circleId: string): Promise<Pendi
 export async function cancelCircleRequest(requestId: string) {
   const { error } = await supabase.rpc('cancel_circle_request', { request: requestId });
   if (error) throw error;
+}
+
+export type SearchResult = {
+  id: string;
+  username: string | null;
+  display_name: string;
+  avatar_url: string | null;
+  avatar_emoji: string | null;
+  color: string;
+  mutual_friends: number;
+  relationship: RelationState;
+};
+
+export const SEARCH_PAGE = 20;
+export const SEARCH_MAX_PAGES = 5;
+
+/** People who opted into search (server side: adults only, no blocks, rate limited). */
+export async function searchPeople(query: string, page: number): Promise<SearchResult[]> {
+  const { data, error } = await supabase.rpc('search_people', { query, page });
+  if (error) throw error;
+  return (data ?? []) as SearchResult[];
+}
+
+export type PublicProfile = {
+  id: string;
+  username: string | null;
+  display_name: string;
+  avatar_url: string | null;
+  avatar_emoji: string | null;
+  color: string;
+  status_text: string | null;
+  bio: string | null;
+  visibility: 'public' | 'friends' | 'private';
+  full_view: boolean;
+  relationship: RelationState | 'me';
+  request_id: string | null;
+  mutual_friends: number;
+  shared_circles: number;
+  message_permission: 'allowed' | 'request' | 'closed' | 'blocked';
+};
+
+/** Someone's profile as their privacy settings allow me to see it (not_found if blocked). */
+export async function fetchPublicProfile(userId: string): Promise<PublicProfile> {
+  const { data, error } = await supabase.rpc('get_profile', { target: userId });
+  if (error) throw error;
+  const row = (data as PublicProfile[])[0];
+  if (!row) throw new Error('not_found');
+  return row;
 }

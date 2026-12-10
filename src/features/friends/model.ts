@@ -223,3 +223,31 @@ export function stateFromLists(
   if (req) return { state: req.direction, requestId: req.id };
   return { state: 'none', requestId: null };
 }
+
+export const PROFILE_VISIBILITY_OPTIONS: { value: ProfileVisibility; label: string }[] = [
+  { value: 'public', label: 'Todos' },
+  { value: 'friends', label: 'Conocidos' },
+  { value: 'private', label: 'Privado' },
+];
+
+export function profileVisibilityHint(v: ProfileVisibility): string {
+  switch (v) {
+    case 'public':
+      return 'Cualquiera ve tu foto y tu bio.';
+    case 'friends':
+      return 'Tu foto y tu bio, solo para conocidos.';
+    case 'private':
+      return 'Solo tus amigos y tus círculos te ven.';
+  }
+}
+
+/** Why the "appear in search" switch is off-limits, or null when it can be used. */
+export function discoverBlockedReason(
+  age: 'unknown' | 'minor' | 'unsure' | 'adult',
+  visibility: ProfileVisibility,
+): string | null {
+  if (age === 'unknown') return 'Agrega tu año de nacimiento en tu perfil.';
+  if (age !== 'adult') return 'Disponible para mayores de edad.';
+  if (visibility === 'private') return 'Tu perfil es privado.';
+  return null;
+}

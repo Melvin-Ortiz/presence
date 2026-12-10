@@ -4,12 +4,13 @@ import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 
 import { avatarPath } from './colors';
+import type { UsernameStatus } from './handle';
 
 export async function fetchProfile(userId: string): Promise<Profile> {
   const { data, error } = await supabase
     .from('profiles')
     .select(
-      'id, display_name, avatar_url, avatar_emoji, status_text, color, sharing_paused_until, permission_status',
+      'id, display_name, avatar_url, avatar_emoji, status_text, color, sharing_paused_until, permission_status, username, bio, birth_year',
     )
     .eq('id', userId)
     .single();
@@ -29,6 +30,9 @@ export async function updateProfile(
       | 'status_text'
       | 'permission_status'
       | 'sharing_paused_until'
+      | 'username'
+      | 'bio'
+      | 'birth_year'
     >
   >,
 ) {
@@ -51,4 +55,11 @@ export async function uploadAvatar(userId: string, asset: ImagePickerAsset): Pro
   if (stale.length > 0) await bucket.remove(stale);
 
   return bucket.getPublicUrl(path).data.publicUrl;
+}
+
+/** 'available' | 'taken' | 'reserved' | 'invalid' | 'mine' (rate limited on the server). */
+export async function checkUsername(name: string): Promise<UsernameStatus> {
+  const { data, error } = await supabase.rpc('username_status', { name });
+  if (error) throw error;
+  return data as UsernameStatus;
 }

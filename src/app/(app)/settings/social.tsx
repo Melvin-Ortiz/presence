@@ -8,8 +8,11 @@ import { fetchPrivacySettings, friendKeys, updatePrivacySettings } from '@/featu
 import { useBlocked } from '@/features/friends/hooks';
 import {
   DEFAULT_PRIVACY,
+  discoverBlockedReason,
   MESSAGE_POLICY_OPTIONS,
   messagePolicyHint,
+  PROFILE_VISIBILITY_OPTIONS,
+  profileVisibilityHint,
   REQUEST_POLICY_OPTIONS,
   requestPolicyHint,
   type PrivacySettings,
@@ -21,6 +24,9 @@ import {
   SettingsSection,
   SettingsSwitchRow,
 } from '@/features/settings/components';
+import { fetchProfile } from '@/features/profile/api';
+import { ageGroup } from '@/features/profile/handle';
+import { queryKeys } from '@/lib/query';
 import { toUserMessage } from '@/lib/errors';
 import { ErrorState, ErrorText, Screen, Segmented, Skeleton, Text } from '@/ui/components';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -33,6 +39,7 @@ export default function SocialPrivacy() {
   const queryClient = useQueryClient();
   const settings = useQuery({ queryKey: friendKeys.privacy, queryFn: fetchPrivacySettings });
   const blocked = useBlocked();
+  const profile = useQuery({ queryKey: queryKeys.profile(me), queryFn: () => fetchProfile(me) });
   const [error, setError] = useState<string | null>(null);
 
   const s = settings.data ?? DEFAULT_PRIVACY;
@@ -50,6 +57,10 @@ export default function SocialPrivacy() {
     }
   }
 
+  const discoverReason = discoverBlockedReason(
+    ageGroup(profile.data?.birth_year),
+    s.profile_visibility,
+  );
   const blockedCount = blocked.data?.length ?? 0;
 
   return (
@@ -72,6 +83,48 @@ export default function SocialPrivacy() {
         <ErrorState error={settings.error} onRetry={() => settings.refetch()} />
       ) : (
         <>
+          <SettingsSection title="Tu perfil" icon="person-circle-outline">
+            <SettingsCard>
+              <View style={styles.block}>
+                <Text variant="bodyStrong">Quién ve tu perfil</Text>
+                {settings.isPending ? (
+                  <Skeleton width="100%" height={40} rounded={12} />
+                ) : (
+                  <Segmented
+                    label="Quién ve tu perfil"
+                    value={s.profile_visibility}
+                    onChange={(v) =>
+                      void save(
+                        v === 'private'
+                          ? { profile_visibility: v, discoverable: false }
+                          : { profile_visibility: v },
+                      )
+                    }
+                    options={PROFILE_VISIBILITY_OPTIONS}
+                  />
+                )}
+                <Text variant="caption" tone="muted">
+                  {profileVisibilityHint(s.profile_visibility)}
+                </Text>
+              </View>
+              <RowDivider />
+              <SettingsSwitchRow
+                icon="search-outline"
+                title="Aparecer en búsquedas"
+                subtitle={
+                  s.discoverable || !discoverReason
+                    ? 'Por tu nombre o tu @usuario.'
+                    : discoverReason
+                }
+                value={s.discoverable}
+                disabled={
+                  settings.isPending || profile.isPending || (!s.discoverable && !!discoverReason)
+                }
+                onValueChange={(on) => void save({ discoverable: on })}
+              />
+            </SettingsCard>
+          </SettingsSection>
+
           <SettingsSection title="Solicitudes de amistad" icon="person-add-outline">
             <SettingsCard>
               <View style={styles.block}>
