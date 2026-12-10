@@ -30,7 +30,7 @@ export default function Releases() {
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
       <IdentityHeader
-        art={<HeaderArt name="headerSettings" />}
+        art={<HeaderArt name="headerReleases" />}
         bleed={spacing.lg}
         style={styles.header}
       >

@@ -81,7 +81,7 @@ export default function Report() {
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
       <IdentityHeader
-        art={<HeaderArt name="headerSettings" />}
+        art={<HeaderArt name="headerReport" />}
         bleed={spacing.lg}
         style={styles.header}
       >

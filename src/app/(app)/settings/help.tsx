@@ -34,7 +34,7 @@ export default function Help() {
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
       <IdentityHeader
-        art={<HeaderArt name="headerSettings" />}
+        art={<HeaderArt name="headerHelp" />}
         bleed={spacing.lg}
         style={styles.header}
       >
