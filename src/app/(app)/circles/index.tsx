@@ -138,7 +138,6 @@ function CircleCard({
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-        t.scheme === 'light' && t.shadows.md,
         pressed && styles.pressed,
       ]}
     >

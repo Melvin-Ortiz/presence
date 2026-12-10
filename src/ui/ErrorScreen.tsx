@@ -82,8 +82,7 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
               void retry().finally(() => setBusy(false));
             }}
             style={({ pressed }) => [
-              styles.primaryShadow,
-              { shadowColor: c.primary },
+              styles.primaryButton,
               (pressed || busy) && styles.pressed,
             ]}
           >
@@ -159,13 +158,7 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontSize: 16, fontWeight: '600' },
   pressed: { opacity: 0.7 },
-  primaryShadow: {
-    borderRadius: radius.pill,
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
+  primaryButton: { borderRadius: radius.pill },
   outlined: { borderWidth: 1.5 },
   details: {
     alignSelf: 'stretch',

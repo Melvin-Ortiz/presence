@@ -106,7 +106,7 @@ function Segments({
             }}
             style={[
               styles.segment,
-              on && [styles.segmentOn, { backgroundColor: t.colors.surface }, t.shadows.sm],
+              on && [styles.segmentOn, { backgroundColor: t.colors.surface }],
             ]}
           >
             <Text

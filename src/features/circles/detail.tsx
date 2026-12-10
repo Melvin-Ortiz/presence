@@ -44,8 +44,6 @@ export function CircleEmblem({ id, name, size = 76 }: { id: string; name: string
           width: size,
           height: size,
           borderRadius: size * 0.32,
-          shadowColor: b,
-          shadowRadius: size * 0.2,
         },
       ]}
     >
@@ -555,9 +553,6 @@ const styles = StyleSheet.create({
   emblem: {
     alignItems: 'center',
     justifyContent: 'center',
-    shadowOpacity: 0.4,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
   },
   countRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
   stack: { flexDirection: 'row', alignItems: 'center' },

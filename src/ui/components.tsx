@@ -165,7 +165,6 @@ export function Card({
   const base = [
     styles.card,
     { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-    t.scheme === 'light' && t.shadows.sm,
     style,
   ];
   if (!onPress) return <View style={base}>{children}</View>;
@@ -548,7 +547,7 @@ export function Segmented<T extends string>({
             }}
             style={[
               styles.segment,
-              selected && [{ backgroundColor: t.colors.surface }, t.shadows.sm],
+              selected && { backgroundColor: t.colors.surface },
             ]}
           >
             {o.icon ? (
@@ -974,11 +973,6 @@ export function HeroIcon({
             width: size,
             height: size,
             borderRadius: size / 2,
-            shadowColor: p,
-            shadowOpacity: 0.45,
-            shadowRadius: 16,
-            shadowOffset: { width: 0, height: 8 },
-            elevation: 8,
           },
         ]}
       >

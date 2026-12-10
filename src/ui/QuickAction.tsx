@@ -76,7 +76,7 @@ export function QuickAction({
           colors={t.colors.gradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.card, styles.shadow, { shadowColor: t.colors.primary }]}
+          style={styles.card}
         >
           {content}
         </LinearGradient>
@@ -110,12 +110,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     minHeight: 116,
     justifyContent: 'space-between',
-  },
-  shadow: {
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
   },
   border: { borderWidth: StyleSheet.hairlineWidth },
   art: { width: 40, height: 40 },
