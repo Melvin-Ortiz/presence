@@ -41,7 +41,7 @@ import {
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
-import { raised } from '@/ui/depth';
+import { Raised, surfaceBase } from '@/ui/depth';
 import { useTheme } from '@/ui/ThemeProvider';
 
 /** Circle and group chats get a gradient tile in their own color; direct chats the person. */
@@ -105,26 +105,27 @@ function Segments({
               haptics.tap();
               onChange(f.id);
             }}
-            style={[
-              styles.segment,
-              on && [styles.segmentOn, { backgroundColor: t.colors.surface }, raised(t, 2)],
-            ]}
+            style={styles.segmentSlot}
           >
-            <Text
-              variant="caption"
-              numberOfLines={1}
-              color={on ? t.colors.text : t.colors.muted}
-              style={styles.bold}
-            >
-              {f.label}
-            </Text>
-            {f.id === 'unread' && unread > 0 ? (
-              <View style={[styles.segmentCount, { backgroundColor: t.colors.primary }]}>
-                <Text variant="caption" color={t.colors.onPrimary} style={styles.countText}>
-                  {unread > 9 ? '9+' : String(unread)}
+            <Raised radius={radius.md - 3} base={on ? surfaceBase(t) : null} edge={2}>
+              <View style={[styles.segment, on && { backgroundColor: t.colors.surface }]}>
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  color={on ? t.colors.text : t.colors.muted}
+                  style={styles.bold}
+                >
+                  {f.label}
                 </Text>
+                {f.id === 'unread' && unread > 0 ? (
+                  <View style={[styles.segmentCount, { backgroundColor: t.colors.primary }]}>
+                    <Text variant="caption" color={t.colors.onPrimary} style={styles.countText}>
+                      {unread > 9 ? '9+' : String(unread)}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
-            ) : null}
+            </Raised>
           </Pressable>
         );
       })}
@@ -592,8 +593,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   segments: { flexDirection: 'row', padding: 3, borderRadius: radius.md, gap: 2 },
+  segmentSlot: { flex: 1 },
   segment: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -602,7 +603,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     borderRadius: radius.md - 3,
   },
-  segmentOn: {},
   segmentCount: {
     minWidth: 18,
     height: 18,

@@ -23,7 +23,7 @@ import { GroundHalo } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
 import { IdentityHeader } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
-import { raisedColor } from '@/ui/depth';
+import { colorBase, Raised } from '@/ui/depth';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
 
 import { formatInviteCode } from './invite-code';
@@ -35,33 +35,39 @@ import { circleEmblem, circleInitials, joinedLabel, memberCountLabel } from './p
 export function CircleEmblem({ id, name, size = 76 }: { id: string; name: string; size?: number }) {
   const [a, b] = circleEmblem(id);
   return (
-    <LinearGradient
-      colors={[mix(a, '#FFFFFF', 0.08), b]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[
-        styles.emblem,
-        {
-          width: size,
-          height: size,
-          borderRadius: size * 0.32,
-        },
-        raisedColor(b, Math.max(2, Math.round(size * 0.05))),
-      ]}
+    <Raised
+      radius={size * 0.32}
+      base={colorBase(b)}
+      edge={Math.max(2, Math.round(size * 0.05))}
+      style={{ width: size }}
     >
       <LinearGradient
-        colors={['rgba(255,255,255,0.3)', 'rgba(255,255,255,0)']}
-        start={{ x: 0.5, y: 0 }}
-        end={{ x: 0.5, y: 0.6 }}
-        style={[StyleSheet.absoluteFill, { borderRadius: size * 0.32 }]}
-      />
-      <RNText
-        style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: size * 0.36 }}
-        allowFontScaling={false}
+        colors={[mix(a, '#FFFFFF', 0.08), b]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[
+          styles.emblem,
+          {
+            width: size,
+            height: size,
+            borderRadius: size * 0.32,
+          },
+        ]}
       >
-        {circleInitials(name)}
-      </RNText>
-    </LinearGradient>
+        <LinearGradient
+          colors={['rgba(255,255,255,0.3)', 'rgba(255,255,255,0)']}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 0.6 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: size * 0.32 }]}
+        />
+        <RNText
+          style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: size * 0.36 }}
+          allowFontScaling={false}
+        >
+          {circleInitials(name)}
+        </RNText>
+      </LinearGradient>
+    </Raised>
   );
 }
 
