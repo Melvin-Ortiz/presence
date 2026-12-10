@@ -82,6 +82,11 @@ export function buildFaqs(saver: string): Faq[] {
     },
     {
       topic: 'chats',
+      q: '¿Cómo envío una nota de voz?',
+      a: 'Mantén pulsado el micrófono y suelta para enviar. Desliza a la izquierda para cancelar o hacia arriba para grabar sin manos.',
+    },
+    {
+      topic: 'chats',
       q: '¿Puedo borrar un mensaje?',
       a: 'Mantén pulsado tu mensaje y elige eliminar. Desaparece para todos.',
     },

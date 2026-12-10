@@ -16,6 +16,13 @@ if (process.env.PRESENCE_PREVIEW === '1') {
   config.resolver.resolveRequest = (context, moduleName, platform) => {
     if (aliases[moduleName]) return { type: 'sourceFile', filePath: aliases[moduleName] };
     const origin = context.originModulePath;
+    // Fake microphone so the recording panels can be reviewed in a browser.
+    if (
+      moduleName === 'expo-audio' &&
+      (origin.endsWith('useVoiceRecorder.ts') || origin.endsWith('voice-recorder.ts'))
+    ) {
+      return { type: 'sourceFile', filePath: stub('audio-recorder.ts') };
+    }
     if (
       (moduleName === './system' && origin.endsWith('use-permissions.ts')) ||
       (moduleName === '@/permissions/system' && origin.endsWith('onboarding.tsx'))

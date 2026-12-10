@@ -3,6 +3,9 @@ import { errorKind, toUserMessage } from './errors';
 describe('toUserMessage', () => {
   it.each([
     [{ message: 'invalid_invite' }, 'El código no existe, ya se usó o caducó.'],
+    [{ message: 'voice_too_large' }, 'La nota de voz pesa demasiado. Grábala más corta.'],
+    [{ message: 'voice_empty' }, 'La grabación quedó vacía. Prueba de nuevo.'],
+    [{ message: 'invalid_voice_note' }, 'No se pudo enviar la nota de voz. Prueba de nuevo.'],
     [{ message: 'Invalid login credentials' }, 'Correo o contraseña incorrectos.'],
     [{ message: 'User already registered' }, 'Ya existe una cuenta con ese correo.'],
     [

@@ -12,6 +12,7 @@ import {
   type ReadMarker,
 } from './model';
 import { buildMates, type Mate, type MateRow } from './people';
+import { MAX_VOICE_BYTES, MAX_VOICE_MS, MIN_VOICE_MS, voicePath } from './voice';
 
 export const chatKeys = {
   list: ['conversations'] as const,
@@ -153,6 +154,49 @@ export async function sendImage(
     payload: { path, width: asset.width, height: asset.height },
     reply_to: replyTo,
   });
+}
+
+/**
+ * Uploads a recorded voice note (AAC in an MP4 container, as expo-audio records it on
+ * Android and iOS) and sends it. The waveform is the row of bars the bubble draws.
+ */
+export async function sendVoiceNote(
+  conversationId: string,
+  senderId: string,
+  note: { uri: string; durationMs: number; waveform: number[] },
+  replyTo: string | null = null,
+): Promise<Message> {
+  const durationMs = Math.round(note.durationMs);
+  if (durationMs < MIN_VOICE_MS) throw new Error('voice_too_short');
+  if (durationMs > MAX_VOICE_MS + 1000) throw new Error('voice_too_long');
+  const body = await (await fetch(note.uri)).arrayBuffer();
+  if (body.byteLength === 0) throw new Error('voice_empty');
+  if (body.byteLength > MAX_VOICE_BYTES) throw new Error('voice_too_large');
+  const path = voicePath(conversationId, senderId, Date.now());
+  const { error } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .upload(path, body, { contentType: 'audio/mp4', upsert: false });
+  if (error) throw error;
+  try {
+    return await insertMessage({
+      conversation_id: conversationId,
+      sender_id: senderId,
+      kind: 'audio',
+      payload: {
+        path,
+        duration_ms: Math.min(durationMs, MAX_VOICE_MS),
+        waveform: note.waveform.slice(0, 100),
+      },
+      reply_to: replyTo,
+    });
+  } catch (e) {
+    // No message points at the file: remove it so it does not use the free storage quota.
+    await supabase.storage
+      .from(MEDIA_BUCKET)
+      .remove([path])
+      .catch(() => undefined);
+    throw e;
+  }
 }
 
 /** Short-lived URL for a chat photo; the bucket is private (members only, via RLS). */

@@ -100,6 +100,7 @@ La foto se elige con el selector de fotos del sistema, que no pide permiso para 
 - iOS `locationWhenInUsePermission`: "Presence usa tu ubicación para mostrarte en el mapa a las personas de tu círculo."
 - iOS `locationAlwaysAndWhenInUsePermission`: "Presence usa tu ubicación en segundo plano para que tu círculo vea dónde estás aunque la app esté cerrada. Puedes pausarlo cuando quieras."
 - iOS `motionUsagePermission`: "Presence detecta si caminas o vas en vehículo para ahorrar batería y mostrar tu estado a tu círculo."
+- iOS y Android `microphonePermission` (expo-audio y expo-image-picker, el mismo texto): "Presence usa el micrófono solo mientras grabas una nota de voz en un chat." Se pide la primera vez que alguien mantiene pulsado el micrófono del chat, nunca en el onboarding. Si está bloqueado, la app ofrece abrir Ajustes.
 - Android notificación del servicio: título "Presence está activo", cuerpo "Compartiendo tu ubicación con tu círculo".
 
 ## Comprobación continua
