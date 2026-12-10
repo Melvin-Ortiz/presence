@@ -102,7 +102,7 @@ export default function ChangePassword() {
         returnKeyType="done"
         onSubmitEditing={onSubmit}
       />
-      <Tile style={[styles.checks]}>
+      <Tile flat style={[styles.checks]}>
         {checks.map((c) => (
           <View
             key={c.label}

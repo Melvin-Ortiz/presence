@@ -112,7 +112,7 @@ export default function Terms() {
         <Text variant="overline" tone="subtle" accessibilityRole="header" style={styles.groupTitle}>
           Las reglas
         </Text>
-        <Tile style={[styles.card, styles.rules]}>
+        <Tile flat style={[styles.card, styles.rules]}>
           {RULES.map((r, i) => (
             <View key={r.title} accessible style={styles.rule}>
               <View style={styles.rail}>

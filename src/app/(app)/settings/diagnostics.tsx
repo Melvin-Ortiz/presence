@@ -257,7 +257,9 @@ function Group({
           </Text>
         ) : null}
       </View>
-      <Tile style={[styles.card]}>{children}</Tile>
+      <Tile flat style={[styles.card]}>
+        {children}
+      </Tile>
     </View>
   );
 }

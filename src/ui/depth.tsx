@@ -131,13 +131,15 @@ const LAYOUT_KEYS = new Set([
 /**
  * A raised surface card: the face (surface color, hairline border, clipped corners) on its base.
  * Pass the card's usual style; placement keys (margins, flex, width) move to the wrapper.
- * `tint` replaces the surface color, `borderColor` the hairline color.
+ * `tint` replaces the surface color, `borderColor` the hairline color. `flat` drops the base:
+ * depth is kept for what can be pressed and for headline cards, so content cards stay flat.
  */
 export function Tile({
   style,
   tint,
   borderColor,
   pressed,
+  flat: isFlat = false,
   children,
   ...a11y
 }: Pick<ViewProps, 'accessible' | 'accessibilityLabel' | 'accessibilityRole'> & {
@@ -145,6 +147,7 @@ export function Tile({
   tint?: string;
   borderColor?: string;
   pressed?: boolean;
+  flat?: boolean;
   children?: ReactNode;
 }) {
   const t = useTheme();
@@ -154,7 +157,13 @@ export function Tile({
   for (const [k, v] of Object.entries(flat)) (LAYOUT_KEYS.has(k) ? outer : face)[k] = v;
   const r = typeof flat.borderRadius === 'number' ? flat.borderRadius : radii.lg;
   return (
-    <Raised radius={r} base={surfaceBase(t)} pressed={pressed} style={outer as ViewStyle}>
+    <Raised
+      radius={r}
+      base={isFlat ? null : surfaceBase(t)}
+      edge={isFlat ? 0 : EDGE}
+      pressed={pressed}
+      style={outer as ViewStyle}
+    >
       <View
         {...a11y}
         style={[

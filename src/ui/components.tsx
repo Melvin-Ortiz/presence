@@ -27,7 +27,7 @@ import { initials } from '@/features/profile/colors';
 import { errorKind, toUserMessage, type ErrorKind } from '@/lib/errors';
 
 import { mix, ringStops } from './color';
-import { Raised, surfaceBase } from './depth';
+import { colorBase, EDGE, Gloss, Raised, surfaceBase } from './depth';
 import { avatarArt, avatarBackground } from './avatar-art';
 import { Glow, Ripples, SpinRing, spinStops } from './Halo';
 import { haptics } from './haptics';
@@ -171,11 +171,7 @@ export function Card({
     </View>
   );
   if (!onPress) {
-    return (
-      <Raised radius={radius.lg} base={surfaceBase(t)} style={style}>
-        {face}
-      </Raised>
-    );
+    return <View style={style}>{face}</View>;
   }
   return (
     <Pressable
@@ -283,6 +279,14 @@ export function Button({
       </Text>
     </View>
   );
+  const base =
+    variant === 'primary'
+      ? colorBase(t.colors.gradient[1])
+      : variant === 'danger'
+        ? colorBase(t.colors.danger)
+        : variant === 'secondary'
+          ? surfaceBase(t)
+          : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -293,30 +297,42 @@ export function Button({
         onPress();
       }}
       disabled={isDisabled}
-      style={({ pressed }) => [
-        styles.button,
-        { minHeight: height, borderRadius: corner },
-        !fullWidth && styles.selfStart,
-        variant === 'secondary' && {
-          backgroundColor: t.colors.surface,
-          borderWidth: 1,
-          borderColor: t.colors.border,
-        },
-        variant === 'danger' && { backgroundColor: t.colors.danger },
-        variant === 'ghost' && { backgroundColor: 'transparent' },
-        isDisabled && styles.disabled,
-        pressed && styles.pressed,
-      ]}
+      style={[!fullWidth && styles.selfStart, isDisabled && styles.disabled]}
     >
-      {variant === 'primary' ? (
-        <LinearGradient
-          colors={t.colors.gradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: corner }]}
-        />
-      ) : null}
-      {inner}
+      {({ pressed }) => (
+        <Raised
+          radius={corner}
+          base={base}
+          edge={base ? (size === 'sm' ? 2 : EDGE) : 0}
+          pressed={pressed && !!base}
+        >
+          <View
+            style={[
+              styles.button,
+              { minHeight: height, borderRadius: corner },
+              variant === 'secondary' && {
+                backgroundColor: t.colors.surface,
+                borderWidth: 1,
+                borderColor: t.colors.border,
+              },
+              variant === 'danger' && { backgroundColor: t.colors.danger },
+              variant === 'ghost' && { backgroundColor: 'transparent' },
+              pressed && !base && styles.pressed,
+            ]}
+          >
+            {variant === 'primary' ? (
+              <LinearGradient
+                colors={t.colors.gradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[StyleSheet.absoluteFill, { borderRadius: corner }]}
+              />
+            ) : null}
+            {variant === 'primary' || variant === 'danger' ? <Gloss radius={corner} /> : null}
+            {inner}
+          </View>
+        </Raised>
+      )}
     </Pressable>
   );
 }
