@@ -106,6 +106,30 @@ export const ILLUSTRATIONS = {
       box: [172, 109, 1367, 998],
     },
   },
+  emptyArchive: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-archive.png'),
+      size: [1402, 1122],
+      box: [248, 145, 1154, 961],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-archive-dark.png'),
+      size: [800, 640],
+      box: [126, 81, 676, 573],
+    },
+  },
+  emptyPassword: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-password.png'),
+      size: [1402, 1122],
+      box: [238, 226, 1164, 972],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-password-dark.png'),
+      size: [800, 640],
+      box: [121, 112, 686, 573],
+    },
+  },
   authHeader: {
     light: {
       source: require('../../assets/images/illustrations/auth-header.png'),

@@ -375,7 +375,7 @@ export default function Conversations() {
     if (showArchived)
       return allArchived.length === 0 ? (
         <EmptyState
-          illustration="emptyChats"
+          illustration="emptyArchive"
           title="Nada archivado"
           body="Mantén pulsado un chat para archivarlo."
         />
