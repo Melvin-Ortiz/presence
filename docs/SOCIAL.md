@@ -7,7 +7,7 @@ Se entrega en cuatro fases, una PR por fase:
 | Fase | Contenido | Migración |
 |---|---|---|
 | 1 | Amistades, privacidad social, bloqueos, invitar amigos a círculos, presencia | `20261211000000_social_friends.sql` |
-| 2 | Mensajes privados entre amigos y política de mensajes | (fase 2) |
+| 2 | Mensajes privados, solicitudes de mensaje y política de mensajes | `20261212000000_social_messages.sql` |
 | 3 | Nombre de usuario, biografía, búsqueda y perfiles con visibilidad | (fase 3) |
 | 4 | Denuncias, cola de moderación, sanciones, apelaciones y filtros | (fase 4) |
 
@@ -110,3 +110,61 @@ Cada pantalla tiene estados de carga (esqueleto), vacío (ilustración y acción
 
 - SQL: `supabase/tests/9a_social_friends_test.sql` (aislamiento entre usuarios, límites, esperas, bloqueos, ubicación oculta, invitaciones a círculos, borrado de cuenta y limpieza).
 - Unidad: `src/features/friends/model.test.ts` (etiquetas de presencia, orden, acciones por relación) y `src/features/friends/social-rules.test.ts` (textos y ventana de los avisos).
+
+## Fase 2: mensajes privados
+
+### Qué hacen las apps de referencia (diciembre de 2026)
+
+- **Signal**: los mensajes de desconocidos llegan como *solicitud de mensaje*. Se ve el nombre y la foto, y se puede aceptar, eliminar o bloquear. Quien escribe no sabe si lo leíste hasta que aceptas. En mayo de 2026 sumó avisos para detectar perfiles falsos en solicitudes ([Signal](https://signal.org/blog/message-requests), [Digital Trends](https://www.digitaltrends.com/phones/signal-messenger-wants-to-protect-you-from-phishing-with-these-new-in-app-changes/)).
+- **WhatsApp**: en enero de 2026 lanzó "Ajustes estrictos de la cuenta", que bloquea los archivos de desconocidos y silencia sus llamadas ([MacRumors](https://www.macrumors.com/2026/01/28/whatsapp-launches-strict-account-settings/)).
+- **Instagram / Messenger**: bandeja aparte para solicitudes, y responder acepta.
+
+### Lo que adoptamos
+
+| Práctica | En Presence |
+|---|---|
+| Solicitud de mensaje con aceptar / eliminar / bloquear | Barra en el chat en lugar del cuadro de texto |
+| Bandeja aparte | Fila "Solicitudes de mensaje" en Chats y pantalla `/chats/requests` |
+| Sin confirmación de lectura hasta aceptar | La app no marca leído un chat con una solicitud sin responder |
+| Nada de archivos de desconocidos | Una solicitud solo admite texto: sin fotos, notas de voz ni ubicación. Lo aplica la base de datos |
+| Límite anti-spam | Como mucho 3 mensajes hasta que acepten, y 20 solicitudes nuevas al día |
+| Rechazo silencioso | Quien escribió ve "No puedes escribir en este chat", igual que un chat cerrado, y no puede abrir otra solicitud |
+| El bloqueo no se revela | Quien está bloqueado ve el chat cerrado y el perfil como inexistente. Solo quien bloqueó ve "Desbloquear" |
+| Aviso sin contenido | El aviso dice "Fran te envió una solicitud de mensaje", sin el texto, y solo con el primer mensaje |
+
+### Quién puede escribirte (`message_policy`)
+
+| Ajuste | Pantalla | Quién te escribe por privado |
+|---|---|---|
+| `friends` (por defecto) | Conocidos | Tus amigos y quienes comparten un círculo contigo |
+| `everyone` | Todos | Lo anterior, y cualquier otra persona como solicitud |
+| `nobody` | Nadie | Nadie. Los chats de círculo y de grupo siguen igual |
+
+En todos los casos, un bloqueo en cualquier sentido corta los mensajes directos.
+
+### Reglas en la base de datos
+
+- `private.message_permission(remitente, destinatario)` devuelve `blocked`, `closed`, `allowed` o `request`.
+- `private.can_post(chat, yo, tipo)` se evalúa en la política `messages_insert`. Ningún cliente puede saltársela.
+- `conversations.request_state` (`pending`, `accepted` o `declined`) y `request_by` marcan las solicitudes. Responder acepta (trigger `messages_after_insert_accept_request`).
+- `get_or_create_direct(other)` abre el chat existente o crea uno nuevo, normal o como solicitud. Errores:
+  - `not_found` si no existe o hay un bloqueo;
+  - `messages_closed`;
+  - `daily_limit`.
+- `respond_message_request(chat, accept)`: aceptar, o eliminar (sale de tu lista).
+- `direct_chat_status(chat)`: lo que la pantalla del chat necesita para el cuadro de texto.
+- `create_group` admite amigos además de compañeros de círculo, y nunca a alguien con un bloqueo de por medio.
+- Un chat 1:1 entre amigos sigue aunque dejen de compartir círculo. Al quitar la amistad, si tampoco comparten círculo, ambos salen del chat. El historial se conserva por si vuelven a ser amigos.
+- `profiles_select` deja ver nombre y foto de quien comparte un chat directo contigo, para saber quién te escribe.
+
+### Pruebas
+
+- SQL: `supabase/tests/9b_social_messages_test.sql`. Cubre:
+  - políticas `friends`, `everyone` y `nobody`;
+  - amigos sin círculo;
+  - límite de 3 mensajes y solo texto en solicitudes;
+  - aceptar respondiendo, y eliminar;
+  - rechazo silencioso, bloqueos en ambos sentidos y grupos;
+  - salir del círculo sin perder el chat de un amigo;
+  - límite diario.
+- Unidad: `src/features/chat/requests.test.ts`, `people.test.ts` (amigos en "Nuevo chat") y `notify-rules.test.ts`.

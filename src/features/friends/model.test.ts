@@ -14,6 +14,8 @@ import {
   stateFromLists,
   type Friend,
   type FriendRequest,
+  MESSAGE_POLICY_OPTIONS,
+  messagePolicyHint,
 } from './model';
 
 const now = new Date('2026-12-11T15:00:00');
@@ -184,5 +186,13 @@ describe('social notifications', () => {
       socialNotificationFor({ event: 'circle_request', actorName: 'Beto', circleName: 'Casa' })
         .message,
     ).toBe('Beto te invitó a «Casa»');
+  });
+});
+
+describe('message policy copy', () => {
+  it('has a short hint for every option', () => {
+    for (const o of MESSAGE_POLICY_OPTIONS) {
+      expect(messagePolicyHint(o.value).length).toBeLessThanOrEqual(40);
+    }
   });
 });

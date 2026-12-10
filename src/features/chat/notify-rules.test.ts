@@ -76,3 +76,22 @@ describe('notify-message rules', () => {
     ).toMatchObject({ message: 'Beto envió una nota de voz', tags: ['microphone'] });
   });
 });
+
+describe('message request notifications', () => {
+  it('announces a request without its text and opens the inbox', () => {
+    expect(
+      notificationFor({
+        kind: 'text',
+        senderName: 'Fran',
+        conversationId: 'c1',
+        conversationTitle: null,
+        request: true,
+      }),
+    ).toEqual({
+      title: 'Presence',
+      message: 'Fran te envió una solicitud de mensaje',
+      click: 'presence://chats/requests',
+      tags: ['envelope'],
+    });
+  });
+});

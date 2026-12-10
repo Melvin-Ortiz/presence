@@ -219,7 +219,7 @@ Implementadas en la fase 1 (`20261207010000_circles_and_avatars.sql`): `create_c
 - `create_invite(circle uuid) returns text`: genera código de 6 caracteres sin ambiguos (sin 0/O/1/I).
 - `join_circle(code text) returns uuid`: valida caducidad y uso, agrega miembro al círculo y a la conversación del círculo.
 - `leave_circle(circle uuid)`: elimina membresías del círculo y de su conversación.
-- `get_or_create_direct(other uuid) returns uuid`: exige `shares_circle_with(other)`; devuelve el chat 1:1 existente o lo crea.
+- `get_or_create_direct(other uuid) returns uuid`: desde la red social (fase 2) admite amigos, compañeros de círculo y solicitudes de mensaje (ver [SOCIAL.md](SOCIAL.md)); devuelve el chat 1:1 existente o lo crea.
 - `create_group(title text, members uuid[]) returns uuid`: todos deben compartir círculo con el creador.
 
 Implementadas en la fase 4 (`20261207030000_chats.sql`):
@@ -247,6 +247,13 @@ Diseño completo en [SOCIAL.md](SOCIAL.md). Resumen:
 - `profiles_select` permite además leer el perfil de tus amigos.
 - `live_locations_select` excluye a quien tenga un bloqueo contigo, aunque compartan círculo.
 - Límites: 30 solicitudes al día (`private.friend_request_log`), 100 pendientes, 7 días de espera tras un rechazo.
+
+### Red social, fase 2 (`20261212000000_social_messages.sql`)
+
+- `conversations.request_state` (`pending`, `accepted` o `declined`) y `request_by`: solicitudes de mensaje en chats 1:1.
+- `messages_insert` exige además `private.can_post(...)`: bloqueos, `message_policy`, y para las solicitudes solo texto y 3 mensajes como máximo.
+- Nuevas RPC `respond_message_request` y `direct_chat_status`. Cambian `get_or_create_direct` y `create_group` (amigos) y `list_conversations` (devuelve el estado de la solicitud).
+- `private.message_request_log`: 20 solicitudes nuevas al día. Se purga a diario.
 
 ## Triggers y tareas
 

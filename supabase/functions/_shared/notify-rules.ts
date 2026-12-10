@@ -40,8 +40,18 @@ export function notificationFor(input: {
   senderName: string;
   conversationId: string;
   conversationTitle: string | null;
+  /** First message of a message request (docs/SOCIAL.md, phase 2). */
+  request?: boolean;
 }): { title: string; message: string; click: string; tags: string[] } {
   const name = input.senderName.trim() || 'Alguien';
+  if (input.request) {
+    return {
+      title: 'Presence',
+      message: `${name} te envió una solicitud de mensaje`,
+      click: 'presence://chats/requests',
+      tags: ['envelope'],
+    };
+  }
   const message =
     input.kind === 'location'
       ? `${name} compartió su ubicación`

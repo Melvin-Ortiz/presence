@@ -24,6 +24,7 @@ import {
   type ChatFilter,
   type ConversationRow,
 } from '@/features/chat/model';
+import { splitRequests } from '@/features/chat/requests';
 import { colorFor } from '@/features/profile/colors';
 import { toUserMessage } from '@/lib/errors';
 import { ActionSheet, type SheetAction } from '@/ui/ActionSheet';
@@ -259,7 +260,8 @@ export default function Conversations() {
   const [showArchived, setShowArchived] = useState(false);
   const [menuFor, setMenuFor] = useState<ConversationRow | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const data = list.data ?? [];
+  // Message requests wait in their own inbox, out of the list (and out of the unread count).
+  const { requests, chats: data } = splitRequests(list.data ?? [], myId);
   const unreadTotal = data.filter(
     (c) => c.unread_count > 0 && !prefs.archived.includes(c.id),
   ).length;
@@ -483,6 +485,33 @@ export default function Conversations() {
               ) : null}
             </View>
             <Segments value={filter} unread={unreadTotal} onChange={setFilter} />
+            {requests.length > 0 && !searching ? (
+              <Animated.View entering={FadeIn.duration(160)}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Solicitudes de mensaje, ${requests.length}`}
+                  onPress={() => {
+                    haptics.tap();
+                    router.push('/chats/requests');
+                  }}
+                  style={({ pressed }) => [
+                    styles.archivedRow,
+                    pressed && { backgroundColor: t.colors.surfaceAlt },
+                  ]}
+                >
+                  <View style={[styles.archivedIcon, { backgroundColor: t.colors.primarySoft }]}>
+                    <Icon name="mail-unread-outline" size={18} color={t.colors.primary} />
+                  </View>
+                  <Text variant="label" style={styles.flex} numberOfLines={1}>
+                    Solicitudes de mensaje
+                  </Text>
+                  <Text variant="caption" color={t.colors.primary} style={styles.bold}>
+                    {String(requests.length)}
+                  </Text>
+                  <Icon name="chevron-forward" size={16} color={t.colors.subtle} />
+                </Pressable>
+              </Animated.View>
+            ) : null}
             {allArchived.length > 0 && !searching ? (
               <Animated.View entering={FadeIn.duration(160)}>
                 <Pressable

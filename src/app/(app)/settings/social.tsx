@@ -8,6 +8,8 @@ import { fetchPrivacySettings, friendKeys, updatePrivacySettings } from '@/featu
 import { useBlocked } from '@/features/friends/hooks';
 import {
   DEFAULT_PRIVACY,
+  MESSAGE_POLICY_OPTIONS,
+  messagePolicyHint,
   REQUEST_POLICY_OPTIONS,
   requestPolicyHint,
   type PrivacySettings,
@@ -62,7 +64,7 @@ export default function SocialPrivacy() {
           <Text variant="title" accessibilityRole="header">
             Privacidad social
           </Text>
-          <Text tone="muted">Tú decides quién te encuentra.</Text>
+          <Text tone="muted">Tú decides quién te escribe.</Text>
         </View>
       </IdentityHeader>
 
@@ -86,6 +88,27 @@ export default function SocialPrivacy() {
                 )}
                 <Text variant="caption" tone="muted">
                   {requestPolicyHint(s.request_policy)}
+                </Text>
+              </View>
+            </SettingsCard>
+          </SettingsSection>
+
+          <SettingsSection title="Mensajes privados" icon="chatbubble-ellipses-outline">
+            <SettingsCard>
+              <View style={styles.block}>
+                <Text variant="bodyStrong">Quién puede escribirte</Text>
+                {settings.isPending ? (
+                  <Skeleton width="100%" height={40} rounded={12} />
+                ) : (
+                  <Segmented
+                    label="Quién puede escribirte"
+                    value={s.message_policy}
+                    onChange={(v) => void save({ message_policy: v })}
+                    options={MESSAGE_POLICY_OPTIONS}
+                  />
+                )}
+                <Text variant="caption" tone="muted">
+                  {messagePolicyHint(s.message_policy)}
                 </Text>
               </View>
             </SettingsCard>

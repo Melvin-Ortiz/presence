@@ -26,6 +26,8 @@ import {
   deleteMessage,
   leaveGroup,
   markRead,
+  fetchDirectChatStatus,
+  respondMessageRequest,
   react,
   sendCurrentLocation,
   sendImage,
@@ -65,6 +67,9 @@ import {
   VoiceMicButton,
   VoiceReviewPanel,
 } from '@/features/chat/VoiceComposer';
+import { ClosedComposer, RequestBar } from '@/features/chat/RequestBar';
+import { composerMode } from '@/features/chat/requests';
+import { blockUser, unblockUser } from '@/features/friends/api';
 import { useVoiceTrack, VoiceNoteBubble } from '@/features/chat/VoiceNoteBubble';
 import { forgetVoice, pauseVoice, setVoiceQueue } from '@/features/chat/voice-player';
 import { fetchProfile } from '@/features/profile/api';
@@ -116,6 +121,18 @@ function Chat({
   const chat = useChat(conversationId, myId, myName);
   const list = useConversations();
   const conversation = list.data?.find((c) => c.id === conversationId);
+  const isDirect = conversation?.kind === 'direct';
+  const peerId = isDirect ? conversation?.member_ids.find((u) => u !== myId) : undefined;
+  // Blocks, message policy and requests decide what replaces the composer (direct chats only).
+  const status = useQuery({
+    queryKey: chatKeys.status(conversationId),
+    queryFn: () => fetchDirectChatStatus(conversationId),
+    enabled: isDirect,
+  });
+  const mode = composerMode(isDirect ? status.data : null);
+  const [requestBusy, setRequestBusy] = useState<'accept' | 'delete' | 'block' | 'unblock' | null>(
+    null,
+  );
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState<'text' | 'location' | 'image' | null>(null);
@@ -196,6 +213,8 @@ function Chat({
 
   // Mark read on open, on every new message, and periodically while visible.
   useEffect(() => {
+    // An unanswered request is never marked read: the sender learns nothing until I accept.
+    if (mode.kind === 'respond') return;
     const read = () => {
       if (AppState.currentState !== 'active') return;
       markRead(conversationId, myId)
@@ -209,7 +228,42 @@ function Chat({
       clearInterval(timer);
       sub.remove();
     };
-  }, [conversationId, myId, newest, queryClient]);
+  }, [conversationId, myId, newest, queryClient, mode.kind]);
+
+  useEffect(() => {
+    if (isDirect) void queryClient.invalidateQueries({ queryKey: chatKeys.status(conversationId) });
+  }, [isDirect, newest, conversationId, queryClient]);
+
+  async function onRequest(action: 'accept' | 'delete' | 'block' | 'unblock') {
+    if (!peerId) return;
+    setRequestBusy(action);
+    setError(null);
+    try {
+      if (action === 'block') await blockUser(peerId);
+      if (action === 'unblock') await unblockUser(peerId);
+      if (action === 'accept' || action === 'delete' || action === 'block') {
+        if (mode.kind === 'respond')
+          await respondMessageRequest(conversationId, action === 'accept');
+      }
+      haptics.success();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: chatKeys.status(conversationId) }),
+        queryClient.invalidateQueries({ queryKey: chatKeys.list }),
+      ]);
+      if (action === 'delete' || (action === 'block' && mode.kind === 'respond')) router.back();
+    } catch (e) {
+      setError(toUserMessage(e));
+    } finally {
+      setRequestBusy(null);
+    }
+  }
+
+  function confirmBlock() {
+    Alert.alert(`¿Bloquear a ${title}?`, 'No podrá escribirte, verte ni enviarte solicitudes.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Bloquear', style: 'destructive', onPress: () => void onRequest('block') },
+    ]);
+  }
 
   async function onSend() {
     const invalid = validateMessage(draft);
@@ -220,6 +274,8 @@ function Chat({
       chat.addLocal(await sendText(conversationId, myId, draft, replyTo?.id ?? null));
       setDraft('');
       setReplyTo(null);
+      if (isDirect)
+        void queryClient.invalidateQueries({ queryKey: chatKeys.status(conversationId) });
     } catch (e) {
       setError(toUserMessage(e));
     } finally {
@@ -611,114 +667,146 @@ function Chat({
         {showEmojis ? <EmojiBar onPick={(e) => setDraft((d) => d + e)} /> : null}
         {voice.phase === 'holding' ? <VoiceLockHint dy={dragY} bottom={composerHeight} /> : null}
         {voice.hint ? <VoiceHint text={voice.hint} bottom={composerHeight} /> : null}
-        <View
-          style={styles.composer}
-          onLayout={(e) => setComposerHeight(Math.round(e.nativeEvent.layout.height))}
-        >
-          {voice.phase === 'holding' ? (
-            <VoiceHoldPanel voice={voice} dx={dragX} />
-          ) : voice.phase === 'locked' ? (
-            <VoiceLockedPanel voice={voice} />
-          ) : voice.phase === 'review' || voice.phase === 'sending' ? (
-            <VoiceReviewPanel voice={voice} />
-          ) : (
-            <>
+        {mode.kind === 'textOnly' ? (
+          <UIText variant="caption" tone="subtle" numberOfLines={1} style={styles.requestHint}>
+            {mode.hint}
+          </UIText>
+        ) : null}
+        {mode.kind === 'respond' ? (
+          <RequestBar
+            name={title}
+            busy={requestBusy === 'unblock' ? null : requestBusy}
+            onAccept={() => void onRequest('accept')}
+            onDelete={() => void onRequest('delete')}
+            onBlock={confirmBlock}
+          />
+        ) : mode.kind === 'closed' ? (
+          <ClosedComposer
+            note={mode.note}
+            action={
+              mode.unblock
+                ? {
+                    label: 'Desbloquear',
+                    busy: requestBusy === 'unblock',
+                    onPress: () => void onRequest('unblock'),
+                  }
+                : undefined
+            }
+          />
+        ) : (
+          <View
+            style={styles.composer}
+            onLayout={(e) => setComposerHeight(Math.round(e.nativeEvent.layout.height))}
+          >
+            {voice.phase === 'holding' ? (
+              <VoiceHoldPanel voice={voice} dx={dragX} />
+            ) : voice.phase === 'locked' ? (
+              <VoiceLockedPanel voice={voice} />
+            ) : voice.phase === 'review' || voice.phase === 'sending' ? (
+              <VoiceReviewPanel voice={voice} />
+            ) : (
+              <>
+                {mode.kind === 'textOnly' ? null : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      showAttach ? 'Cerrar adjuntos' : 'Adjuntar foto o ubicación'
+                    }
+                    accessibilityState={{ expanded: showAttach }}
+                    onPress={() => {
+                      haptics.tap();
+                      setShowEmojis(false);
+                      setShowAttach((v) => !v);
+                    }}
+                    disabled={sending !== null}
+                    style={styles.iconButton}
+                  >
+                    {sending === 'location' || sending === 'image' ? (
+                      <ActivityIndicator color={t.colors.primary} />
+                    ) : (
+                      <Icon
+                        name={showAttach ? 'close' : 'add'}
+                        size={28}
+                        color={showAttach ? t.colors.text : t.colors.primary}
+                      />
+                    )}
+                  </Pressable>
+                )}
+                <View style={styles.inputWrap}>
+                  <TextInput
+                    style={styles.input}
+                    value={draft}
+                    onChangeText={(text) => {
+                      setDraft(text);
+                      if (text.trim()) chat.sendTyping();
+                    }}
+                    placeholder={replyTo ? 'Escribe tu respuesta' : 'Escribe un mensaje'}
+                    placeholderTextColor={t.colors.subtle}
+                    selectionColor={t.colors.primary}
+                    multiline
+                    maxLength={4000}
+                    accessibilityLabel="Mensaje"
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={showEmojis ? 'Ocultar emojis' : 'Mostrar emojis'}
+                    accessibilityState={{ expanded: showEmojis }}
+                    onPress={() => {
+                      haptics.tap();
+                      setShowAttach(false);
+                      setShowEmojis((v) => !v);
+                    }}
+                    hitSlop={6}
+                    style={styles.emojiToggle}
+                  >
+                    <Icon
+                      name={showEmojis ? 'happy' : 'happy-outline'}
+                      size={24}
+                      color={showEmojis ? t.colors.primary : t.colors.subtle}
+                    />
+                  </Pressable>
+                </View>
+              </>
+            )}
+            {voiceSendMode ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={showAttach ? 'Cerrar adjuntos' : 'Adjuntar foto o ubicación'}
-                accessibilityState={{ expanded: showAttach }}
+                accessibilityLabel="Enviar nota de voz"
                 onPress={() => {
-                  haptics.tap();
-                  setShowEmojis(false);
-                  setShowAttach((v) => !v);
+                  haptics.impact();
+                  voice.dispatch({ type: 'send' });
                 }}
-                disabled={sending !== null}
-                style={styles.iconButton}
+                disabled={voice.phase === 'sending' || (voice.phase === 'review' && !voice.review)}
+                style={styles.send}
               >
-                {sending === 'location' || sending === 'image' ? (
-                  <ActivityIndicator color={t.colors.primary} />
+                {voice.phase === 'sending' ? (
+                  <ActivityIndicator color={t.colors.onPrimary} />
                 ) : (
-                  <Icon
-                    name={showAttach ? 'close' : 'add'}
-                    size={28}
-                    color={showAttach ? t.colors.text : t.colors.primary}
-                  />
+                  <Icon name="send" size={20} color={t.colors.onPrimary} />
                 )}
               </Pressable>
-              <View style={styles.inputWrap}>
-                <TextInput
-                  style={styles.input}
-                  value={draft}
-                  onChangeText={(text) => {
-                    setDraft(text);
-                    if (text.trim()) chat.sendTyping();
-                  }}
-                  placeholder={replyTo ? 'Escribe tu respuesta' : 'Escribe un mensaje'}
-                  placeholderTextColor={t.colors.subtle}
-                  selectionColor={t.colors.primary}
-                  multiline
-                  maxLength={4000}
-                  accessibilityLabel="Mensaje"
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={showEmojis ? 'Ocultar emojis' : 'Mostrar emojis'}
-                  accessibilityState={{ expanded: showEmojis }}
-                  onPress={() => {
-                    haptics.tap();
-                    setShowAttach(false);
-                    setShowEmojis((v) => !v);
-                  }}
-                  hitSlop={6}
-                  style={styles.emojiToggle}
-                >
-                  <Icon
-                    name={showEmojis ? 'happy' : 'happy-outline'}
-                    size={24}
-                    color={showEmojis ? t.colors.primary : t.colors.subtle}
-                  />
-                </Pressable>
-              </View>
-            </>
-          )}
-          {voiceSendMode ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Enviar nota de voz"
-              onPress={() => {
-                haptics.impact();
-                voice.dispatch({ type: 'send' });
-              }}
-              disabled={voice.phase === 'sending' || (voice.phase === 'review' && !voice.review)}
-              style={styles.send}
-            >
-              {voice.phase === 'sending' ? (
-                <ActivityIndicator color={t.colors.onPrimary} />
-              ) : (
-                <Icon name="send" size={20} color={t.colors.onPrimary} />
-              )}
-            </Pressable>
-          ) : draft.trim() || sending === 'text' ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Enviar"
-              onPress={() => {
-                haptics.impact();
-                void onSend();
-              }}
-              disabled={sending !== null || !draft.trim()}
-              style={[styles.send, sending !== null && styles.dimmed]}
-            >
-              {sending === 'text' ? (
-                <ActivityIndicator color={t.colors.onPrimary} />
-              ) : (
-                <Icon name="arrow-up" size={22} color={t.colors.onPrimary} />
-              )}
-            </Pressable>
-          ) : (
-            <VoiceMicButton voice={voice} screenReader={screenReader} dx={dragX} dy={dragY} />
-          )}
-        </View>
+            ) : draft.trim() || sending === 'text' ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Enviar"
+                onPress={() => {
+                  haptics.impact();
+                  void onSend();
+                }}
+                disabled={sending !== null || !draft.trim()}
+                style={[styles.send, sending !== null && styles.dimmed]}
+              >
+                {sending === 'text' ? (
+                  <ActivityIndicator color={t.colors.onPrimary} />
+                ) : (
+                  <Icon name="arrow-up" size={22} color={t.colors.onPrimary} />
+                )}
+              </Pressable>
+            ) : mode.kind === 'textOnly' ? null : (
+              <VoiceMicButton voice={voice} screenReader={screenReader} dx={dragX} dy={dragY} />
+            )}
+          </View>
+        )}
       </KeyboardAware>
       <MessageActions
         message={actionFor}
@@ -1054,6 +1142,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   metaMine: { color: colors.bubbleMineMeta },
   metaPhoto: { color: '#FFFFFF' },
+  requestHint: { textAlign: 'center', paddingHorizontal: spacing.md, paddingBottom: spacing.xs },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',

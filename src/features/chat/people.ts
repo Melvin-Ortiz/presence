@@ -9,6 +9,8 @@ export type Mate = {
   color: string;
   status_text: string | null;
   circles: { id: string; name: string }[];
+  /** A friend (social phase 1); friends who share no circle have no circles. */
+  friend?: boolean;
 };
 
 export type MateRow = {
@@ -87,6 +89,7 @@ export function recentMates(mates: Mate[], chats: Map<string, ConversationRow>, 
 /** The line under a name: their status if they set one, else the circles we share. */
 export function mateSubtitle(m: Mate): string {
   if (m.status_text?.trim()) return m.status_text.trim();
+  if (m.circles.length === 0) return m.friend ? 'Amigo' : '';
   return m.circles.map((c) => c.name).join(' · ');
 }
 
@@ -107,4 +110,17 @@ export function circleChatFor(
     if (others.length === set.size && others.every((m) => set.has(m.user_id))) return c;
   }
   return null;
+}
+
+export type FriendCard = Omit<Mate, 'circles' | 'friend'>;
+
+/** Circle mates plus friends, one entry per person, sorted by name. */
+export function mergeFriends(mates: Mate[], friends: readonly FriendCard[]): Mate[] {
+  const byId = new Map(mates.map((m) => [m.user_id, { ...m }]));
+  for (const f of friends) {
+    const known = byId.get(f.user_id);
+    if (known) known.friend = true;
+    else byId.set(f.user_id, { ...f, circles: [], friend: true });
+  }
+  return [...byId.values()].sort((a, b) => a.display_name.localeCompare(b.display_name, 'es'));
 }

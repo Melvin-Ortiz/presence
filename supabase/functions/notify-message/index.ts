@@ -50,7 +50,7 @@ export default {
       db.from('profiles').select('display_name').eq('id', userId).single(),
       db
         .from('conversations')
-        .select('kind, title, circles(name)')
+        .select('kind, title, request_state, request_by, circles(name)')
         .eq('id', message.conversation_id)
         .single(),
       db
@@ -59,6 +59,17 @@ export default {
         .eq('conversation_id', message.conversation_id),
     ]);
     if (!members) return Response.json({ error: 'lookup_failed' }, { status: 500 });
+
+    // A message request notifies once, on its first message; the rest wait in the inbox.
+    const request = conversation?.request_state === 'pending' && conversation.request_by === userId;
+    if (request) {
+      const { count } = await db
+        .from('messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('conversation_id', message.conversation_id)
+        .eq('sender_id', userId);
+      if ((count ?? 0) > 1) return Response.json({ sent: 0, reason: 'request_followup' });
+    }
 
     const ids = members.map((m) => m.user_id);
     const { data: topics } = await db
@@ -80,6 +91,7 @@ export default {
       senderName: sender?.display_name ?? '',
       conversationId: message.conversation_id,
       conversationTitle: title,
+      request,
     });
 
     const results = await Promise.allSettled(

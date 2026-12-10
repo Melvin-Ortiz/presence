@@ -188,6 +188,23 @@ export function requestPolicyHint(p: RequestPolicy): string {
   }
 }
 
+export const MESSAGE_POLICY_OPTIONS: { value: MessagePolicy; label: string }[] = [
+  { value: 'everyone', label: 'Todos' },
+  { value: 'friends', label: 'Conocidos' },
+  { value: 'nobody', label: 'Nadie' },
+];
+
+export function messagePolicyHint(p: MessagePolicy): string {
+  switch (p) {
+    case 'everyone':
+      return 'Gente nueva te llega como solicitud.';
+    case 'friends':
+      return 'Solo tus amigos y tus círculos.';
+    case 'nobody':
+      return 'Nadie te escribe por privado.';
+  }
+}
+
 /**
  * State of each person for the "Agregar amigos" list, from what the friends screen already
  * loads (no request per person).

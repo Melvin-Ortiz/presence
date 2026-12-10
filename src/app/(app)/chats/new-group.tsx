@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
-import { chatKeys, createGroup, fetchCircleMates, fetchConversations } from '@/features/chat/api';
+import { chatKeys, createGroup, fetchChatPeople, fetchConversations } from '@/features/chat/api';
 import { circleChatFor, circleFilters, filterMates } from '@/features/chat/people';
 import { MateAvatar, MateListRow, NoMatch, PeopleSkeleton } from '@/features/chat/people-ui';
 import { toUserMessage } from '@/lib/errors';
@@ -34,8 +34,8 @@ export default function NewGroup() {
   const headerOptions = useIdentityHeaderOptions();
   const queryClient = useQueryClient();
   const mates = useQuery({
-    queryKey: ['circle-mates', myId],
-    queryFn: () => fetchCircleMates(myId),
+    queryKey: ['chat-people', myId],
+    queryFn: () => fetchChatPeople(myId),
   });
   const conversations = useQuery({ queryKey: chatKeys.list, queryFn: fetchConversations });
   const [title, setTitle] = useState('');
