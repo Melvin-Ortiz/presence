@@ -1,5 +1,7 @@
 # Presence
 
+Presence™ es un producto de Quisoft One. © 2026 Quisoft One. Todos los derechos reservados.
+
 Aplicación móvil (Android y iPhone) para que dos o más personas vean en tiempo real la ubicación de las demás y conversen en chats individuales y grupales. Funciona en segundo plano todo el tiempo, con permisos que cada persona concede sabiendo exactamente qué son y para qué sirven.
 
 Primeros usuarios: una pareja, una persona con Android y otra con iPhone.
@@ -40,3 +42,9 @@ Comprobaciones: `npx tsc --noEmit`, `npx expo lint`, `npx prettier --check .`, `
 | [docs/09-decisiones.md](docs/09-decisiones.md) | Registro de decisiones y verificaciones con fuentes |
 | [docs/10-plan-v2.md](docs/10-plan-v2.md) | Plan de la v2 comercial y sistema de diseño |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Instrucciones para quien desarrolle |
+
+## Propiedad y licencia
+
+Presence, su código, su marca y su contenido son propiedad exclusiva de Quisoft One. No es software de código abierto: que el repositorio sea visible o que la app sea gratuita no concede ningún derecho de uso, copia ni distribución (ver [LICENSE](LICENSE)). Los componentes de terceros y sus licencias están en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); para regenerarlo tras cambiar dependencias: `node scripts/third-party-notices.mjs`.
+
+Los documentos legales de la app (términos, privacidad y demás) viven en `src/legal/` y se muestran en la app en `/legal`.

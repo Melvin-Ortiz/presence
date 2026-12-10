@@ -30,6 +30,7 @@ import {
   releaseFromManifest,
   type Release,
 } from '@/lib/changelog';
+import { OwnershipCard } from '@/legal/OwnershipCard';
 import { useOnline } from '@/lib/network';
 import { ActionSheet } from '@/ui/ActionSheet';
 import { Divider, Icon, ListRow, Text, type IconName } from '@/ui/components';
@@ -60,20 +61,29 @@ const LINKS: { icon: IconName; title: string; subtitle: string; href: string }[]
   {
     icon: 'shield-checkmark-outline',
     title: 'Privacidad y datos',
-    subtitle: 'Qué datos usa Presence y cómo los controlas',
+    subtitle: 'Tus datos y cómo controlarlos',
     href: '/settings/privacy',
-  },
-  {
-    icon: 'code-slash-outline',
-    title: 'Licencias de código abierto',
-    subtitle: 'El software libre que hace posible Presence',
-    href: '/settings/licenses',
   },
   {
     icon: 'document-text-outline',
     title: 'Términos de uso',
     subtitle: 'Las reglas básicas, en lenguaje claro',
     href: '/settings/terms',
+  },
+];
+
+const LEGAL_LINKS: { icon: IconName; title: string; subtitle: string; href: string }[] = [
+  {
+    icon: 'library-outline',
+    title: 'Documentos legales',
+    subtitle: 'Términos, privacidad y 6 más',
+    href: '/legal',
+  },
+  {
+    icon: 'code-slash-outline',
+    title: 'Licencias de terceros',
+    subtitle: 'El código libre que usamos',
+    href: '/settings/licenses',
   },
 ];
 
@@ -241,6 +251,24 @@ export default function About() {
           <AboutSectionTitle title="Ayuda y transparencia" icon="information-circle-outline" />
           <ListCard>
             {LINKS.map((l, i) => (
+              <View key={l.href}>
+                {i > 0 ? <Divider inset={60} /> : null}
+                <ListRow
+                  icon={l.icon}
+                  title={l.title}
+                  subtitle={l.subtitle}
+                  onPress={() => router.push(l.href as never)}
+                />
+              </View>
+            ))}
+          </ListCard>
+        </View>
+
+        <View style={styles.section}>
+          <AboutSectionTitle title="Titularidad y legal" icon="ribbon-outline" />
+          <OwnershipCard version={LATEST_RELEASE?.id ?? version} />
+          <ListCard>
+            {LEGAL_LINKS.map((l, i) => (
               <View key={l.href}>
                 {i > 0 ? <Divider inset={60} /> : null}
                 <ListRow

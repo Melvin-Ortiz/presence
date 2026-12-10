@@ -1,4 +1,6 @@
-// Deletes the caller's account: their chat photos, voice notes and avatar files, then the auth user.
+// Copyright © 2026 Quisoft One. Todos los derechos reservados.
+// Deletes the caller's account: their chat photos, voice notes, avatar files and data exports,
+// then the auth user.
 // Every table row cascades from auth.users (profiles -> memberships, locations, own messages,
 // ntfy topic). Circles stay for the other members (see migration 20261207010000).
 // Auth: the caller's session JWT (verify_jwt stays on). The admin client is used only for
@@ -46,6 +48,21 @@ export default {
     if (files && files.length > 0) {
       const { error: removeError } = await avatars.remove(files.map((f) => `${userId}/${f.name}`));
       if (removeError) {
+        return Response.json({ error: 'storage_remove_failed' }, { status: 500 });
+      }
+    }
+
+    // Copies made with "Descargar mis datos" (export-data).
+    const exports = ctx.supabaseAdmin.storage.from('exports');
+    const { data: exported, error: exportsListError } = await exports.list(userId, { limit: 100 });
+    if (exportsListError) {
+      return Response.json({ error: 'storage_list_failed' }, { status: 500 });
+    }
+    if (exported && exported.length > 0) {
+      const { error: exportsError } = await exports.remove(
+        exported.map((f) => `${userId}/${f.name}`),
+      );
+      if (exportsError) {
         return Response.json({ error: 'storage_remove_failed' }, { status: 500 });
       }
     }

@@ -1,3 +1,4 @@
+// Copyright © 2026 Quisoft One. Todos los derechos reservados.
 // Sends "Nuevo mensaje de Nombre" through ntfy to the other members of a conversation.
 // Called by the sender's app right after inserting a message (docs/09-decisiones.md, D18).
 // Auth: the sender's JWT. The admin client reads the members' secret ntfy topics, which

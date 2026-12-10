@@ -1,6 +1,9 @@
 {
   "name": "presence",
   "version": "2.4.0",
+  "description": "Presence, un producto de Quisoft One.",
+  "author": "Quisoft One",
+  "license": "UNLICENSED",
   "main": "expo-router/entry",
   "private": true,
   "scripts": {

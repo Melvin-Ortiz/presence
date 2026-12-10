@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-na
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { deleteAccount } from '@/features/account/api';
+import { CopyrightFooter } from '@/legal/CopyrightFooter';
 import { currentEmail, signOut } from '@/features/auth/api';
 import { useUserId } from '@/features/auth/session';
 import { fetchProfile } from '@/features/profile/api';
@@ -280,6 +281,24 @@ export default function Settings() {
           <ErrorText>{error}</ErrorText>
         </SettingsSection>
 
+        <SettingsSection title="Privacidad y legal" icon="shield-checkmark-outline">
+          <SettingsCard>
+            <SettingsRow
+              icon="shield-checkmark-outline"
+              title="Privacidad y datos"
+              subtitle="Descarga tus datos"
+              onPress={() => router.push('/settings/privacy')}
+            />
+            <RowDivider />
+            <SettingsRow
+              icon="document-text-outline"
+              title="Documentos legales"
+              subtitle="Términos, privacidad y más"
+              onPress={() => router.push('/legal')}
+            />
+          </SettingsCard>
+        </SettingsSection>
+
         <SettingsSection title="Acerca de" icon="information-circle-outline">
           <SettingsCard>
             <SettingsRow
@@ -290,6 +309,8 @@ export default function Settings() {
             />
           </SettingsCard>
         </SettingsSection>
+
+        <CopyrightFooter />
       </ScrollView>
     </SafeAreaView>
   );

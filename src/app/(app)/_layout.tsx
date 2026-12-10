@@ -2,6 +2,7 @@ import { Stack, usePathname } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
+import { LegalUpdateGate } from '@/features/legal/LegalUpdateGate';
 import { useAutoUpdates } from '@/lib/app-updates';
 import { useSharingLifecycle } from '@/location/lifecycle';
 import { useSyncPermissionStatus } from '@/permissions/use-permissions';
@@ -55,6 +56,7 @@ export default function AppLayout() {
       {onMap ? null : <UpdateBanner />}
       <UpdateReadySheet />
       <WhatsNewSheet />
+      <LegalUpdateGate userId={userId} />
     </View>
   );
 }
