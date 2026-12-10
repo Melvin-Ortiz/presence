@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -20,6 +21,7 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import type { Profile } from '@/lib/types';
 import { avatarArt } from '@/ui/avatar-art';
+import { withAlpha } from '@/ui/color';
 import {
   Avatar,
   Badge,
@@ -34,6 +36,7 @@ import {
   Text,
 } from '@/ui/components';
 import { gridLayout } from '@/ui/grid';
+import { Glow } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -134,6 +137,7 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
       const url = await uploadAvatar(userId, result.assets[0]);
       await updateProfile(userId, { avatar_url: url });
       await refresh();
+      setMode('photo');
       haptics.success();
     } catch (e) {
       setError(toUserMessage(e));
@@ -158,33 +162,15 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
 
   return (
     <Screen>
-      <View style={styles.avatarRow}>
-        <View>
-          <Avatar
-            name={name || '?'}
-            url={shownUrl}
-            emoji={shownEmoji}
-            color={color}
-            size={112}
-            ring
-          />
-          {busy === 'avatar' ? (
-            <View
-              style={[
-                styles.camera,
-                { backgroundColor: t.colors.primary, borderColor: t.colors.background },
-              ]}
-            >
-              <ActivityIndicator color={t.colors.onPrimary} size="small" />
-            </View>
-          ) : null}
-        </View>
-        {normalizeStatus(status) ? (
-          <View style={styles.center}>
-            <Badge tone="primary" label={normalizeStatus(status)!} />
-          </View>
-        ) : null}
-      </View>
+      <ProfileHero
+        name={name || '?'}
+        url={shownUrl}
+        emoji={shownEmoji}
+        color={color}
+        status={normalizeStatus(status)}
+        busy={busy === 'avatar'}
+        onCamera={() => void onPickPhoto()}
+      />
 
       <Card>
         <Text variant="label">Avatar</Text>
@@ -372,20 +358,154 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
 const GRID_MIN_CELL = 60;
 const GRID_GAP = spacing.sm;
 
+/**
+ * Profile header: the avatar as large as it fits, inside a thin light rim with a glow in the
+ * member's color, a camera button to change the photo and the status as a pill below.
+ */
+function ProfileHero({
+  name,
+  url,
+  emoji,
+  color,
+  status,
+  busy,
+  onCamera,
+}: {
+  name: string;
+  url: string | null;
+  emoji: string | null;
+  color: string;
+  status: string | null;
+  busy: boolean;
+  onCamera: () => void;
+}) {
+  const t = useTheme();
+  const light = t.scheme === 'light';
+  const rim = HERO_RIM;
+  const inner = HERO_SIZE - rim * 2;
+  return (
+    <View style={styles.hero}>
+      <View>
+        <Glow
+          size={HERO_SIZE * 1.25}
+          color={color}
+          strength={light ? 0.9 : 1.2}
+          style={styles.glow}
+        />
+        <View
+          style={[
+            styles.rim,
+            {
+              padding: rim,
+              backgroundColor: light ? '#FFFFFF' : t.colors.surface,
+              borderColor: withAlpha(color, light ? 0.22 : 0.4),
+              shadowColor: color,
+            },
+          ]}
+        >
+          <Avatar name={name} url={url} emoji={emoji} color={color} size={inner} />
+          {url ? null : (
+            <LinearGradient
+              pointerEvents="none"
+              colors={['rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
+              start={{ x: 0.15, y: 0 }}
+              end={{ x: 0.6, y: 0.6 }}
+              style={[styles.sheen, { top: rim, left: rim, width: inner, height: inner }]}
+            />
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cambiar foto"
+            disabled={busy}
+            onPress={() => {
+              haptics.tap();
+              onCamera();
+            }}
+            hitSlop={8}
+            style={({ pressed }) => [
+              styles.camera,
+              { borderColor: light ? '#FFFFFF' : t.colors.surface },
+              pressed && styles.cameraPressed,
+            ]}
+          >
+            <LinearGradient
+              colors={t.colors.gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[StyleSheet.absoluteFill, styles.round]}
+            />
+            {busy ? (
+              <ActivityIndicator color="#FFFFFF" size="small" />
+            ) : (
+              <Icon name="camera" size={20} color="#FFFFFF" />
+            )}
+          </Pressable>
+        </View>
+      </View>
+      {status ? (
+        <View
+          style={[
+            styles.statusPill,
+            { backgroundColor: t.colors.surface, borderColor: withAlpha(color, 0.25) },
+          ]}
+        >
+          <View style={[styles.statusDot, { backgroundColor: t.colors.ok }]} />
+          <Text variant="bodyStrong" color={t.colors.primary} numberOfLines={1}>
+            {status}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const HERO_SIZE = 168;
+const HERO_RIM = 5;
+
 const styles = StyleSheet.create({
-  center: { alignItems: 'center' },
-  avatarRow: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+  },
+  rim: {
+    width: HERO_SIZE,
+    height: HERO_SIZE,
+    borderRadius: HERO_SIZE / 2,
+    borderWidth: 1,
+    shadowOpacity: 0.32,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 8,
+  },
+  sheen: { position: 'absolute', borderRadius: HERO_SIZE / 2 },
+  glow: { marginTop: 8 },
+  round: { borderRadius: 999 },
   camera: {
     position: 'absolute',
-    right: 0,
-    bottom: 0,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    right: 2,
+    bottom: 6,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     borderWidth: 3,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  cameraPressed: { transform: [{ scale: 0.94 }] },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    maxWidth: '86%',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  statusDot: { width: 10, height: 10, borderRadius: 5 },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
   cell: { alignItems: 'center', justifyContent: 'center' },
   emoji: {
