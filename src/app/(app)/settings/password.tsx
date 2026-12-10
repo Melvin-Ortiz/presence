@@ -52,7 +52,7 @@ export default function ChangePassword() {
   return (
     <Screen>
       <EmptyState
-        icon="key"
+        illustration="errorPermission"
         title="Cambiar contraseña"
         body="Seguirás con la sesión abierta aquí."
       />

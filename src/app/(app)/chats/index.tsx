@@ -367,7 +367,6 @@ export default function Conversations() {
     if (data.length === 0)
       return (
         <EmptyState
-          icon="chatbubbles-outline"
           illustration="emptyChats"
           title="Aún no tienes chats"
           body="Cada círculo tiene su chat. Toca «Nuevo chat» para escribir a alguien."
@@ -376,7 +375,7 @@ export default function Conversations() {
     if (showArchived)
       return allArchived.length === 0 ? (
         <EmptyState
-          icon="archive-outline"
+          illustration="emptyChats"
           title="Nada archivado"
           body="Mantén pulsado un chat para archivarlo."
         />
@@ -386,7 +385,6 @@ export default function Conversations() {
     if (arranged.pinned.length + arranged.recent.length === 0 && !allArchived.length)
       return (
         <EmptyState
-          icon="search-outline"
           illustration="emptySearch"
           title="Sin resultados"
           body={searching ? `Nada coincide con «${query.trim()}».` : 'No hay chats en este filtro.'}
@@ -403,7 +401,6 @@ export default function Conversations() {
           </Group>
         ) : arranged.pinned.length === 0 ? (
           <EmptyState
-            icon="search-outline"
             illustration="emptySearch"
             title="Sin resultados"
             body={

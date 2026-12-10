@@ -29,7 +29,7 @@ import { errorKind, toUserMessage, type ErrorKind } from '@/lib/errors';
 import { mix, ringStops } from './color';
 import { colorBase, EDGE, Gloss, Raised, surfaceBase } from './depth';
 import { avatarArt, avatarBackground } from './avatar-art';
-import { Glow, Ripples, SpinRing, spinStops } from './Halo';
+import { SpinRing, spinStops } from './Halo';
 import { haptics } from './haptics';
 import { fontFamily, radius, spacing, type TextVariant } from './theme';
 import { Illustration } from './Illustration';
@@ -807,26 +807,20 @@ export function Loading({ label = 'Cargando' }: { label?: string }) {
 }
 
 export function EmptyState({
-  icon,
   illustration,
   title,
   body,
   action,
 }: {
-  icon: IconName;
-  /** Product illustration shown instead of the icon badge. */
-  illustration?: IllustrationName;
+  /** 3D product illustration at the top. */
+  illustration: IllustrationName;
   title: string;
   body?: string;
   action?: ReactNode;
 }) {
   return (
     <View style={styles.empty}>
-      {illustration ? (
-        <Illustration name={illustration} height={200} maxWidth={320} style={styles.emptyArt} />
-      ) : (
-        <HeroIcon icon={icon} />
-      )}
+      <Illustration name={illustration} height={200} maxWidth={320} style={styles.emptyArt} />
       <Text variant="heading" align="center">
         {title}
       </Text>
@@ -841,11 +835,8 @@ export function EmptyState({
 }
 
 type ErrorCopy = {
-  icon: IconName;
-  /** Draw a slash over the icon (Ionicons has no "wifi off"). */
-  slashed?: boolean;
-  /** 3D art for this case; without it the animated icon badge stands in. */
-  art?: IllustrationName;
+  /** 3D art for this case. */
+  art: IllustrationName;
   title: string;
   /** One line under the title; the generic case shows the mapped error message instead. */
   body?: string;
@@ -855,35 +846,29 @@ type ErrorCopy = {
 
 const ERROR_COPY: Record<ErrorKind, ErrorCopy> = {
   offline: {
-    icon: 'wifi',
     art: 'errorOffline',
-    slashed: true,
     title: 'Sin conexión',
     body: 'Revisa tu internet.',
     detail: 'Esta pantalla se actualizará sola cuando vuelva la conexión.',
   },
   session: {
-    icon: 'key',
     art: 'errorSession',
     title: 'Tu sesión caducó',
     body: 'Vuelve a iniciar sesión.',
     detail: 'Por seguridad, las sesiones caducan después de un tiempo.',
   },
   permission: {
-    icon: 'lock-closed',
     art: 'errorPermission',
     title: 'Sin acceso',
     body: 'Ya no puedes ver este contenido.',
     detail: 'Es posible que no tengas permisos o que el contenido ya no esté disponible.',
   },
   server: {
-    icon: 'server',
     art: 'errorServer',
     title: 'Servicio no disponible',
     body: 'Estamos presentando algunas dificultades. Suele volver en un momento.',
   },
   generic: {
-    icon: 'alert-circle',
     art: 'errorGeneric',
     title: 'No se pudo cargar',
     detail: 'Si vuelve a pasar, cierra y abre la app.',
@@ -912,11 +897,7 @@ export function ErrorState({
   const copy = ERROR_COPY[kind];
   return (
     <View style={[styles.empty, styles.errorWrap]} accessibilityLiveRegion="polite">
-      {copy.art ? (
-        <Illustration name={copy.art} height={160} maxWidth={260} style={styles.emptyArt} />
-      ) : (
-        <HeroIcon icon={copy.icon} size={88} slashed={copy.slashed} sparks />
-      )}
+      <Illustration name={copy.art} height={160} maxWidth={260} style={styles.emptyArt} />
       <Text variant="title" align="center" accessibilityRole="header">
         {title ?? copy.title}
       </Text>
@@ -955,105 +936,6 @@ export function ErrorState({
   );
 }
 
-/**
- * The badge at the top of a screen or empty state: location waves that keep travelling outward
- * from a lit gradient disc with a white icon, so every hero reads as part of the same family.
- */
-export function HeroIcon({
-  icon,
-  size = 76,
-  slashed,
-  sparks,
-}: {
-  icon: IconName;
-  size?: number;
-  /** A white slash across the icon, for "off" states. */
-  slashed?: boolean;
-  /** Two small accent strokes at the upper right, as on the error screens. */
-  sparks?: boolean;
-}) {
-  const t = useTheme();
-  const dark = t.scheme === 'dark';
-  const p = t.colors.primary;
-  const outer = size + 64;
-  return (
-    <View
-      style={[styles.center, { width: outer, height: outer }]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <Glow size={outer * 1.1} color={p} strength={dark ? 1.3 : 0.9} />
-      <Ripples
-        size={outer}
-        color={p}
-        count={3}
-        duration={3400}
-        from={size / outer}
-        stroke={1.5}
-        fill={dark ? 0.07 : 0.05}
-        maxOpacity={dark ? 0.75 : 0.55}
-      />
-      <LinearGradient
-        colors={t.colors.gradient}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[
-          styles.center,
-          {
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-          },
-        ]}
-      >
-        {/* Gloss: a soft highlight on the upper half makes the disc read as a lit sphere. */}
-        <LinearGradient
-          colors={['rgba(255,255,255,0.32)', 'rgba(255,255,255,0)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.6 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: size / 2 }]}
-        />
-        <Ionicons name={icon} size={Math.round(size * 0.44)} color="#FFFFFF" />
-        {slashed ? (
-          <View
-            style={[
-              styles.slash,
-              { width: Math.round(size * 0.5), height: Math.max(3, Math.round(size / 22)) },
-            ]}
-          />
-        ) : null}
-      </LinearGradient>
-      {sparks ? (
-        <>
-          <View
-            style={[
-              styles.spark,
-              {
-                backgroundColor: t.colors.accent,
-                top: outer / 2 - size / 2 - 18,
-                left: outer / 2 + size / 2 - 4,
-                transform: [{ rotate: '30deg' }],
-              },
-            ]}
-          />
-          <View
-            style={[
-              styles.spark,
-              {
-                backgroundColor: t.colors.accent,
-                top: outer / 2 - size / 2 - 2,
-                left: outer / 2 + size / 2 + 12,
-                transform: [{ rotate: '60deg' }],
-              },
-            ]}
-          />
-        </>
-      ) : null}
-    </View>
-  );
-}
-
-/** Pulsing placeholder block while content loads. */
 export function Skeleton({
   width,
   height = 16,
@@ -1104,13 +986,6 @@ export function Icon({
 }
 
 const styles = StyleSheet.create({
-  slash: {
-    position: 'absolute',
-    borderRadius: 2,
-    backgroundColor: '#FFFFFF',
-    transform: [{ rotate: '45deg' }],
-  },
-  spark: { position: 'absolute', width: 6, height: 18, borderRadius: 3, opacity: 0.85 },
   flex: { flex: 1 },
   fill: { width: '100%', height: '100%', borderRadius: 999, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
