@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CopyrightFooter } from '@/legal/CopyrightFooter';
 import { Icon, Text } from '@/ui/components';
 import { withAlpha } from '@/ui/color';
 import { haptics } from '@/ui/haptics';
@@ -114,6 +115,7 @@ export function AuthLayout({
               Solo tus círculos te ven. Sin anuncios ni rastreo.
             </Text>
           </View>
+          <CopyrightFooter link />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

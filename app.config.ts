@@ -1,3 +1,4 @@
+// Copyright © 2026 Quisoft One. Todos los derechos reservados.
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import pkg from './package.json';

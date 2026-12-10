@@ -1,0 +1,32 @@
+// Copyright © 2026 Quisoft One. Todos los derechos reservados.
+// Template: must be reviewed by a lawyer before publishing (placeholders in {LLAVES}).
+
+export default `
+## 1. Qué es
+
+Presence es una app, no una web con publicidad: **no usa cookies de terceros, píxeles ni rastreadores**. Sí guarda algunos datos en el almacenamiento local de tu teléfono (o del navegador, si usas la versión web) para funcionar.
+
+## 2. Qué guardamos en tu dispositivo
+
+- **Sesión**: el token que mantiene tu sesión iniciada. Es estrictamente necesario; sin él tendrías que entrar cada vez.
+- **Preferencias**: tema claro u oscuro, el círculo elegido en el mapa, los chats fijados o archivados, las notas de voz ya escuchadas y otros ajustes de la app.
+- **Datos temporales**: copias en caché del mapa y de las fotos para que la app cargue más rápido.
+- **Ubicaciones pendientes**: las posiciones que aún no se enviaron por falta de conexión. Se borran al enviarse.
+
+Todo esto es **necesario** para el servicio o mejora su funcionamiento. No se usa para publicidad ni se comparte con terceros.
+
+## 3. Cuánto dura
+
+- La sesión dura hasta que cierres sesión o elimines tu cuenta.
+- Las preferencias y cachés duran hasta que desinstales la app o borres sus datos.
+
+## 4. Cómo borrarlo
+
+- **Cerrar sesión** en Ajustes borra la sesión del dispositivo.
+- **Borrar los datos de la app** en los ajustes del teléfono, o desinstalarla, borra todo lo demás.
+- En el navegador, puedes borrar el almacenamiento del sitio desde su configuración.
+
+## 5. Contacto
+
+**quisoftone@gmail.com**.
+`;
