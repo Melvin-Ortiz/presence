@@ -24,7 +24,7 @@ import {
   type IconName,
 } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
-import { Tile } from '@/ui/depth';
+import { Gem, Tile } from '@/ui/depth';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -72,12 +72,7 @@ export default function PermissionStatus() {
   }
 
   const tone: SummaryTone = missing.length === 0 ? 'ok' : blocking ? 'danger' : 'warn';
-  const [fg, bg] =
-    tone === 'ok'
-      ? [t.colors.ok, t.colors.okSoft]
-      : tone === 'danger'
-        ? [t.colors.danger, t.colors.dangerSoft]
-        : [t.colors.warn, t.colors.warnSoft];
+  const fg = tone === 'ok' ? t.colors.ok : tone === 'danger' ? t.colors.danger : t.colors.warn;
 
   return (
     <Screen>
@@ -87,7 +82,7 @@ export default function PermissionStatus() {
         accessibilityLabel={`${ready.length} de ${list.length} permisos activados`}
       >
         <View style={styles.heroHead}>
-          <View style={[styles.heroIcon, { backgroundColor: bg }]}>
+          <Gem color={fg} size={46} round>
             <Icon
               name={
                 tone === 'ok'
@@ -97,9 +92,9 @@ export default function PermissionStatus() {
                     : 'shield-half'
               }
               size={26}
-              color={fg}
+              color="#FFFFFF"
             />
-          </View>
+          </Gem>
           <View style={styles.flex}>
             <Text variant="subheading">
               {tone === 'ok'

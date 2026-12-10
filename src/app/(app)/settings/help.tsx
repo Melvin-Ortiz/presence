@@ -13,7 +13,7 @@ import { pauseLabel } from '@/location/pause';
 import { currentPlatform } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
 import { Button, Divider, Icon, Screen, Text, type IconName } from '@/ui/components';
-import { Tile } from '@/ui/depth';
+import { Gem, Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { FilterChips, SearchField } from '@/ui/SearchField';
@@ -191,14 +191,13 @@ function HealthCard() {
   ];
   const issues = checks.filter((c) => !c.ok).length;
   const tone = issues ? t.colors.warn : t.colors.ok;
-  const soft = issues ? t.colors.warnSoft : t.colors.okSoft;
 
   return (
     <Tile style={[styles.health]}>
       <View style={styles.healthHead}>
-        <View style={[styles.healthBadge, { backgroundColor: soft }]}>
-          <Icon name={issues ? 'alert-circle' : 'checkmark-circle'} size={22} color={tone} />
-        </View>
+        <Gem color={tone} size={40} round>
+          <Icon name={issues ? 'alert' : 'checkmark'} size={20} color="#FFFFFF" />
+        </Gem>
         <View style={styles.flex}>
           <Text variant="bodyStrong">
             {issues === 0
