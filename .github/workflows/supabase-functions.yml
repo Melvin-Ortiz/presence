@@ -34,4 +34,4 @@ jobs:
 
       - name: Deploy
         # --yes: CI cannot answer the confirmation prompt.
-        run: supabase functions deploy delete-account notify-message export-data --remote="$PROJECT_REF" --yes
+        run: supabase functions deploy delete-account notify-message export-data notify-social --remote="$PROJECT_REF" --yes

@@ -30,6 +30,10 @@ profiles  1─1 notification_settings
 | `message_reactions` | Reacciones con emoji (v2) | `message_id`, `user_id`, `emoji` (1-16), `created_at`. PK (`message_id`, `user_id`, `emoji`) |
 | `notification_settings` | Tema privado de ntfy de cada persona (secreto: solo su dueño lo lee) | `user_id` PK, `ntfy_topic` (`presence-` + UUID aleatorio, único), `updated_at` |
 | `legal_acceptances` | Aceptación de los documentos legales (`src/legal/documents.ts`) | PK (`user_id`, `document`, `version`), `accepted_at` (hora del servidor, la fija un trigger). Se registra al crear la cuenta (`raw_user_meta_data.legal`, trigger `on_auth_user_legal`) y cuando la app pide aceptar una versión nueva |
+| `privacy_settings` | Ajustes sociales de cada persona (red social, fase 1) | `user_id` PK, `request_policy` (`everyone`/`friends_of_friends`/`nobody`), `message_policy` (`everyone`/`friends`/`nobody`), `show_presence`, `discoverable` (false), `profile_visibility` (`public`/`friends`/`private`), `updated_at` |
+| `friendships` | Solicitudes y amistades | `id`, `requester_id`, `addressee_id`, `status` (`pending`/`accepted`/`rejected`), `created_at`, `responded_at`, `request_notified_at`, `accept_notified_at`. Único por pareja (`least`, `greatest`) |
+| `blocks` | Bloqueos | PK (`blocker_id`, `blocked_id`), `created_at`. Cada persona lee solo los suyos |
+| `circle_requests` | Invitación de un admin a un amigo para entrar a un círculo | `id`, `circle_id`, `user_id`, `invited_by`, `created_at`, `notified_at`. Único (`circle_id`, `user_id`) |
 
 ## SQL de referencia (primera migración)
 
@@ -235,6 +239,15 @@ Implementadas en la fase 4 (`20261207030000_chats.sql`):
 - Un código incorrecto, usado o caducado devuelve `null` en vez de lanzar `invalid_invite`, porque un error desharía el registro del intento. La app convierte ese `null` en el mismo mensaje.
 - `private.purge_old_data()` borra también los intentos de más de un día.
 
+### Red social, fase 1 (`20261211000000_social_friends.sql`)
+
+Diseño completo en [SOCIAL.md](SOCIAL.md). Resumen:
+- Solo RPC escriben: `send_friend_request`, `respond_friend_request`, `cancel_friend_request`, `remove_friend`, `block_user`, `unblock_user`, `touch_presence`, `invite_friends_to_circle`, `create_circle_with_friends`, `respond_circle_request`, `cancel_circle_request`.
+- Lecturas: `relationship_with`, `list_friends`, `list_friend_requests`, `list_blocked`, `list_circle_requests`.
+- `profiles_select` permite además leer el perfil de tus amigos.
+- `live_locations_select` excluye a quien tenga un bloqueo contigo, aunque compartan círculo.
+- Límites: 30 solicitudes al día (`private.friend_request_log`), 100 pendientes, 7 días de espera tras un rechazo.
+
 ## Triggers y tareas
 
 - `on_auth_user_created`: crea `profiles` con `display_name` de los metadatos del registro y su fila en `notification_settings`.
@@ -246,7 +259,7 @@ Implementadas en la fase 4 (`20261207030000_chats.sql`):
 
 ## Realtime
 
-- Publicación `supabase_realtime` incluye `live_locations`, `messages`, `conversation_members` y, desde la fase 3, `profiles` (para ver pausas y "Ubicación limitada" al momento).
+- Publicación `supabase_realtime` incluye `live_locations`, `messages`, `conversation_members`, desde la fase 3 `profiles` (para ver pausas y "Ubicación limitada" al momento) y, con la red social, `friendships` y `circle_requests`.
 - Los cambios llegan filtrados por RLS. **Solo se escuchan INSERT y UPDATE**: Supabase no filtra con RLS los eventos DELETE, que revelarían ids de personas ajenas al círculo.
 - Suscribir por canal:
   - `map:<circle_id>` → `postgres_changes` INSERT/UPDATE en `live_locations` (sin filtro de columna; RLS limita) y UPDATE en `profiles`.

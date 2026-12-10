@@ -2,6 +2,7 @@ import { Stack, usePathname } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
+import { usePresenceHeartbeat } from '@/features/friends/hooks';
 import { LegalUpdateGate } from '@/features/legal/LegalUpdateGate';
 import { useAutoUpdates } from '@/lib/app-updates';
 import { useSharingLifecycle } from '@/location/lifecycle';
@@ -17,6 +18,7 @@ export default function AppLayout() {
   useSyncPermissionStatus(userId);
   useSharingLifecycle(userId);
   useAutoUpdates();
+  usePresenceHeartbeat(userId);
   const stackOptions = useStackOptions();
   // The map shows these notices inside its own layout (MapBanners), so they don't overlap it.
   const onMap = usePathname() === '/';
@@ -29,6 +31,12 @@ export default function AppLayout() {
         <Stack.Screen name="circles/new" options={{ title: 'Nuevo círculo' }} />
         <Stack.Screen name="circles/join" options={{ title: 'Unirme a un círculo' }} />
         <Stack.Screen name="circles/[id]" options={{ title: 'Círculo' }} />
+        <Stack.Screen name="circles/invite-friends" options={{ title: 'Invitar amigos' }} />
+        <Stack.Screen name="friends/index" options={{ title: 'Amigos' }} />
+        <Stack.Screen name="friends/add" options={{ title: 'Agregar amigos' }} />
+        <Stack.Screen name="people/[id]" options={{ title: 'Perfil' }} />
+        <Stack.Screen name="settings/social" options={{ title: 'Privacidad social' }} />
+        <Stack.Screen name="settings/blocked" options={{ title: 'Bloqueados' }} />
         <Stack.Screen name="settings/index" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="settings/profile" options={{ title: 'Perfil' }} />
         <Stack.Screen name="settings/permissions" options={{ title: 'Estado de permisos' }} />

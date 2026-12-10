@@ -240,6 +240,13 @@ export default function CircleDetail() {
   const memberActions: SheetAction[] = selected
     ? [
         {
+          id: 'profile',
+          label: 'Ver perfil',
+          icon: 'person-circle-outline',
+          onPress: () =>
+            router.push({ pathname: '/people/[id]', params: { id: selected.user_id } }),
+        },
+        {
           id: 'message',
           label: 'Enviar mensaje',
           icon: 'chatbubble-outline',
@@ -326,6 +333,17 @@ export default function CircleDetail() {
               onRevoke={onRevoke}
             />
           )
+        ) : null}
+
+        {isAdmin ? (
+          <SettingsCard>
+            <SettingsRow
+              icon="heart-outline"
+              title="Invitar amigos"
+              subtitle="Entran cuando aceptan"
+              onPress={() => router.push({ pathname: '/circles/invite-friends', params: { id } })}
+            />
+          </SettingsCard>
         ) : null}
 
         {members.data ? (

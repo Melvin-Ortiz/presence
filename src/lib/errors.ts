@@ -18,6 +18,18 @@ export function toUserMessage(error: unknown): string {
   if (message.includes('invalid_location')) return 'No se pudo leer tu ubicación. Prueba de nuevo.';
   if (message.includes('location_permission_missing'))
     return 'Permite el acceso a tu ubicación para compartirla.';
+  if (message.includes('self_request')) return 'No puedes enviarte una solicitud a ti.';
+  if (message.includes('already_friends')) return 'Ya son amigos.';
+  if (message.includes('requests_closed')) return 'Esta persona no acepta solicitudes.';
+  if (message.includes('cooldown')) return 'Espera unos días para volver a intentarlo.';
+  if (message.includes('daily_limit')) return 'Llegaste al límite de solicitudes de hoy.';
+  if (message.includes('too_many_pending')) return 'Tienes demasiadas solicitudes sin responder.';
+  if (message.includes('not_pending')) return 'Esa solicitud ya no está pendiente.';
+  if (message.includes('not_friend')) return 'Solo puedes invitar a tus amigos.';
+  if (message.includes('not_admin')) return 'Solo quien administra el círculo puede hacer esto.';
+  if (message.includes('self_block')) return 'No puedes bloquearte a ti.';
+  if (message.includes('request_not_found')) return 'Esa invitación ya no existe.';
+  if (message.includes('not_found')) return 'No encontramos a esa persona.';
   if (message.includes('row-level security') || message.includes('permission denied'))
     return 'No tienes permiso para hacer esto.';
   if (message.includes('jwt expired') || message.includes('invalid jwt'))
