@@ -27,7 +27,7 @@ import { initials } from '@/features/profile/colors';
 import { errorKind, toUserMessage, type ErrorKind } from '@/lib/errors';
 
 import { mix, ringStops } from './color';
-import { raised } from './depth';
+import { Raised, surfaceBase } from './depth';
 import { avatarArt, avatarBackground } from './avatar-art';
 import { Glow, Ripples, SpinRing, spinStops } from './Halo';
 import { haptics } from './haptics';
@@ -163,13 +163,20 @@ export function Card({
   accessibilityLabel?: string;
 }) {
   const t = useTheme();
-  const base = [
-    styles.card,
-    { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-    raised(t),
-    style,
-  ];
-  if (!onPress) return <View style={base}>{children}</View>;
+  const face = (
+    <View
+      style={[styles.card, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
+    >
+      {children}
+    </View>
+  );
+  if (!onPress) {
+    return (
+      <Raised radius={radius.lg} base={surfaceBase(t)} style={style}>
+        {face}
+      </Raised>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -178,9 +185,13 @@ export function Card({
         haptics.tap();
         onPress();
       }}
-      style={({ pressed }) => [base, pressed && styles.pressed]}
+      style={style}
     >
-      {children}
+      {({ pressed }) => (
+        <Raised radius={radius.lg} base={surfaceBase(t)} pressed={pressed}>
+          {face}
+        </Raised>
+      )}
     </Pressable>
   );
 }
@@ -547,21 +558,22 @@ export function Segmented<T extends string>({
               haptics.tap();
               onChange(o.value);
             }}
-            style={[
-              styles.segment,
-              selected && [{ backgroundColor: t.colors.surface }, raised(t, 2)],
-            ]}
+            style={styles.segmentSlot}
           >
-            {o.icon ? (
-              <Ionicons
-                name={o.icon}
-                size={16}
-                color={selected ? t.colors.primary : t.colors.muted}
-              />
-            ) : null}
-            <Text variant="label" color={selected ? t.colors.text : t.colors.muted}>
-              {o.label}
-            </Text>
+            <Raised radius={radius.sm + 2} base={selected ? surfaceBase(t) : null} edge={2}>
+              <View style={[styles.segment, selected && { backgroundColor: t.colors.surface }]}>
+                {o.icon ? (
+                  <Ionicons
+                    name={o.icon}
+                    size={16}
+                    color={selected ? t.colors.primary : t.colors.muted}
+                  />
+                ) : null}
+                <Text variant="label" color={selected ? t.colors.text : t.colors.muted}>
+                  {o.label}
+                </Text>
+              </View>
+            </Raised>
           </Pressable>
         );
       })}
@@ -1156,8 +1168,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   segmented: { flexDirection: 'row', padding: 3, borderRadius: radius.md, gap: 3 },
+  segmentSlot: { flex: 1 },
   segment: {
-    flex: 1,
     flexDirection: 'row',
     gap: 6,
     minHeight: 38,

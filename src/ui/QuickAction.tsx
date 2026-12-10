@@ -6,7 +6,7 @@ import { CARD_ICONS, type CardIconName } from './card-icons';
 import { Icon, Text, type IconName } from './components';
 import { haptics } from './haptics';
 import { radius, spacing } from './theme';
-import { Gloss, raised, raisedColor } from './depth';
+import { colorBase, Gloss, Raised, surfaceBase } from './depth';
 import { useTheme } from './ThemeProvider';
 
 /**
@@ -70,29 +70,37 @@ export function QuickAction({
         haptics.tap();
         onPress();
       }}
-      style={({ pressed }) => [styles.flex, pressed && styles.pressed]}
+      style={styles.flex}
     >
-      {primary ? (
-        <LinearGradient
-          colors={t.colors.gradient}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[styles.card, raisedColor(t.colors.gradient[1])]}
+      {({ pressed }) => (
+        <Raised
+          radius={radius.xl}
+          base={primary ? colorBase(t.colors.gradient[1]) : surfaceBase(t)}
+          pressed={pressed}
+          style={styles.flex}
         >
-          <Gloss radius={radius.xl} />
-          {content}
-        </LinearGradient>
-      ) : (
-        <View
-          style={[
-            styles.card,
-            styles.border,
-            { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-            raised(t),
-          ]}
-        >
-          {content}
-        </View>
+          {primary ? (
+            <LinearGradient
+              colors={t.colors.gradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.card}
+            >
+              <Gloss radius={radius.xl} />
+              {content}
+            </LinearGradient>
+          ) : (
+            <View
+              style={[
+                styles.card,
+                styles.border,
+                { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+              ]}
+            >
+              {content}
+            </View>
+          )}
+        </Raised>
       )}
     </Pressable>
   );
@@ -105,9 +113,9 @@ export function QuickActions({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   row: { flexDirection: 'row', gap: spacing.sm },
   card: {
+    flexGrow: 1,
     gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.xl,

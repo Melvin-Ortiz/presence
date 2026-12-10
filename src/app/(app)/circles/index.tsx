@@ -15,7 +15,7 @@ import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { QuickAction } from '@/ui/QuickAction';
 import { radius, spacing } from '@/ui/theme';
-import { raised } from '@/ui/depth';
+import { Raised, surfaceBase } from '@/ui/depth';
 import { useTheme } from '@/ui/ThemeProvider';
 
 export default function CircleList() {
@@ -136,56 +136,60 @@ function CircleCard({
         haptics.tap();
         router.push({ pathname: '/circles/[id]', params: { id: circle.id } });
       }}
-      style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-        raised(t),
-        pressed && styles.pressed,
-      ]}
     >
-      <View style={styles.cardTop}>
-        <CircleEmblem id={circle.id} name={circle.name} size={52} />
-        <View style={styles.flex}>
-          <Text variant="subheading" numberOfLines={1}>
-            {circle.name}
-          </Text>
-          {loading ? (
-            <Skeleton width={120} height={12} />
-          ) : (
-            <Text variant="caption" tone="muted" numberOfLines={1}>
-              {names}
-            </Text>
-          )}
-        </View>
-        {isAdmin ? (
-          <View style={[styles.role, { backgroundColor: t.colors.primarySoft }]}>
-            <Icon name="shield-checkmark" size={12} color={t.colors.primary} />
-            <Text variant="caption" tone="primary">
-              Admin
-            </Text>
+      {({ pressed }) => (
+        <Raised radius={radius.xl} base={surfaceBase(t)} pressed={pressed}>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+            ]}
+          >
+            <View style={styles.cardTop}>
+              <CircleEmblem id={circle.id} name={circle.name} size={52} />
+              <View style={styles.flex}>
+                <Text variant="subheading" numberOfLines={1}>
+                  {circle.name}
+                </Text>
+                {loading ? (
+                  <Skeleton width={120} height={12} />
+                ) : (
+                  <Text variant="caption" tone="muted" numberOfLines={1}>
+                    {names}
+                  </Text>
+                )}
+              </View>
+              {isAdmin ? (
+                <View style={[styles.role, { backgroundColor: t.colors.primarySoft }]}>
+                  <Icon name="shield-checkmark" size={12} color={t.colors.primary} />
+                  <Text variant="caption" tone="primary">
+                    Admin
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+            <View style={[styles.cardBottom, { borderTopColor: t.colors.border }]}>
+              {loading ? (
+                <Skeleton width={120} height={34} rounded={17} />
+              ) : (
+                <View style={styles.meta}>
+                  <AvatarStack members={people} />
+                  <Text variant="caption" tone="muted">
+                    {memberCountLabel(people.length)}
+                  </Text>
+                </View>
+              )}
+              <Icon name="chevron-forward" size={18} color={t.colors.subtle} />
+            </View>
           </View>
-        ) : null}
-      </View>
-      <View style={[styles.cardBottom, { borderTopColor: t.colors.border }]}>
-        {loading ? (
-          <Skeleton width={120} height={34} rounded={17} />
-        ) : (
-          <View style={styles.meta}>
-            <AvatarStack members={people} />
-            <Text variant="caption" tone="muted">
-              {memberCountLabel(people.length)}
-            </Text>
-          </View>
-        )}
-        <Icon name="chevron-forward" size={18} color={t.colors.subtle} />
-      </View>
+        </Raised>
+      )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.985 }] },
   heroText: { gap: spacing.xs, maxWidth: '58%' },
   countPill: {
     alignSelf: 'flex-start',
