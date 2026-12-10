@@ -6,6 +6,8 @@ import { signUp } from '@/features/auth/api';
 import { AuthField } from '@/features/auth/AuthField';
 import { AuthLayout, AuthSwitchLink } from '@/features/auth/AuthLayout';
 import { registerErrors, type RegisterErrors } from '@/features/auth/form';
+import { ConsentCheck } from '@/features/legal/ConsentCheck';
+import { REQUIRED_DOCUMENTS } from '@/legal/documents';
 import { MAX_DISPLAY_NAME_LENGTH, MIN_PASSWORD_LENGTH } from '@/features/auth/validation';
 import { toUserMessage } from '@/lib/errors';
 import { Button, ErrorText } from '@/ui/components';
@@ -18,6 +20,8 @@ export default function Register() {
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
   const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
   const confirmRef = useRef<TextInputInstance>(null);
@@ -33,7 +37,9 @@ export default function Register() {
     if (busy) return;
     const invalid = registerErrors({ name, email, password, confirm });
     setErrors(invalid ?? {});
-    if (invalid) return;
+    const consent = accepted ? null : 'Acepta los documentos para crear tu cuenta.';
+    setConsentError(consent);
+    if (invalid || consent) return;
     setServerError(null);
     setBusy(true);
     try {
@@ -123,6 +129,16 @@ export default function Register() {
         textContentType="newPassword"
         returnKeyType="go"
         onSubmitEditing={() => void onSubmit()}
+      />
+      <ConsentCheck
+        documents={REQUIRED_DOCUMENTS}
+        checked={accepted}
+        onChange={(v) => {
+          setAccepted(v);
+          if (v) setConsentError(null);
+        }}
+        error={consentError}
+        disabled={busy}
       />
       <ErrorText>{serverError}</ErrorText>
       <Button

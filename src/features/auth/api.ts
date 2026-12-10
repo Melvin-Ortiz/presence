@@ -1,3 +1,4 @@
+import { signupAcceptances } from '@/features/legal/model';
 import { supabase } from '@/lib/supabase';
 import { stopSharingAndForget } from '@/location/lifecycle';
 
@@ -5,7 +6,8 @@ export async function signUp(input: { email: string; password: string; displayNa
   const { error } = await supabase.auth.signUp({
     email: input.email.trim(),
     password: input.password,
-    options: { data: { display_name: input.displayName.trim() } },
+    // `legal`: the versions accepted in the form; a database trigger records them with the account.
+    options: { data: { display_name: input.displayName.trim(), legal: signupAcceptances() } },
   });
   if (error) throw error;
 }

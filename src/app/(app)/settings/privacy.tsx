@@ -1,7 +1,11 @@
 import { Stack, router, type Href } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon, Screen, Text, type IconName } from '@/ui/components';
+import { exportData } from '@/features/account/api';
+import { toUserMessage } from '@/lib/errors';
+
+import { ErrorText, Icon, Screen, Text, type IconName } from '@/ui/components';
 import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -84,6 +88,26 @@ const PROMISES: { icon: IconName; title: string; text: string }[] = [
 export default function Privacy() {
   const t = useTheme();
   const headerOptions = useIdentityHeaderOptions();
+  const [exporting, setExporting] = useState(false);
+  const [exported, setExported] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  async function onExport() {
+    if (exporting) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const { url } = await exportData();
+      await Linking.openURL(url);
+      haptics.success();
+      setExported(true);
+    } catch (e) {
+      haptics.warning();
+      setExportError(toUserMessage(e));
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <Screen>
@@ -199,6 +223,13 @@ export default function Privacy() {
           href="/settings/permissions"
         />
         <Action
+          icon="download-outline"
+          title="Descargar mis datos"
+          text={exported ? 'Listo. El enlace dura 1 hora.' : 'Una copia de todo, en JSON.'}
+          busy={exporting}
+          onPress={() => void onExport()}
+        />
+        <Action
           danger
           icon="trash-outline"
           title="Eliminar cuenta"
@@ -206,19 +237,20 @@ export default function Privacy() {
           onPress={() => router.dismissTo('/settings')}
         />
       </Group>
+      <ErrorText>{exportError}</ErrorText>
 
       <Pressable
         accessibilityRole="link"
         onPress={() => {
           haptics.tap();
-          router.push('/settings/terms');
+          router.push({ pathname: '/legal/[doc]', params: { doc: 'privacidad' } });
         }}
         style={({ pressed }) => [styles.footer, pressed && styles.pressed]}
       >
         <Text variant="caption" tone="muted" align="center">
-          Sin letra pequeña. Lee también los{' '}
+          Esto es un resumen.{' '}
           <Text variant="caption" tone="primary">
-            Términos de uso
+            Ver la política completa
           </Text>
           .
         </Text>
@@ -252,6 +284,7 @@ function Action({
   onPress,
   first,
   danger,
+  busy,
 }: {
   icon: IconName;
   title: string;
@@ -260,6 +293,8 @@ function Action({
   onPress?: () => void;
   first?: boolean;
   danger?: boolean;
+  /** Shows a spinner in place of the chevron and ignores taps. */
+  busy?: boolean;
 }) {
   const t = useTheme();
   const color = danger ? t.colors.danger : t.colors.primary;
@@ -267,6 +302,8 @@ function Action({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${text}`}
+      accessibilityState={{ busy: !!busy }}
+      disabled={busy}
       onPress={() => {
         haptics.tap();
         if (onPress) onPress();
@@ -294,7 +331,11 @@ function Action({
           {text}
         </Text>
       </View>
-      <Icon name="chevron-forward" size={16} color={t.colors.subtle} />
+      {busy ? (
+        <ActivityIndicator color={color} />
+      ) : (
+        <Icon name="chevron-forward" size={16} color={t.colors.subtle} />
+      )}
     </Pressable>
   );
 }

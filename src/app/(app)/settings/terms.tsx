@@ -137,6 +137,12 @@ export default function Terms() {
 
       <View style={styles.links}>
         <LinkCard
+          icon="document-text-outline"
+          label="Términos de Uso completos"
+          href={{ pathname: '/legal/[doc]', params: { doc: 'terminos' } }}
+        />
+        <LinkCard icon="library-outline" label="Todos los documentos" href="/legal" />
+        <LinkCard
           icon="shield-checkmark-outline"
           label="Privacidad y datos"
           href="/settings/privacy"

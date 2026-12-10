@@ -18,7 +18,7 @@ const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 const people = [
   {
     id: ME,
-    name: 'Cysero Ortiz',
+    name: 'Carla Méndez',
     color: '#4F46E5',
     status: 'En la oficina',
     lat: 4.657,
@@ -60,7 +60,7 @@ const people = [
 
 export const profile: Profile = {
   id: ME,
-  display_name: 'Cysero Ortiz',
+  display_name: 'Carla Méndez',
   avatar_url: null,
   avatar_emoji: null,
   status_text: 'En la oficina',
@@ -213,7 +213,7 @@ function seedAll(client: QueryClient) {
   );
   client.setQueryData(['pending-locations'], 0);
   client.setQueryData(queryKeys.profile(ME), profile);
-  client.setQueryData(['my-email', ME], 'cysero.ortiz@gmail.com');
+  client.setQueryData(['my-email', ME], 'carla@ejemplo.com');
   // `?perm=mixed` leaves permissions to the stub so first-run states can be previewed.
   if (!(typeof window !== 'undefined' && window.location.search.includes('perm=mixed'))) {
     client.setQueryData(

@@ -1,3 +1,4 @@
+// Copyright © 2026 Quisoft One. Todos los derechos reservados.
 // Must be first: defines the background location task at module load, also when the OS
 // starts the app without UI (CONTRIBUTING.md, "Reglas de la app").
 import '@/location/task';
@@ -36,6 +37,10 @@ function RootNavigator() {
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
       </Stack.Protected>
+      {/* Public: legal documents are readable signed in or out. */}
+      <Stack.Screen name="legal/index" options={{ title: 'Legal' }} />
+      <Stack.Screen name="legal/[doc]" options={{ title: 'Documento' }} />
+      <Stack.Screen name="legal/licencias" options={{ title: 'Licencias' }} />
     </Stack>
   );
 }

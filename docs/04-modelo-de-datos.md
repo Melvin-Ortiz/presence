@@ -29,6 +29,7 @@ profiles  1─1 notification_settings
 | `messages` | Mensajes | `id` uuid, `conversation_id`, `sender_id`, `kind` (`text`/`location`/`image`), `body`, `payload` jsonb (lat/lng, o `path`/`width`/`height` de una foto), `reply_to` (v2: mensaje citado del mismo chat), `created_at`, `edited_at`, `deleted_at`. Índice (`conversation_id`, `created_at desc`) |
 | `message_reactions` | Reacciones con emoji (v2) | `message_id`, `user_id`, `emoji` (1-16), `created_at`. PK (`message_id`, `user_id`, `emoji`) |
 | `notification_settings` | Tema privado de ntfy de cada persona (secreto: solo su dueño lo lee) | `user_id` PK, `ntfy_topic` (`presence-` + UUID aleatorio, único), `updated_at` |
+| `legal_acceptances` | Aceptación de los documentos legales (`src/legal/documents.ts`) | PK (`user_id`, `document`, `version`), `accepted_at` (hora del servidor, la fija un trigger). Se registra al crear la cuenta (`raw_user_meta_data.legal`, trigger `on_auth_user_legal`) y cuando la app pide aceptar una versión nueva |
 
 ## SQL de referencia (primera migración)
 
@@ -184,6 +185,7 @@ Activar `alter table … enable row level security` en todas.
 | `messages` | `is_conversation_member(conversation_id)` | insert: `sender_id = auth.uid()` y miembro; update/delete: solo autor |
 | `message_reactions` | quien ve el mensaje (`can_see_message`) | insert: solo propias y en chats donde estás; delete: solo propias; sin update |
 | `notification_settings` | solo propio | solo propio (se crea con el perfil en `on_auth_user_created`) |
+| `legal_acceptances` | solo propio | insertar solo propio (sin `accepted_at`); nunca actualizar ni borrar; se borra con la cuenta |
 
 ### Detalles de la migración inicial (fase 0)
 - `conversation_members`: el cliente solo puede actualizar las columnas `last_read_at` y `muted` (permisos por columna).
@@ -253,4 +255,5 @@ Implementadas en la fase 4 (`20261207030000_chats.sql`):
 ## Storage
 
 - Bucket `avatars` (público de lectura, escritura solo en `avatars/<auth.uid()>/…`; máximo 2 MB; JPEG, PNG o WebP). La URL es pública pero impredecible (incluye el id del usuario y una marca de tiempo).
+- Bucket `exports` (privado, sin políticas para clientes): copia JSON de "Descargar mis datos" en `exports/<user id>/`, escrita por la Edge Function `export-data` con la service role; la app abre una URL firmada de 1 hora. Una copia por persona; `delete-account` la borra.
 - Bucket `chat-media` privado (v2, bloque 7; máximo 5 MB; JPEG, PNG o WebP). Ruta `<conversation_id>/<user_id>-<marca de tiempo>.<ext>`. Leer y subir: solo miembros de esa conversación; el archivo debe llevar el id de quien lo sube, y solo esa persona puede borrarlo. La app muestra las fotos con URL firmadas de 1 hora.

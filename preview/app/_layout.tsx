@@ -59,6 +59,10 @@ function Screens() {
       <Stack.Screen name="chats/new-group" options={{ title: 'Nuevo grupo' }} />
       <Stack.Screen name="chats/new" options={{ title: 'Nuevo chat' }} />
       <Stack.Screen name="chats/media" options={{ title: 'Fotos del chat' }} />
+      <Stack.Screen name="legal/index" options={{ title: 'Legal' }} />
+      <Stack.Screen name="legal/[doc]" options={{ title: 'Documento' }} />
+      <Stack.Screen name="legal/licencias" options={{ title: 'Licencias' }} />
+      <Stack.Screen name="legal-gate" options={{ title: 'Ajustes' }} />
       <Stack.Screen name="crash" options={{ title: 'Error' }} />
     </Stack>
   );
