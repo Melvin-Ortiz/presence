@@ -59,7 +59,6 @@ export function PauseStatusCard({
     >
       <View style={s.statusText}>
         <View style={[s.badge, { backgroundColor: paused ? t.colors.warnSoft : t.colors.okSoft }]}>
-          <View style={[s.badgeDot, { backgroundColor: tone }]} />
           <Text variant="label" color={tone}>
             {paused ? 'En pausa' : 'En vivo'}
           </Text>
@@ -338,7 +337,6 @@ const useStyles = makeStyles((t) => ({
     paddingVertical: 3,
     borderRadius: radius.pill,
   },
-  badgeDot: { width: 7, height: 7, borderRadius: 4 },
   countdown: {
     flexDirection: 'row',
     alignItems: 'center',

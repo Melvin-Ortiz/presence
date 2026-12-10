@@ -49,7 +49,6 @@ export function MapHeader({
         <Text variant="bodyStrong" color={paused ? t.colors.warn : t.colors.ok} numberOfLines={1}>
           {paused ? 'En pausa' : 'En vivo'}
         </Text>
-        {paused ? null : <View style={[styles.dot, { backgroundColor: t.colors.ok }]} />}
       </HeaderPill>
     </View>
   );
@@ -143,7 +142,6 @@ const styles = StyleSheet.create({
   },
   circle: { flexShrink: 1, marginRight: 'auto' },
   shrink: { flexShrink: 1 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   picker: {
     borderRadius: radius.lg,

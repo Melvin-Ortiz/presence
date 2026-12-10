@@ -449,7 +449,6 @@ function ProfileHero({
             { backgroundColor: t.colors.surface, borderColor: withAlpha(color, 0.25) },
           ]}
         >
-          <View style={[styles.statusDot, { backgroundColor: t.colors.ok }]} />
           <Text variant="bodyStrong" color={t.colors.primary} numberOfLines={1}>
             {status}
           </Text>
@@ -505,7 +504,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
-  statusDot: { width: 10, height: 10, borderRadius: 5 },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
   cell: { alignItems: 'center', justifyContent: 'center' },
   emoji: {
