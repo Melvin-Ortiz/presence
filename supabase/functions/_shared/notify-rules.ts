@@ -47,7 +47,9 @@ export function notificationFor(input: {
       ? `${name} compartió su ubicación`
       : input.kind === 'image'
         ? `${name} envió una foto`
-        : `Nuevo mensaje de ${name}`;
+        : input.kind === 'audio'
+          ? `${name} envió una nota de voz`
+          : `Nuevo mensaje de ${name}`;
   return {
     title: input.conversationTitle ? `Presence · ${input.conversationTitle}` : 'Presence',
     message,
@@ -57,6 +59,8 @@ export function notificationFor(input: {
         ? ['round_pushpin']
         : input.kind === 'image'
           ? ['camera']
-          : ['speech_balloon'],
+          : input.kind === 'audio'
+            ? ['microphone']
+            : ['speech_balloon'],
   };
 }

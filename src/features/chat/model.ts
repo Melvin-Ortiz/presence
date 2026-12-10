@@ -19,7 +19,7 @@ export type Message = {
   id: string;
   conversation_id: string;
   sender_id: string;
-  kind: 'text' | 'location' | 'image';
+  kind: 'text' | 'location' | 'image' | 'audio';
   body: string | null;
   payload: {
     lat?: number;
@@ -28,6 +28,9 @@ export type Message = {
     path?: string;
     width?: number;
     height?: number;
+    /** Voice notes: length in ms and 0-100 bars for the player's waveform. */
+    duration_ms?: number;
+    waveform?: number[];
   } | null;
   created_at: string;
   deleted_at: string | null;
@@ -86,6 +89,7 @@ export function previewText(c: ConversationRow, myId: string): string {
   const who = c.last_sender === myId ? 'Tú: ' : '';
   if (c.last_kind === 'location') return `${who}Ubicación compartida`;
   if (c.last_kind === 'image') return `${who}📷 Foto`;
+  if (c.last_kind === 'audio') return `${who}🎤 Nota de voz`;
   return `${who}${(c.last_body ?? '').replace(/\s+/g, ' ').trim()}`;
 }
 
@@ -134,6 +138,7 @@ export function messageSummary(m: Pick<Message, 'kind' | 'body' | 'deleted_at'>)
   if (m.deleted_at) return 'Mensaje eliminado';
   if (m.kind === 'location') return '📍 Ubicación';
   if (m.kind === 'image') return '📷 Foto';
+  if (m.kind === 'audio') return '🎤 Nota de voz';
   const t = (m.body ?? '').replace(/\s+/g, ' ').trim();
   return t.length > 80 ? `${t.slice(0, 79)}…` : t;
 }

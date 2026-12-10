@@ -52,6 +52,7 @@ import {
   type ReactionGroup,
 } from '@/features/chat/model';
 import { ReactionChips } from '@/features/chat/ReactionChips';
+import { VoiceNoteBubble } from '@/features/chat/VoiceNoteBubble';
 import { fetchProfile } from '@/features/profile/api';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
@@ -687,6 +688,7 @@ function Bubble({
   const p = message.payload;
   const isImage = message.kind === 'image' && !!p?.path;
   const isLocation = message.kind === 'location' && p?.lat != null && p?.lng != null;
+  const isAudio = message.kind === 'audio';
   const meta = (onPhoto: boolean) => (
     <View style={styles.metaRow}>
       <Text style={[styles.meta, mine && styles.metaMine, onPhoto && styles.metaPhoto]}>
@@ -736,6 +738,8 @@ function Bubble({
           label={mine ? 'ti' : senderName}
           meta={meta(true)}
         />
+      ) : isAudio ? (
+        <VoiceNoteBubble durationMs={p?.duration_ms} mine={mine} meta={meta(false)} />
       ) : (
         // Short texts keep the time on the same line; long ones push it under the text.
         <View style={styles.textRow}>

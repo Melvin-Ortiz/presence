@@ -1,4 +1,4 @@
-// Deletes the caller's account: their chat photos and avatar files, then the auth user.
+// Deletes the caller's account: their chat photos, voice notes and avatar files, then the auth user.
 // Every table row cascades from auth.users (profiles -> memberships, locations, own messages,
 // ntfy topic). Circles stay for the other members (see migration 20261207010000).
 // Auth: the caller's session JWT (verify_jwt stays on). The admin client is used only for
@@ -23,7 +23,7 @@ export default {
       .from('messages')
       .select('payload')
       .eq('sender_id', userId)
-      .eq('kind', 'image');
+      .in('kind', ['image', 'audio']);
     if (photosError) {
       return Response.json({ error: 'media_lookup_failed' }, { status: 500 });
     }

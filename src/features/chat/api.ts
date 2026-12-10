@@ -166,7 +166,7 @@ export async function chatMediaUrl(path: string): Promise<string> {
 
 /**
  * Soft delete: the row stays (replies keep pointing at it) but disappears for everyone.
- * A photo's file is removed too, so it stops counting against the free storage quota.
+ * A photo's or voice note's file is removed too, so it stops counting against the free storage quota.
  */
 export async function deleteMessage(message: Pick<Message, 'id' | 'kind' | 'payload'>) {
   const { error } = await supabase
@@ -174,7 +174,7 @@ export async function deleteMessage(message: Pick<Message, 'id' | 'kind' | 'payl
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', message.id);
   if (error) throw error;
-  if (message.kind === 'image' && message.payload?.path) {
+  if ((message.kind === 'image' || message.kind === 'audio') && message.payload?.path) {
     await supabase.storage
       .from(MEDIA_BUCKET)
       .remove([message.payload.path])

@@ -66,5 +66,13 @@ describe('notify-message rules', () => {
         conversationTitle: null,
       }),
     ).toMatchObject({ message: 'Beto envió una foto', tags: ['camera'] });
+    expect(
+      notificationFor({
+        kind: 'audio',
+        senderName: 'Beto',
+        conversationId: 'c1',
+        conversationTitle: null,
+      }),
+    ).toMatchObject({ message: 'Beto envió una nota de voz', tags: ['microphone'] });
   });
 });
