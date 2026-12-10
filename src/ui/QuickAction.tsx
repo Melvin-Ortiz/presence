@@ -6,6 +6,7 @@ import { CARD_ICONS, type CardIconName } from './card-icons';
 import { Icon, Text, type IconName } from './components';
 import { haptics } from './haptics';
 import { radius, spacing } from './theme';
+import { Gloss, raised, raisedColor } from './depth';
 import { useTheme } from './ThemeProvider';
 
 /**
@@ -76,8 +77,9 @@ export function QuickAction({
           colors={t.colors.gradient}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.card, styles.shadow, { shadowColor: t.colors.primary }]}
+          style={[styles.card, raisedColor(t.colors.gradient[1])]}
         >
+          <Gloss radius={radius.xl} />
           {content}
         </LinearGradient>
       ) : (
@@ -86,6 +88,7 @@ export function QuickAction({
             styles.card,
             styles.border,
             { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+            raised(t),
           ]}
         >
           {content}
@@ -110,12 +113,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     minHeight: 116,
     justifyContent: 'space-between',
-  },
-  shadow: {
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
   },
   border: { borderWidth: StyleSheet.hairlineWidth },
   art: { width: 40, height: 40 },

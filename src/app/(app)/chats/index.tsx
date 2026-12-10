@@ -41,6 +41,7 @@ import {
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
+import { raised } from '@/ui/depth';
 import { useTheme } from '@/ui/ThemeProvider';
 
 /** Circle and group chats get a gradient tile in their own color; direct chats the person. */
@@ -106,7 +107,7 @@ function Segments({
             }}
             style={[
               styles.segment,
-              on && [styles.segmentOn, { backgroundColor: t.colors.surface }, t.shadows.sm],
+              on && [styles.segmentOn, { backgroundColor: t.colors.surface }, raised(t, 2)],
             ]}
           >
             <Text

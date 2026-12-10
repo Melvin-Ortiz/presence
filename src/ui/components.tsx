@@ -27,6 +27,7 @@ import { initials } from '@/features/profile/colors';
 import { errorKind, toUserMessage, type ErrorKind } from '@/lib/errors';
 
 import { mix, ringStops } from './color';
+import { raised } from './depth';
 import { avatarArt, avatarBackground } from './avatar-art';
 import { Glow, Ripples, SpinRing, spinStops } from './Halo';
 import { haptics } from './haptics';
@@ -165,7 +166,7 @@ export function Card({
   const base = [
     styles.card,
     { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-    t.scheme === 'light' && t.shadows.sm,
+    raised(t),
     style,
   ];
   if (!onPress) return <View style={base}>{children}</View>;
@@ -548,7 +549,7 @@ export function Segmented<T extends string>({
             }}
             style={[
               styles.segment,
-              selected && [{ backgroundColor: t.colors.surface }, t.shadows.sm],
+              selected && [{ backgroundColor: t.colors.surface }, raised(t, 2)],
             ]}
           >
             {o.icon ? (
@@ -974,11 +975,6 @@ export function HeroIcon({
             width: size,
             height: size,
             borderRadius: size / 2,
-            shadowColor: p,
-            shadowOpacity: 0.45,
-            shadowRadius: 16,
-            shadowOffset: { width: 0, height: 8 },
-            elevation: 8,
           },
         ]}
       >

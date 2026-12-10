@@ -18,6 +18,7 @@ import { errorKind, toUserMessage } from '@/lib/errors';
 import { Illustration } from './Illustration';
 import { readThemePreference, type ThemePreference } from './preferences';
 import { darkPalette, lightPalette, radius, spacing } from './theme';
+import { Gloss, raisedColor } from './depth';
 import { resolveScheme } from './ThemeProvider';
 
 /** The saved theme, or the system one if storage is what failed. */
@@ -81,18 +82,15 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
               setBusy(true);
               void retry().finally(() => setBusy(false));
             }}
-            style={({ pressed }) => [
-              styles.primaryShadow,
-              { shadowColor: c.primary },
-              (pressed || busy) && styles.pressed,
-            ]}
+            style={({ pressed }) => [styles.primaryButton, (pressed || busy) && styles.pressed]}
           >
             <LinearGradient
               colors={c.gradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              style={styles.button}
+              style={[styles.button, raisedColor(c.gradient[1])]}
             >
+              <Gloss radius={radius.pill} />
               <Ionicons name="refresh" size={18} color={c.onPrimary} />
               <Text style={[styles.buttonText, { color: c.onPrimary }]}>
                 {busy ? 'Reintentando…' : 'Reintentar'}
@@ -159,13 +157,7 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontSize: 16, fontWeight: '600' },
   pressed: { opacity: 0.7 },
-  primaryShadow: {
-    borderRadius: radius.pill,
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
+  primaryButton: { borderRadius: radius.pill },
   outlined: { borderWidth: 1.5 },
   details: {
     alignSelf: 'stretch',
