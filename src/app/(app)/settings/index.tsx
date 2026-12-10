@@ -194,6 +194,20 @@ export default function Settings() {
             />
             <RowDivider />
             <SettingsRow
+              icon="heart-outline"
+              title="Amigos"
+              subtitle="Amigos y solicitudes"
+              onPress={() => router.push('/friends')}
+            />
+            <RowDivider />
+            <SettingsRow
+              icon="lock-closed-outline"
+              title="Privacidad social"
+              subtitle="Solicitudes, presencia y bloqueos"
+              onPress={() => router.push('/settings/social')}
+            />
+            <RowDivider />
+            <SettingsRow
               icon="notifications-outline"
               title="Avisos de mensajes"
               subtitle="Avisos por ntfy"

@@ -1,0 +1,299 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useUserId } from '@/features/auth/session';
+import { fetchCircleMates, openDirectChat } from '@/features/chat/api';
+import {
+  blockUser,
+  cancelFriendRequest,
+  fetchRelationship,
+  friendKeys,
+  removeFriend,
+  respondFriendRequest,
+  sendFriendRequest,
+  unblockUser,
+} from '@/features/friends/api';
+import { useFriends, useSocialInbox } from '@/features/friends/hooks';
+import { mutualLabel, presenceLabel, primaryAction, relationLabel } from '@/features/friends/model';
+import { ListCard } from '@/features/friends/ui';
+import { fetchProfile } from '@/features/profile/api';
+import {
+  RowDivider,
+  SettingsCard,
+  SettingsRow,
+  SettingsSection,
+} from '@/features/settings/components';
+import { toUserMessage } from '@/lib/errors';
+import { queryKeys } from '@/lib/query';
+import { Avatar, Button, EmptyState, ErrorText, Skeleton, Text } from '@/ui/components';
+import { useIdentityHeaderOptions } from '@/ui/IdentityHeader';
+import { radius, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
+
+type Card = {
+  display_name: string;
+  avatar_url: string | null;
+  avatar_emoji: string | null;
+  color: string;
+  status_text: string | null;
+};
+
+/** Someone's profile, with what I can do depending on our relationship. */
+export default function Person() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const me = useUserId();
+  const t = useTheme();
+  const headerOptions = useIdentityHeaderOptions();
+  const queryClient = useQueryClient();
+  const relation = useQuery({
+    queryKey: friendKeys.relationship(id),
+    queryFn: () => fetchRelationship(id),
+  });
+  // Readable by RLS when we share a circle or are friends; otherwise null.
+  const profile = useQuery({
+    queryKey: friendKeys.person(id),
+    queryFn: () => fetchProfile(id).catch(() => null),
+  });
+  const mates = useQuery({ queryKey: ['circle-mates', me], queryFn: () => fetchCircleMates(me) });
+  const friends = useFriends();
+  const { requests } = useSocialInbox(me);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (id === me) return <Redirect href="/settings/profile" />;
+
+  const request = requests.data?.find((r) => r.user_id === id);
+  const friend = friends.data?.find((f) => f.user_id === id);
+  const mate = mates.data?.find((m) => m.user_id === id);
+  const card: Card | null = profile.data
+    ? profile.data
+    : request
+      ? { ...request, status_text: null }
+      : null;
+  const state = relation.data?.state ?? 'none';
+  const requestId = relation.data?.requestId ?? null;
+  const action = primaryAction(state);
+  const presence = friend ? presenceLabel(friend.last_seen_at, new Date()) : null;
+  const subtitle = [relationLabel(state), request ? mutualLabel(request.mutual_friends) : null]
+    .filter(Boolean)
+    .join(' · ');
+
+  async function refresh() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: friendKeys.relationship(id) }),
+      queryClient.invalidateQueries({ queryKey: friendKeys.requests }),
+      queryClient.invalidateQueries({ queryKey: friendKeys.friends }),
+      queryClient.invalidateQueries({ queryKey: friendKeys.blocked }),
+      queryClient.invalidateQueries({ queryKey: friendKeys.person(id) }),
+    ]);
+  }
+
+  async function run(task: () => Promise<unknown>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await task();
+      await refresh();
+    } catch (e) {
+      setError(toUserMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function onPrimary() {
+    switch (action.id) {
+      case 'add':
+        return void run(() => sendFriendRequest(id));
+      case 'cancel':
+        return requestId ? void run(() => cancelFriendRequest(requestId)) : undefined;
+      case 'accept':
+        return requestId ? void run(() => respondFriendRequest(requestId, true)) : undefined;
+      case 'unblock':
+        return void run(() => unblockUser(id));
+      case 'message':
+        return void run(async () => {
+          const conv = await openDirectChat(id);
+          router.push({ pathname: '/chats/[id]', params: { id: conv } });
+        });
+    }
+  }
+
+  const name = card?.display_name ?? 'esta persona';
+
+  function onRemove() {
+    Alert.alert(`¿Eliminar a ${name} de tus amigos?`, 'Los círculos que comparten no cambian.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Eliminar', style: 'destructive', onPress: () => void run(() => removeFriend(id)) },
+    ]);
+  }
+
+  function onBlock() {
+    Alert.alert(
+      `¿Bloquear a ${name}?`,
+      'No podrá enviarte solicitudes ni mensajes, ni ver tu ubicación. No se le avisa.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Bloquear',
+          style: 'destructive',
+          onPress: () =>
+            void run(async () => {
+              await blockUser(id);
+              await queryClient.invalidateQueries({ queryKey: queryKeys.circles });
+            }),
+        },
+      ],
+    );
+  }
+
+  const loading = relation.isPending || profile.isPending || requests.isPending;
+
+  return (
+    <SafeAreaView
+      edges={['bottom', 'left', 'right']}
+      style={[styles.flex, { backgroundColor: t.colors.background }]}
+    >
+      <Stack.Screen options={{ title: '', ...headerOptions }} />
+      <ScrollView contentContainerStyle={styles.content}>
+        {loading ? (
+          <View style={styles.hero}>
+            <Skeleton width={112} height={112} rounded={56} />
+            <Skeleton width="50%" height={22} />
+            <Skeleton width="30%" />
+          </View>
+        ) : !card && state !== 'blocked' ? (
+          <EmptyState
+            illustration="emptySearch"
+            title="Perfil no disponible"
+            body="Puede que haya eliminado su cuenta."
+            action={<Button label="Volver" variant="secondary" onPress={() => router.back()} />}
+          />
+        ) : (
+          <>
+            <View style={styles.hero}>
+              <Avatar
+                name={card?.display_name ?? '?'}
+                url={card?.avatar_url ?? null}
+                emoji={card?.avatar_emoji}
+                color={card?.color ?? t.colors.subtle}
+                size={112}
+                ring
+              />
+              <Text variant="title" align="center" accessibilityRole="header" numberOfLines={2}>
+                {card?.display_name ?? 'Persona bloqueada'}
+              </Text>
+              {card?.status_text ? (
+                <Text tone="muted" align="center" numberOfLines={2}>
+                  {card.status_text}
+                </Text>
+              ) : null}
+              {subtitle || presence ? (
+                <View style={[styles.chip, { backgroundColor: t.colors.primarySoft }]}>
+                  <Text variant="label" tone="primary">
+                    {[subtitle, presence].filter(Boolean).join(' · ')}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+
+            <View style={styles.buttons}>
+              <Button
+                label={action.label}
+                icon={
+                  action.id === 'add'
+                    ? 'person-add'
+                    : action.id === 'message'
+                      ? 'chatbubble-ellipses'
+                      : action.id === 'accept'
+                        ? 'checkmark'
+                        : action.id === 'unblock'
+                          ? 'lock-open-outline'
+                          : 'close'
+                }
+                variant={
+                  action.id === 'cancel' || action.id === 'unblock' ? 'secondary' : 'primary'
+                }
+                loading={busy}
+                onPress={onPrimary}
+              />
+              {state === 'incoming' && requestId ? (
+                <Button
+                  label="Rechazar"
+                  variant="secondary"
+                  disabled={busy}
+                  onPress={() => void run(() => respondFriendRequest(requestId, false))}
+                />
+              ) : null}
+            </View>
+            <ErrorText>{error}</ErrorText>
+
+            {mate && mate.circles.length > 0 ? (
+              <ListCard title="Círculos en común">
+                {mate.circles.map((c, i) => (
+                  <View key={c.id}>
+                    {i === 0 ? null : <RowDivider />}
+                    <SettingsRow
+                      icon="people-outline"
+                      title={c.name}
+                      onPress={() =>
+                        router.push({ pathname: '/circles/[id]', params: { id: c.id } })
+                      }
+                    />
+                  </View>
+                ))}
+              </ListCard>
+            ) : null}
+
+            <SettingsSection title="Más opciones" icon="ellipsis-horizontal-circle-outline">
+              <SettingsCard>
+                {state === 'friends' ? (
+                  <>
+                    <SettingsRow
+                      icon="person-remove-outline"
+                      title="Eliminar de amigos"
+                      onPress={onRemove}
+                    />
+                    <RowDivider />
+                  </>
+                ) : null}
+                {state === 'blocked' ? (
+                  <SettingsRow
+                    icon="lock-open-outline"
+                    title="Desbloquear"
+                    subtitle="Podrá volver a escribirte y verte."
+                    onPress={() => void run(() => unblockUser(id))}
+                  />
+                ) : (
+                  <SettingsRow
+                    icon="ban-outline"
+                    title="Bloquear"
+                    subtitle="No se le avisa."
+                    tone="danger"
+                    onPress={onBlock}
+                  />
+                )}
+              </SettingsCard>
+            </SettingsSection>
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  content: { padding: spacing.lg, gap: spacing.lg },
+  hero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },
+  chip: {
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+    marginTop: spacing.xs,
+  },
+  buttons: { gap: spacing.sm },
+});
