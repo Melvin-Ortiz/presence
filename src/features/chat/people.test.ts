@@ -6,7 +6,9 @@ import {
   directChats,
   filterMates,
   mateSubtitle,
+  mergeFriends,
   recentMates,
+  type Mate,
   type MateRow,
 } from './people';
 
@@ -88,5 +90,32 @@ describe('people pickers', () => {
     expect(circleChatFor(['u2', 'u3'], mates, list)?.id).toBe('fam');
     expect(circleChatFor(['u2'], mates, list)).toBeNull();
     expect(circleChatFor([], mates, list)).toBeNull();
+  });
+});
+
+describe('mergeFriends', () => {
+  const mate = (id: string, name: string): Mate => ({
+    user_id: id,
+    display_name: name,
+    avatar_url: null,
+    avatar_emoji: null,
+    color: '#000000',
+    status_text: null,
+    circles: [{ id: 'c', name: 'Casa' }],
+  });
+  it('adds friends without a circle and marks friends who share one', () => {
+    const card = (id: string, name: string) => {
+      const { circles: _circles, ...rest } = mate(id, name);
+      return rest;
+    };
+    const merged = mergeFriends(
+      [mate('b', 'Beto'), mate('a', 'Ana')],
+      [card('a', 'Ana'), card('f', 'Fran')],
+    );
+    expect(merged.map((m) => [m.user_id, m.friend ?? false, m.circles.length])).toEqual([
+      ['a', true, 1],
+      ['b', false, 1],
+      ['f', true, 0],
+    ]);
   });
 });

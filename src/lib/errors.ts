@@ -10,8 +10,8 @@ export function toUserMessage(error: unknown): string {
   if (message.includes('too_many_attempts')) return 'Demasiados intentos. Espera 15 minutos.';
   if (message.includes('not_circle_admin'))
     return 'Solo quien administra el círculo puede hacer esto.';
-  if (message.includes('not_circle_mate'))
-    return 'Solo puedes escribir a personas de tus círculos.';
+  if (message.includes('not_circle_mate')) return 'Solo con tus amigos o tus círculos.';
+  if (message.includes('messages_closed')) return 'Esta persona no recibe mensajes.';
   if (message.includes('invalid_title')) return 'El nombre debe tener entre 1 y 60 caracteres.';
   if (message.includes('no_members')) return 'Elige al menos una persona.';
   if (message.includes('too_many_members')) return 'Un grupo admite hasta 50 personas.';

@@ -11,7 +11,8 @@ import {
   type Reaction,
   type ReadMarker,
 } from './model';
-import { buildMates, type Mate, type MateRow } from './people';
+import type { DirectChatStatus } from './requests';
+import { buildMates, mergeFriends, type FriendCard, type Mate, type MateRow } from './people';
 import { MAX_VOICE_BYTES, MAX_VOICE_MS, MIN_VOICE_MS, voicePath } from './voice';
 
 export const chatKeys = {
@@ -22,6 +23,7 @@ export const chatKeys = {
   reactions: (id: string) => ['reactions', id] as const,
   media: (path: string) => ['chat-media', path] as const,
   photos: (id: string) => ['chat-photos', id] as const,
+  status: (id: string) => ['chat-status', id] as const,
 };
 
 const MESSAGE_COLUMNS =
@@ -298,6 +300,32 @@ export async function openDirectChat(otherUserId: string): Promise<string> {
   return data as string;
 }
 
+/** Composer state of a direct chat (blocks, message policy, requests). Others are always open. */
+export async function fetchDirectChatStatus(conversationId: string): Promise<DirectChatStatus> {
+  const { data, error } = await supabase.rpc('direct_chat_status', {
+    conversation: conversationId,
+  });
+  if (error) throw error;
+  const row = (data as DirectChatStatus[])[0];
+  return (
+    row ?? {
+      can_post: true,
+      reason: null,
+      request_state: null,
+      request_mine: false,
+      sent_in_request: 0,
+    }
+  );
+}
+
+export async function respondMessageRequest(conversationId: string, accept: boolean) {
+  const { error } = await supabase.rpc('respond_message_request', {
+    conversation: conversationId,
+    accept,
+  });
+  if (error) throw error;
+}
+
 export async function createGroup(title: string, members: string[]): Promise<string> {
   const { data, error } = await supabase.rpc('create_group', { title: title.trim(), members });
   if (error) throw error;
@@ -309,7 +337,6 @@ export async function leaveGroup(conversationId: string) {
   if (error) throw error;
 }
 
-/** Everyone who shares at least one circle with me (candidates for a group). */
 /** Everyone who shares a circle with me, with their profile and the circles we share. */
 export async function fetchCircleMates(myId: string): Promise<Mate[]> {
   const { data, error } = await supabase
@@ -320,6 +347,18 @@ export async function fetchCircleMates(myId: string): Promise<Mate[]> {
     .neq('user_id', myId);
   if (error) throw error;
   return buildMates(data as unknown as MateRow[]);
+}
+
+/** Who I can start a chat or group with: circle mates and friends. */
+export async function fetchChatPeople(myId: string): Promise<Mate[]> {
+  const [mates, friends] = await Promise.all([
+    fetchCircleMates(myId),
+    supabase.rpc('list_friends').then(({ data, error }) => {
+      if (error) throw error;
+      return (data ?? []) as FriendCard[];
+    }),
+  ]);
+  return mergeFriends(mates, friends);
 }
 
 export async function fetchNtfyTopic(): Promise<string | null> {

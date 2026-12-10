@@ -4,12 +4,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
-import {
-  chatKeys,
-  fetchCircleMates,
-  fetchConversations,
-  openDirectChat,
-} from '@/features/chat/api';
+import { chatKeys, fetchChatPeople, fetchConversations, openDirectChat } from '@/features/chat/api';
 import {
   circleFilters,
   directChats,
@@ -29,15 +24,15 @@ import { useTheme } from '@/ui/ThemeProvider';
 
 const ALL = 'all';
 
-/** Start a chat: a group, or a direct chat with anyone from my circles. */
+/** Start a chat: a group, or a direct chat with a friend or anyone from my circles. */
 export default function NewChat() {
   const t = useTheme();
   const myId = useUserId();
   const headerOptions = useIdentityHeaderOptions();
   const queryClient = useQueryClient();
   const mates = useQuery({
-    queryKey: ['circle-mates', myId],
-    queryFn: () => fetchCircleMates(myId),
+    queryKey: ['chat-people', myId],
+    queryFn: () => fetchChatPeople(myId),
   });
   // Usually already cached by the chat list; tells which chats exist and who I wrote to last.
   const conversations = useQuery({ queryKey: chatKeys.list, queryFn: fetchConversations });
@@ -120,7 +115,7 @@ export default function NewChat() {
         <EmptyState
           illustration="emptyGroupPeople"
           title="Aún no hay nadie aquí"
-          body="Invita a alguien a un círculo y podrás escribirle."
+          body="Agrega amigos o invita a alguien a un círculo."
         />
       ) : (
         <>

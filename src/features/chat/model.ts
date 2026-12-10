@@ -13,6 +13,9 @@ export type ConversationRow = {
   unread_count: number;
   member_ids: string[];
   member_names: string[] | null;
+  /** Direct chats only: a message request (docs/SOCIAL.md, phase 2). */
+  request_state?: 'pending' | 'accepted' | 'declined' | null;
+  request_by?: string | null;
 };
 
 export type Message = {
