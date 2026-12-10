@@ -81,10 +81,7 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
               setBusy(true);
               void retry().finally(() => setBusy(false));
             }}
-            style={({ pressed }) => [
-              styles.primaryButton,
-              (pressed || busy) && styles.pressed,
-            ]}
+            style={({ pressed }) => [styles.primaryButton, (pressed || busy) && styles.pressed]}
           >
             <LinearGradient
               colors={c.gradient}

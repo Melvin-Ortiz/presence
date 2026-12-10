@@ -545,10 +545,7 @@ export function Segmented<T extends string>({
               haptics.tap();
               onChange(o.value);
             }}
-            style={[
-              styles.segment,
-              selected && { backgroundColor: t.colors.surface },
-            ]}
+            style={[styles.segment, selected && { backgroundColor: t.colors.surface }]}
           >
             {o.icon ? (
               <Ionicons
