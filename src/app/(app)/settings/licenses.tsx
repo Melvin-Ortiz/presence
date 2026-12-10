@@ -104,7 +104,7 @@ export default function Licenses() {
     <Screen>
       <Stack.Screen options={{ title: '', ...headerOptions }} />
       <IdentityHeader
-        art={<HeaderArt name="headerSettings" />}
+        art={<HeaderArt name="headerLicenses" />}
         bleed={spacing.lg}
         style={styles.header}
       >

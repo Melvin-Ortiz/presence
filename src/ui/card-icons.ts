@@ -4,6 +4,7 @@ export const CARD_ICONS = {
   createCircle: require('../../assets/images/icons/icon-create-circle.png'),
   joinCircle: require('../../assets/images/icons/icon-join-circle.png'),
   invite: require('../../assets/images/icons/icon-invite.png'),
+  newGroup: require('../../assets/images/icons/icon-new-group.png'),
 } as const;
 
 export type CardIconName = keyof typeof CARD_ICONS;

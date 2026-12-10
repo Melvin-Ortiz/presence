@@ -7,16 +7,15 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { mix, withAlpha } from './color';
 import { Illustration } from './Illustration';
+import { ILLUSTRATIONS } from './illustrations';
 import { Icon, Text } from './components';
 import { spacing, type Theme } from './theme';
 import { useTheme } from './ThemeProvider';
 
+export type HeaderArtName = Extract<keyof typeof ILLUSTRATIONS, `header${string}`>;
+
 /** Per-screen 3D element for the header's right side (docs/11, sections 6 and 8). */
-export function HeaderArt({
-  name,
-}: {
-  name: 'headerSettings' | 'headerCircles' | 'headerChats' | 'headerJoin' | 'headerCreate';
-}) {
+export function HeaderArt({ name }: { name: HeaderArtName }) {
   return (
     <View style={styles.artSlot}>
       <Illustration name={name} height={100} halo={false} priority="high" />
