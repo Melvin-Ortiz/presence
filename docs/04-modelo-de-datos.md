@@ -188,6 +188,7 @@ Activar `alter table … enable row level security` en todas.
 ### Detalles de la migración inicial (fase 0)
 - `conversation_members`: el cliente solo puede actualizar las columnas `last_read_at` y `muted` (permisos por columna).
 - `messages`: el cliente solo puede actualizar `body`, `payload`, `edited_at` y `deleted_at`; nunca `sender_id` ni `conversation_id`.
+- `messages` eliminados: al marcar `deleted_at`, un trigger borra `body` y `payload` (texto, coordenadas o ruta del archivo) y pone la hora del servidor. Un mensaje eliminado ya no se puede editar ni restaurar.
 - El rol `anon` no tiene acceso a ninguna tabla.
 - La política de pausa está pendiente de la decisión del dueño (ver pregunta 1 en [09-decisiones.md](09-decisiones.md)); hoy oculta la ubicación.
 - Pruebas: `supabase/tests/` corre la migración en un Postgres local con un sustituto mínimo de Supabase (roles, `auth.users`, `auth.uid()`), sin Docker. CI lo ejecuta con un contenedor `postgres:16`.
