@@ -8,6 +8,7 @@ import { useUserId } from '@/features/auth/session';
 import { fetchPrivacySettings, friendKeys, updatePrivacySettings } from '@/features/friends/api';
 import type { PrivacySettings } from '@/features/friends/model';
 import { toUserMessage } from '@/lib/errors';
+import { useFlag } from '@/lib/flags';
 
 import { ErrorText, Icon, Screen, SwitchRow, Text, type IconName } from '@/ui/components';
 import { Tile } from '@/ui/depth';
@@ -91,6 +92,11 @@ const PROMISES: { icon: IconName; title: string; text: string }[] = [
 
 export default function Privacy() {
   const t = useTheme();
+  // Ads stay off until the ads_enabled flag (docs/MONETIZACION.md); then this screen says so.
+  const ads = useFlag('ads_enabled');
+  const pillars = ads.enabled
+    ? PILLARS.map((p) => (p.label === 'Anuncios' ? { ...p, value: 'Con permiso' } : p))
+    : PILLARS;
   const headerOptions = useIdentityHeaderOptions();
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState(false);
@@ -130,7 +136,7 @@ export default function Privacy() {
       </IdentityHeader>
 
       <Tile style={[styles.card, styles.pillars]}>
-        {PILLARS.map((p, i) => (
+        {pillars.map((p, i) => (
           <View
             key={p.label}
             accessible
@@ -228,6 +234,14 @@ export default function Privacy() {
           text="Mira qué puede usar Presence."
           href="/settings/permissions"
         />
+        {ads.enabled ? (
+          <Action
+            icon="megaphone-outline"
+            title="Anuncios"
+            text="Elige si ves anuncios y de qué tipo."
+            href="/settings/ads"
+          />
+        ) : null}
         <Action
           icon="download-outline"
           title="Descargar mis datos"
