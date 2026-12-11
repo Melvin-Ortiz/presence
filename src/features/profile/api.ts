@@ -10,7 +10,7 @@ export async function fetchProfile(userId: string): Promise<Profile> {
   const { data, error } = await supabase
     .from('profiles')
     .select(
-      'id, display_name, avatar_url, avatar_emoji, status_text, color, sharing_paused_until, permission_status, username, bio, birth_year',
+      'id, display_name, avatar_url, avatar_emoji, status_text, color, sharing_paused_until, permission_status, username, bio',
     )
     .eq('id', userId)
     .single();
@@ -32,7 +32,6 @@ export async function updateProfile(
       | 'sharing_paused_until'
       | 'username'
       | 'bio'
-      | 'birth_year'
     >
   >,
 ) {
@@ -62,4 +61,25 @@ export async function checkUsername(name: string): Promise<UsernameStatus> {
   const { data, error } = await supabase.rpc('username_status', { name });
   if (error) throw error;
   return data as UsernameStatus;
+}
+
+export const birthYearKey = (userId: string) => ['birth-year', userId] as const;
+
+/** My birth year. It lives apart from the profile so nobody else can ever read it. */
+export async function fetchBirthYear(userId: string): Promise<number | null> {
+  const { data, error } = await supabase
+    .from('profile_private')
+    .select('birth_year')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.birth_year ?? null;
+}
+
+/** Saved once; the database refuses changes afterwards (birth_year_locked). */
+export async function saveBirthYear(userId: string, birthYear: number) {
+  const { error } = await supabase
+    .from('profile_private')
+    .upsert({ user_id: userId, birth_year: birthYear });
+  if (error) throw error;
 }

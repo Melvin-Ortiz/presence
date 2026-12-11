@@ -34,6 +34,19 @@ El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio 
 - **Mensajes**: texto, fotos, notas de voz, ubicaciones compartidas, respuestas y reacciones, y la hora de la última lectura de cada chat.
 - **Intentos de unirse a un círculo** con un código incorrecto, para impedir que se adivinen códigos (se borran a las 24 horas).
 
+### Amigos, perfil y búsqueda
+
+- **Amistades, solicitudes y bloqueos**, y tus **ajustes de privacidad social** (quién puede enviarte solicitudes o escribirte, si muestras cuándo estás en línea, quién ve tu perfil y si apareces en búsquedas).
+- **Nombre de usuario (@usuario) y bio** (opcionales, hasta 160 caracteres).
+- **Año de nacimiento** (opcional): lo ves **solo tú**. Lo usamos para proteger a los menores: quien tiene menos de 18 años nunca aparece en búsquedas ni recibe mensajes de desconocidos. Una vez guardado no se puede cambiar.
+- **Registro de búsquedas y solicitudes** (solo la hora, sin el texto buscado), para frenar abusos. Se borra a las 24 horas.
+
+### Reportes y moderación
+
+- **Reportes** que haces o que recibes: motivo, comentario opcional y, si reportas un mensaje, **los últimos 5 mensajes de esa persona en ese chat** como prueba. Nunca fotos ni notas de voz. A quien reportas no se le dice quién fue.
+- **Medidas de moderación** (advertencias, silencios, suspensiones, mensajes eliminados), con la norma y el motivo, y tus **apelaciones**.
+- **Registro interno** de cada paso del equipo de moderación, para revisar que se actúe bien.
+
 ### Avisos
 
 - Un **tema privado de ntfy** generado al azar, para enviarte avisos de mensajes nuevos. El aviso incluye solo el nombre de quien escribe y el del chat, **nunca el texto del mensaje**.
@@ -52,7 +65,10 @@ Tratamos tus datos para **ejecutar el contrato** que aceptas al registrarte (pre
 
 - **Las personas de tus círculos**: tu nombre, foto, color, estado, ubicación actual (si no estás en pausa) y el estado de tus permisos.
 - **Las personas de cada chat**: los mensajes de ese chat.
-- **Nadie más dentro de la app.** La base de datos aplica reglas de seguridad por fila: una persona que no comparte círculo contigo no puede ver nada tuyo.
+- **Tus amigos**: tu nombre, foto, @usuario, bio y, si lo permites, cuándo estuviste en línea. **Nunca tu ubicación**, salvo que también estén en tu círculo.
+- **Otras personas**: solo lo que permiten tus ajustes. Si activas «Aparecer en búsquedas», te pueden encontrar por nombre o @usuario; con «Quién ve tu perfil» decides si ven tu foto y tu bio. Un perfil privado no aparece para nadie fuera de tus amigos y círculos.
+- **El equipo de moderación de Quisoft One**: los reportes, sus pruebas y las medidas, solo para revisarlos.
+- La base de datos aplica reglas de seguridad por fila en todas las tablas: nadie ve nada tuyo fuera de lo anterior.
 - **Quisoft One** solo accede a los datos cuando es necesario para operar, dar soporte, proteger el servicio o cumplir la ley.
 - **Autoridades**, cuando una ley o una orden válida lo exija.
 
@@ -81,6 +97,10 @@ Tus datos se guardan en **Estados Unidos**. Al usar Presence aceptas esa transfe
 - **Códigos de invitación**: hasta 1 día después de caducar.
 - **Intentos de unión fallidos**: 1 día.
 - **Mensajes**: hasta que los elimines o elimines tu cuenta. Al eliminar un mensaje se borra su contenido.
+- **Registro de búsquedas, solicitudes y reportes enviados**: 1 día.
+- **Solicitudes de amistad rechazadas**: 7 días.
+- **Reportes**: las pruebas (mensajes) se borran 90 días después de cerrar el reporte, y el reporte, al año.
+- **Medidas de moderación y apelaciones**: mientras tengas cuenta; el registro interno del equipo, 2 años.
 - **Copia de tus datos** (Descargar mis datos): en un espacio privado hasta que pidas otra copia o elimines tu cuenta. El enlace de descarga caduca en 1 hora.
 - **Cuenta y perfil**: mientras tengas cuenta. Al eliminarla se borra todo (ver la Política de Eliminación).
 
@@ -102,7 +122,7 @@ Usamos conexiones cifradas (HTTPS), contraseñas cifradas, reglas de seguridad p
 
 ## 11. Menores
 
-Presence no está dirigido a menores de **{EDAD_MÍNIMA} años**. Ver el Aviso de Menores.
+Presence no está dirigido a menores de **{EDAD_MÍNIMA} años**. Los menores de 18 tienen protecciones adicionales: no aparecen en búsquedas, su perfil nunca es público y no reciben mensajes de desconocidos. Ver el Aviso de Menores.
 
 ## 12. Cambios
 

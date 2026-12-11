@@ -104,6 +104,30 @@ async function collect(admin: Admin, userId: string) {
         .range(from, to),
     ),
     circle_invitations_received: await many('circle_requests', 'circle_id, invited_by, created_at'),
+    profile_private: await one('profile_private'),
+    account_restrictions: await one('account_restrictions'),
+    // Reports I made: never the evidence or who handled them.
+    reports_made: await all((from, to) =>
+      admin
+        .from('reports')
+        .select('id, target_user_id, message_id, reason, comment, status, resolution, created_at')
+        .eq('reporter_id', userId)
+        .order('created_at')
+        .range(from, to),
+    ),
+    // Notices about me: what, which rule and why. Internal notes and moderators stay out.
+    moderation_notices: await all((from, to) =>
+      admin
+        .from('moderation_actions')
+        .select('id, action, rule, note_to_user, ends_at, created_at, reverted_at')
+        .eq('target_user_id', userId)
+        .order('created_at')
+        .range(from, to),
+    ),
+    appeals: await many(
+      'appeals',
+      'action_id, body, status, decision_note, created_at, decided_at',
+    ),
   };
 }
 

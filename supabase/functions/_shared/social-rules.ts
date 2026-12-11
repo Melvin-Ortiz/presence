@@ -1,12 +1,13 @@
 // Pure rules for social notifications (unit-tested from src/features/friends/social-rules.test.ts).
 // No Deno or Node APIs here so both runtimes can import it.
 
-export type SocialEvent = 'friend_request' | 'friend_accepted' | 'circle_request';
+export type SocialEvent = 'friend_request' | 'friend_accepted' | 'circle_request' | 'moderation';
 
 export const SOCIAL_EVENTS: readonly SocialEvent[] = [
   'friend_request',
   'friend_accepted',
   'circle_request',
+  'moderation',
 ];
 
 /** Events older than this are never notified (stops replaying an id to spam someone). */
@@ -52,6 +53,14 @@ export function socialNotificationFor(input: {
           : `${name} te invitó a un círculo`,
         click: 'presence://friends',
         tags: ['busts_in_silhouette'],
+      };
+    case 'moderation':
+      // Never the reason or the moderator: those are only shown inside the app.
+      return {
+        title: 'Presence',
+        message: 'Hay un aviso sobre tu cuenta',
+        click: 'presence://settings/notices',
+        tags: ['information_source'],
       };
   }
 }

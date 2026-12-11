@@ -41,3 +41,13 @@ describe('social notification rules', () => {
     );
   });
 });
+
+describe('moderation notices', () => {
+  it('never reveal the moderator or the reason', () => {
+    expect(isSocialEvent('moderation')).toBe(true);
+    const n = socialNotificationFor({ event: 'moderation', actorName: 'Moe' });
+    expect(n.message).toBe('Hay un aviso sobre tu cuenta');
+    expect(n.message).not.toContain('Moe');
+    expect(n.click).toBe('presence://settings/notices');
+  });
+});

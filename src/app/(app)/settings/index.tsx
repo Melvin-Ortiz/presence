@@ -9,6 +9,8 @@ import { deleteAccount } from '@/features/account/api';
 import { CopyrightFooter } from '@/legal/CopyrightFooter';
 import { currentEmail, signOut } from '@/features/auth/api';
 import { useUserId } from '@/features/auth/session';
+import { amIModerator, fetchRestriction, modKeys } from '@/features/moderation/api';
+import { restrictionState, restrictionText } from '@/features/moderation/model';
 import { fetchProfile } from '@/features/profile/api';
 import {
   ProfileHeroCard,
@@ -47,6 +49,9 @@ export default function Settings() {
     queryFn: () => fetchProfile(userId),
   });
   const email = useQuery({ queryKey: ['my-email', userId], queryFn: currentEmail });
+  const moderator = useQuery({ queryKey: modKeys.isModerator, queryFn: amIModerator });
+  const restriction = useQuery({ queryKey: modKeys.restriction, queryFn: fetchRestriction });
+  const restrictionNote = restrictionText(restrictionState(restriction.data));
   const permissions = usePermissions();
   const headerOptions = useIdentityHeaderOptions();
   const { preference, setPreference } = useThemePreference();
@@ -214,6 +219,25 @@ export default function Settings() {
               subtitle="Avisos por ntfy"
               onPress={() => router.push('/settings/notifications')}
             />
+            <RowDivider />
+            <SettingsRow
+              icon="shield-half-outline"
+              title="Avisos y reportes"
+              subtitle={restrictionNote ?? 'Tu cuenta y lo que reportaste'}
+              subtitleColor={restrictionNote ? t.colors.danger : undefined}
+              onPress={() => router.push('/settings/notices')}
+            />
+            {moderator.data ? (
+              <>
+                <RowDivider />
+                <SettingsRow
+                  icon="shield-checkmark-outline"
+                  title="Moderación"
+                  subtitle="Reportes y apelaciones"
+                  onPress={() => router.push('/admin')}
+                />
+              </>
+            ) : null}
           </SettingsCard>
         </SettingsSection>
 

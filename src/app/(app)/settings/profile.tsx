@@ -6,7 +6,15 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
 import { validateDisplayName } from '@/features/auth/validation';
-import { checkUsername, fetchProfile, updateProfile, uploadAvatar } from '@/features/profile/api';
+import {
+  checkUsername,
+  birthYearKey,
+  fetchBirthYear,
+  fetchProfile,
+  saveBirthYear,
+  updateProfile,
+  uploadAvatar,
+} from '@/features/profile/api';
 import {
   BIO_MAX,
   bioError,
@@ -58,16 +66,17 @@ export default function ProfileScreen() {
     queryKey: queryKeys.profile(userId),
     queryFn: () => fetchProfile(userId),
   });
+  const birth = useQuery({ queryKey: birthYearKey(userId), queryFn: () => fetchBirthYear(userId) });
 
-  if (profile.isPending) return <Loading />;
-  if (profile.error) {
+  if (profile.isPending || birth.isPending) return <Loading />;
+  if (profile.error || birth.error) {
     return (
       <Screen>
-        <ErrorText>{toUserMessage(profile.error)}</ErrorText>
+        <ErrorText>{toUserMessage(profile.error ?? birth.error)}</ErrorText>
       </Screen>
     );
   }
-  return <ProfileForm userId={userId} profile={profile.data} />;
+  return <ProfileForm userId={userId} profile={profile.data} savedBirthYear={birth.data} />;
 }
 
 type AvatarMode = 'photo' | 'emoji' | 'initials';
@@ -91,7 +100,15 @@ function useUsernameCheck(username: string, current: string) {
   return result && result.name === username ? result : null;
 }
 
-function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) {
+function ProfileForm({
+  userId,
+  profile,
+  savedBirthYear,
+}: {
+  userId: string;
+  profile: Profile;
+  savedBirthYear: number | null;
+}) {
   const t = useTheme();
   const queryClient = useQueryClient();
   const [name, setName] = useState(profile.display_name);
@@ -136,7 +153,7 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
       (usernameChanged && username ? usernameError(username) : null) ??
       (usernameChanged && handle && !handle.ok ? handle.text : null) ??
       bioError(bio) ??
-      (profile.birth_year ? null : birthYearError(birthYear));
+      (savedBirthYear ? null : birthYearError(birthYear));
     if (invalid) return setError(invalid);
     setBusy('save');
     setError(null);
@@ -148,10 +165,12 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
         status_text: normalizeStatus(status),
         bio: normalizeBio(bio),
         ...(usernameChanged ? { username: username || null } : {}),
-        ...(!profile.birth_year && parseBirthYear(birthYear)
-          ? { birth_year: parseBirthYear(birthYear) }
-          : {}),
       });
+      const year = parseBirthYear(birthYear);
+      if (!savedBirthYear && year) {
+        await saveBirthYear(userId, year);
+        await queryClient.invalidateQueries({ queryKey: birthYearKey(userId) });
+      }
       setBirthYear('');
       await refresh();
       haptics.success();
@@ -380,11 +399,11 @@ function ProfileForm({ userId, profile }: { userId: string; profile: Profile }) 
         </Text>
       </Card>
 
-      {profile.birth_year ? (
+      {savedBirthYear ? (
         <Card>
           <Text variant="label">Año de nacimiento</Text>
           <Text tone="muted" numberOfLines={1}>
-            {`${profile.birth_year} · No se muestra a nadie`}
+            {`${savedBirthYear} · No se muestra a nadie`}
           </Text>
         </Card>
       ) : (

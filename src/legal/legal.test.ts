@@ -14,12 +14,13 @@ import {
 import { blockText, parseInline, parseMarkdown } from './markdown';
 
 describe('legal documents', () => {
-  it('has the eight documents with unique slugs', () => {
+  it('has the nine documents with unique slugs', () => {
     expect(LEGAL_DOCUMENTS.map((d) => d.slug)).toEqual([
       'terminos',
       'privacidad',
       'almacenamiento',
       'uso-aceptable',
+      'normas',
       'propiedad-intelectual',
       'permisos',
       'eliminacion',
@@ -82,7 +83,7 @@ describe('legal documents', () => {
   });
 
   it('builds download files', () => {
-    expect(documentFileName(legalDocument('terminos')!)).toBe('presence-terminos-v1.0.md');
+    expect(documentFileName(legalDocument('terminos')!)).toBe('presence-terminos-v1.1.md');
     expect(ALL_DOCUMENTS_FILE).toMatch(/\.md$/);
     const all = allDocumentsMarkdown();
     for (const d of LEGAL_DOCUMENTS) expect(all).toContain(`# ${d.title}`);

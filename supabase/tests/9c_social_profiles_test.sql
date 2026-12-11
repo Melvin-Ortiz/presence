@@ -1,4 +1,5 @@
 -- Social phase 3: usernames, bios, profile visibility, people search, minors.
+-- (Since phase 4 the birth year lives in profile_private, readable only by its owner.)
 -- Fixtures: Ana (a) and Beto (b) share "Nosotros"; Eva (e) is an outsider. Fran (…11), Gus (…12)
 -- and Hugo (…13) have no circle.
 create function pg_temp.act_as(u uuid) returns void language plpgsql as $$
@@ -68,24 +69,31 @@ select pg_temp.expect(
 select pg_temp.expect_error(
   $q$update public.privacy_settings set discoverable = true where user_id = '00000000-0000-0000-0000-000000000012'$q$,
   '%search_requires_adult%', 'search needs a birth year that makes you an adult');
-update public.profiles set birth_year = extract(year from now())::int - 30
-  where id = '00000000-0000-0000-0000-000000000012';
+insert into public.profile_private (user_id, birth_year)
+  values ('00000000-0000-0000-0000-000000000012', extract(year from now())::int - 30);
 update public.privacy_settings set discoverable = true, profile_visibility = 'public'
   where user_id = '00000000-0000-0000-0000-000000000012';
 select pg_temp.expect_error(
-  $q$update public.profiles set birth_year = 1990 where id = '00000000-0000-0000-0000-000000000012'$q$,
+  $q$update public.profile_private set birth_year = 1990 where user_id = '00000000-0000-0000-0000-000000000012'$q$,
   '%birth_year_locked%', 'the birth year cannot be changed once set');
 
 select pg_temp.act_as('00000000-0000-0000-0000-000000000011');
-update public.profiles set birth_year = extract(year from now())::int - 40
-  where id = '00000000-0000-0000-0000-000000000011';
+insert into public.profile_private (user_id, birth_year)
+  values ('00000000-0000-0000-0000-000000000011', extract(year from now())::int - 40);
 update public.privacy_settings set discoverable = true
   where user_id = '00000000-0000-0000-0000-000000000011';
 
 -- Minors ------------------------------------------------------------------------------------------
 select pg_temp.act_as('00000000-0000-0000-0000-000000000013');
-update public.profiles set username = 'hugo', birth_year = extract(year from now())::int - 15
-  where id = '00000000-0000-0000-0000-000000000013';
+update public.privacy_settings set profile_visibility = 'public', message_policy = 'everyone'
+  where user_id = '00000000-0000-0000-0000-000000000013';
+update public.profiles set username = 'hugo' where id = '00000000-0000-0000-0000-000000000013';
+insert into public.profile_private (user_id, birth_year)
+  values ('00000000-0000-0000-0000-000000000013', extract(year from now())::int - 15);
+select pg_temp.expect(
+  (select profile_visibility = 'friends' and message_policy = 'friends'
+   from public.privacy_settings where user_id = '00000000-0000-0000-0000-000000000013'),
+  'setting a minor''s birth year tightens their settings at once');
 select pg_temp.expect_error(
   $q$update public.privacy_settings set discoverable = true where user_id = '00000000-0000-0000-0000-000000000013'$q$,
   '%search_requires_adult%', 'a minor cannot appear in search');

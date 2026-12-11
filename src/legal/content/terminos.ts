@@ -42,7 +42,7 @@ Garantizas que tienes derecho a compartir lo que publicas y que no infringe dere
 
 ## 7. Normas de uso
 
-Debes cumplir la Política de Uso Aceptable. En especial, no puedes usar Presence para seguir o vigilar a nadie sin su consentimiento.
+Debes cumplir la Política de Uso Aceptable y las **Normas de la comunidad**. En especial, no puedes usar Presence para seguir o vigilar a nadie sin su consentimiento.
 
 ## 8. Suspensión y cierre de cuentas
 
@@ -51,6 +51,8 @@ Podemos suspender o cerrar tu cuenta, o eliminar contenido, sin previo aviso cua
 - incumples estos Términos o la Política de Uso Aceptable;
 - tu uso pone en riesgo a otras personas, al servicio o a la empresa;
 - lo exige la ley o una autoridad competente.
+
+Te avisaremos en la app de cualquier medida, con su motivo, y podrás apelarla como explica la Política de Uso Aceptable. El aviso puede no ser previo cuando haya un riesgo para alguien o lo exija la ley.
 
 Puedes dejar de usar Presence y eliminar tu cuenta cuando quieras desde **Ajustes > Eliminar cuenta**.
 

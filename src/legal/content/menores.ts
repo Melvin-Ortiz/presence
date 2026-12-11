@@ -14,11 +14,21 @@ Si la ley de tu país fija una edad mayor para dar consentimiento sobre tus dato
 
 Si un padre, madre o tutor quiere usar Presence con un menor a su cargo que cumpla la edad mínima, debe hacerlo con su conocimiento y consentimiento, nunca para vigilarlo en secreto (ver la Política de Uso Aceptable). El adulto es responsable de supervisar ese uso.
 
-## 3. Si detectamos una cuenta de un menor
+## 3. Protecciones para menores de 18
+
+Si indicas tu año de nacimiento y tienes menos de 18 años:
+
+- **no apareces en búsquedas**, aunque lo intentes activar;
+- tu perfil **nunca es público**;
+- **no recibes mensajes de desconocidos**, solo de tus amigos y tus círculos.
+
+Los reportes por **riesgo para menores** se revisan antes que cualquier otro.
+
+## 4. Si detectamos una cuenta de un menor
 
 Si sabemos que una cuenta pertenece a alguien menor de la edad mínima, la eliminaremos junto con sus datos.
 
-## 4. Avísanos
+## 5. Avísanos
 
-Si crees que un menor está usando Presence sin cumplir la edad mínima, escríbenos a **quisoftone@gmail.com**.
+Si crees que un menor está usando Presence sin cumplir la edad mínima, escríbenos a **quisoftone+abuso@gmail.com** o usa **Reportar** en su perfil.
 `;

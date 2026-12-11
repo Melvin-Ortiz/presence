@@ -1,5 +1,6 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
-// Push for friend requests, accepted requests and circle invitations, through ntfy.
+// Push for friend requests, accepted requests, circle invitations and moderation notices,
+// through ntfy.
 // Called by the actor's app right after the RPC succeeds (same model as notify-message).
 // Auth: the actor's JWT. The admin client claims the row atomically, so each event notifies
 // once, only its actor can trigger it, and only while it is recent.
@@ -58,6 +59,18 @@ export default {
         .maybeSingle();
       recipient = data?.requester_id ?? null;
       at = data?.responded_at ?? null;
+    } else if (event === 'moderation') {
+      // Only the moderator who acted can trigger the notice to the person affected.
+      const { data } = await db
+        .from('moderation_actions')
+        .update({ notified_at: now.toISOString() })
+        .eq('id', id)
+        .eq('moderator_id', userId)
+        .is('notified_at', null)
+        .select('target_user_id, created_at')
+        .maybeSingle();
+      recipient = data?.target_user_id ?? null;
+      at = data?.created_at ?? null;
     } else {
       const { data } = await db
         .from('circle_requests')

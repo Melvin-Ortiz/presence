@@ -8,6 +8,7 @@ import type { IconName } from '@/ui/components';
 import almacenamiento from './content/almacenamiento';
 import eliminacion from './content/eliminacion';
 import menores from './content/menores';
+import normas from './content/normas';
 import permisos from './content/permisos';
 import privacidad from './content/privacidad';
 import propiedadIntelectual from './content/propiedad-intelectual';
@@ -37,6 +38,7 @@ export type LegalSlug =
   | 'privacidad'
   | 'almacenamiento'
   | 'uso-aceptable'
+  | 'normas'
   | 'propiedad-intelectual'
   | 'permisos'
   | 'eliminacion'
@@ -60,7 +62,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Términos de Uso',
     summary: 'Las reglas del servicio.',
     icon: 'document-text-outline',
-    version: '1.0',
+    version: '1.1',
     required: true,
     body: terminos,
   },
@@ -69,7 +71,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Política de Privacidad',
     summary: 'Qué datos usamos y para qué.',
     icon: 'shield-checkmark-outline',
-    version: '1.0',
+    version: '1.1',
     required: true,
     body: privacidad,
   },
@@ -87,9 +89,18 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Uso Aceptable',
     summary: 'Lo que no se permite.',
     icon: 'hand-left-outline',
-    version: '1.0',
+    version: '1.1',
     required: false,
     body: usoAceptable,
+  },
+  {
+    slug: 'normas',
+    title: 'Normas de la comunidad',
+    summary: 'Qué se permite y cómo reportar.',
+    icon: 'people-circle-outline',
+    version: '1.0',
+    required: false,
+    body: normas,
   },
   {
     slug: 'propiedad-intelectual',
@@ -123,7 +134,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Aviso de Menores',
     summary: `Edad mínima: ${LEGAL_VALUES['EDAD_MÍNIMA']} años.`,
     icon: 'people-outline',
-    version: '1.0',
+    version: '1.1',
     required: false,
     body: menores,
   },

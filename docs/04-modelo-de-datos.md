@@ -18,7 +18,7 @@ profiles  1─1 notification_settings
 
 | Tabla | Propósito | Columnas clave |
 |---|---|---|
-| `profiles` | Datos públicos de cada usuario | `id` (= auth.users.id), `display_name`, `avatar_url`, `avatar_emoji` (v2, máx. 16), `status_text` (v2, 1-60 caracteres o null), `color`, `sharing_paused_until` (null = compartiendo; `'infinity'` = pausa indefinida), `permission_status` jsonb, `username` (fase 3 social, único, 3-24), `username_changed_at`, `bio` (1-160), `birth_year`, `created_at` |
+| `profiles` | Datos públicos de cada usuario | `id` (= auth.users.id), `display_name`, `avatar_url`, `avatar_emoji` (v2, máx. 16), `status_text` (v2, 1-60 caracteres o null), `color`, `sharing_paused_until` (null = compartiendo; `'infinity'` = pausa indefinida), `permission_status` jsonb, `username` (fase 3 social, único, 3-24), `username_changed_at`, `bio` (1-160), `created_at`. El año de nacimiento está en `profile_private` |
 | `circles` | Grupos que comparten ubicación | `id`, `name`, `created_by`, `created_at` |
 | `circle_members` | Quién está en cada círculo | `circle_id`, `user_id`, `role` (`admin`/`member`), `joined_at`. PK (`circle_id`, `user_id`) |
 | `circle_invites` | Códigos de invitación | `id`, `circle_id`, `code` (6 caracteres, único), `created_by`, `expires_at`, `used_by`, `used_at` |
@@ -254,6 +254,16 @@ Diseño completo en [SOCIAL.md](SOCIAL.md). Resumen:
 - `messages_insert` exige además `private.can_post(...)`: bloqueos, `message_policy`, y para las solicitudes solo texto y 3 mensajes como máximo.
 - Nuevas RPC `respond_message_request` y `direct_chat_status`. Cambian `get_or_create_direct` y `create_group` (amigos) y `list_conversations` (devuelve el estado de la solicitud).
 - `private.message_request_log`: 20 solicitudes nuevas al día. Se purga a diario.
+
+### Red social, fase 4 (`20261214000000_social_moderation.sql`)
+
+- `profile_private` (`user_id`, `birth_year`): solo la ve su dueño. Sustituye a `profiles.birth_year`.
+- `reports`: motivo, comentario, pruebas (hasta 5 mensajes de texto), prioridad, estado (`new`, `in_review`, `resolved`) y resultado.
+- `moderation_actions` (`warn`, `mute`, `suspend`, `ban`, `remove_content`) con la norma, el mensaje para la persona, la nota interna y la fecha de fin. `appeals`: una por medida.
+- `account_restrictions`: `muted_until` y `suspended_until` (`infinity` = permanente), derivados de las medidas vivas.
+- Privadas: `moderators`, `moderation_audit` (solo inserción) y `report_log`.
+- `can_post` y los triggers `conversations_guard_restricted`, `friendships_guard_restricted` y `messages_spam_filter` aplican las restricciones y los filtros de spam.
+- Purga: pruebas a los 90 días del cierre, reportes al año y auditoría a los 2 años.
 
 ### Red social, fase 3 (`20261213000000_social_profiles.sql`)
 
