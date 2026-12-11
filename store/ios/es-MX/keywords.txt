@@ -1,0 +1,1 @@
+ubicacion,familia,amigos,mapa,circulo,compartir,chat,pareja,seguridad,localizar,gps
