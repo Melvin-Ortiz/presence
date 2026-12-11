@@ -430,6 +430,54 @@ export const ILLUSTRATIONS = {
       box: [159, 71, 836, 681],
     },
   },
+  emptyTickets: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-tickets.png'),
+      size: [800, 640],
+      box: [153, 118, 646, 520],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-tickets-dark.png'),
+      size: [800, 640],
+      box: [153, 118, 646, 520],
+    },
+  },
+  emptySupportInbox: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-support-inbox.png'),
+      size: [800, 640],
+      box: [145, 162, 636, 534],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-support-inbox-dark.png'),
+      size: [800, 640],
+      box: [103, 127, 695, 564],
+    },
+  },
+  emptyModeration: {
+    light: {
+      source: require('../../assets/images/illustrations/empty-moderation.png'),
+      size: [800, 640],
+      box: [96, 137, 701, 551],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/empty-moderation-dark.png'),
+      size: [800, 640],
+      box: [165, 162, 632, 495],
+    },
+  },
+  adsConsent: {
+    light: {
+      source: require('../../assets/images/illustrations/ads-consent.png'),
+      size: [800, 640],
+      box: [96, 63, 704, 538],
+    },
+    dark: {
+      source: require('../../assets/images/illustrations/ads-consent-dark.png'),
+      size: [800, 640],
+      box: [101, 122, 697, 581],
+    },
+  },
 } as const satisfies Record<string, ArtPair>;
 
 export type IllustrationName = keyof typeof ILLUSTRATIONS;

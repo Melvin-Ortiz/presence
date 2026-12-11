@@ -11,6 +11,7 @@ import { useFlag } from '@/lib/flags';
 import { ErrorText, Loading, Screen, Segmented, Text } from '@/ui/components';
 import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
+import { Illustration } from '@/ui/Illustration';
 import { spacing } from '@/ui/theme';
 
 /** Ad consent. Only reachable while the ads_enabled flag is on (docs/MONETIZACION.md). */
@@ -40,6 +41,7 @@ export default function AdsConsentScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Anuncios' }} />
+      <Illustration name="adsConsent" height={160} maxWidth={320} style={styles.art} />
       <Tile flat style={styles.card}>
         <Text variant="bodyStrong">Tú eliges</Text>
         <Text tone="muted">
@@ -62,4 +64,7 @@ export default function AdsConsentScreen() {
   );
 }
 
-const styles = StyleSheet.create({ card: { padding: spacing.md, gap: spacing.xs } });
+const styles = StyleSheet.create({
+  card: { padding: spacing.md, gap: spacing.xs },
+  art: { alignSelf: 'center' },
+});

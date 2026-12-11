@@ -91,7 +91,9 @@ function Queue({ state }: { state: Tab }) {
   if (queue.error && !queue.data)
     return <ErrorState error={queue.error} onRetry={() => queue.refetch()} />;
   if (queue.data.length === 0)
-    return <EmptyState illustration="emptyChats" title="Bandeja vacía" body="Todo respondido." />;
+    return (
+      <EmptyState illustration="emptySupportInbox" title="Bandeja vacía" body="Todo respondido." />
+    );
   return (
     <SettingsCard>
       {queue.data.map((t, i) => (
