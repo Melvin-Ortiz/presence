@@ -204,7 +204,7 @@ begin
        'Te respondemos en menos de ' ||
          private.hours_text(private.support_first_hours(t.priority)) || '.' || E'\n\n' ||
        case when t.user_id is not null
-            then 'Verás la respuesta en la app: Ajustes › Ayuda › Mis consultas.'
+            then 'Verás la respuesta en la app: Ajustes › Acerca de Presence › Mis consultas.'
             else 'Te responderemos a este correo.' end || E'\n\n' ||
        'Lo que nos contaste:' || E'\n' || left(coalesce(first_message, t.subject), 600) ||
        E'\n\n' || '— Equipo de Presence' || E'\n' ||
@@ -337,7 +337,7 @@ begin
       'Respuesta a tu consulta #' || t.number,
       'Hola:' || E'\n\n' || 'Te respondimos:' || E'\n\n' || left(text_body, 2000) || E'\n\n' ||
       case when t.user_id is not null
-           then 'Para contestar, abre la app: Ajustes › Ayuda › Mis consultas.'
+           then 'Para contestar, abre la app: Ajustes › Acerca de Presence › Mis consultas.'
            else 'Para contestar, escríbenos de nuevo desde la página de ayuda e indica el número #'
                 || t.number || '.' end ||
       E'\n\n' || '— Equipo de Presence');
@@ -515,7 +515,7 @@ begin
     perform cron.schedule('presence-support', '23 4 * * *', 'select private.purge_support()');
   end if;
   if exists (select 1 from pg_available_extensions where name = 'pg_net') then
-    create extension if not exists pg_net;
+    create extension if not exists pg_net with schema extensions;
   end if;
 end;
 $$;
