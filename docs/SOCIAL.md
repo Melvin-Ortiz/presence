@@ -264,7 +264,7 @@ El proceso para el equipo (prioridades, escalera de medidas, menores, apelacione
 
 ### Pantallas
 
-- **Reportar** (`/report`): motivo, detalles, "Bloquear a…" y confirmación ("No le diremos quién reportó").
+- **Reportar** (`/report`): motivo, detalles, "Bloquear a…" y confirmación ("No le diremos quién reportó"). Con `?circle=` reporta un círculo: sin opción de bloquear, y se envía solo el nombre y el tamaño.
 - **Avisos y reportes** (`/settings/notices`):
   - aviso de restricción;
   - avisos con norma, motivo, duración y "Apelar";

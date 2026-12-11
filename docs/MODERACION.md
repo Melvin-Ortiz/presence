@@ -8,6 +8,7 @@ Cómo recibe, revisa y resuelve Presence los reportes, y qué hace el equipo en 
 |---|---|
 | **Reportar** en un perfil | Fila en `reports` con motivo y comentario opcional |
 | **Reportar** un mensaje (mantener pulsado) | Igual, con los últimos 5 mensajes de esa persona en ese chat como prueba |
+| **Reportar círculo** (Círculo › Configuración) | Solo lo puede hacer un miembro que no sea quien lo creó. El reporte apunta a quien creó el círculo y guarda una foto del nombre y del tamaño. No se leen mensajes ni ubicaciones |
 | Correo **quisoftone+abuso@gmail.com** | Bandeja de Gmail. Es un alias gratuito del correo legal: Gmail entrega en la misma cuenta lo enviado a `+abuso`. Conviene crear un filtro en Gmail que etiquete "Abuso" |
 | Autoridades | Mismo correo. Se responde según la ley de República Dominicana |
 
@@ -42,10 +43,11 @@ Dentro de cada prioridad, la cola pone primero a quien acumula más personas dis
 1. Abre **Ajustes > Moderación** (solo aparece para moderadores). Al abrir un reporte, pasa a "En revisión" a tu nombre y queda registrado en la auditoría.
 2. Lee el motivo, el comentario y los mensajes de prueba. El mensaje reportado tiene un borde rojo.
 3. Mira las medidas activas de la persona y su perfil.
-4. Decide:
+4. Si el reporte es de un círculo, la fila dice «Círculo» y quien lo creó. Las medidas se aplican a esa persona. **Renombrar círculo** cambia el nombre a «Círculo» (es el único contenido de un círculo). Expulsar a alguien del círculo sigue siendo decisión de sus miembros.
+5. Decide:
    - **Aplicar medida**: elige la medida, la duración y la norma incumplida, y escribe el **mensaje para la persona**: qué hizo y qué norma incumple, en una o dos frases y sin datos de quien reportó. La nota interna es opcional.
    - **Sin infracción** o **Duplicado**: cierra el reporte sin medida.
-5. La persona recibe un aviso push sin detalles ("Hay un aviso sobre tu cuenta") y ve el motivo en **Ajustes > Avisos y reportes**. Quien reportó ve el estado ("Tomamos medidas" o "Sin infracción"), nunca la medida concreta.
+6. La persona recibe un aviso push sin detalles ("Hay un aviso sobre tu cuenta") y ve el motivo en **Ajustes > Avisos y reportes**. Quien reportó ve el estado ("Tomamos medidas" o "Sin infracción"), nunca la medida concreta.
 
 ## Riesgo para menores
 

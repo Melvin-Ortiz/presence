@@ -32,7 +32,7 @@ export async function fetchMyCircles(): Promise<Circle[]> {
 export async function fetchCircle(circleId: string): Promise<Circle> {
   const { data, error } = await supabase
     .from('circles')
-    .select('id, name, created_at')
+    .select('id, name, created_at, created_by')
     .eq('id', circleId)
     .single();
   if (error) throw error;

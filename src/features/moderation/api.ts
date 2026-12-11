@@ -39,6 +39,22 @@ export async function reportUser(input: {
   return data as string;
 }
 
+/** Report a circle I belong to. The report goes about its creator; the team sees the circle. */
+export async function reportCircle(input: {
+  circle: string;
+  reason: ReportReason;
+  comment?: string;
+}): Promise<string> {
+  const { data, error } = await supabase.rpc('report_circle', {
+    circle: input.circle,
+    reason: input.reason,
+    comment: input.comment?.trim() || null,
+  });
+  if (error) throw error;
+  track('report_submitted', { reason: input.reason, with_message: false });
+  return data as string;
+}
+
 export type MyReport = {
   id: string;
   reason: string;
@@ -109,6 +125,8 @@ export type QueueItem = {
   has_comment: boolean;
   has_evidence: boolean;
   assigned_to_me: boolean;
+  circle_id: string | null;
+  circle_name: string | null;
 };
 
 export async function fetchQueue(state: string): Promise<QueueItem[]> {
@@ -136,6 +154,8 @@ export type ReportDetail = {
   prior_actions: number;
   muted_until: string | null;
   suspended_until: string | null;
+  circle_id: string | null;
+  circle_name: string | null;
 };
 
 export async function fetchReport(report: string): Promise<ReportDetail> {

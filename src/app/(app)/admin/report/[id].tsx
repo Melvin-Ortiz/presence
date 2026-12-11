@@ -73,8 +73,11 @@ function Detail({ report }: { report: ReportDetail }) {
   const resolved = report.status === 'resolved';
   const current = restrictionText(restrictionState(report));
   const actions = (Object.keys(ACTION_LABELS) as ModAction[])
-    .filter((a) => a !== 'remove_content' || report.message_id)
-    .map((a) => ({ value: a, label: ACTION_LABELS[a] }));
+    .filter((a) => a !== 'remove_content' || report.message_id || report.circle_id)
+    .map((a) => ({
+      value: a,
+      label: a === 'remove_content' && report.circle_id ? 'Renombrar círculo' : ACTION_LABELS[a],
+    }));
 
   async function refresh() {
     await Promise.all([
@@ -146,8 +149,8 @@ function Detail({ report }: { report: ReportDetail }) {
 
       <SettingsCard>
         <ListRow
-          icon="person-outline"
-          title={report.target_name}
+          icon={report.circle_id ? 'people-outline' : 'person-outline'}
+          title={report.circle_name ? `Creado por ${report.target_name}` : report.target_name}
           subtitle={[
             report.target_username ? `@${report.target_username}` : null,
             report.prior_actions > 0 ? `${report.prior_actions} medidas activas` : 'Sin medidas',
@@ -177,7 +180,10 @@ function Detail({ report }: { report: ReportDetail }) {
       ) : null}
 
       {report.evidence.length > 0 ? (
-        <SettingsSection title="Mensajes" icon="chatbubbles-outline">
+        <SettingsSection
+          title={report.circle_id ? 'Círculo' : 'Mensajes'}
+          icon={report.circle_id ? 'people-outline' : 'chatbubbles-outline'}
+        >
           <View style={styles.evidence}>
             {report.evidence.map((m) => (
               <View
