@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.5.0",
+    "title": "Avisos directos en Android",
+    "date": "2026-12-11",
+    "changes": [
+      "En Android, los avisos de mensajes llegan sin instalar nada más.",
+      "Puedes apagarlo en Ajustes › Avisos.",
+      "Actualizamos la política de privacidad: tendrás que aceptarla de nuevo."
+    ]
+  },
+  {
     "id": "2.4.2",
     "title": "Reportar un círculo",
     "date": "2026-12-11",
