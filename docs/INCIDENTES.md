@@ -72,7 +72,7 @@ Van en el issue `incidente`, que es lo que muestra la página de estado. Usar fr
 > Encontramos la causa: [explicación en una frase]. Estamos aplicando el arreglo. Próxima actualización: HH:MM.
 
 **Resuelto**
-> Resuelto a las HH:MM. [Qué pasó en una frase]. Duró N min. Si todavía ves fallas, cierra y abre la app. Si siguen, escríbenos desde Ajustes › Ayuda.
+> Resuelto a las HH:MM. [Qué pasó en una frase]. Duró N min. Si todavía ves fallas, cierra y abre la app. Si siguen, escríbenos desde Ajustes › Acerca de Presence › Centro de ayuda.
 
 **Datos personales** (solo si aplica, revisado antes de publicar)
 > El DD/MM detectamos [qué]. Afectó a [a quién / cuántas personas] y a [qué datos]. Ya [medida]. Te recomendamos [acción]. Escríbenos si tienes dudas.

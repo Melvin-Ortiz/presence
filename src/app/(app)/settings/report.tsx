@@ -1,4 +1,4 @@
-import { onlineManager } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { Stack, router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import {
@@ -22,8 +22,15 @@ import {
   type ReportCategory,
   type ReportFrequency,
 } from '@/features/about/diagnostics';
+import { createTicket, supportKeys } from '@/features/support/api';
+import {
+  deviceFromDiagnostics,
+  responsePromise,
+  supportErrorMessage,
+} from '@/features/support/model';
+import { toUserMessage } from '@/lib/errors';
 import { readSnapshot } from '@/permissions/system';
-import { Button, Icon, Screen, Text, type IconName } from '@/ui/components';
+import { Button, ErrorText, Icon, Screen, Text, type IconName } from '@/ui/components';
 import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -33,10 +40,22 @@ import { useTheme } from '@/ui/ThemeProvider';
 const MIN = 10;
 const MAX = 1000;
 
-async function diagnosticsText(): Promise<string> {
+async function diagnosticsInfo() {
   // Same summary as Diagnóstico: no coordinates, messages, names or codes.
   const snapshot = await readSnapshot().catch(() => undefined);
-  return buildReport(collectDiagnostics(onlineManager.isOnline(), snapshot));
+  return collectDiagnostics(onlineManager.isOnline(), snapshot);
+}
+
+async function diagnosticsText(): Promise<string> {
+  return buildReport(await diagnosticsInfo());
+}
+
+function locale(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().locale ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export default function Report() {
@@ -48,6 +67,9 @@ export default function Report() {
   const [attach, setAttach] = useState(true);
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ number: number } | null>(null);
+  const queryClient = useQueryClient();
   const idea = category === 'idea';
   const length = text.trim().length;
   const missing = !category
@@ -64,18 +86,68 @@ export default function Report() {
   async function send() {
     if (!category || missing) return;
     setBusy(true);
+    setError(null);
     try {
-      const diagnostics = attach && !idea ? await diagnosticsText() : null;
-      const result = await Share.share({
-        message: buildProblemReport(category, text, diagnostics, frequency),
+      const device =
+        attach && !idea ? deviceFromDiagnostics(await diagnosticsInfo(), locale()) : {};
+      const ticket = await createTicket({
+        category,
+        message: text,
+        frequency: idea ? null : frequency,
+        device,
       });
-      if (result.action === Share.sharedAction) {
-        haptics.success();
-        router.back();
-      }
+      haptics.success();
+      void queryClient.invalidateQueries({ queryKey: supportKeys.mine });
+      setSent({ number: ticket.number });
+    } catch (e) {
+      setError(supportErrorMessage(e) ?? toUserMessage(e));
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Without internet or if sending fails: the same text, by any app the person picks. */
+  async function share() {
+    if (!category || missing) return;
+    const diagnostics = attach && !idea ? await diagnosticsText() : null;
+    const result = await Share.share({
+      message: buildProblemReport(category, text, diagnostics, frequency),
+    });
+    if (result.action === Share.sharedAction) {
+      haptics.success();
+      router.back();
+    }
+  }
+
+  if (sent && category) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: '', ...headerOptions }} />
+        <Tile flat style={[styles.done]}>
+          <View style={[styles.doneIcon, { backgroundColor: t.colors.okSoft }]}>
+            <Icon name="checkmark" size={30} color={t.colors.ok} />
+          </View>
+          <Text variant="title" align="center" accessibilityRole="header">
+            {`Consulta #${sent.number}`}
+          </Text>
+          <Text tone="muted" align="center">
+            {`${responsePromise(category)}.`}
+          </Text>
+          <Text tone="muted" align="center">
+            Te avisamos por correo.
+          </Text>
+          <View style={styles.doneActions}>
+            <Button
+              label="Ver mis consultas"
+              icon="file-tray-full-outline"
+              pill
+              onPress={() => router.replace('/settings/support')}
+            />
+            <Button label="Listo" variant="ghost" onPress={() => router.back()} />
+          </View>
+        </Tile>
+      </Screen>
+    );
   }
 
   return (
@@ -257,21 +329,31 @@ export default function Report() {
           { backgroundColor: t.colors.primarySoft, borderColor: t.colors.border },
         ]}
       >
-        <Icon name="paper-plane-outline" size={18} color={t.colors.primary} />
+        <Icon name="time-outline" size={18} color={t.colors.primary} />
         <Text variant="caption" tone="muted" style={styles.flex}>
-          Tú eliges por dónde enviarlo. Presence no envía nada por su cuenta.
+          {category ? `${responsePromise(category)}.` : 'Llega al equipo de Presence.'}
         </Text>
       </View>
 
       <View style={styles.cta}>
+        {error ? <ErrorText>{error}</ErrorText> : null}
         <Button
-          label={idea ? 'Compartir idea' : 'Preparar y compartir'}
-          icon="share-outline"
+          label={idea ? 'Enviar idea' : 'Enviar a soporte'}
+          icon="paper-plane-outline"
           pill
           disabled={!!missing}
           loading={busy}
           onPress={() => void send()}
         />
+        {error ? (
+          <Button
+            label="Compartir por otra app"
+            icon="share-outline"
+            variant="ghost"
+            disabled={!!missing}
+            onPress={() => void share()}
+          />
+        ) : null}
         <Text variant="caption" tone="subtle" align="center">
           {missing ?? 'Gracias por ayudarnos a mejorar.'}
         </Text>
@@ -330,6 +412,21 @@ function Step({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  done: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.xl,
+    marginTop: spacing.lg,
+  },
+  doneIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+  },
+  doneActions: { alignSelf: 'stretch', gap: spacing.xs, marginTop: spacing.md },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   header: { marginTop: -spacing.lg },
   heroText: { gap: spacing.xs, maxWidth: '58%' },

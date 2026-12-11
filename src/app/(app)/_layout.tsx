@@ -42,6 +42,8 @@ export default function AppLayout() {
         <Stack.Screen name="admin/index" options={{ title: 'Moderación' }} />
         <Stack.Screen name="admin/report/[id]" options={{ title: 'Reporte' }} />
         <Stack.Screen name="admin/metrics" options={{ title: 'Métricas' }} />
+        <Stack.Screen name="admin/support/index" options={{ title: 'Soporte' }} />
+        <Stack.Screen name="admin/support/[id]" options={{ title: 'Consulta' }} />
         <Stack.Screen name="settings/index" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="settings/profile" options={{ title: 'Perfil' }} />
         <Stack.Screen name="settings/permissions" options={{ title: 'Estado de permisos' }} />
@@ -52,6 +54,8 @@ export default function AppLayout() {
         <Stack.Screen name="settings/diagnostics" options={{ title: 'Diagnóstico' }} />
         <Stack.Screen name="settings/report" options={{ title: 'Informar de un problema' }} />
         <Stack.Screen name="settings/help" options={{ title: 'Centro de ayuda' }} />
+        <Stack.Screen name="settings/support/index" options={{ title: 'Mis consultas' }} />
+        <Stack.Screen name="settings/support/[id]" options={{ title: 'Consulta' }} />
         <Stack.Screen name="settings/privacy" options={{ title: 'Privacidad y datos' }} />
         <Stack.Screen name="settings/licenses" options={{ title: 'Licencias' }} />
         <Stack.Screen name="settings/terms" options={{ title: 'Términos de uso' }} />

@@ -1,12 +1,15 @@
 name: Public site
 
-# Publishes site/ (status page, and later the help center) to GitHub Pages, free for public
-# repositories. One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+# Publishes site/ (status page and help center) to GitHub Pages, free for public repositories.
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+# The help center is generated from src/features/help/articles.ts, the same text the app shows.
 on:
   push:
     branches: [main]
     paths:
       - 'site/**'
+      - 'src/features/help/articles.ts'
+      - 'scripts/build-help.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -28,6 +31,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Build help center
+        env:
+          # Publishable key only: it already ships inside the app.
+          SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/build-help.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
