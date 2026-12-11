@@ -33,6 +33,7 @@ import { Avatar, Button, EmptyState, ErrorText, Skeleton, Text } from '@/ui/comp
 import { useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
+import { useTrackOnce } from '@/lib/telemetry/perf';
 
 type Card = {
   display_name: string;
@@ -66,6 +67,7 @@ export default function Person() {
     queryFn: () => fetchProfile(id).catch(() => null),
   });
   const mates = useQuery({ queryKey: ['circle-mates', me], queryFn: () => fetchCircleMates(me) });
+  useTrackOnce('profile_viewed', { relationship: relation.data?.state }, relation.isSuccess);
   const friends = useFriends();
   const { requests } = useSocialInbox(me);
   const [busy, setBusy] = useState(false);

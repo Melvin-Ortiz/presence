@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, type ErrorBoundaryProps } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { errorKind, toUserMessage } from '@/lib/errors';
+import { captureError } from '@/lib/telemetry';
 
 import { Illustration } from './Illustration';
 import { readThemePreference, type ThemePreference } from './preferences';
@@ -41,6 +42,10 @@ export function ErrorScreen({ error, retry }: ErrorBoundaryProps) {
   const c = dark ? darkPalette : lightPalette;
   const [busy, setBusy] = useState(false);
   const offline = errorKind(error) === 'offline';
+
+  useEffect(() => {
+    if (!offline) captureError(error, { source: 'boundary', fatal: true });
+  }, [error, offline]);
 
   const title = offline ? 'Sin conexión' : 'Algo no salió bien';
   const body = offline

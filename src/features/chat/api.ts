@@ -14,6 +14,7 @@ import {
 import type { DirectChatStatus } from './requests';
 import { buildMates, mergeFriends, type FriendCard, type Mate, type MateRow } from './people';
 import { MAX_VOICE_BYTES, MAX_VOICE_MS, MIN_VOICE_MS, voicePath } from './voice';
+import { track } from '@/lib/telemetry';
 
 export const chatKeys = {
   list: ['conversations'] as const,
@@ -111,6 +112,7 @@ async function insertMessage(row: {
     .single();
   if (error) throw error;
   notify(data.id);
+  track('message_sent', { kind: row.kind === 'image' ? 'photo' : row.kind });
   return data as Message;
 }
 

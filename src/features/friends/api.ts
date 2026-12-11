@@ -10,6 +10,7 @@ import type {
   PrivacySettings,
   RelationState,
 } from './model';
+import { bucket, track } from '@/lib/telemetry';
 
 export const friendKeys = {
   friends: ['friends'] as const,
@@ -70,6 +71,7 @@ export async function sendFriendRequest(userId: string): Promise<'pending' | 'ac
   const { data, error } = await supabase.rpc('send_friend_request', { target: userId });
   if (error) throw error;
   const result = data as { status: 'pending' | 'accepted'; id: string };
+  track(result.status === 'accepted' ? 'friend_request_accepted' : 'friend_request_sent');
   notify(result.status === 'accepted' ? 'friend_accepted' : 'friend_request', result.id);
   return result.status;
 }
@@ -80,7 +82,10 @@ export async function respondFriendRequest(requestId: string, accept: boolean) {
     accept,
   });
   if (error) throw error;
-  if (accept) notify('friend_accepted', requestId);
+  if (accept) {
+    notify('friend_accepted', requestId);
+    track('friend_request_accepted');
+  }
 }
 
 export async function cancelFriendRequest(requestId: string) {
@@ -96,6 +101,7 @@ export async function removeFriend(userId: string) {
 export async function blockUser(userId: string) {
   const { error } = await supabase.rpc('block_user', { other: userId });
   if (error) throw error;
+  track('user_blocked');
 }
 
 export async function unblockUser(userId: string) {
@@ -106,7 +112,9 @@ export async function unblockUser(userId: string) {
 export async function fetchPrivacySettings(): Promise<PrivacySettings> {
   const { data, error } = await supabase
     .from('privacy_settings')
-    .select('request_policy, message_policy, show_presence, discoverable, profile_visibility')
+    .select(
+      'request_policy, message_policy, show_presence, discoverable, profile_visibility, analytics_enabled, crash_reports_enabled',
+    )
     .single();
   if (error) throw error;
   return data as PrivacySettings;
@@ -159,6 +167,7 @@ export async function createCircleWithFriends(
   });
   if (error) throw error;
   const circleId = data as string;
+  track('circle_created', { from_friends: true, members: bucket(members.length + 1) });
   if (members.length > 0) void notifyCircleInvites(circleId, myId);
   return circleId;
 }
@@ -224,7 +233,9 @@ export const SEARCH_MAX_PAGES = 5;
 export async function searchPeople(query: string, page: number): Promise<SearchResult[]> {
   const { data, error } = await supabase.rpc('search_people', { query, page });
   if (error) throw error;
-  return (data ?? []) as SearchResult[];
+  const rows = (data ?? []) as SearchResult[];
+  if (page === 0) track('search_performed', { results: bucket(rows.length) });
+  return rows;
 }
 
 export type PublicProfile = {

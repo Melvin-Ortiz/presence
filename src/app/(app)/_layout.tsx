@@ -41,6 +41,7 @@ export default function AppLayout() {
         <Stack.Screen name="report" options={{ title: 'Reportar', presentation: 'modal' }} />
         <Stack.Screen name="admin/index" options={{ title: 'Moderación' }} />
         <Stack.Screen name="admin/report/[id]" options={{ title: 'Reporte' }} />
+        <Stack.Screen name="admin/metrics" options={{ title: 'Métricas' }} />
         <Stack.Screen name="admin/support/index" options={{ title: 'Soporte' }} />
         <Stack.Screen name="admin/support/[id]" options={{ title: 'Consulta' }} />
         <Stack.Screen name="settings/index" options={{ title: 'Ajustes' }} />

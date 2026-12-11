@@ -12,6 +12,7 @@ Presence es una app, no una web con publicidad: **no usa cookies de terceros, p�
 - **Preferencias**: tema claro u oscuro, el círculo elegido en el mapa, los chats fijados o archivados, las notas de voz ya escuchadas y otros ajustes de la app.
 - **Datos temporales**: copias en caché del mapa y de las fotos para que la app cargue más rápido.
 - **Ubicaciones pendientes**: las posiciones que aún no se enviaron por falta de conexión. Se borran al enviarse.
+- **Estadísticas e informes de errores pendientes**: los que aún no se enviaron (sin mensajes ni ubicaciones; ver la Política de Privacidad). Se borran al enviarse o al apagarlos en Ajustes > Privacidad.
 
 Todo esto es **necesario** para el servicio o mejora su funcionamiento. No se usa para publicidad ni se comparte con terceros.
 

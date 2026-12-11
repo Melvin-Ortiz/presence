@@ -1,6 +1,9 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
-import { debounce, subscribeWithRecovery } from './realtime';
+import { channelLabel, debounce, subscribeWithRecovery } from './realtime';
+import { track } from './telemetry';
+
+jest.mock('./telemetry', () => ({ track: jest.fn() }));
 
 function fakeChannel() {
   let cb: ((status: string) => void) | null = null;
@@ -25,6 +28,24 @@ describe('subscribeWithRecovery', () => {
     emit('SUBSCRIBED');
     expect(recover).toHaveBeenCalledTimes(1);
     expect(join).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports a drop once and the time it took to come back', () => {
+    (track as jest.Mock).mockClear();
+    const { channel, emit } = fakeChannel();
+    subscribeWithRecovery(channel, jest.fn());
+    emit('SUBSCRIBED');
+    emit('CHANNEL_ERROR');
+    emit('TIMED_OUT');
+    emit('SUBSCRIBED');
+    const calls = (track as jest.Mock).mock.calls;
+    expect(calls.map((c) => c[1].status)).toEqual(['CHANNEL_ERROR', 'RECOVERED']);
+    expect(typeof calls[1][1].down_ms).toBe('number');
+  });
+
+  it('labels channels by kind, never by id', () => {
+    expect(channelLabel('realtime:chat-3f2a')).toBe('chat');
+    expect(channelLabel(undefined)).toBe('other');
   });
 });
 

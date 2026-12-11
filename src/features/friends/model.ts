@@ -12,6 +12,10 @@ export type PrivacySettings = {
   show_presence: boolean;
   discoverable: boolean;
   profile_visibility: ProfileVisibility;
+  /** Product statistics (docs/PLAN-DE-EVENTOS.md). Always off for minors. */
+  analytics_enabled: boolean;
+  /** Error reports. */
+  crash_reports_enabled: boolean;
 };
 
 export const DEFAULT_PRIVACY: PrivacySettings = {
@@ -20,6 +24,8 @@ export const DEFAULT_PRIVACY: PrivacySettings = {
   show_presence: true,
   discoverable: false,
   profile_visibility: 'friends',
+  analytics_enabled: true,
+  crash_reports_enabled: true,
 };
 
 /** Relationship with another person, as relationship_with() returns it. */

@@ -94,6 +94,7 @@ import { haptics } from '@/ui/haptics';
 import { KeyboardAware } from '@/ui/keyboard';
 import { fontFamily, spacing } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
+import { useScreenLoad, useTrackOnce } from '@/lib/telemetry/perf';
 
 const READ_HEARTBEAT_MS = 20_000; // keeps "chat open" fresh so notify-message skips us
 
@@ -125,6 +126,8 @@ function Chat({
   const conversation = list.data?.find((c) => c.id === conversationId);
   const isDirect = conversation?.kind === 'direct';
   const peerId = isDirect ? conversation?.member_ids.find((u) => u !== myId) : undefined;
+  useTrackOnce('chat_opened', { chat_kind: conversation?.kind ?? 'other' }, Boolean(conversation));
+  useScreenLoad('chat', Boolean(conversation));
   // Blocks, message policy and requests decide what replaces the composer (direct chats only).
   const status = useQuery({
     queryKey: chatKeys.status(conversationId),

@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 
 import type { ModAction, ReportReason, Restriction } from './model';
+import { track } from '@/lib/telemetry';
 
 export const modKeys = {
   isModerator: ['am-i-moderator'] as const,
@@ -34,6 +35,7 @@ export async function reportUser(input: {
     also_block: input.alsoBlock ?? false,
   });
   if (error) throw error;
+  track('report_submitted', { reason: input.reason, with_message: Boolean(input.message) });
   return data as string;
 }
 
