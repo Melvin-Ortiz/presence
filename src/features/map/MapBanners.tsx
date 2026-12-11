@@ -1,8 +1,9 @@
 import * as Updates from 'expo-updates';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 
 import { useOnline } from '@/lib/network';
+import { STATUS_PAGE_URL, useServiceDown } from '@/lib/service-health';
 import { Icon, Text, type IconName } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
@@ -16,10 +17,25 @@ import { pendingLabel } from './presentation';
  */
 export function MapBanners({ pending }: { pending: number }) {
   const online = useOnline();
+  const serviceDown = useServiceDown();
   const { isUpdatePending } = Updates.useUpdates();
-  const showOffline = !online || pending > 0;
+  const showOffline = !online || (pending > 0 && !serviceDown);
   return (
     <>
+      {online && serviceDown ? (
+        <Notice
+          tone="warn"
+          icon="warning-outline"
+          title="Presence tiene fallas"
+          body={
+            pending > 0
+              ? `Guardamos ${pendingLabel(pending)}. Toca para ver el estado.`
+              : 'Ya lo estamos revisando. Toca para ver el estado.'
+          }
+          onPress={() => void Linking.openURL(STATUS_PAGE_URL)}
+          live
+        />
+      ) : null}
       {showOffline ? (
         <Notice
           tone="warn"

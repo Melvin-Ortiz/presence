@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Estado de Presence</title>
+    <meta
+      name="description"
+      content="Estado en vivo de los servicios de Presence e historial de incidentes."
+    />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <a class="brand" href="../">Presence</a>
+        <span class="muted">Estado del servicio</span>
+      </header>
+
+      <section id="overall" class="banner loading" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <h1 id="overall-title">Comprobando…</h1>
+          <p id="overall-sub" class="muted">
+            Revisamos cada 5 minutos desde fuera de nuestros servidores.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="parts-title">
+        <h2 id="parts-title">Servicios</h2>
+        <ul id="parts" class="parts"></ul>
+        <p class="legend muted">
+          <span><i class="bar up"></i> Funcionó</span>
+          <span><i class="bar partial"></i> Fallos parciales</span>
+          <span><i class="bar down"></i> Caído</span>
+          <span><i class="bar none"></i> Sin datos</span>
+        </p>
+      </section>
+
+      <section aria-labelledby="incidents-title">
+        <h2 id="incidents-title">Incidentes</h2>
+        <ul id="incidents" class="incidents">
+          <li class="muted">Cargando…</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>¿Algo no funciona?</h2>
+        <p>
+          Si esta página dice que todo funciona pero la app falla, revisa tu conexión y que la app
+          esté actualizada. Si sigue, escríbenos desde
+          <b>Ajustes › Ayuda › Informar de un problema</b>.
+        </p>
+        <p class="muted">
+          Tu ubicación y tus mensajes se guardan en tu teléfono mientras el servicio vuelve: se
+          envían solos al recuperarse.
+        </p>
+      </section>
+
+      <footer class="muted">
+        <span id="updated">—</span> ·
+        <a href="https://github.com/Melvin-Ortiz/presence/issues?q=label%3Aincidente"
+          >Historial completo</a
+        >
+      </footer>
+    </main>
+    <script src="status.js"></script>
+  </body>
+</html>

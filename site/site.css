@@ -1,0 +1,211 @@
+/* Public site (GitHub Pages): status page and help center. Colors from src/ui/theme.ts. */
+:root {
+  --bg: #f7f7fb;
+  --surface: #ffffff;
+  --alt: #eef0f6;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --ok: #15803d;
+  --ok-soft: #dcfce7;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1020;
+    --surface: #131a2e;
+    --alt: #1b2340;
+    --text: #e8ecf6;
+    --muted: #a5b0c8;
+    --border: #263052;
+    --primary: #8b93ff;
+    --ok: #4ade80;
+    --ok-soft: #12301f;
+    --warn: #fbbf24;
+    --warn-soft: #3a2a0a;
+    --danger: #f87171;
+    --danger-soft: #3b1414;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    16px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Inter',
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+a {
+  color: var(--primary);
+}
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+.top {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.brand {
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--text);
+  text-decoration: none;
+}
+.muted {
+  color: var(--muted);
+}
+h1 {
+  font-size: 22px;
+  margin: 0;
+}
+h2 {
+  font-size: 18px;
+  margin: 32px 0 12px;
+}
+.card,
+.banner,
+.part,
+.incident {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.card {
+  padding: 4px 20px;
+  margin-top: 32px;
+}
+.banner {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+}
+.banner p {
+  margin: 4px 0 0;
+}
+.banner .dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--muted);
+}
+.banner.operational {
+  background: var(--ok-soft);
+}
+.banner.operational .dot {
+  background: var(--ok);
+}
+.banner.degraded,
+.banner.unknown {
+  background: var(--warn-soft);
+}
+.banner.degraded .dot,
+.banner.unknown .dot {
+  background: var(--warn);
+}
+.banner.outage {
+  background: var(--danger-soft);
+}
+.banner.outage .dot {
+  background: var(--danger);
+}
+.parts,
+.incidents {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.part {
+  padding: 16px;
+}
+.part-head,
+.part-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.part-foot {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.badge {
+  flex: none;
+  align-self: flex-start;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge.up {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.badge.down {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.bars {
+  display: flex;
+  gap: 2px;
+  margin-top: 12px;
+  height: 28px;
+}
+.bar {
+  display: inline-block;
+  flex: 1;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--alt);
+}
+.bar.up {
+  background: var(--ok);
+}
+.bar.partial {
+  background: var(--warn);
+}
+.bar.down {
+  background: var(--danger);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+}
+.legend .bar {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  vertical-align: -1px;
+}
+.incident {
+  padding: 12px 16px;
+}
+.incident.open {
+  border-color: var(--danger);
+}
+footer {
+  margin-top: 32px;
+  font-size: 14px;
+}
