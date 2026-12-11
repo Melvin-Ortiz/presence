@@ -17,6 +17,8 @@
 | Actualizaciones sin reinstalar | **EAS Update, plan gratuito de Expo** (sin tarjeta) desde la v2.0.0 | Los builds siguen en GitHub Actions. Si alguna vez superara el cupo gratuito, las actualizaciones dejan de publicarse y se vuelve a instalar APK/IPA; la app sigue funcionando |
 | Desarrollo | Android Studio (emulador) y un Android real; el iPhone real solo para pruebas | iOS no tiene simulador gratuito en Linux/Windows: probar iOS en el iPhone de ella con el IPA |
 
+Capacidad, qué límite se acaba primero y plan sin pagar: [`CAPACIDAD-Y-COSTOS.md`](CAPACIDAD-Y-COSTOS.md).
+
 ## Descartado por costo o tarjeta
 Apple Developer, TestFlight, APNs, Sign in with Apple, Google Maps SDK (exige facturación), Firebase/FCM (se evita; ntfy cubre ambos), Mapbox, servidores propios y dominios.
 
