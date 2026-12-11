@@ -7,6 +7,7 @@ import { Alert, Linking, Platform, Share, StyleSheet, Text as RNText, View } fro
 import { useUserId } from '@/features/auth/session';
 import { fetchNtfyTopic, rotateNtfyTopic } from '@/features/chat/api';
 import { NTFY_APPS, NTFY_SERVER, sendTestNotification } from '@/features/notifications/ntfy';
+import { disablePush, enablePush, pushState, pushSupported } from '@/features/notifications/push';
 import { markSetupDone } from '@/features/notifications/setup-prompt';
 import { toUserMessage } from '@/lib/errors';
 import {
@@ -19,6 +20,7 @@ import {
   Loading,
   Screen,
   Section,
+  SwitchRow,
   Text,
 } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
@@ -107,6 +109,8 @@ export default function NotificationsGuide() {
         body="Los avisos llegan por la app gratuita ntfy. Configúralo una vez."
       />
 
+      <DirectPush userId={userId} />
+
       <Step n={1} title="Instala ntfy" body="Es gratis y no pide cuenta.">
         <View style={styles.stores}>
           {store.map((s) => (
@@ -193,6 +197,62 @@ export default function NotificationsGuide() {
         <ListRow title="Cambiar mi tema" icon="refresh-outline" onPress={onRotate} />
       </Section>
     </Screen>
+  );
+}
+
+/**
+ * Android only, and only in builds with Firebase: alerts arrive straight to the phone, with no
+ * second app. ntfy below stays as the fallback and for iPhone.
+ */
+function DirectPush({ userId }: { userId: string }) {
+  const queryClient = useQueryClient();
+  const key = ['push-state', userId] as const;
+  const state = useQuery({
+    queryKey: key,
+    queryFn: () => pushState(userId),
+    enabled: pushSupported(),
+  });
+  const [busy, setBusy] = useState(false);
+  if (!pushSupported() || state.data === undefined || state.data === 'unavailable') return null;
+
+  async function onChange(next: boolean) {
+    setBusy(true);
+    try {
+      if (next) {
+        const result = await enablePush(userId);
+        if (result === 'blocked') {
+          Alert.alert(
+            'Avisos bloqueados',
+            'Permite las notificaciones de Presence en los ajustes del teléfono.',
+            [
+              { text: 'Ahora no', style: 'cancel' },
+              { text: 'Abrir ajustes', onPress: () => void Linking.openSettings() },
+            ],
+          );
+        }
+      } else {
+        await disablePush(userId);
+      }
+    } finally {
+      await queryClient.invalidateQueries({ queryKey: key });
+      setBusy(false);
+    }
+  }
+
+  const on = state.data === 'on';
+  return (
+    <Section title="Avisos directos" footer="Llegan sin instalar otra app. Si fallan, usamos ntfy.">
+      <SwitchRow
+        icon="notifications-outline"
+        title="Avisos en este teléfono"
+        subtitle={
+          state.data === 'blocked' ? 'Bloqueados por el sistema' : on ? 'Activados' : 'Apagados'
+        }
+        value={on}
+        onValueChange={(v) => void onChange(v)}
+        disabled={busy}
+      />
+    </Section>
   );
 }
 

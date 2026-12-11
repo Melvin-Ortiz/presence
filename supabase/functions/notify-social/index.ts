@@ -1,11 +1,12 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
 // Push for friend requests, accepted requests, circle invitations and moderation notices,
-// through ntfy.
+// by direct push on Android or through ntfy.
 // Called by the actor's app right after the RPC succeeds (same model as notify-message).
 // Auth: the actor's JWT. The admin client claims the row atomically, so each event notifies
 // once, only its actor can trigger it, and only while it is recent.
 import { withSupabase } from 'npm:@supabase/server@1';
 
+import { sendPush } from '../_shared/push.ts';
 import { isRecent, isSocialEvent, socialNotificationFor } from '../_shared/social-rules.ts';
 
 const NTFY_TIMEOUT_MS = 8000;
@@ -89,13 +90,26 @@ export default {
     if (!recipient) return Response.json({ sent: 0, reason: 'not_found_or_done' });
     if (!isRecent(at, now)) return Response.json({ sent: 0, reason: 'too_old' });
 
-    const [{ data: actor }, { data: topic }] = await Promise.all([
+    const [{ data: actor }, { data: topic }, { data: pushRows }] = await Promise.all([
       db.from('profiles').select('display_name').eq('id', userId).single(),
       db.from('notification_settings').select('ntfy_topic').eq('user_id', recipient).maybeSingle(),
+      db.from('push_tokens').select('token').eq('user_id', recipient),
     ]);
-    if (!topic?.ntfy_topic) return Response.json({ sent: 0, reason: 'no_topic' });
+    const tokens = (pushRows ?? []).map((r) => r.token as string);
+    if (!topic?.ntfy_topic && tokens.length === 0) {
+      return Response.json({ sent: 0, reason: 'no_topic' });
+    }
 
     const n = socialNotificationFor({ event, actorName: actor?.display_name ?? '', circleName });
+    // Direct push first; ntfy when there is no device registered or Expo could not deliver.
+    if (tokens.length > 0) {
+      try {
+        if (await sendPush(db, tokens, n)) return Response.json({ sent: 1 });
+      } catch {
+        // Fall through to ntfy.
+      }
+    }
+    if (!topic?.ntfy_topic) return Response.json({ sent: 0, failed: 1 });
     try {
       const res = await fetch(NTFY_BASE_URL, {
         method: 'POST',
@@ -106,7 +120,7 @@ export default {
       if (!res.ok) throw new Error(`ntfy ${res.status}`);
     } catch {
       // Status only in logs; never topics or names.
-      console.warn('notify-social: ntfy publish failed');
+      console.warn('notify-social: notification failed');
       return Response.json({ sent: 0, failed: 1 });
     }
     return Response.json({ sent: 1 });

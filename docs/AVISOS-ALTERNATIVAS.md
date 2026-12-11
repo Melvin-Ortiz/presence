@@ -25,9 +25,10 @@ cuándo cambiar. Se revisó el 2026-12-11.
 ## Recomendación
 
 1. Mantener ntfy para iPhone (no hay alternativa gratis real) y como opción en Android.
-2. Si más adelante se quiere quitar la fricción en Android: añadir FCM por Expo Push como canal
-   principal en Android y dejar ntfy como respaldo. Es una fase aparte: necesita que el dueño cree
-   el proyecto de Firebase y suba la clave de cuenta de servicio a EAS (nunca al repositorio).
+2. Para quitar la fricción en Android: FCM por Expo Push como canal principal y ntfy como respaldo.
+   **El código ya está** y apagado; se enciende con los pasos del dueño en `PUSH-ANDROID.md`
+   (proyecto de Firebase, `google-services.json` y la clave de cuenta de servicio, que va a EAS y
+   nunca al repositorio).
 3. Mientras tanto, la app ofrece configurar ntfy justo después del onboarding y lo recuerda con
    calma (`src/features/notifications/setup-prompt.ts`): máximo una vez al día, cada vez más
    espaciado, y se detiene si la persona responde «No me interesa» o confirma que ya lo configuró.

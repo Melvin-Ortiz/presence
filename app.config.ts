@@ -1,4 +1,6 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
+import { existsSync } from 'node:fs';
+
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import pkg from './package.json';
@@ -16,6 +18,11 @@ const EAS_PROJECT_ID = '1a866af6-4071-4496-bce3-7f3eac0b5fcd';
 const EXPO_OWNER = 'quisoft-one';
 const UPDATE_CHANNEL = 'production';
 // System text for the microphone (docs/03-permisos.md, "Textos del sistema").
+// Direct push on Android (docs/PUSH-ANDROID.md). Firebase's google-services.json holds public
+// identifiers, not secrets. Without the file the build is exactly as before and the app keeps
+// using ntfy: nothing changes until the owner adds it.
+const GOOGLE_SERVICES_FILE = './google-services.json';
+const PUSH_ENABLED = existsSync(GOOGLE_SERVICES_FILE);
 const MICROPHONE_TEXT =
   'Presence usa el micrófono solo mientras grabas una nota de voz en un chat.';
 
@@ -37,7 +44,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     fallbackToCacheTimeout: 0,
   },
   // The update's notes ride in its manifest so the running app can show them before applying.
-  extra: { ...config.extra, eas: { projectId: EAS_PROJECT_ID }, latestRelease: releases[0] },
+  extra: {
+    ...config.extra,
+    eas: { projectId: EAS_PROJECT_ID },
+    latestRelease: releases[0],
+    pushEnabled: PUSH_ENABLED,
+  },
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'presence',
@@ -58,6 +70,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    ...(PUSH_ENABLED ? { googleServicesFile: GOOGLE_SERVICES_FILE } : {}),
     // Not added by any plugin: battery exclusion request and optional activity detection.
     permissions: [
       'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',

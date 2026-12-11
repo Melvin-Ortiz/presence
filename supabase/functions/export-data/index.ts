@@ -51,6 +51,8 @@ async function collect(admin: Admin, userId: string) {
     },
     profile: await one('profiles', 'id'),
     notification_settings: await one('notification_settings'),
+    // Devices for direct notifications: when they were added, never the token itself.
+    push_devices: await many('push_tokens', 'platform, created_at, updated_at'),
     live_location: await one('live_locations'),
     location_history: await many('location_history', '*', 'recorded_at'),
     circles: await many('circle_members', 'role, joined_at, circle:circles(id, name)', 'joined_at'),
@@ -110,7 +112,9 @@ async function collect(admin: Admin, userId: string) {
     reports_made: await all((from, to) =>
       admin
         .from('reports')
-        .select('id, target_user_id, message_id, reason, comment, status, resolution, created_at')
+        .select(
+          'id, target_user_id, message_id, circle_id, reason, comment, status, resolution, created_at',
+        )
         .eq('reporter_id', userId)
         .order('created_at')
         .range(from, to),

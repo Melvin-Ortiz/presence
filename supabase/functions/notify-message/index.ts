@@ -1,5 +1,6 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
-// Sends "Nuevo mensaje de Nombre" through ntfy to the other members of a conversation.
+// Sends "Nuevo mensaje de Nombre" to the other members of a conversation: direct push on
+// Android when they registered a device, ntfy otherwise.
 // Called by the sender's app right after inserting a message (docs/09-decisiones.md, D18).
 // Auth: the sender's JWT. The admin client reads the members' secret ntfy topics, which
 // no client can read, and marks the message as notified so each message notifies once.
@@ -11,6 +12,7 @@ import {
   pickRecipients,
   type Recipient,
 } from '../_shared/notify-rules.ts';
+import { sendPush } from '../_shared/push.ts';
 
 const NTFY_TIMEOUT_MS = 8000;
 const NTFY_BASE_URL = (Deno.env.get('NTFY_BASE_URL') ?? 'https://ntfy.sh').replace(/\/+$/, '');
@@ -77,8 +79,20 @@ export default {
       .select('user_id, ntfy_topic')
       .in('user_id', ids);
     const topicOf = new Map((topics ?? []).map((t) => [t.user_id, t.ntfy_topic]));
+    const { data: pushRows } = await db
+      .from('push_tokens')
+      .select('user_id, token')
+      .in('user_id', ids);
+    const tokensOf = new Map<string, string[]>();
+    for (const row of pushRows ?? []) {
+      tokensOf.set(row.user_id, [...(tokensOf.get(row.user_id) ?? []), row.token]);
+    }
     const recipients = pickRecipients(
-      members.map((m): Recipient => ({ ...m, ntfy_topic: topicOf.get(m.user_id) ?? null })),
+      members.map((m): Recipient => ({
+        ...m,
+        ntfy_topic: topicOf.get(m.user_id) ?? null,
+        push_tokens: tokensOf.get(m.user_id) ?? [],
+      })),
       userId,
       now,
     );
@@ -94,23 +108,32 @@ export default {
       request,
     });
 
+    // Direct push first (Android, no extra app); ntfy when the person has no device registered
+    // or Expo could not deliver. One channel per person, so nobody gets the same alert twice.
     const results = await Promise.allSettled(
-      recipients.map((r) =>
-        fetch(NTFY_BASE_URL, {
+      recipients.map(async (r) => {
+        if (r.push_tokens?.length) {
+          try {
+            if (await sendPush(db, r.push_tokens, n)) return;
+          } catch {
+            // Fall through to ntfy.
+          }
+        }
+        if (!r.ntfy_topic) throw new Error('no channel');
+        const res = await fetch(NTFY_BASE_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ topic: r.ntfy_topic, ...n }),
           // A slow ntfy must not hold the function (and the sender's request) open.
           signal: AbortSignal.timeout(NTFY_TIMEOUT_MS),
-        }).then((res) => {
-          if (!res.ok) throw new Error(`ntfy ${res.status}`);
-        }),
-      ),
+        });
+        if (!res.ok) throw new Error(`ntfy ${res.status}`);
+      }),
     );
     const sent = results.filter((r) => r.status === 'fulfilled').length;
     // Status codes only in logs; never topics or message content.
     const failed = results.length - sent;
-    if (failed > 0) console.warn(`notify-message: ${failed} ntfy publish(es) failed`);
+    if (failed > 0) console.warn(`notify-message: ${failed} notification(s) failed`);
     return Response.json({ sent, failed });
   }),
 };

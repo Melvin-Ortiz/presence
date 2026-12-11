@@ -5,6 +5,7 @@ import { AppState, Linking, Platform, Pressable, StyleSheet, View } from 'react-
 
 import { useUserId } from '@/features/auth/session';
 import { hasUnseenRelease } from '@/lib/changelog';
+import { pushState } from './push';
 import { isOnboardingDone } from '@/permissions/onboarding';
 import { Button, Icon, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
@@ -39,8 +40,12 @@ export function NtfySetupSheet() {
   const check = useCallback(() => {
     if (!isOnboardingDone() || hasUnseenRelease()) return;
     if (!shouldShowSetupPrompt(readSetupState(userId), Date.now())) return;
-    markSetupShown(userId);
-    setVisible(true);
+    // Direct push already works on this phone: there is nothing to set up.
+    void pushState(userId).then((s) => {
+      if (s === 'on') return;
+      markSetupShown(userId);
+      setVisible(true);
+    });
   }, [userId]);
 
   // A moment after reaching the map, and each time the app comes back to the front.
