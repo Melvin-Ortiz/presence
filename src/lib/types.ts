@@ -19,6 +19,8 @@ export type Circle = {
   name: string;
   /** Only selected by the circle detail. */
   created_at?: string;
+  /** Only selected by the circle detail. */
+  created_by?: string;
 };
 
 export type CircleMember = {

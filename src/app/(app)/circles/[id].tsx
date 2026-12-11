@@ -407,6 +407,21 @@ export default function CircleDetail() {
                   <RowDivider />
                 </>
               ) : null}
+              {circle.data && circle.data.created_by !== me ? (
+                <>
+                  <SettingsRow
+                    icon="flag-outline"
+                    title="Reportar círculo"
+                    onPress={() =>
+                      router.push({
+                        pathname: '/report',
+                        params: { circle: id, name: circle.data.name },
+                      })
+                    }
+                  />
+                  <RowDivider />
+                </>
+              ) : null}
               <SettingsRow
                 icon="exit-outline"
                 tone="danger"

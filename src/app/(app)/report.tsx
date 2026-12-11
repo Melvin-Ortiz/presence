@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { friendKeys } from '@/features/friends/api';
-import { modKeys, reportUser } from '@/features/moderation/api';
+import { modKeys, reportCircle, reportUser } from '@/features/moderation/api';
 import {
   REPORT_COMMENT_MAX,
   REPORT_REASONS,
@@ -35,10 +35,11 @@ import { useTheme } from '@/ui/ThemeProvider';
  * without access to the rest of the chat.
  */
 export default function Report() {
-  const { user, name, message } = useLocalSearchParams<{
-    user: string;
+  const { user, name, message, circle } = useLocalSearchParams<{
+    user?: string;
     name?: string;
     message?: string;
+    circle?: string;
   }>();
   const t = useTheme();
   const queryClient = useQueryClient();
@@ -48,7 +49,8 @@ export default function Report() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const who = name?.trim() || 'esta persona';
+  const isCircle = Boolean(circle);
+  const who = name?.trim() || (isCircle ? 'este círculo' : 'esta persona');
 
   async function onSend() {
     const invalid = reportError(reason, comment);
@@ -56,17 +58,21 @@ export default function Report() {
     setBusy(true);
     setError(null);
     try {
-      await reportUser({
-        target: user,
-        reason,
-        comment,
-        message: message ?? null,
-        alsoBlock: block,
-      });
+      if (circle) {
+        await reportCircle({ circle, reason, comment });
+      } else {
+        await reportUser({
+          target: user ?? '',
+          reason,
+          comment,
+          message: message ?? null,
+          alsoBlock: block,
+        });
+      }
       haptics.success();
       setDone(true);
       void queryClient.invalidateQueries({ queryKey: modKeys.myReports });
-      if (block) {
+      if (block && user) {
         void queryClient.invalidateQueries({ queryKey: friendKeys.blocked });
         void queryClient.invalidateQueries({ queryKey: friendKeys.relationship(user) });
         void queryClient.invalidateQueries({ queryKey: queryKeys.circles });
@@ -97,9 +103,13 @@ export default function Report() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: message ? 'Reportar mensaje' : 'Reportar' }} />
+      <Stack.Screen
+        options={{
+          title: isCircle ? 'Reportar círculo' : message ? 'Reportar mensaje' : 'Reportar',
+        }}
+      />
       <Text variant="title" accessibilityRole="header" numberOfLines={1}>
-        {`Reportar a ${who}`}
+        {isCircle ? `Reportar «${who}»` : `Reportar a ${who}`}
       </Text>
       <Text tone="muted">No se le avisa quién reportó.</Text>
 
@@ -145,19 +155,26 @@ export default function Report() {
         hint={`${comment.trim().length}/${REPORT_COMMENT_MAX}`}
       />
 
-      <SettingsCard>
-        <SwitchRow
-          title={`Bloquear a ${who}`}
-          subtitle="No podrá escribirte ni verte."
-          icon="ban-outline"
-          value={block}
-          onValueChange={setBlock}
-        />
-      </SettingsCard>
+      {isCircle ? null : (
+        <SettingsCard>
+          <SwitchRow
+            title={`Bloquear a ${who}`}
+            subtitle="No podrá escribirte ni verte."
+            icon="ban-outline"
+            value={block}
+            onValueChange={setBlock}
+          />
+        </SettingsCard>
+      )}
 
       {message ? (
         <Text variant="caption" tone="muted">
           Se envían sus últimos 5 mensajes de este chat.
+        </Text>
+      ) : null}
+      {isCircle ? (
+        <Text variant="caption" tone="muted">
+          Se envían el nombre y el tamaño del círculo. No se leen sus mensajes ni su mapa.
         </Text>
       ) : null}
 

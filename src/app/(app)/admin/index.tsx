@@ -64,11 +64,11 @@ function Queue({ state }: { state: Exclude<QueueTab, 'appeals'> }) {
         <View key={r.id}>
           {i === 0 ? null : <RowDivider />}
           <ListRow
-            title={`${reasonLabel(r.reason)} · ${r.target_name}`}
+            title={`${reasonLabel(r.reason)} · ${r.circle_name ? `Círculo «${r.circle_name}»` : r.target_name}`}
             subtitle={[
               day(r.created_at),
               r.open_reports > 1 ? `${r.open_reports} personas` : null,
-              r.has_evidence ? 'Con mensajes' : null,
+              r.circle_id ? `Creado por ${r.target_name}` : r.has_evidence ? 'Con mensajes' : null,
             ]
               .filter(Boolean)
               .join(' · ')}
