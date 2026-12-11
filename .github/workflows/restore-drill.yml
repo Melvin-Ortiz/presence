@@ -1,0 +1,142 @@
+name: Restore drill
+
+# Proves every month that the latest backup can be restored (docs/RECUPERACION.md).
+# Downloads the newest backup artifact, checks its checksum, decrypts it, restores it into a
+# throwaway local Supabase database on the runner (never into production) and compares the
+# row count of every table with the manifest written at backup time. The run summary records
+# how long each step took: that is the measured time to recover the database.
+#
+# Uses the same secrets as backup.yml: BACKUP_PASSPHRASE and, optionally, NTFY_OPS_TOPIC.
+on:
+  schedule:
+    - cron: '41 5 1 * *'
+  workflow_dispatch:
+    inputs:
+      artifact:
+        description: 'Nombre del respaldo (vacío: el más reciente)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: restore-drill
+  cancel-in-progress: false
+
+jobs:
+  drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      NTFY_OPS_TOPIC: ${{ secrets.NTFY_OPS_TOPIC }}
+      WANTED: ${{ inputs.artifact }}
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Missing repository secret BACKUP_PASSPHRASE"; exit 1
+          fi
+          echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Download the backup
+        run: |
+          page=1; found=""
+          while [ -z "$found" ] && [ "$page" -le 10 ]; do
+            found=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&page=$page" \
+              --jq "[.artifacts[] | select(.expired | not)
+                     | select(.name | startswith(\"presence-db-\"))
+                     | select(\"$WANTED\" == \"\" or .name == \"$WANTED\")]
+                    | sort_by(.created_at) | last | select(. != null)
+                    | \"\(.id) \(.name) \(.created_at)\"")
+            page=$((page + 1))
+          done
+          if [ -z "$found" ]; then echo "::error::No backup artifact found"; exit 1; fi
+          read -r id name created <<< "$found"
+          echo "Backup: $name ($created)"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          echo "CREATED=$created" >> "$GITHUB_ENV"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > artifact.zip
+          unzip -q artifact.zip
+          sha256sum -c "$name.tar.gz.gpg.sha256"
+          echo "T_DOWNLOAD=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Decrypt
+        run: |
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 -o backup.tar.gz -d "$NAME.tar.gz.gpg"
+          mkdir backup && tar -C backup -xzf backup.tar.gz
+          ls -lh backup
+          echo "T_DECRYPT=$(date +%s)" >> "$GITHUB_ENV"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+
+      - name: Start a throwaway database
+        run: |
+          mkdir drill && cd drill
+          supabase init
+          supabase db start
+          echo "DB=$(docker ps --filter name=supabase_db_ --format '{{.Names}}' | head -1)" >> "$GITHUB_ENV"
+          echo "T_DB=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Restore
+        # The official restore order: roles, schema, then data with triggers off.
+        run: |
+          docker cp backup "$DB:/tmp/backup"
+          docker exec "$DB" psql -U postgres -d postgres --single-transaction \
+            --variable ON_ERROR_STOP=1 \
+            --file /tmp/backup/roles.sql \
+            --file /tmp/backup/schema.sql \
+            --command 'SET session_replication_role = replica' \
+            --file /tmp/backup/data.sql > restore.log
+          tail -n 3 restore.log
+          echo "T_RESTORE=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Compare row counts
+        run: |
+          bad=0; checked=0
+          while IFS=$'\t' read -r table expected; do
+            got=$(docker exec "$DB" psql -U postgres -d postgres -tA -c "select count(*) from $table")
+            checked=$((checked + 1))
+            if [ "$got" != "$expected" ]; then
+              echo "::error::$table: expected $expected rows, restored $got"; bad=$((bad + 1))
+            fi
+          done < <(jq -r '.tables | to_entries[] | "\(.key)\t\(.value)"' backup/manifest.json)
+          echo "Tables checked: $checked, mismatches: $bad"
+          echo "CHECKED=$checked" >> "$GITHUB_ENV"
+          test "$bad" -eq 0
+
+      - name: Summary
+        if: always()
+        run: |
+          now=$(date +%s)
+          age_h=$(( (now - $(date -d "${CREATED:-now}" +%s)) / 3600 ))
+          d() { if [ -n "$2" ] && [ -n "$1" ]; then echo "$(( $2 - $1 )) s"; else echo "—"; fi; }
+          {
+            echo "### Simulacro de restauración"
+            echo ""
+            echo "| Paso | Tiempo |"
+            echo "|---|---|"
+            echo "| Descargar y verificar | $(d "$T0" "$T_DOWNLOAD") |"
+            echo "| Descifrar | $(d "$T_DOWNLOAD" "$T_DECRYPT") |"
+            echo "| Levantar base vacía | $(d "$T_DECRYPT" "$T_DB") |"
+            echo "| Restaurar | $(d "$T_DB" "$T_RESTORE") |"
+            echo "| **Total** | $(d "$T0" "$now") |"
+            echo ""
+            echo "- Respaldo: \`${NAME:-?}\` (antigüedad: ${age_h} h)"
+            echo "- Tablas comparadas: ${CHECKED:-0}"
+            echo "- Resultado: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Alert on failure
+        if: failure() && env.NTFY_OPS_TOPIC != ''
+        run: |
+          curl -sS --max-time 15 \
+            -H "Title: Falló el simulacro de restauración" -H "Priority: 4" -H "Tags: rotating_light" \
+            -d "Revisa ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            "https://ntfy.sh/$NTFY_OPS_TOPIC" > /dev/null

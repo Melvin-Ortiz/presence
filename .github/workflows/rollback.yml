@@ -1,0 +1,98 @@
+name: Roll back the app
+
+# Undo a bad JavaScript update without a new build (docs/INCIDENTES.md, "Volver atrás").
+# Actions > Roll back the app > Run workflow, then choose:
+#   previous  Republish the update before the latest one on the production channel.
+#   group     Republish a specific update group (its ID is on expo.dev > Updates).
+#   embedded  Send everyone back to the code inside their installed APK/IPA.
+#   pause     Stop delivering updates (phones keep what they have). "resume" undoes it.
+# The next merge to main publishes a new update as usual, so fix forward after rolling back.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Qué hacer'
+        type: choice
+        options: [previous, group, embedded, pause, resume]
+        default: previous
+      group:
+        description: 'ID del grupo de actualización (solo para "group")'
+        required: false
+        default: ''
+      reason:
+        description: 'Motivo (se guarda en el mensaje)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-update
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      ACTION: ${{ inputs.action }}
+      GROUP: ${{ inputs.group }}
+      REASON: ${{ inputs.reason }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check secrets
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::Missing repository secret EXPO_TOKEN"; exit 1; fi
+
+      - name: Roll back
+        run: |
+          eas() { npx --yes eas-cli@28 "$@"; }
+          msg="Rollback: $(printf '%s' "$REASON" | cut -c1-80)"
+          case "$ACTION" in
+            previous)
+              # Update groups for the current app version (runtimeVersion = package.json version),
+              # newest first; the second one is the update before the bad one.
+              version=$(jq -r .version package.json)
+              target=$(eas update:list --branch production --runtime-version "$version" --limit 10 --json \
+                | jq -r '.. | objects | select(has("group")) | .group' | awk '!seen[$0]++' | sed -n 2p)
+              if [ -z "$target" ]; then echo "::error::Could not find the previous update"; exit 1; fi
+              echo "Republishing group $target"
+              eas update:republish --group "$target" --destination-channel production \
+                --message "$msg" --force-end-active-rollout --non-interactive
+              ;;
+            group)
+              if [ -z "$GROUP" ]; then echo "::error::Write the update group ID"; exit 1; fi
+              eas update:republish --group "$GROUP" --destination-channel production \
+                --message "$msg" --force-end-active-rollout --non-interactive
+              ;;
+            embedded)
+              eas update:roll-back-to-embedded --channel production \
+                --message "$msg" --force-end-active-rollout --non-interactive
+              ;;
+            pause)
+              eas channel:pause production --non-interactive
+              ;;
+            resume)
+              eas channel:resume production --non-interactive
+              ;;
+          esac
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Vuelta atrás: $ACTION"
+            echo ""
+            echo "- Motivo: $REASON"
+            echo "- Resultado: ${{ job.status }}"
+            echo "- Los teléfonos lo reciben al abrir la app (hasta dos aperturas)."
+          } >> "$GITHUB_STEP_SUMMARY"

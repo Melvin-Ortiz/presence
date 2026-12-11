@@ -28,6 +28,7 @@ jobs:
       - run: npx expo lint
       - run: npx prettier --check .
       - run: npx jest --ci
+      - run: node --test scripts/*.test.mjs
 
   rls:
     name: Supabase RLS tests

@@ -1,0 +1,68 @@
+name: Uptime
+
+# External monitoring for the status page (docs/INCIDENTES.md). Every 5 minutes it checks the
+# server, sign-in, functions, map and notifications from outside Supabase, stores the result
+# in the status-data branch and, when a part goes down or comes back, opens or closes a GitHub
+# issue labelled "incidente" and alerts the team's ntfy topic.
+# GitHub runs scheduled workflows on a best-effort basis: some runs start late or are skipped
+# under load. The pings also keep the free Supabase project from pausing for inactivity.
+#
+# Secrets: EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (already used by
+# the builds) and, optionally, NTFY_OPS_TOPIC for alerts.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      NTFY_OPS_TOPIC: ${{ secrets.NTFY_OPS_TOPIC }}
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts
+          path: main
+
+      - name: Fetch the status data
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/$GITHUB_REPOSITORY" status-data > /dev/null; then
+            git clone --quiet --depth 1 --branch status-data \
+              "https://x-access-token:${GITHUB_TOKEN}@github.com/$GITHUB_REPOSITORY" data
+          else
+            mkdir data && git -C data init --quiet -b status-data
+            git -C data remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/$GITHUB_REPOSITORY"
+          fi
+          gh label create incidente --repo "$GITHUB_REPOSITORY" --color B60205 \
+            --description "Caída o degradación del servicio" 2> /dev/null || true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check
+        run: node main/scripts/uptime.mjs data
+
+      - name: Save
+        # One commit, amended each run: the branch keeps the latest state, not 288 commits a day.
+        run: |
+          cd data
+          git config user.name "presence-status"
+          git config user.email "presence-status@users.noreply.github.com"
+          git add status.json history.json
+          git commit --quiet --amend -m "Status data" 2> /dev/null || git commit --quiet -m "Status data"
+          git push --quiet --force origin status-data

@@ -1,35 +1,53 @@
-import { StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOnline } from '@/lib/network';
+import { STATUS_PAGE_URL, useServiceDown } from '@/lib/service-health';
 
 import { Icon, Text } from './components';
 import { radius, spacing } from './theme';
 import { useTheme } from './ThemeProvider';
 
 /**
- * Floating notice while the phone has no internet. Queries pause and the location queue
- * keeps the points until the connection returns (docs/02, "Sin conexión").
+ * Floating notice while the phone has no internet, or while it has internet but Presence's
+ * server does not answer (src/lib/service-health.ts). Queries pause and the location queue
+ * keeps the points until the connection returns (docs/02, "Sin conexión"; docs/INCIDENTES.md).
  */
 export function OfflineBanner() {
   const online = useOnline();
+  const serviceDown = useServiceDown();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  if (online) return null;
+  if (online && !serviceDown) return null;
+  const offline = !online;
   return (
-    <View pointerEvents="none" style={[styles.wrap, { top: insets.top + spacing.xs }]}>
-      <Animated.View
-        entering={FadeInUp.duration(220)}
-        exiting={FadeOutUp.duration(180)}
-        style={[styles.pill, { backgroundColor: t.colors.text }, t.shadows.md]}
-        accessibilityRole="alert"
-        accessibilityLiveRegion="assertive"
-      >
-        <Icon name="cloud-offline" size={16} color={t.colors.background} />
-        <Text variant="label" color={t.colors.background}>
-          Sin conexión · se enviará al volver
-        </Text>
+    <View
+      pointerEvents={offline ? 'none' : 'box-none'}
+      style={[styles.wrap, { top: insets.top + spacing.xs }]}
+    >
+      <Animated.View entering={FadeInUp.duration(220)} exiting={FadeOutUp.duration(180)}>
+        <Pressable
+          disabled={offline}
+          onPress={() => void Linking.openURL(STATUS_PAGE_URL)}
+          style={[
+            styles.pill,
+            { backgroundColor: offline ? t.colors.text : t.colors.warnSoft },
+            t.shadows.md,
+          ]}
+          accessibilityRole={offline ? 'alert' : 'link'}
+          accessibilityLiveRegion="assertive"
+          accessibilityHint={offline ? undefined : 'Abre la página de estado'}
+        >
+          <Icon
+            name={offline ? 'cloud-offline' : 'warning'}
+            size={16}
+            color={offline ? t.colors.background : t.colors.warn}
+          />
+          <Text variant="label" color={offline ? t.colors.background : t.colors.warn}>
+            {offline ? 'Sin conexión · se enviará al volver' : 'Presence tiene fallas · ver estado'}
+          </Text>
+        </Pressable>
       </Animated.View>
     </View>
   );
