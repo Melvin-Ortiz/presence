@@ -56,7 +56,11 @@ function Queue({ state }: { state: Exclude<QueueTab, 'appeals'> }) {
     return <ErrorState error={queue.error} onRetry={() => queue.refetch()} />;
   if (queue.data.length === 0)
     return (
-      <EmptyState illustration="emptySearch" title="Nada por aquí" body="La cola está al día." />
+      <EmptyState
+        illustration="emptyModeration"
+        title="Nada por aquí"
+        body="La cola está al día."
+      />
     );
   return (
     <SettingsCard>
@@ -89,7 +93,7 @@ function Appeals() {
   if (appeals.data.length === 0)
     return (
       <EmptyState
-        illustration="emptySearch"
+        illustration="emptyModeration"
         title="Sin apelaciones"
         body="Nadie espera respuesta."
       />

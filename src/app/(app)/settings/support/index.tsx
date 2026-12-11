@@ -23,7 +23,7 @@ export default function MyTickets() {
         <ErrorState error={tickets.error} onRetry={() => tickets.refetch()} />
       ) : tickets.data.length === 0 ? (
         <EmptyState
-          illustration="emptyArchive"
+          illustration="emptyTickets"
           title="Sin consultas"
           body="Si algo falla, escríbenos."
           action={
