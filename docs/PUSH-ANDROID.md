@@ -4,8 +4,9 @@ Con esto, en Android los avisos de mensajes llegan **sin instalar ntfy**. Es gra
 Messaging no cobra y el servicio de Expo tampoco. En iPhone no cambia nada (sin cuenta de Apple de
 pago no hay APNs, ver `AVISOS-ALTERNATIVAS.md`): sigue ntfy.
 
-**Estado: el código está listo y apagado.** Hasta que añadas `google-services.json` al repositorio,
-la app se construye igual que hoy y sigue usando ntfy. No hay nada que desactivar.
+**Estado: activado desde la versión 2.5.0.** `google-services.json` está en la raíz del repositorio
+(es público) y la clave de cuenta de servicio está solo en Expo. Sin ese archivo, la app se
+construye con el push apagado y sigue usando ntfy.
 
 ## Cómo funciona
 

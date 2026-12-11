@@ -1,3 +1,3 @@
-• Ahora puedes reportar un círculo desde su pantalla.
-• Solo lo ven las personas del círculo.
-• No se avisa quién reportó.
+• En Android, los avisos de mensajes llegan sin instalar nada más.
+• Puedes apagarlo en Ajustes › Avisos.
+• Actualizamos la política de privacidad: tendrás que aceptarla de nuevo.

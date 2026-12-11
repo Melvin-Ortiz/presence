@@ -56,6 +56,7 @@ El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio 
 ### Avisos
 
 - Un **tema privado de ntfy** generado al azar, para enviarte avisos de mensajes nuevos. El aviso incluye solo el nombre de quien escribe y el del chat, **nunca el texto del mensaje**.
+- En Android, si lo activas, un **identificador del dispositivo** para enviarte esos mismos avisos directamente, sin ntfy. Pasa por los servidores de Expo y de Google (Firebase Cloud Messaging), que lo usan solo para entregar el aviso. Puedes apagarlo en Ajustes > Avisos y se borra al cerrar sesión.
 
 ### En tu teléfono
 
@@ -85,6 +86,7 @@ Las fotos de perfil se sirven con una dirección pública pero impredecible. Las
 
 - **Supabase**: base de datos, inicio de sesión, archivos y funciones del servidor. Estados Unidos (Ohio).
 - **Expo (EAS Update)**: entrega de actualizaciones de la app. Estados Unidos.
+- **Expo (servicio de notificaciones) y Google (Firebase Cloud Messaging)**: entrega de avisos en Android, solo con el nombre de quien escribe y el del chat, nunca el texto. Estados Unidos.
 - **ntfy.sh**: envío de avisos de mensajes, sin el texto, y de alertas internas al equipo (totales y errores técnicos, sin datos de personas).
 - **OpenFreeMap y OpenStreetMap**: el mapa. Reciben tu dirección IP al descargar el mapa, no tu ubicación guardada.
 - **GitHub**: distribución de los instaladores de la app. Estados Unidos.

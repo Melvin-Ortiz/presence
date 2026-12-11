@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1087670428521",
+    "project_id": "presence-d4baa",
+    "storage_bucket": "presence-d4baa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1087670428521:android:79a24061434a9bb7a113f8",
+        "android_client_info": {
+          "package_name": "com.presence.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3yeSRuHFlB6LWRCCu6OG_USOw6ezlC8g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

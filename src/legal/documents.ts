@@ -73,7 +73,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Política de Privacidad',
     summary: 'Qué datos usamos y para qué.',
     icon: 'shield-checkmark-outline',
-    version: '1.2',
+    version: '1.3',
     required: true,
     effective: ['11 de diciembre de 2026', '11 dic 2026'],
     body: privacidad,
