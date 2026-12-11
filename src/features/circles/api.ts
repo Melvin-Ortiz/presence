@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import type { Circle, CircleMember } from '@/lib/types';
 
 import { normalizeInviteCode } from './invite-code';
+import { track } from '@/lib/telemetry';
 
 const MEMBER_COLUMNS =
   'user_id, role, joined_at, profile:profiles(id, display_name, avatar_url, avatar_emoji, color)';
@@ -51,12 +52,14 @@ export async function fetchMembers(circleId: string): Promise<CircleMember[]> {
 export async function createCircle(name: string): Promise<string> {
   const { data, error } = await supabase.rpc('create_circle', { name: name.trim() });
   if (error) throw error;
+  track('circle_created', { from_friends: false });
   return data as string;
 }
 
 export async function createInvite(circleId: string): Promise<string> {
   const { data, error } = await supabase.rpc('create_invite', { circle: circleId });
   if (error) throw error;
+  track('invite_created');
   return data as string;
 }
 
@@ -65,6 +68,7 @@ export async function joinCircle(code: string): Promise<string> {
   if (error) throw error;
   // A wrong code returns null instead of raising, so the server can count the miss.
   if (!data) throw new Error('invalid_invite');
+  track('circle_joined', { method: 'code' });
   return data as string;
 }
 

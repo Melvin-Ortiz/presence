@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CopyrightFooter } from '@/legal/CopyrightFooter';
 import {
-  EFFECTIVE_DATE_SHORT,
+  effectiveDate,
   LEGAL_DOCUMENTS,
   documentBody,
   documentFileName,
@@ -138,7 +138,7 @@ export default function LegalDocumentScreen() {
             </View>
             <View style={[styles.chip, { backgroundColor: t.colors.surface }]}>
               <Text variant="caption" tone="muted">
-                {`Vigente desde ${EFFECTIVE_DATE_SHORT}`}
+                {`Vigente desde ${effectiveDate(doc)[1]}`}
               </Text>
             </View>
             {doc.required ? (

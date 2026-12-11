@@ -53,6 +53,8 @@ export type LegalDocument = {
   version: string;
   /** Must be accepted to use the app (registration and re-acceptance). */
   required: boolean;
+  /** When this version took effect, if later than EFFECTIVE_DATE: [long, short]. */
+  effective?: readonly [string, string];
   body: string;
 };
 
@@ -71,8 +73,9 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Política de Privacidad',
     summary: 'Qué datos usamos y para qué.',
     icon: 'shield-checkmark-outline',
-    version: '1.1',
+    version: '1.2',
     required: true,
+    effective: ['11 de diciembre de 2026', '11 dic 2026'],
     body: privacidad,
   },
   {
@@ -80,7 +83,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Almacenamiento local',
     summary: 'Lo que guarda tu teléfono.',
     icon: 'phone-portrait-outline',
-    version: '1.0',
+    version: '1.1',
+    effective: ['11 de diciembre de 2026', '11 dic 2026'],
     required: false,
     body: almacenamiento,
   },
@@ -160,7 +164,7 @@ function header(doc: LegalDocument): string {
   return [
     `# ${doc.title}`,
     '',
-    `${PRODUCT}™, un producto de ${COMPANY}™. Versión ${doc.version}. Vigente desde el ${EFFECTIVE_DATE}, por tiempo indefinido.`,
+    `${PRODUCT}™, un producto de ${COMPANY}™. Versión ${doc.version}. Vigente desde el ${effectiveDate(doc)[0]}, por tiempo indefinido.`,
   ].join('\n');
 }
 
@@ -193,3 +197,8 @@ export function documentFileName(doc: LegalDocument): string {
   return `presence-${doc.slug}-v${doc.version}.md`;
 }
 export const ALL_DOCUMENTS_FILE = 'presence-documentos-legales.md';
+
+/** [long, short] effective date of a document's current version. */
+export function effectiveDate(doc: LegalDocument): readonly [string, string] {
+  return doc.effective ?? [EFFECTIVE_DATE, EFFECTIVE_DATE_SHORT];
+}

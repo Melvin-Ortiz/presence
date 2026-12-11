@@ -1,6 +1,7 @@
 import { signupAcceptances } from '@/features/legal/model';
 import { supabase } from '@/lib/supabase';
 import { stopSharingAndForget } from '@/location/lifecycle';
+import { track } from '@/lib/telemetry';
 
 export async function signUp(input: { email: string; password: string; displayName: string }) {
   const { error } = await supabase.auth.signUp({
@@ -10,6 +11,7 @@ export async function signUp(input: { email: string; password: string; displayNa
     options: { data: { display_name: input.displayName.trim(), legal: signupAcceptances() } },
   });
   if (error) throw error;
+  track('signup_completed');
 }
 
 export async function signIn(input: { email: string; password: string }) {

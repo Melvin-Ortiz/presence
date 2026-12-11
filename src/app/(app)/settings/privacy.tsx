@@ -1,11 +1,15 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Stack, router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { exportData } from '@/features/account/api';
+import { deleteMyAnalytics, exportData } from '@/features/account/api';
+import { useUserId } from '@/features/auth/session';
+import { fetchPrivacySettings, friendKeys, updatePrivacySettings } from '@/features/friends/api';
+import type { PrivacySettings } from '@/features/friends/model';
 import { toUserMessage } from '@/lib/errors';
 
-import { ErrorText, Icon, Screen, Text, type IconName } from '@/ui/components';
+import { ErrorText, Icon, Screen, SwitchRow, Text, type IconName } from '@/ui/components';
 import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -75,8 +79,8 @@ const PROMISES: { icon: IconName; title: string; text: string }[] = [
   },
   {
     icon: 'eye-off-outline',
-    title: 'Sin rastreo',
-    text: 'Ni anuncios, ni analítica, ni venta.',
+    title: 'Sin terceros',
+    text: 'Ni anuncios, ni venta, ni SDK ajenos.',
   },
   {
     icon: 'trash-outline',
@@ -208,6 +212,8 @@ export default function Privacy() {
         ))}
       </Group>
 
+      <UsageData />
+
       <Group title="Tú decides">
         <Action
           first
@@ -256,6 +262,74 @@ export default function Privacy() {
         </Text>
       </Pressable>
     </Screen>
+  );
+}
+
+/** Statistics and error reports: both switchable, with a way to erase what was sent. */
+function UsageData() {
+  const userId = useUserId();
+  const queryClient = useQueryClient();
+  const settings = useQuery({ queryKey: friendKeys.privacy, queryFn: fetchPrivacySettings });
+  const [error, setError] = useState<string | null>(null);
+  const [erased, setErased] = useState(false);
+
+  const save = useMutation({
+    mutationFn: (changes: Partial<PrivacySettings>) => updatePrivacySettings(userId, changes),
+    onMutate: (changes) => {
+      const previous = queryClient.getQueryData<PrivacySettings>(friendKeys.privacy);
+      if (previous) queryClient.setQueryData(friendKeys.privacy, { ...previous, ...changes });
+      setError(null);
+      return previous;
+    },
+    onError: (e, _changes, previous) => {
+      if (previous) queryClient.setQueryData(friendKeys.privacy, previous);
+      setError(toUserMessage(e));
+    },
+  });
+  const erase = useMutation({
+    mutationFn: deleteMyAnalytics,
+    onSuccess: () => {
+      haptics.success();
+      setErased(true);
+    },
+    onError: (e) => setError(toUserMessage(e)),
+  });
+
+  const s = settings.data;
+  return (
+    <>
+      <Group title="Datos de uso">
+        <SwitchRow
+          icon="stats-chart-outline"
+          title="Estadísticas de uso"
+          subtitle="Qué funciones se usan. Sin mensajes."
+          value={s?.analytics_enabled ?? false}
+          disabled={!s}
+          onValueChange={(v) => save.mutate({ analytics_enabled: v })}
+        />
+        <SwitchRow
+          icon="bug-outline"
+          title="Informes de errores"
+          subtitle="Nos avisan cuando algo falla."
+          value={s?.crash_reports_enabled ?? false}
+          disabled={!s}
+          onValueChange={(v) => save.mutate({ crash_reports_enabled: v })}
+        />
+        <Action
+          icon="trash-bin-outline"
+          title="Borrar mis datos de uso"
+          text={erased ? 'Listo. Se borraron.' : 'Estadísticas y errores enviados.'}
+          busy={erase.isPending}
+          onPress={() =>
+            Alert.alert('¿Borrar tus datos de uso?', 'No afecta a tu cuenta ni a tus chats.', [
+              { text: 'Cancelar', style: 'cancel' },
+              { text: 'Borrar', style: 'destructive', onPress: () => erase.mutate() },
+            ])
+          }
+        />
+      </Group>
+      <ErrorText>{error}</ErrorText>
+    </>
   );
 }
 

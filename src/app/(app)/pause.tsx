@@ -35,6 +35,7 @@ import { Button, Icon, SwitchRow, Text, type IconName } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
+import { track } from '@/lib/telemetry';
 
 const ICONS: Record<PauseOption, IconName> = {
   '1h': 'time-outline',
@@ -113,6 +114,7 @@ export default function PauseScreen() {
         old ? { ...old, sharing_paused_until: result.until } : old,
       );
       haptics.success();
+      track(action.kind === 'resume' ? 'location_sharing_started' : 'location_sharing_paused', {});
       if (!result.queued) {
         await queryClient.invalidateQueries({ queryKey: queryKeys.profile(userId) });
         await queryClient.invalidateQueries({ queryKey: ['map-members'] });
