@@ -6,6 +6,8 @@ export type Recipient = {
   muted: boolean;
   last_read_at: string | null;
   ntfy_topic: string | null;
+  /** Expo push tokens of their Android devices; direct push is tried before ntfy. */
+  push_tokens?: string[];
 };
 
 /** Someone who marked the chat read this recently has it open: do not notify them. */
@@ -20,7 +22,8 @@ export function pickRecipients(
   now: Date,
 ): Recipient[] {
   return members.filter((m) => {
-    if (m.user_id === senderId || m.muted || !m.ntfy_topic) return false;
+    if (m.user_id === senderId || m.muted) return false;
+    if (!m.ntfy_topic && !m.push_tokens?.length) return false;
     if (!m.last_read_at) return true;
     return now.getTime() - new Date(m.last_read_at).getTime() > OPEN_CHAT_WINDOW_MS;
   });

@@ -5,6 +5,7 @@ import { useUserId } from '@/features/auth/session';
 import { usePresenceHeartbeat } from '@/features/friends/hooks';
 import { LegalUpdateGate } from '@/features/legal/LegalUpdateGate';
 import { NtfySetupSheet } from '@/features/notifications/NtfySetupSheet';
+import { usePush } from '@/features/notifications/usePush';
 import { useAutoUpdates } from '@/lib/app-updates';
 import { useSharingLifecycle } from '@/location/lifecycle';
 import { useSyncPermissionStatus } from '@/permissions/use-permissions';
@@ -20,6 +21,7 @@ export default function AppLayout() {
   useSharingLifecycle(userId);
   useAutoUpdates();
   usePresenceHeartbeat(userId);
+  usePush(userId);
   const stackOptions = useStackOptions();
   // The map shows these notices inside its own layout (MapBanners), so they don't overlap it.
   const onMap = usePathname() === '/';

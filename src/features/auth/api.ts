@@ -1,4 +1,5 @@
 import { signupAcceptances } from '@/features/legal/model';
+import { forgetPushOnSignOut } from '@/features/notifications/push';
 import { supabase } from '@/lib/supabase';
 import { stopSharingAndForget } from '@/location/lifecycle';
 import { track } from '@/lib/telemetry';
@@ -23,6 +24,8 @@ export async function signIn(input: { email: string; password: string }) {
 }
 
 export async function signOut() {
+  // Needs the session, so before signing out: this phone stops getting this account's alerts.
+  await forgetPushOnSignOut();
   await stopSharingAndForget();
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
