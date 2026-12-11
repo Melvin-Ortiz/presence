@@ -52,6 +52,7 @@ export default function AppLayout() {
         <Stack.Screen name="settings/diagnostics" options={{ title: 'Diagnóstico' }} />
         <Stack.Screen name="settings/report" options={{ title: 'Informar de un problema' }} />
         <Stack.Screen name="settings/help" options={{ title: 'Centro de ayuda' }} />
+        <Stack.Screen name="settings/ads" options={{ title: 'Anuncios' }} />
         <Stack.Screen name="settings/privacy" options={{ title: 'Privacidad y datos' }} />
         <Stack.Screen name="settings/licenses" options={{ title: 'Licencias' }} />
         <Stack.Screen name="settings/terms" options={{ title: 'Términos de uso' }} />
