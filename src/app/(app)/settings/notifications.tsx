@@ -4,8 +4,10 @@ import { useState, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Alert, Linking, Platform, Share, StyleSheet, Text as RNText, View } from 'react-native';
 
+import { useUserId } from '@/features/auth/session';
 import { fetchNtfyTopic, rotateNtfyTopic } from '@/features/chat/api';
 import { NTFY_APPS, NTFY_SERVER, sendTestNotification } from '@/features/notifications/ntfy';
+import { markSetupDone } from '@/features/notifications/setup-prompt';
 import { toUserMessage } from '@/lib/errors';
 import {
   Badge,
@@ -26,6 +28,7 @@ import { useTheme } from '@/ui/ThemeProvider';
 const TOPIC_KEY = ['ntfy-topic'] as const;
 
 export default function NotificationsGuide() {
+  const userId = useUserId();
   const theme = useTheme();
   const queryClient = useQueryClient();
   const topic = useQuery({ queryKey: TOPIC_KEY, queryFn: fetchNtfyTopic });
@@ -43,6 +46,8 @@ export default function NotificationsGuide() {
     setError(null);
     try {
       await sendTestNotification(tp);
+      // They went through the guide: stop offering it.
+      markSetupDone(userId);
       setInfo('Enviado. Si no llega en unos segundos, revisa los pasos 2 y 3.');
     } catch (e) {
       setError(toUserMessage(e));

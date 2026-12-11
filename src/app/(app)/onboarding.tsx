@@ -22,6 +22,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useUserId } from '@/features/auth/session';
+import { markSetupShown } from '@/features/notifications/setup-prompt';
 import { PageDots, PermissionSections, SummaryRow } from '@/features/onboarding/components';
 import {
   afterIntro,
@@ -65,6 +67,7 @@ export default function Onboarding() {
 }
 
 function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
+  const userId = useUserId();
   const t = useTheme();
   const queryClient = useQueryClient();
   // Frozen at the start so the step count does not jump while permissions change.
@@ -119,7 +122,11 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
     if (!(await locationServicesEnabled())) await askToEnableLocation().catch(() => false);
     void queryClient.invalidateQueries({ queryKey: queryKeys.locationServices });
     router.replace('/');
-    if (then) router.push(then);
+    // Already on its way to the ntfy guide: no second offer on the map.
+    if (then) {
+      markSetupShown(userId);
+      router.push(then);
+    }
   }
 
   function goBack(): boolean {

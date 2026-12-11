@@ -21,8 +21,8 @@ import { haptics } from './haptics';
 import { radius, spacing } from './theme';
 import { useTheme } from './ThemeProvider';
 
-/** Bottom sheet over a dimmed backdrop, shared by the two update dialogs. */
-function Sheet({
+/** Bottom sheet over a dimmed backdrop, shared by the update dialogs and the ntfy prompt. */
+export function Sheet({
   visible,
   onClose,
   children,
@@ -59,12 +59,12 @@ function Sheet({
   );
 }
 
-function Hero({
+export function Hero({
   icon,
   overline,
   title,
 }: {
-  icon: 'sparkles' | 'rocket';
+  icon: 'sparkles' | 'rocket' | 'notifications';
   overline: string;
   title: string;
 }) {
