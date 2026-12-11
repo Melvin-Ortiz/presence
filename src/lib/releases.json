@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.4.1",
+    "title": "Avisos con la app cerrada",
+    "date": "2026-12-11",
+    "changes": [
+      "Te ofrecemos configurar ntfy, opcional y sin cuenta.",
+      "Si lo dejas para luego, te lo recordamos de vez en cuando.",
+      "Lo encuentras siempre en Ajustes › Avisos de mensajes."
+    ]
+  },
+  {
     "id": "2.4.0",
     "title": "Notas de voz",
     "date": "2026-12-10",

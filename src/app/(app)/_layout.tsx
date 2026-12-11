@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useUserId } from '@/features/auth/session';
 import { usePresenceHeartbeat } from '@/features/friends/hooks';
 import { LegalUpdateGate } from '@/features/legal/LegalUpdateGate';
+import { NtfySetupSheet } from '@/features/notifications/NtfySetupSheet';
 import { useAutoUpdates } from '@/lib/app-updates';
 import { useSharingLifecycle } from '@/location/lifecycle';
 import { useSyncPermissionStatus } from '@/permissions/use-permissions';
@@ -75,6 +76,7 @@ export default function AppLayout() {
       {onMap ? null : <UpdateBanner />}
       <UpdateReadySheet />
       <WhatsNewSheet />
+      <NtfySetupSheet />
       <LegalUpdateGate userId={userId} />
     </View>
   );
