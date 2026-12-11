@@ -10,7 +10,7 @@ El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio 
 
 - Solo recogemos lo necesario para que tu círculo te vea en el mapa y puedan chatear.
 - Tu ubicación la ven **solo** las personas de tus círculos, y puedes pausarla.
-- No vendemos tus datos, no mostramos anuncios y no usamos analítica ni rastreadores.
+- No vendemos tus datos, no mostramos anuncios y no usamos rastreadores ni servicios de analítica de terceros. Nuestras propias estadísticas de uso no incluyen mensajes ni ubicaciones, y puedes apagarlas.
 - Puedes descargar tus datos y eliminar tu cuenta desde Ajustes.
 
 ## 3. Qué datos recogemos y para qué
@@ -47,6 +47,12 @@ El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio 
 - **Medidas de moderación** (advertencias, silencios, suspensiones, mensajes eliminados), con la norma y el motivo, y tus **apelaciones**.
 - **Registro interno** de cada paso del equipo de moderación, para revisar que se actúe bien.
 
+### Estadísticas de uso e informes de errores
+
+- **Estadísticas de uso** (puedes apagarlas en Ajustes > Privacidad): qué funciones usas y cuándo (por ejemplo, «abrió el mapa», «envió un mensaje de voz», «creó un círculo»), la duración de las sesiones, lo que tarda en cargar cada pantalla y si la conexión en tiempo real se cae. Van con tu identificador de cuenta, la versión de la app y el sistema del teléfono. **Nunca** incluyen el texto de tus mensajes, fotos, notas de voz, ubicaciones, nombres, correos, teléfonos ni lo que buscas: la base de datos solo admite una lista cerrada de eventos y datos, y descarta todo lo demás. A quien tiene menos de 18 años no se le recogen.
+- **Informes de errores** (puedes apagarlos en Ajustes > Privacidad): cuando algo falla, el tipo de error, un mensaje técnico y en qué parte del código ocurrió, la versión de la app y del sistema. Antes de enviarlos borramos correos, números de teléfono y claves que pudieran aparecer en el texto. Si el fallo ocurre antes de iniciar sesión, se envía sin identificarte.
+- Los usamos para **arreglar fallos, entender qué funciones sirven y mejorar la app**. No los vendemos, no los usamos para publicidad y no se comparten con nadie: se guardan en nuestra propia base de datos (Supabase), no en servicios de analítica de terceros.
+
 ### Avisos
 
 - Un **tema privado de ntfy** generado al azar, para enviarte avisos de mensajes nuevos. El aviso incluye solo el nombre de quien escribe y el del chat, **nunca el texto del mensaje**.
@@ -59,7 +65,7 @@ El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio 
 
 ## 4. Base legal
 
-Tratamos tus datos para **ejecutar el contrato** que aceptas al registrarte (prestar el servicio), con tu **consentimiento** para la ubicación, las fotos y el micrófono (que puedes retirar en los ajustes del teléfono), y por nuestro **interés legítimo** en mantener la seguridad del servicio y evitar abusos.
+Tratamos tus datos para **ejecutar el contrato** que aceptas al registrarte (prestar el servicio), con tu **consentimiento** para la ubicación, las fotos y el micrófono (que puedes retirar en los ajustes del teléfono), y por nuestro **interés legítimo** en mantener la seguridad del servicio, evitar abusos, corregir errores y mejorar la app con estadísticas de uso. Las estadísticas y los informes de errores se pueden apagar en cualquier momento.
 
 ## 5. Quién ve tus datos
 
@@ -68,6 +74,7 @@ Tratamos tus datos para **ejecutar el contrato** que aceptas al registrarte (pre
 - **Tus amigos**: tu nombre, foto, @usuario, bio y, si lo permites, cuándo estuviste en línea. **Nunca tu ubicación**, salvo que también estén en tu círculo.
 - **Otras personas**: solo lo que permiten tus ajustes. Si activas «Aparecer en búsquedas», te pueden encontrar por nombre o @usuario; con «Quién ve tu perfil» decides si ven tu foto y tu bio. Un perfil privado no aparece para nadie fuera de tus amigos y círculos.
 - **El equipo de moderación de Quisoft One**: los reportes, sus pruebas y las medidas, solo para revisarlos.
+- **El equipo de Quisoft One**: las estadísticas de uso y los informes de errores, en un panel interno que muestra sobre todo totales (personas activas, funciones más usadas, errores por versión).
 - La base de datos aplica reglas de seguridad por fila en todas las tablas: nadie ve nada tuyo fuera de lo anterior.
 - **Quisoft One** solo accede a los datos cuando es necesario para operar, dar soporte, proteger el servicio o cumplir la ley.
 - **Autoridades**, cuando una ley o una orden válida lo exija.
@@ -78,7 +85,7 @@ Las fotos de perfil se sirven con una dirección pública pero impredecible. Las
 
 - **Supabase**: base de datos, inicio de sesión, archivos y funciones del servidor. Estados Unidos (Ohio).
 - **Expo (EAS Update)**: entrega de actualizaciones de la app. Estados Unidos.
-- **ntfy.sh**: envío de avisos de mensajes, sin el texto.
+- **ntfy.sh**: envío de avisos de mensajes, sin el texto, y de alertas internas al equipo (totales y errores técnicos, sin datos de personas).
 - **OpenFreeMap y OpenStreetMap**: el mapa. Reciben tu dirección IP al descargar el mapa, no tu ubicación guardada.
 - **GitHub**: distribución de los instaladores de la app. Estados Unidos.
 
@@ -101,6 +108,7 @@ Tus datos se guardan en **Estados Unidos**. Al usar Presence aceptas esa transfe
 - **Solicitudes de amistad rechazadas**: 7 días.
 - **Reportes**: las pruebas (mensajes) se borran 90 días después de cerrar el reporte, y el reporte, al año.
 - **Medidas de moderación y apelaciones**: mientras tengas cuenta; el registro interno del equipo, 2 años.
+- **Estadísticas de uso e informes de errores**: 90 días. Los días en que usaste la app (sin más detalle), 400 días, para medir la retención. Los totales diarios sin datos personales, sin límite.
 - **Copia de tus datos** (Descargar mis datos): en un espacio privado hasta que pidas otra copia o elimines tu cuenta. El enlace de descarga caduca en 1 hora.
 - **Cuenta y perfil**: mientras tengas cuenta. Al eliminarla se borra todo (ver la Política de Eliminación).
 
@@ -112,6 +120,7 @@ Puedes, en cualquier momento:
 - **Rectificarlos**: edita tu perfil en Ajustes.
 - **Eliminarlos**: borra mensajes, sal de círculos o elimina tu cuenta en Ajustes.
 - **Retirar tu consentimiento**: pausa tu ubicación o quita los permisos en los ajustes del teléfono.
+- **Apagar y borrar las estadísticas y los informes de errores**: Ajustes > Privacidad > Datos de uso. «Borrar mis datos de uso» los elimina al instante, y también se incluyen en «Descargar mis datos».
 - **Oponerte, limitar el tratamiento** o presentar una queja: escríbenos a **quisoftone@gmail.com**. También puedes acudir a la autoridad de protección de datos de tu país.
 
 Respondemos en un plazo máximo de 30 días.

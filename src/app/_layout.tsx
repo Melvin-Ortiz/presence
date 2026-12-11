@@ -2,6 +2,8 @@
 // Must be first: defines the background location task at module load, also when the OS
 // starts the app without UI (CONTRIBUTING.md, "Reglas de la app").
 import '@/location/task';
+// Second: starts the app-start clock before anything renders.
+import { markAppReady } from '@/lib/telemetry/perf';
 
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
@@ -12,6 +14,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SessionProvider, useSession } from '@/features/auth/session';
 import { queryClient } from '@/lib/query';
 import { supabaseConfigMissing } from '@/lib/supabase';
+import { TelemetryBridge } from '@/lib/telemetry/TelemetryBridge';
 import { Body, Screen, Title } from '@/ui/components';
 import { useAppFonts } from '@/ui/fonts';
 import { useStackOptions } from '@/ui/navigation';
@@ -26,6 +29,7 @@ function RootNavigator() {
   const stackOptions = useStackOptions();
   if (isLoading || !fontsReady) return null; // the splash screen stays visible
   SplashScreen.hide();
+  markAppReady();
 
   const signedIn = session !== null;
   return (
@@ -73,6 +77,7 @@ export default function RootLayout() {
             <MissingConfig />
           ) : (
             <SessionProvider>
+              <TelemetryBridge />
               <RootNavigator />
             </SessionProvider>
           )}

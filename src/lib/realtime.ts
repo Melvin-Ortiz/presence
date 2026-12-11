@@ -1,6 +1,8 @@
 // Realtime helpers shared by the chat and the map.
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
+import { track } from './telemetry';
+
 /**
  * Subscribes and calls `onRecover` every time the channel joins again after a drop (weak
  * signal, app back from the background). Events sent while it was down are lost, so the
@@ -12,12 +14,35 @@ export function subscribeWithRecovery(
   onJoin?: () => void,
 ): RealtimeChannel {
   let joined = false;
+  let downSince: number | null = null;
+  const label = channelLabel(channel.topic);
   return channel.subscribe((status) => {
+    if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+      if (downSince === null) {
+        downSince = Date.now();
+        track('realtime_status', { channel: label, status });
+      }
+      return;
+    }
     if (status !== 'SUBSCRIBED') return;
     if (joined) onRecover();
+    if (downSince !== null) {
+      track('realtime_status', {
+        channel: label,
+        status: 'RECOVERED',
+        down_ms: Date.now() - downSince,
+      });
+      downSince = null;
+    }
     joined = true;
     onJoin?.();
   });
+}
+
+/** "realtime:chat-3f2a…" → "chat": the kind of channel, never its ids. */
+export function channelLabel(topic: string | undefined): string {
+  const name = (topic ?? '').replace(/^realtime:/, '').split(/[^a-z]/i)[0] ?? '';
+  return name.slice(0, 20).toLowerCase() || 'other';
 }
 
 /**

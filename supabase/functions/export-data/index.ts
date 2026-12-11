@@ -128,6 +128,23 @@ async function collect(admin: Admin, userId: string) {
       'appeals',
       'action_id, body, status, decision_note, created_at, decided_at',
     ),
+    // Usage statistics and error reports (last 90 days; docs/PLAN-DE-EVENTOS.md).
+    usage_events: await all((from, to) =>
+      admin
+        .from('app_events')
+        .select('name, props, session_id, app_version, platform, occurred_at')
+        .eq('user_id', userId)
+        .order('occurred_at')
+        .range(from, to),
+    ),
+    error_reports: await all((from, to) =>
+      admin
+        .from('client_errors')
+        .select('name, message, fatal, source, screen, app_version, platform, occurred_at')
+        .eq('user_id', userId)
+        .order('occurred_at')
+        .range(from, to),
+    ),
   };
 }
 

@@ -255,6 +255,18 @@ Diseño completo en [SOCIAL.md](SOCIAL.md). Resumen:
 - Nuevas RPC `respond_message_request` y `direct_chat_status`. Cambian `get_or_create_direct` y `create_group` (amigos) y `list_conversations` (devuelve el estado de la solicitud).
 - `private.message_request_log`: 20 solicitudes nuevas al día. Se purga a diario.
 
+### Telemetría (`20261215000000_telemetry.sql`, docs/PLAN-DE-EVENTOS.md)
+
+- `privacy_settings.analytics_enabled` y `crash_reports_enabled`: los dos consentimientos. La analítica está siempre apagada para menores.
+- `app_events`: eventos de uso de la lista cerrada `private.event_catalog`. Solo se escriben con `track_events()`, y nadie los lee desde la API.
+- `client_errors` y `private.error_groups`: errores sin datos personales y su agrupación por huella. Se escriben con `report_errors()`, también sin sesión.
+- `private.active_days`, `private.event_quota` y `private.metrics_daily`: retención, límites y totales diarios.
+- `feature_flags`: flags y experimentos, que se evalúan con `my_flags()`.
+- `private.admins`: quién ve `admin_metrics()`.
+- `private.ops_config`: el tema de ntfy para alertas, solo en producción.
+- Tareas programadas: `presence-alerts` cada 10 min y `presence-digest` cada día.
+- Purga: eventos y errores a los 90 días, días activos a los 400 días.
+
 ### Red social, fase 4 (`20261214000000_social_moderation.sql`)
 
 - `profile_private` (`user_id`, `birth_year`): solo la ve su dueño. Sustituye a `profiles.birth_year`.

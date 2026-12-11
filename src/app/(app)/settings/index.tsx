@@ -9,6 +9,7 @@ import { deleteAccount } from '@/features/account/api';
 import { CopyrightFooter } from '@/legal/CopyrightFooter';
 import { currentEmail, signOut } from '@/features/auth/api';
 import { useUserId } from '@/features/auth/session';
+import { amIAdmin, metricsKeys } from '@/features/metrics/api';
 import { amIModerator, fetchRestriction, modKeys } from '@/features/moderation/api';
 import { restrictionState, restrictionText } from '@/features/moderation/model';
 import { fetchProfile } from '@/features/profile/api';
@@ -50,6 +51,7 @@ export default function Settings() {
   });
   const email = useQuery({ queryKey: ['my-email', userId], queryFn: currentEmail });
   const moderator = useQuery({ queryKey: modKeys.isModerator, queryFn: amIModerator });
+  const admin = useQuery({ queryKey: metricsKeys.admin, queryFn: amIAdmin });
   const restriction = useQuery({ queryKey: modKeys.restriction, queryFn: fetchRestriction });
   const restrictionNote = restrictionText(restrictionState(restriction.data));
   const permissions = usePermissions();
@@ -235,6 +237,17 @@ export default function Settings() {
                   title="Moderación"
                   subtitle="Reportes y apelaciones"
                   onPress={() => router.push('/admin')}
+                />
+              </>
+            ) : null}
+            {admin.data ? (
+              <>
+                <RowDivider />
+                <SettingsRow
+                  icon="stats-chart-outline"
+                  title="Métricas"
+                  subtitle="Uso, retención y errores"
+                  onPress={() => router.push('/admin/metrics')}
                 />
               </>
             ) : null}

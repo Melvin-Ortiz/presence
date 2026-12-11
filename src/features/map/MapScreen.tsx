@@ -51,6 +51,7 @@ import { boundsFor, type MapMember } from './model';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
 import { mapStyleUrl } from './style';
 import { useGlide } from './useGlide';
+import { useScreenLoad, useTrackOnce } from '@/lib/telemetry/perf';
 
 export function MapScreen() {
   const circles = useQuery({ queryKey: queryKeys.circles, queryFn: fetchMyCircles });
@@ -58,6 +59,8 @@ export function MapScreen() {
   // "Ver en el mapa" from a circle passes ?circle=<id>: switch to it once per request.
   const { circle: asked } = useLocalSearchParams<{ circle?: string }>();
   const [handled, setHandled] = useState(asked);
+  useScreenLoad('map', !circles.isPending);
+  useTrackOnce('map_viewed', undefined, circles.isSuccess);
   if (asked && asked !== handled) {
     setHandled(asked);
     setChosen(asked);

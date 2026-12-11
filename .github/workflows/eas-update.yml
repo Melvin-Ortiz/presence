@@ -24,6 +24,8 @@ jobs:
       EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      # Errors report this commit as their release (docs/PLAN-DE-EVENTOS.md).
+      EXPO_PUBLIC_RELEASE: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v5
 
@@ -42,7 +44,25 @@ jobs:
 
       # Bundle here, with the GitHub secrets, so the update matches the APK/IPA builds exactly.
       - name: Export the update bundle
-        run: npx expo export --output-dir dist --dump-assetmap --platform ios --platform android
+        run: npx expo export --output-dir dist --dump-assetmap --source-maps --platform ios --platform android
+
+      # Source maps turn minified stack traces back into file:line (scripts/symbolicate.mjs).
+      # They stay private: kept as a workflow artifact for 90 days, never published.
+      - name: Keep the source maps out of the update
+        run: |
+          cd dist
+          find . -name '*.map' | while read -r f; do
+            mkdir -p "../sourcemaps/$(dirname "$f")"
+            mv "$f" "../sourcemaps/$f"
+          done
+          cd ..
+          find sourcemaps -name '*.map'
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: sourcemaps-${{ github.sha }}
+          path: sourcemaps/
+          retention-days: 90
 
       - name: Check the bundle points at Supabase
         run: |

@@ -55,6 +55,7 @@ import { Illustration } from '@/ui/Illustration';
 import type { IllustrationName } from '@/ui/illustrations';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
+import { track } from '@/lib/telemetry';
 
 export default function Onboarding() {
   const permissions = usePermissions();
@@ -111,6 +112,7 @@ function OnboardingFlow({ initialSnapshot }: { initialSnapshot: Snapshot }) {
 
   async function onFinish(then?: '/settings/notifications') {
     markOnboardingDone();
+    track('onboarding_completed', { skipped: false });
     // New installs start on the latest notes; only later updates show "Novedades".
     markReleaseSeen();
     // Permissions are useless with the phone's location switch off (docs/03).
