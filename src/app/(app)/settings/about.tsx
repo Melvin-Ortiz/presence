@@ -53,6 +53,12 @@ const LINKS: { icon: IconName; title: string; subtitle: string; href: string }[]
     href: '/settings/report',
   },
   {
+    icon: 'file-tray-outline',
+    title: 'Mis consultas',
+    subtitle: 'Respuestas del equipo de soporte',
+    href: '/settings/support',
+  },
+  {
     icon: 'pulse-outline',
     title: 'Diagnóstico de la app',
     subtitle: 'Estado de la app en este teléfono',

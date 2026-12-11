@@ -1,14 +1,15 @@
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { Stack, router, type Href } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Faq, ListCard } from '@/features/about/AboutParts';
 import { useUserId } from '@/features/auth/session';
-import { buildFaqs, HELP_TOPICS, searchFaqs, type HelpTopic } from '@/features/help/faqs';
+import { buildFaqs, HELP_TOPICS, HELP_URL, searchFaqs, type HelpTopic } from '@/features/help/faqs';
 import { fetchProfile } from '@/features/profile/api';
 import { permissionSummary, saverDescription } from '@/features/settings/presentation';
 import { queryKeys } from '@/lib/query';
+import { STATUS_PAGE_URL } from '@/lib/service-health';
 import { pauseLabel } from '@/location/pause';
 import { currentPlatform } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
@@ -110,20 +111,32 @@ export default function Help() {
           ¿Sigues con dudas?
         </Text>
         <Text tone="muted" align="center">
-          Cuéntanos y lo revisamos.
+          Te respondemos en 48 h o menos.
         </Text>
         <View style={styles.contactActions}>
           <Button
-            label="Informar un problema"
+            label="Escribir a soporte"
             icon="create-outline"
             pill
             onPress={() => router.push('/settings/report')}
           />
           <Button
-            label="Ver diagnóstico"
+            label="Mis consultas"
+            icon="file-tray-outline"
+            variant="secondary"
+            onPress={() => router.push('/settings/support')}
+          />
+          <Button
+            label="Estado del servicio"
             icon="pulse-outline"
             variant="ghost"
-            onPress={() => router.push('/settings/diagnostics')}
+            onPress={() => void Linking.openURL(STATUS_PAGE_URL)}
+          />
+          <Button
+            label="Ayuda en la web"
+            icon="globe-outline"
+            variant="ghost"
+            onPress={() => void Linking.openURL(HELP_URL)}
           />
         </View>
       </Tile>
@@ -140,6 +153,7 @@ function FaqList({ items }: { items: ReturnType<typeof buildFaqs> }) {
           <Faq
             q={f.q}
             a={f.a}
+            steps={f.steps}
             action={
               f.action
                 ? { label: f.action.label, onPress: () => router.push(f.action!.href as Href) }

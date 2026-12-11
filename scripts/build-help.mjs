@@ -1,0 +1,208 @@
+// Builds the public help center (site/ayuda/) from src/features/help/articles.ts, the same
+// articles the app shows. Run by .github/workflows/pages.yml before publishing site/.
+//
+//   SUPABASE_URL=… SUPABASE_KEY=<publishable key> node scripts/build-help.mjs [outDir]
+//
+// The publishable key is public by design (it ships inside the app) and only lets the contact
+// form call create_support_ticket, which the database rate-limits. Without it the form is hidden
+// and the page points to the app instead.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+export const CATEGORIES = [
+  ['map', 'Mapa y ubicación'],
+  ['chat', 'Chats'],
+  ['notifications', 'Avisos'],
+  ['account', 'Cuenta'],
+  ['idea', 'Sugerencia'],
+  ['other', 'Otro'],
+];
+
+// The app fills this from its location settings; the web says the same in general words.
+const SAVER = 'envía menos seguido cuando queda poca batería.';
+
+export function escapeHtml(s) {
+  return String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+const PLATFORM = { ios: 'Solo iPhone', android: 'Solo Android' };
+
+export function renderArticle(a) {
+  const text = (s) => escapeHtml(s.replaceAll('{saver}', SAVER));
+  const steps = a.steps?.length
+    ? `<ol>${a.steps.map((s) => `<li>${text(s)}</li>`).join('')}</ol>`
+    : '';
+  const where = a.action ? `<p class="muted">En la app: ${text(a.action.label)}.</p>` : '';
+  const tag = a.platform ? ` <span class="badge">${PLATFORM[a.platform]}</span>` : '';
+  const search = escapeHtml(
+    [a.q, a.a, ...(a.steps ?? [])].join(' ').replaceAll('{saver}', SAVER).toLowerCase(),
+  );
+  return (
+    `<details class="faq" id="${escapeHtml(a.slug)}" data-search="${search}">` +
+    `<summary>${text(a.q)}${tag}</summary>` +
+    `<div class="faq-body"><p>${text(a.a)}</p>${steps}${where}` +
+    `<p><a class="anchor" href="#${escapeHtml(a.slug)}">Enlace a esta respuesta</a></p></div>` +
+    `</details>`
+  );
+}
+
+export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey }) {
+  const sections = topics
+    .map((t) => {
+      const items = articles.filter((a) => a.topic === t.id);
+      if (!items.length) return '';
+      return (
+        `<section class="topic" id="tema-${t.id}" aria-labelledby="h-${t.id}">` +
+        `<h2 id="h-${t.id}">${escapeHtml(t.label)}</h2>${items.map(renderArticle).join('')}</section>`
+      );
+    })
+    .join('\n');
+  const nav = topics.map((t) => `<a href="#tema-${t.id}">${escapeHtml(t.label)}</a>`).join(' · ');
+  const options = CATEGORIES.map(
+    ([id, label]) => `<option value="${id}">${escapeHtml(label)}</option>`,
+  ).join('');
+  const form =
+    supabaseUrl && supabaseKey
+      ? `<form id="contact" class="contact" data-url="${escapeHtml(supabaseUrl)}" data-key="${escapeHtml(supabaseKey)}">
+          <label>Tema<select name="category" required>${options}</select></label>
+          <label>Tu correo<input name="email" type="email" required autocomplete="email" maxlength="200" /></label>
+          <label>Cuéntanos qué pasa<textarea name="message" required minlength="10" maxlength="4000" rows="5"></textarea></label>
+          <label class="hp" aria-hidden="true">No llenar<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <p class="muted small">Usamos tu correo solo para responderte. Lo borramos un año después de cerrar la consulta.</p>
+          <button type="submit">Enviar a soporte</button>
+          <p id="contact-result" role="status" aria-live="polite"></p>
+        </form>`
+      : `<p>Escríbenos desde la app: <b>Ajustes › Acerca de Presence › Centro de ayuda › Escribir a soporte</b>.</p>`;
+
+  return `<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ayuda de Presence</title>
+    <meta name="description" content="Respuestas a las dudas más comunes de Presence y contacto con soporte." />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <a class="brand" href="../">Presence</a>
+        <span class="muted">Centro de ayuda</span>
+      </header>
+      <h1>¿En qué te ayudamos?</h1>
+      <input id="search" class="search" type="search" placeholder="Busca tu duda" aria-label="Buscar en la ayuda" />
+      <p class="muted small">${nav}</p>
+      <p id="no-results" class="card" hidden>Sin resultados. Prueba otras palabras o escríbenos abajo.</p>
+${sections}
+      <section class="card" id="contacto" aria-labelledby="h-contacto">
+        <h2 id="h-contacto">¿Sigues con dudas?</h2>
+        <p>${escapeHtml(promise)} Si algo no funciona, mira antes el <a href="../estado/">estado del servicio</a>.</p>
+        ${form}
+      </section>
+      <footer class="muted">Presence · <a href="../estado/">Estado del servicio</a></footer>
+    </main>
+    <script src="help.js"></script>
+  </body>
+</html>
+`;
+}
+
+const SCRIPT = `// Search and contact form for the public help center. Generated by scripts/build-help.mjs.
+(function () {
+  var input = document.getElementById('search');
+  var faqs = Array.prototype.slice.call(document.querySelectorAll('.faq'));
+  var topics = Array.prototype.slice.call(document.querySelectorAll('.topic'));
+  var none = document.getElementById('no-results');
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); }
+  input.addEventListener('input', function () {
+    var words = norm(input.value).split(/\\s+/).filter(Boolean);
+    var shown = 0;
+    faqs.forEach(function (f) {
+      var text = norm(f.getAttribute('data-search'));
+      var hit = words.every(function (w) { return text.indexOf(w) >= 0; });
+      f.hidden = !hit;
+      if (hit) shown++;
+      if (words.length && hit) f.open = true;
+    });
+    topics.forEach(function (t) { t.hidden = !t.querySelector('.faq:not([hidden])'); });
+    none.hidden = shown > 0;
+  });
+  if (location.hash) {
+    var target = document.getElementById(location.hash.slice(1));
+    if (target && target.tagName === 'DETAILS') target.open = true;
+  }
+
+  var form = document.getElementById('contact');
+  if (!form) return;
+  var result = document.getElementById('contact-result');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = new FormData(form);
+    var button = form.querySelector('button');
+    // Bots fill every field; people never see this one.
+    if (data.get('website')) { result.textContent = 'Recibido. Te escribimos pronto.'; form.reset(); return; }
+    button.disabled = true;
+    result.textContent = 'Enviando…';
+    fetch(form.getAttribute('data-url') + '/rest/v1/rpc/create_support_ticket', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: form.getAttribute('data-key'),
+        Authorization: 'Bearer ' + form.getAttribute('data-key'),
+      },
+      body: JSON.stringify({
+        category: data.get('category'),
+        message: String(data.get('message') || '').trim(),
+        frequency: null,
+        contact_email: String(data.get('email') || '').trim(),
+        device: { platform: 'web', user_agent: navigator.userAgent, locale: navigator.language },
+        channel: 'web',
+      }),
+    })
+      .then(function (r) {
+        return r.json().then(function (body) { return { ok: r.ok, body: body }; });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error((r.body && r.body.message) || 'error');
+        var row = Array.isArray(r.body) ? r.body[0] : r.body;
+        result.textContent = 'Recibimos tu consulta #' + row.number + '. Te respondemos por correo.';
+        form.reset();
+      })
+      .catch(function (err) {
+        var msg = String(err && err.message);
+        result.textContent = /too_many|limit/i.test(msg)
+          ? 'Recibimos muchas consultas. Intenta en una hora.'
+          : 'No se pudo enviar. Revisa tu correo e intenta de nuevo.';
+      })
+      .finally(function () { button.disabled = false; });
+  });
+})();
+`;
+
+async function main() {
+  const out = process.argv[2] ?? join(root, 'site', 'ayuda');
+  const { ARTICLES, HELP_TOPICS, SUPPORT_PROMISE } = await import(
+    join(root, 'src', 'features', 'help', 'articles.ts')
+  );
+  const html = renderPage({
+    topics: HELP_TOPICS,
+    articles: ARTICLES,
+    promise: SUPPORT_PROMISE,
+    supabaseUrl: process.env.SUPABASE_URL ?? '',
+    supabaseKey: process.env.SUPABASE_KEY ?? '',
+  });
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'index.html'), html);
+  writeFileSync(join(out, 'help.js'), SCRIPT);
+  console.log(`Help center: ${ARTICLES.length} articles -> ${out}`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
