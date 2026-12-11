@@ -145,6 +145,17 @@ async function collect(admin: Admin, userId: string) {
         .order('occurred_at')
         .range(from, to),
     ),
+    // Support tickets with the whole conversation. Staff names are never stored.
+    support_tickets: await all((from, to) =>
+      admin
+        .from('support_tickets')
+        .select(
+          'number, channel, category, priority, status, subject, frequency, contact_email, device, created_at, first_response_at, resolved_at, closed_at, support_messages(author, body, created_at)',
+        )
+        .eq('user_id', userId)
+        .order('created_at')
+        .range(from, to),
+    ),
   };
 }
 

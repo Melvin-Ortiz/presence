@@ -748,7 +748,7 @@ do $$
 begin
   -- pg_net sends the alerts (Supabase Free includes it; the test database has none).
   if exists (select 1 from pg_available_extensions where name = 'pg_net') then
-    create extension if not exists pg_net;
+    create extension if not exists pg_net with schema extensions;
   end if;
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     perform cron.schedule('presence-alerts', '*/10 * * * *', 'select private.check_alerts()');

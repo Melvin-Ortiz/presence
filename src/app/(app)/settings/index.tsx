@@ -238,6 +238,13 @@ export default function Settings() {
                   subtitle="Reportes y apelaciones"
                   onPress={() => router.push('/admin')}
                 />
+                <RowDivider />
+                <SettingsRow
+                  icon="headset-outline"
+                  title="Soporte"
+                  subtitle="Consultas de las personas"
+                  onPress={() => router.push('/admin/support')}
+                />
               </>
             ) : null}
             {admin.data ? (

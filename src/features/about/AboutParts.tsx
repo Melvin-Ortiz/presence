@@ -365,10 +365,12 @@ export function AboutSectionTitle({ title, icon }: { title: string; icon: IconNa
 export function Faq({
   q,
   a,
+  steps,
   action,
 }: {
   q: string;
   a: string;
+  steps?: string[];
   action?: { label: string; onPress: () => void };
 }) {
   const t = useTheme();
@@ -392,6 +394,9 @@ export function Faq({
       {open ? (
         <Animated.View entering={FadeIn.duration(200)} style={styles.faqBody}>
           <Text tone="muted">{a}</Text>
+          {steps?.map((step, i) => (
+            <Text key={step} tone="muted">{`${i + 1}. ${step}`}</Text>
+          ))}
           {action ? (
             <Button
               label={action.label}

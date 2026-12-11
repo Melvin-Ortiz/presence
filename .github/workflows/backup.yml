@@ -1,0 +1,117 @@
+name: Database backup
+
+# Daily logical backup of the production database (docs/RECUPERACION.md).
+# Supabase Free has no downloadable backups, so this is the only copy outside Supabase.
+#
+# * supabase db dump writes roles, schema and data (the official GitHub Actions recipe).
+# * The three files are packed and encrypted with AES-256 (gpg, symmetric) before they leave
+#   the runner: the repository is public and anyone signed in to GitHub can download artifacts.
+# * Stored as a workflow artifact for 90 days (free on public repositories).
+# * manifest.json records the row count of every table, so the restore drill can compare.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL      Session pooler connection string (IPv4), with the database password.
+#   BACKUP_PASSPHRASE    Long random passphrase. Keep a copy outside GitHub: without it the
+#                        backups cannot be opened.
+#   NTFY_OPS_TOPIC       Optional. The team's ntfy topic, to be told when a backup fails.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      NTFY_OPS_TOPIC: ${{ secrets.NTFY_OPS_TOPIC }}
+    steps:
+      - name: Check secrets
+        run: |
+          for name in SUPABASE_DB_URL BACKUP_PASSPHRASE; do
+            if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name"; exit 1; fi
+          done
+          if [ "${#BACKUP_PASSPHRASE}" -lt 24 ]; then
+            echo "::error::BACKUP_PASSPHRASE must be at least 24 characters"; exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+
+      - name: Dump roles, schema and data
+        run: |
+          mkdir -p backup
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
+
+      - name: Write the manifest
+        run: |
+          # Rows per table, counted from the COPY blocks of data.sql.
+          counts=$(awk '
+            /^COPY / { table = $2; n = 0; inside = 1; next }
+            inside && /^\\\.$/ { printf "%s\t%d\n", table, n; inside = 0; next }
+            inside { n++ }
+          ' backup/data.sql | jq -Rn '[inputs | split("\t") | {(.[0]): (.[1] | tonumber)}] | add // {}')
+          jq -n \
+            --arg created_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg commit "$GITHUB_SHA" \
+            --arg run "$GITHUB_RUN_ID" \
+            --argjson tables "$counts" \
+            --arg schema_sha "$(sha256sum backup/schema.sql | cut -d' ' -f1)" \
+            --arg data_sha "$(sha256sum backup/data.sql | cut -d' ' -f1)" \
+            '{created_at: $created_at, commit: $commit, run: $run, tables: $tables,
+              sha256: {schema: $schema_sha, data: $data_sha}}' > backup/manifest.json
+          jq '{created_at, tables: (.tables | length), rows: ([.tables[]] | add)}' backup/manifest.json
+          test "$(jq '.tables | length' backup/manifest.json)" -gt 0 || {
+            echo "::error::The data dump has no tables"; exit 1; }
+
+      - name: Encrypt
+        run: |
+          name="presence-db-$(date -u +%Y%m%d-%H%M)"
+          echo "NAME=$name" >> "$GITHUB_ENV"
+          tar -C backup -czf "$name.tar.gz" roles.sql schema.sql data.sql manifest.json
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            -o "$name.tar.gz.gpg" "$name.tar.gz"
+          sha256sum "$name.tar.gz.gpg" > "$name.tar.gz.gpg.sha256"
+          # Nothing readable leaves the runner.
+          rm -rf backup "$name.tar.gz"
+          ls -lh "$name".*
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ env.NAME }}
+          path: |
+            ${{ env.NAME }}.tar.gz.gpg
+            ${{ env.NAME }}.tar.gz.gpg.sha256
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          {
+            echo "### Copia de la base de datos"
+            echo ""
+            echo "- Archivo: \`$NAME.tar.gz.gpg\` (cifrado AES-256)"
+            echo "- Se guarda 90 días como artefacto de esta ejecución."
+            echo "- Restaurar: docs/RECUPERACION.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Alert on failure
+        if: failure() && env.NTFY_OPS_TOPIC != ''
+        run: |
+          curl -sS --max-time 15 \
+            -H "Title: Falló la copia de la base de datos" -H "Priority: 4" -H "Tags: floppy_disk,warning" \
+            -d "Revisa ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            "https://ntfy.sh/$NTFY_OPS_TOPIC" > /dev/null

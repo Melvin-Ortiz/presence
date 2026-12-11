@@ -3,6 +3,8 @@ import NetInfo, { type NetInfoState } from '@react-native-community/netinfo';
 import { onlineManager } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 
+import { serviceHealth } from './service-health';
+
 /** Unknown (null) counts as online: better to try than to block on a slow probe. */
 export function isOnline(state: Pick<NetInfoState, 'isConnected' | 'isInternetReachable'>) {
   return state.isConnected !== false && state.isInternetReachable !== false;
@@ -36,7 +38,10 @@ export function isTransient(error: unknown): boolean {
 export const MAX_RETRIES = 3;
 
 export function shouldRetry(failureCount: number, error: unknown): boolean {
-  return failureCount < MAX_RETRIES && isTransient(error);
+  const transient = isTransient(error);
+  // Online and still failing: maybe the server is down. service-health checks and tells.
+  if (transient) serviceHealth.suspect();
+  return failureCount < MAX_RETRIES && transient;
 }
 
 /** 1 s, 2 s, 4 s… capped at 15 s. */
