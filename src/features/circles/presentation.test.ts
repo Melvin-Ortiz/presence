@@ -2,6 +2,8 @@ import type { CircleMember } from '@/lib/types';
 
 import {
   circleEmblem,
+  EMBLEMS,
+  emblemLook,
   circleInitials,
   createdLabel,
   filterMembers,
@@ -75,5 +77,22 @@ describe('circle identity', () => {
     const ms = [{ profile: { display_name: 'José' } }, { profile: { display_name: 'Ana' } }];
     expect(filterMembers(ms, 'jose')).toHaveLength(1);
     expect(filterMembers(ms, '')).toHaveLength(2);
+  });
+});
+
+describe('circle emblem', () => {
+  const id = '10000000-0000-0000-0000-000000000001';
+  it('falls back to the stable gradient', () => {
+    expect(emblemLook(null, id)).toEqual({ kind: 'gradient', colors: circleEmblem(id) });
+    expect(emblemLook('g:99', id)).toEqual({ kind: 'gradient', colors: circleEmblem(id) });
+    expect(emblemLook('x:1', id)).toEqual({ kind: 'gradient', colors: circleEmblem(id) });
+  });
+  it('reads gradients, colors and photos', () => {
+    expect(emblemLook('g:2', id)).toEqual({ kind: 'gradient', colors: EMBLEMS[2] });
+    expect(emblemLook('s:#047857', id)).toEqual({ kind: 'solid', color: '#047857' });
+    expect(emblemLook(`p:${id}/1.jpg`, id)).toEqual({ kind: 'photo', path: `${id}/1.jpg` });
+  });
+  it('ignores a photo from another circle', () => {
+    expect(emblemLook('p:other/1.jpg', id).kind).toBe('gradient');
   });
 });

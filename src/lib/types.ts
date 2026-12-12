@@ -21,6 +21,10 @@ export type Circle = {
   created_at?: string;
   /** Only selected by the circle detail. */
   created_by?: string;
+  /** The owner: closes the circle and names admins. Only selected by the circle detail. */
+  owner_id?: string | null;
+  /** g:<n> gradient, s:#rrggbb color or p:<circle>/<file> photo; null = default gradient. */
+  emblem?: string | null;
 };
 
 export type CircleMember = {

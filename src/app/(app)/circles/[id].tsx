@@ -16,6 +16,7 @@ import {
   leaveCircle,
   removeMember,
   renameCircle,
+  setCircleAdmin,
   revokeInvite,
 } from '@/features/circles/api';
 import {
@@ -68,6 +69,9 @@ export default function CircleDetail() {
   const members = useQuery({ queryKey: queryKeys.members(id), queryFn: () => fetchMembers(id) });
   const profile = useQuery({ queryKey: queryKeys.profile(me), queryFn: () => fetchProfile(me) });
   const isAdmin = !!members.data?.some((m) => m.user_id === me && m.role === 'admin');
+  // The owner closes the circle and names admins; admins remove members, not other admins.
+  const ownerId = circle.data?.owner_id ?? null;
+  const isOwner = ownerId === me;
   const invite = useQuery({
     queryKey: inviteKey(id),
     queryFn: () => fetchActiveInvite(id),
@@ -155,6 +159,28 @@ export default function CircleDetail() {
       const conv = await openDirectChat(userId);
       router.push({ pathname: '/chats/[id]', params: { id: conv } });
     });
+  }
+
+  function onToggleAdmin(m: CircleMember) {
+    const who = m.profile?.display_name ?? 'esta persona';
+    const makeAdmin = m.role !== 'admin';
+    Alert.alert(
+      makeAdmin ? `¿Hacer admin a ${who}?` : `¿Quitar admin a ${who}?`,
+      makeAdmin
+        ? 'Podrá invitar, quitar miembros y cambiar el nombre y la imagen. No podrá quitar a otros admins ni cerrar el círculo.'
+        : 'Seguirá en el círculo como miembro.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: makeAdmin ? 'Hacer admin' : 'Quitar admin',
+          onPress: () =>
+            void run(async () => {
+              await setCircleAdmin(id, m.user_id, makeAdmin);
+              await queryClient.invalidateQueries({ queryKey: queryKeys.members(id) });
+            }),
+        },
+      ],
+    );
   }
 
   function onRemove(m: CircleMember) {
@@ -252,7 +278,20 @@ export default function CircleDetail() {
           icon: 'chatbubble-outline',
           onPress: () => void onMessage(selected.user_id),
         },
-        ...(isAdmin
+        ...(isOwner
+          ? [
+              {
+                id: 'admin',
+                label: selected.role === 'admin' ? 'Quitar como admin' : 'Hacer admin',
+                icon:
+                  selected.role === 'admin'
+                    ? ('shield-outline' as const)
+                    : ('shield-checkmark-outline' as const),
+                onPress: () => onToggleAdmin(selected),
+              },
+            ]
+          : []),
+        ...(isOwner || (isAdmin && selected.role !== 'admin' && selected.user_id !== ownerId)
           ? [
               {
                 id: 'remove',
@@ -277,6 +316,12 @@ export default function CircleDetail() {
           <CircleHero
             id={id}
             name={name}
+            emblem={circle.data.emblem}
+            onEditEmblem={
+              isAdmin
+                ? () => router.push({ pathname: '/circles/emblem', params: { id } })
+                : undefined
+            }
             members={ordered}
             onMap={onMap}
             onChat={() => void onChat()}
@@ -364,6 +409,7 @@ export default function CircleDetail() {
                   <MemberItem
                     member={m}
                     isMe={m.user_id === me}
+                    owner={m.user_id === ownerId}
                     onPress={m.user_id === me ? undefined : () => setSelected(m)}
                   />
                 </View>
@@ -405,6 +451,12 @@ export default function CircleDetail() {
                     onPress={online ? () => setRenaming(true) : undefined}
                   />
                   <RowDivider />
+                  <SettingsRow
+                    icon="image-outline"
+                    title="Cambiar imagen"
+                    onPress={() => router.push({ pathname: '/circles/emblem', params: { id } })}
+                  />
+                  <RowDivider />
                 </>
               ) : null}
               {circle.data && circle.data.created_by !== me ? (
@@ -428,7 +480,7 @@ export default function CircleDetail() {
                 title="Salir del círculo"
                 onPress={leaving || !online ? undefined : onLeave}
               />
-              {isAdmin ? (
+              {isOwner ? (
                 <>
                   <RowDivider />
                   <SettingsRow
@@ -462,7 +514,11 @@ export default function CircleDetail() {
                   {selected.profile?.display_name ?? 'Persona'}
                 </Text>
                 <Text variant="caption" tone="muted">
-                  {selected.role === 'admin' ? 'Administrador' : 'Miembro'}
+                  {selected.user_id === ownerId
+                    ? 'Creador'
+                    : selected.role === 'admin'
+                      ? 'Administrador'
+                      : 'Miembro'}
                 </Text>
               </View>
             </View>

@@ -68,13 +68,49 @@ export function circleInitials(name: string): string {
  * The circle's own colors (not any member's): a stable pick from brand-compatible gradients,
  * so "Familia" and "Trabajo" look different at a glance. White text reads ≥ 3:1 on each.
  */
-const EMBLEMS: readonly (readonly [string, string])[] = [
+export const EMBLEMS: readonly (readonly [string, string])[] = [
   ['#4F46E5', '#7C3AED'],
   ['#2563EB', '#4F46E5'],
   ['#7C3AED', '#A21CAF'],
   ['#0369A1', '#4F46E5'],
   ['#4338CA', '#0E7490'],
 ];
+
+/** Solid colors an admin can pick; white initials read at least 3:1 on each. */
+export const EMBLEM_COLORS = [
+  '#4F46E5',
+  '#0369A1',
+  '#047857',
+  '#C2410C',
+  '#BE185D',
+  '#7C3AED',
+  '#475569',
+  '#111827',
+] as const;
+
+export type EmblemLook =
+  | { kind: 'gradient'; colors: readonly [string, string] }
+  | { kind: 'solid'; color: string }
+  | { kind: 'photo'; path: string };
+
+/**
+ * What the circle shows: its chosen gradient, color or photo (circles.emblem), or the stable
+ * gradient picked from its id. Unknown values fall back to that default.
+ */
+export function emblemLook(emblem: string | null | undefined, circleId: string): EmblemLook {
+  const fallback: EmblemLook = { kind: 'gradient', colors: circleEmblem(circleId) };
+  if (!emblem) return fallback;
+  const [kind, value] = [emblem.slice(0, 2), emblem.slice(2)];
+  if (kind === 'g:') {
+    const colors = EMBLEMS[Number(value)];
+    return /^\d{1,2}$/.test(value) && colors ? { kind: 'gradient', colors } : fallback;
+  }
+  if (kind === 's:')
+    return /^#[0-9A-Fa-f]{6}$/.test(value) ? { kind: 'solid', color: value } : fallback;
+  if (kind === 'p:')
+    return value.startsWith(`${circleId}/`) ? { kind: 'photo', path: value } : fallback;
+  return fallback;
+}
 
 export function circleEmblem(circleId: string): readonly [string, string] {
   let h = 0;

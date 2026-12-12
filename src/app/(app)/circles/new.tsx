@@ -1,11 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { Stack, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { validateCircleName } from '@/features/auth/validation';
 import { useUserId } from '@/features/auth/session';
-import { createCircle } from '@/features/circles/api';
+import { createCircle, setCircleEmblem, uploadCirclePhoto } from '@/features/circles/api';
+import { CircleEmblem, EmblemPicker } from '@/features/circles/detail';
 import { createCircleWithFriends } from '@/features/friends/api';
 import { FriendPicker } from '@/features/friends/FriendPicker';
 import { useFriends } from '@/features/friends/hooks';
@@ -31,6 +34,28 @@ export default function NewCircle() {
   const me = useUserId();
   const friends = useFriends();
   const [picked, setPicked] = useState<string[]>([]);
+  // The image: a gradient or color (saved as the emblem) or a photo uploaded once created.
+  const [emblem, setEmblem] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
+
+  async function pickPhoto() {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert('Sin acceso a tus fotos', 'Permite el acceso en los ajustes del teléfono.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+    const asset = result.canceled ? null : result.assets[0];
+    if (asset) {
+      setPhoto(asset);
+      setEmblem(null);
+    }
+  }
 
   async function onSubmit() {
     const invalid = validateCircleName(name);
@@ -42,6 +67,13 @@ export default function NewCircle() {
         picked.length > 0
           ? await createCircleWithFriends(name.trim(), me, picked)
           : await createCircle(name.trim());
+      // The circle exists even if the image fails; it can be set again from the circle.
+      try {
+        if (photo) await setCircleEmblem(id, await uploadCirclePhoto(id, photo));
+        else if (emblem) await setCircleEmblem(id, emblem);
+      } catch {
+        // Keep going: the default gradient is shown.
+      }
       haptics.success();
       await queryClient.invalidateQueries({ queryKey: queryKeys.circles });
       router.replace({ pathname: '/circles/[id]', params: { id } });
@@ -111,6 +143,30 @@ export default function NewCircle() {
           );
         })}
       </View>
+      <View style={styles.imageHead}>
+        {photo ? (
+          <Image source={{ uri: photo.uri }} style={styles.photo} contentFit="cover" />
+        ) : (
+          <CircleEmblem id="new" name={name.trim() || 'Círculo'} emblem={emblem} size={56} />
+        )}
+        <View style={styles.flex}>
+          <Text variant="bodyStrong">Imagen</Text>
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            Un degradado, un color o una foto.
+          </Text>
+        </View>
+      </View>
+      <EmblemPicker
+        id="new"
+        name={name.trim() || 'Círculo'}
+        value={photo ? 'photo' : emblem}
+        photoLabel={photo ? 'Cambiar foto' : 'Elegir foto'}
+        onChange={(next) => {
+          setPhoto(null);
+          setEmblem(next);
+        }}
+        onPhoto={() => void pickPhoto()}
+      />
       <ErrorText>{error}</ErrorText>
       {friends.data && friends.data.length > 0 ? (
         <FriendPicker
@@ -130,7 +186,7 @@ export default function NewCircle() {
       <StepsCard
         title="Qué pasa después"
         steps={[
-          'Serás su administrador.',
+          'Serás su creador: nombras a los admins.',
           'Invitas con un código o a tus amigos.',
           'Quien acepte te verá en el mapa.',
         ]}
@@ -151,4 +207,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   pressed: { opacity: 0.75 },
+  flex: { flex: 1 },
+  imageHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  photo: { width: 56, height: 56, borderRadius: 18 },
 });

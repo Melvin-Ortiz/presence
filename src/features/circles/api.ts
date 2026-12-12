@@ -18,7 +18,7 @@ type CircleWithMembers = Circle & { circle_members: CircleMember[] };
 export async function fetchMyCircles(): Promise<Circle[]> {
   const { data, error } = await supabase
     .from('circles')
-    .select(`id, name, circle_members(${MEMBER_COLUMNS})`)
+    .select(`id, name, emblem, circle_members(${MEMBER_COLUMNS})`)
     .order('created_at')
     .order('joined_at', { referencedTable: 'circle_members' });
   if (error) throw error;
@@ -26,13 +26,13 @@ export async function fetchMyCircles(): Promise<Circle[]> {
   for (const c of rows) {
     queryClient.setQueryData(queryKeys.members(c.id), c.circle_members);
   }
-  return rows.map(({ id, name }) => ({ id, name }));
+  return rows.map(({ id, name, emblem }) => ({ id, name, emblem }));
 }
 
 export async function fetchCircle(circleId: string): Promise<Circle> {
   const { data, error } = await supabase
     .from('circles')
-    .select('id, name, created_at, created_by')
+    .select('id, name, created_at, created_by, owner_id, emblem')
     .eq('id', circleId)
     .single();
   if (error) throw error;
@@ -113,7 +113,50 @@ export async function renameCircle(circleId: string, name: string) {
   if (error) throw error;
 }
 
-/** Admins only (RLS: circles_delete). Members, invites and the circle chat go with it. */
+/** Admins only (column grant: name and emblem). Null brings back the default gradient. */
+export async function setCircleEmblem(circleId: string, emblem: string | null) {
+  const { error } = await supabase.from('circles').update({ emblem }).eq('id', circleId);
+  if (error) throw error;
+}
+
+const PHOTOS = 'circle-photos';
+
+export function circlePhotoUrl(path: string): string {
+  return supabase.storage.from(PHOTOS).getPublicUrl(path).data.publicUrl;
+}
+
+/**
+ * Admins only (storage policy). Uploads under circle-photos/<circle>/, removes older photos
+ * and returns the emblem value to save.
+ */
+export async function uploadCirclePhoto(
+  circleId: string,
+  asset: { uri: string; mimeType?: string | null },
+): Promise<string> {
+  const mimeType = asset.mimeType === 'image/png' ? 'image/png' : 'image/jpeg';
+  const file = `${Date.now()}.${mimeType === 'image/png' ? 'png' : 'jpg'}`;
+  const path = `${circleId}/${file}`;
+  const body = await (await fetch(asset.uri)).arrayBuffer();
+  const bucket = supabase.storage.from(PHOTOS);
+  const { error } = await bucket.upload(path, body, { contentType: mimeType, upsert: false });
+  if (error) throw error;
+  const { data: existing } = await bucket.list(circleId);
+  const stale = (existing ?? []).map((f) => `${circleId}/${f.name}`).filter((p) => p !== path);
+  if (stale.length > 0) await bucket.remove(stale);
+  return `p:${path}`;
+}
+
+/** Owner only (set_circle_admin). The owner always stays admin. */
+export async function setCircleAdmin(circleId: string, userId: string, admin: boolean) {
+  const { error } = await supabase.rpc('set_circle_admin', {
+    circle: circleId,
+    member: userId,
+    make_admin: admin,
+  });
+  if (error) throw error;
+}
+
+/** Owner only (RLS: circles_delete). Members, invites and the circle chat go with it. */
 export async function deleteCircle(circleId: string) {
   const { error } = await supabase.from('circles').delete().eq('id', circleId);
   if (error) throw error;
