@@ -145,7 +145,7 @@ function CircleCard({
             ]}
           >
             <View style={styles.cardTop}>
-              <CircleEmblem id={circle.id} name={circle.name} size={52} />
+              <CircleEmblem id={circle.id} name={circle.name} emblem={circle.emblem} size={52} />
               <View style={styles.flex}>
                 <Text variant="subheading" numberOfLines={1}>
                   {circle.name}

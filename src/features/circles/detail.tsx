@@ -26,47 +26,144 @@ import { colorBase, Raised } from '@/ui/depth';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
 
 import { formatInviteCode } from './invite-code';
-import { circleEmblem, circleInitials, joinedLabel, memberCountLabel } from './presentation';
+import { circlePhotoUrl } from './api';
+import {
+  circleInitials,
+  EMBLEM_COLORS,
+  EMBLEMS,
+  emblemLook,
+  joinedLabel,
+  memberCountLabel,
+} from './presentation';
 
 // ---------------------------------------------------------------- hero
 
-/** The circle's own mark: its initials on its own gradient (never a member's photo). */
-export function CircleEmblem({ id, name, size = 76 }: { id: string; name: string; size?: number }) {
-  const [a, b] = circleEmblem(id);
+/**
+ * The circle's own mark (never a member's photo): the photo an admin chose, or its initials on
+ * the chosen color or gradient (a stable default per circle).
+ */
+export function CircleEmblem({
+  id,
+  name,
+  emblem,
+  size = 76,
+}: {
+  id: string;
+  name: string;
+  emblem?: string | null;
+  size?: number;
+}) {
+  const look = emblemLook(emblem, id);
+  const corner = size * 0.32;
+  const [a, b] =
+    look.kind === 'gradient'
+      ? look.colors
+      : look.kind === 'solid'
+        ? ([look.color, look.color] as const)
+        : (['#4F46E5', '#7C3AED'] as const);
   return (
     <Raised
-      radius={size * 0.32}
+      radius={corner}
       base={colorBase(b)}
       edge={Math.max(2, Math.round(size * 0.05))}
       style={{ width: size }}
     >
-      <LinearGradient
-        colors={[mix(a, '#FFFFFF', 0.08), b]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[
-          styles.emblem,
-          {
-            width: size,
-            height: size,
-            borderRadius: size * 0.32,
-          },
-        ]}
-      >
-        <LinearGradient
-          colors={['rgba(255,255,255,0.3)', 'rgba(255,255,255,0)']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.6 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: size * 0.32 }]}
+      {look.kind === 'photo' ? (
+        <Image
+          source={{ uri: circlePhotoUrl(look.path) }}
+          contentFit="cover"
+          transition={150}
+          accessibilityIgnoresInvertColors
+          style={{ width: size, height: size, borderRadius: corner }}
         />
-        <RNText
-          style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: size * 0.36 }}
-          allowFontScaling={false}
+      ) : (
+        <LinearGradient
+          colors={[mix(a, '#FFFFFF', 0.08), b]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.emblem, { width: size, height: size, borderRadius: corner }]}
         >
-          {circleInitials(name)}
-        </RNText>
-      </LinearGradient>
+          <LinearGradient
+            colors={['rgba(255,255,255,0.3)', 'rgba(255,255,255,0)']}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 0.6 }}
+            style={[StyleSheet.absoluteFill, { borderRadius: corner }]}
+          />
+          <RNText
+            style={{ color: '#FFFFFF', fontFamily: fontFamily.bold, fontSize: size * 0.36 }}
+            allowFontScaling={false}
+          >
+            {circleInitials(name)}
+          </RNText>
+        </LinearGradient>
+      )}
     </Raised>
+  );
+}
+
+/**
+ * Gradients, solid colors and "a photo from your phone" for a circle's emblem. Used when
+ * creating the circle and by admins later. `value` is the circles.emblem string (null = auto).
+ */
+export function EmblemPicker({
+  id,
+  name,
+  value,
+  photoLabel,
+  onChange,
+  onPhoto,
+  busy,
+}: {
+  id: string;
+  name: string;
+  value: string | null;
+  /** Shown on the photo button ("Elegir foto" / "Cambiar foto"). */
+  photoLabel: string;
+  onChange: (emblem: string | null) => void;
+  onPhoto: () => void;
+  busy?: boolean;
+}) {
+  const t = useTheme();
+  const options: { key: string; emblem: string | null; label: string }[] = [
+    { key: 'auto', emblem: null, label: 'Automático' },
+    ...EMBLEMS.map((_, i) => ({ key: `g${i}`, emblem: `g:${i}`, label: `Degradado ${i + 1}` })),
+    ...EMBLEM_COLORS.map((c, i) => ({ key: c, emblem: `s:${c}`, label: `Color ${i + 1}` })),
+  ];
+  return (
+    <View style={styles.pickerWrap}>
+      <View style={styles.pickerGrid} accessibilityRole="radiogroup">
+        {options.map((o) => {
+          const selected = (value ?? null) === o.emblem;
+          return (
+            <Pressable
+              key={o.key}
+              onPress={() => {
+                haptics.tap();
+                onChange(o.emblem);
+              }}
+              disabled={busy}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              accessibilityLabel={o.label}
+              style={[
+                styles.pickerCell,
+                { borderColor: selected ? t.colors.primary : 'transparent' },
+              ]}
+            >
+              <CircleEmblem id={id} name={name} emblem={o.emblem} size={44} />
+            </Pressable>
+          );
+        })}
+      </View>
+      <Button
+        label={photoLabel}
+        icon="image-outline"
+        variant="secondary"
+        size="md"
+        loading={busy}
+        onPress={onPhoto}
+      />
+    </View>
   );
 }
 
@@ -114,6 +211,8 @@ export function AvatarStack({ members, max = 4 }: { members: CircleMember[]; max
 export function CircleHero({
   id,
   name,
+  emblem,
+  onEditEmblem,
   members,
   onMap,
   onChat,
@@ -121,17 +220,32 @@ export function CircleHero({
 }: {
   id: string;
   name: string;
+  emblem?: string | null;
+  /** Admins: tapping the emblem opens its picker. */
+  onEditEmblem?: () => void;
   members: CircleMember[];
   onMap: () => void;
   onChat: () => void;
   chatBusy: boolean;
 }) {
+  const t = useTheme();
   return (
     <IdentityHeader art={false}>
       <View style={styles.heroRow}>
-        <View style={styles.emblemStack}>
-          <CircleEmblem id={id} name={name} />
-        </View>
+        <Pressable
+          style={styles.emblemStack}
+          onPress={onEditEmblem}
+          disabled={!onEditEmblem}
+          accessibilityRole={onEditEmblem ? 'button' : undefined}
+          accessibilityLabel={onEditEmblem ? 'Cambiar la imagen del círculo' : undefined}
+        >
+          <CircleEmblem id={id} name={name} emblem={emblem} />
+          {onEditEmblem ? (
+            <View style={[styles.emblemEdit, { backgroundColor: t.colors.surface }]}>
+              <Icon name="camera" size={14} color={t.colors.primary} />
+            </View>
+          ) : null}
+        </Pressable>
         <View style={styles.flex}>
           <Text variant="overline" tone="primary">
             Círculo privado
@@ -354,10 +468,13 @@ export function InviteCard({
 export function MemberItem({
   member,
   isMe,
+  owner,
   onPress,
 }: {
   member: CircleMember;
   isMe: boolean;
+  /** The circle's creator (or whoever inherited it). */
+  owner?: boolean;
   onPress?: () => void;
 }) {
   const t = useTheme();
@@ -380,18 +497,18 @@ export function MemberItem({
           {joinedLabel(member.joined_at)}
         </Text>
       </View>
-      {admin ? (
+      {admin || owner ? (
         <View style={[styles.role, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name="shield-checkmark" size={12} color={t.colors.primary} />
+          <Icon name={owner ? 'star' : 'shield-checkmark'} size={12} color={t.colors.primary} />
           <Text variant="caption" color={t.colors.primary} style={styles.roleText}>
-            Admin
+            {owner ? 'Creador' : 'Admin'}
           </Text>
         </View>
       ) : null}
       {onPress ? <Icon name="chevron-forward" size={18} color={t.colors.subtle} /> : null}
     </>
   );
-  const label = [name, isMe ? 'tú' : null, admin ? 'administrador' : 'miembro']
+  const label = [name, isMe ? 'tú' : null, owner ? 'creador' : admin ? 'administrador' : 'miembro']
     .filter(Boolean)
     .join(', ');
   return onPress ? (
@@ -558,6 +675,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  emblemEdit: {
+    position: 'absolute',
+    right: 6,
+    bottom: 4,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pickerWrap: { gap: spacing.md },
+  pickerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  pickerCell: { padding: 3, borderRadius: 20, borderWidth: 2 },
   countRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
   stack: { flexDirection: 'row', alignItems: 'center' },
   stackItem: { borderWidth: 2, borderRadius: 18 },
