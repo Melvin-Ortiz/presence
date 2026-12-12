@@ -1,0 +1,81 @@
+{
+  "updated_at": "2026-12-12T18:54:22.720Z",
+  "overall": "operational",
+  "components": {
+    "api": {
+      "name": "Servidor",
+      "description": "Base de datos y API",
+      "state": "up",
+      "fails": 0,
+      "since": "2026-12-12T03:38:52.709Z",
+      "issue": null,
+      "last": {
+        "ok": true,
+        "status": 200,
+        "ms": 599,
+        "at": "2026-12-12T18:54:22.720Z"
+      },
+      "uptime_90d": 100
+    },
+    "auth": {
+      "name": "Inicio de sesión",
+      "description": "Cuentas y sesiones",
+      "state": "up",
+      "fails": 0,
+      "since": "2026-12-12T03:38:52.709Z",
+      "issue": null,
+      "last": {
+        "ok": true,
+        "status": 200,
+        "ms": 563,
+        "at": "2026-12-12T18:54:22.720Z"
+      },
+      "uptime_90d": 100
+    },
+    "functions": {
+      "name": "Funciones",
+      "description": "Exportar datos, borrar cuenta, avisos de chat",
+      "state": "up",
+      "fails": 0,
+      "since": "2026-12-12T03:38:52.709Z",
+      "issue": null,
+      "last": {
+        "ok": true,
+        "status": 401,
+        "ms": 675,
+        "at": "2026-12-12T18:54:22.720Z"
+      },
+      "uptime_90d": 100
+    },
+    "map": {
+      "name": "Mapa",
+      "description": "OpenFreeMap",
+      "state": "up",
+      "fails": 0,
+      "since": "2026-12-12T03:38:52.709Z",
+      "issue": null,
+      "last": {
+        "ok": true,
+        "status": 200,
+        "ms": 220,
+        "at": "2026-12-12T18:54:22.720Z"
+      },
+      "uptime_90d": 100
+    },
+    "push": {
+      "name": "Avisos",
+      "description": "Notificaciones por ntfy",
+      "state": "up",
+      "fails": 0,
+      "since": "2026-12-12T03:38:52.709Z",
+      "issue": null,
+      "last": {
+        "ok": true,
+        "status": 200,
+        "ms": 294,
+        "at": "2026-12-12T18:54:22.720Z"
+      },
+      "uptime_90d": 100
+    }
+  }
+}
