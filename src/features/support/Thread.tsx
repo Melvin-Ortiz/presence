@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Button, ErrorText, Text } from '@/ui/components';
+import { ErrorText, Icon, Text } from '@/ui/components';
+import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -62,6 +63,7 @@ export function Composer({
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
 
   async function send() {
     if (!body.trim()) return;
@@ -77,36 +79,61 @@ export function Composer({
     }
   }
 
+  const canSend = body.trim().length > 0 && !busy;
   return (
     <View style={styles.composer}>
-      <TextInput
-        value={body}
-        onChangeText={setBody}
-        placeholder={placeholder}
-        placeholderTextColor={t.colors.subtle}
-        selectionColor={t.colors.primary}
-        accessibilityLabel={placeholder}
-        multiline
-        maxLength={4000}
-        textAlignVertical="top"
+      <View
         style={[
-          styles.input,
+          styles.field,
           {
-            color: t.colors.text,
             backgroundColor: t.colors.surfaceAlt,
-            borderColor: t.colors.border,
+            borderColor: focused ? t.colors.primary : t.colors.border,
           },
         ]}
-      />
+      >
+        <TextInput
+          value={body}
+          onChangeText={setBody}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          placeholder={placeholder}
+          placeholderTextColor={t.colors.subtle}
+          selectionColor={t.colors.primary}
+          accessibilityLabel={placeholder}
+          multiline
+          maxLength={4000}
+          textAlignVertical="top"
+          style={[styles.input, { color: t.colors.text }]}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityState={{ disabled: !canSend, busy }}
+          disabled={!canSend}
+          onPress={() => {
+            haptics.tap();
+            void send();
+          }}
+          style={({ pressed }) => [
+            styles.send,
+            {
+              backgroundColor: canSend ? t.colors.primary : t.colors.border,
+              opacity: pressed ? 0.85 : 1,
+            },
+          ]}
+        >
+          {busy ? (
+            <ActivityIndicator size="small" color={t.colors.onPrimary} />
+          ) : (
+            <Icon
+              name="arrow-up"
+              size={22}
+              color={canSend ? t.colors.onPrimary : t.colors.subtle}
+            />
+          )}
+        </Pressable>
+      </View>
       {error ? <ErrorText>{error}</ErrorText> : null}
-      <Button
-        label={label}
-        icon="send"
-        pill
-        disabled={!body.trim()}
-        loading={busy}
-        onPress={() => void send()}
-      />
     </View>
   );
 }
@@ -115,11 +142,22 @@ const styles = StyleSheet.create({
   list: { gap: spacing.sm },
   bubble: { maxWidth: '88%', borderRadius: radius.lg, padding: spacing.sm + 2, gap: 2 },
   composer: { gap: spacing.sm, marginTop: spacing.md },
-  input: {
-    minHeight: 96,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: spacing.sm + 2,
-    fontSize: 16,
+  field: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    paddingLeft: spacing.sm + 4,
+    paddingRight: spacing.xs + 2,
+    paddingVertical: spacing.xs + 2,
+    gap: spacing.xs,
+  },
+  input: { flex: 1, minHeight: 48, maxHeight: 160, paddingVertical: 10, fontSize: 16 },
+  send: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

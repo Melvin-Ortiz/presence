@@ -10,15 +10,19 @@ import {
   STATUS_LABEL,
   supportErrorMessage,
 } from '@/features/support/model';
+import { TicketProgress } from '@/features/support/Progress';
 import { Composer, Thread } from '@/features/support/Thread';
 import { toUserMessage } from '@/lib/errors';
-import { Badge, Button, ErrorState, ErrorText, Loading, Screen, Text } from '@/ui/components';
+import { Badge, Button, ErrorState, ErrorText, Icon, Loading, Screen, Text } from '@/ui/components';
+import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/ThemeProvider';
 
 /** One of the person's tickets: the conversation with the team and a reply box. */
 export default function MyTicket() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const th = useTheme();
   const queryClient = useQueryClient();
   const ticket = useQuery({ queryKey: supportKeys.ticket(id), queryFn: () => fetchMyTicket(id) });
   const [error, setError] = useState<string | null>(null);
@@ -67,20 +71,26 @@ export default function MyTicket() {
   return (
     <Screen>
       <Stack.Screen options={{ title: `Consulta #${t.number}` }} />
-      <View style={styles.head}>
-        <Badge
-          label={STATUS_LABEL[t.status]}
-          tone={t.status === 'waiting' ? 'primary' : 'neutral'}
-        />
-        <Text variant="caption" tone="muted">
-          {categoryLabel(t.category)}
-        </Text>
-      </View>
-      {t.status === 'open' && !t.first_response_at ? (
-        <Text variant="caption" tone="muted">
-          {`${responsePromise(t.category)}.`}
-        </Text>
-      ) : null}
+      <Tile flat style={styles.summary}>
+        <View style={styles.head}>
+          <Badge
+            label={STATUS_LABEL[t.status]}
+            tone={t.status === 'waiting' ? 'primary' : t.status === 'open' ? 'neutral' : 'ok'}
+          />
+          <Text variant="caption" tone="muted" style={styles.category} numberOfLines={1}>
+            {categoryLabel(t.category)}
+          </Text>
+        </View>
+        <TicketProgress status={t.status} />
+        {t.status === 'open' && !t.first_response_at ? (
+          <View style={styles.promise}>
+            <Icon name="time-outline" size={16} color={th.colors.muted} />
+            <Text variant="caption" tone="muted">
+              {`${responsePromise(t.category)}.`}
+            </Text>
+          </View>
+        ) : null}
+      </Tile>
 
       <Thread messages={messages} me="user" />
 
@@ -106,6 +116,9 @@ export default function MyTicket() {
 }
 
 const styles = StyleSheet.create({
+  summary: { padding: spacing.md, gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  category: { flex: 1 },
+  promise: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
   closed: { marginTop: spacing.lg },
 });

@@ -123,3 +123,11 @@ export function supportErrorMessage(error: unknown): string | null {
   if (message.includes('invalid_message')) return 'Escribe entre 10 y 2000 caracteres.';
   return null;
 }
+
+/** Steps of a ticket as the person sees them, in order. */
+export const PROGRESS_STEPS = ['Recibida', 'Respondida', 'Resuelta'] as const;
+
+/** Index in PROGRESS_STEPS of the step a ticket is on. */
+export function progressIndex(status: TicketStatus): number {
+  return { open: 0, waiting: 1, resolved: 2, closed: 2 }[status];
+}
