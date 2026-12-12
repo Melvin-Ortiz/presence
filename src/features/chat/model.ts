@@ -45,40 +45,6 @@ export type Reaction = { message_id: string; user_id: string; emoji: string };
 /** One-tap reactions in the long-press menu. */
 export const QUICK_REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '🙏'] as const;
 
-/** Emojis offered above the keyboard (the system keyboard has the rest). */
-export const COMPOSER_EMOJIS = [
-  '😀',
-  '😂',
-  '😍',
-  '🥰',
-  '😘',
-  '😎',
-  '🤔',
-  '😅',
-  '😭',
-  '😡',
-  '👍',
-  '👏',
-  '🙌',
-  '🙏',
-  '💪',
-  '❤️',
-  '🔥',
-  '🎉',
-  '✅',
-  '📍',
-  '🏠',
-  '🚗',
-  '🏃',
-  '⏰',
-  '👀',
-  '😴',
-  '🍕',
-  '☕',
-  '🤗',
-  '👋',
-] as const;
-
 export type ReadMarker = { user_id: string; last_read_at: string | null };
 
 export function conversationTitle(c: ConversationRow): string {
