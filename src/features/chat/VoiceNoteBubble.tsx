@@ -82,6 +82,7 @@ export function VoiceNoteBubble({
   const makeTrack = useVoiceTrack();
   const bars = useMemo(() => displayWaveform(waveform, BARS), [waveform]);
   const width = useRef(0);
+  const left = useRef(0);
   const [scrubbing, setScrubbing] = useState<number | null>(null);
 
   const total = snap.durationMs || durationMs || 0;
@@ -99,8 +100,12 @@ export function VoiceNoteBubble({
     toggleVoice(makeTrack(id, path, durationMs));
   };
 
+  // Measured from the waveform's left edge on screen (found on the first touch): locationX
+  // during a move is relative to whatever is under the finger, which made a held drag jump.
   const fractionAt = (e: GestureResponderEvent) =>
-    width.current > 0 ? Math.min(1, Math.max(0, e.nativeEvent.locationX / width.current)) : 0;
+    width.current > 0
+      ? Math.min(1, Math.max(0, (e.nativeEvent.pageX - left.current) / width.current))
+      : 0;
 
   const step = (deltaMs: number) => {
     if (total <= 0) return;
@@ -151,7 +156,12 @@ export function VoiceNoteBubble({
             onStartShouldSetResponder={() => total > 0}
             onMoveShouldSetResponder={() => total > 0}
             onResponderTerminationRequest={() => false}
-            onResponderGrant={(e) => setScrubbing(fractionAt(e))}
+            onResponderGrant={(e) => {
+              // The wave itself is the target here (its children ignore touches).
+              const x = e.nativeEvent.locationX;
+              left.current = e.nativeEvent.pageX - x;
+              setScrubbing(width.current > 0 ? Math.min(1, Math.max(0, x / width.current)) : 0);
+            }}
             onResponderMove={(e) => setScrubbing(fractionAt(e))}
             onResponderRelease={(e) => {
               seekVoice(id, fractionAt(e), total);
@@ -172,6 +182,7 @@ export function VoiceNoteBubble({
             {bars.map((h, i) => (
               <View
                 key={i}
+                pointerEvents="none"
                 style={[
                   styles.bar,
                   {

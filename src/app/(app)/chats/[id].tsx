@@ -41,6 +41,7 @@ import { useChat, useConversations } from '@/features/chat/hooks';
 import { ImageBubble } from '@/features/chat/ImageBubble';
 import { LocationBubble } from '@/features/chat/LocationBubble';
 import { MessageActions, type MessageAction } from '@/features/chat/MessageActions';
+import { SwipeToReply } from '@/features/chat/SwipeToReply';
 import {
   addReaction,
   conversationTitle,
@@ -582,6 +583,7 @@ function Chat({
                       setActionFor(item);
                     }}
                     onMore={() => setActionFor(item)}
+                    onReply={() => setReplyTo(item)}
                     onToggleReaction={(emoji, mine) => void onToggleReaction(item, emoji, mine)}
                   />
                 </View>
@@ -883,6 +885,7 @@ function Bubble({
   reactions,
   onLongPress,
   onMore,
+  onReply,
   onToggleReaction,
 }: {
   firstInBlock: boolean;
@@ -898,6 +901,7 @@ function Bubble({
   reactions: readonly ReactionGroup[];
   onLongPress: () => void;
   onMore: () => void;
+  onReply: () => void;
   onToggleReaction: (emoji: string, mine: boolean) => void;
 }) {
   const styles = useStyles();
@@ -948,6 +952,7 @@ function Bubble({
           accuracy={p.accuracy_m}
           label={senderName}
           meta={meta(false)}
+          onLongPress={onLongPress}
         />
       ) : isImage ? (
         <ImageBubble
@@ -956,6 +961,7 @@ function Bubble({
           height={p.height}
           label={mine ? 'ti' : senderName}
           meta={meta(true)}
+          onLongPress={onLongPress}
         />
       ) : isAudio ? (
         <VoiceNoteBubble
@@ -987,34 +993,37 @@ function Bubble({
   ];
   return (
     <View style={[styles.bubbleBlock, !lastInBlock && styles.tight]}>
-      <View style={[styles.bubbleRow, mine ? styles.right : styles.left]}>
-        {avatar ? (
-          <View style={styles.avatarSlot}>
-            {lastInBlock ? (
-              <Avatar
-                name={senderName}
-                url={avatar.url}
-                emoji={avatar.emoji}
-                color={avatar.color}
-                size={28}
-              />
-            ) : null}
-          </View>
-        ) : null}
-        <Pressable
-          onLongPress={onLongPress}
-          delayLongPress={300}
-          accessible={!isAudio}
-          accessibilityRole="button"
-          accessibilityHint="Mantén pulsado para reaccionar, responder o más opciones"
-          accessibilityLabel={`${mine ? 'Tú' : senderName}, ${time}${
-            statusText ? `, ${statusText}` : ''
-          }${quote ? `, en respuesta a ${quote.text}` : ''}: ${messageSummary(message)}`}
-          style={({ pressed }) => [styles.bubbleWrap, pressed && styles.pressedBubble]}
-        >
-          <View style={shape}>{inner}</View>
-        </Pressable>
-      </View>
+      {/* Voice notes keep the horizontal drag for scrubbing; reply to them from the menu. */}
+      <SwipeToReply enabled={!isAudio} onReply={onReply}>
+        <View style={[styles.bubbleRow, mine ? styles.right : styles.left]}>
+          {avatar ? (
+            <View style={styles.avatarSlot}>
+              {lastInBlock ? (
+                <Avatar
+                  name={senderName}
+                  url={avatar.url}
+                  emoji={avatar.emoji}
+                  color={avatar.color}
+                  size={28}
+                />
+              ) : null}
+            </View>
+          ) : null}
+          <Pressable
+            onLongPress={onLongPress}
+            delayLongPress={300}
+            accessible={!isAudio}
+            accessibilityRole="button"
+            accessibilityHint="Mantén pulsado para reaccionar, responder o más opciones"
+            accessibilityLabel={`${mine ? 'Tú' : senderName}, ${time}${
+              statusText ? `, ${statusText}` : ''
+            }${quote ? `, en respuesta a ${quote.text}` : ''}: ${messageSummary(message)}`}
+            style={({ pressed }) => [styles.bubbleWrap, pressed && styles.pressedBubble]}
+          >
+            <View style={shape}>{inner}</View>
+          </Pressable>
+        </View>
+      </SwipeToReply>
       <View style={avatar ? styles.reactionIndent : undefined}>
         <ReactionChips groups={reactions} alignRight={mine} onToggle={onToggleReaction} />
       </View>

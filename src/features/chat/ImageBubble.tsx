@@ -19,6 +19,7 @@ export function ImageBubble({
   label,
   meta,
   square,
+  onLongPress,
 }: {
   path: string;
   width?: number;
@@ -28,6 +29,8 @@ export function ImageBubble({
   meta?: ReactNode;
   /** Fixed square tile (photo grids) instead of the photo's own aspect ratio. */
   square?: number;
+  /** The bubble's menu (react, reply): this Pressable takes the touch, so it forwards it. */
+  onLongPress?: () => void;
 }) {
   const styles = useStyles();
   const t = useTheme();
@@ -38,6 +41,8 @@ export function ImageBubble({
     <>
       <Pressable
         onPress={() => url.data && setOpen(true)}
+        onLongPress={onLongPress}
+        delayLongPress={300}
         accessibilityRole="imagebutton"
         accessibilityLabel={`Foto de ${label}. Toca para verla en grande`}
         style={[styles.frame, size, square ? styles.tile : null]}

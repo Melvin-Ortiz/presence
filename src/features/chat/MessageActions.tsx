@@ -1,6 +1,5 @@
-import { BlurView } from 'expo-blur';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { Icon, type IconName } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
@@ -56,18 +55,22 @@ export function MessageActions({
   ];
   return (
     <Modal visible={!!message} transparent animationType="none" onRequestClose={onClose}>
-      <Animated.View entering={FadeIn.duration(150)} style={StyleSheet.absoluteFill}>
+      {/* A light fade and a short glide: a blur and a spring felt heavy, mostly on Android. */}
+      <Animated.View entering={FadeIn.duration(120)} style={StyleSheet.absoluteFill}>
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
           accessibilityRole="button"
           accessibilityLabel="Cerrar menú"
         >
-          <BlurView intensity={25} tint={t.scheme} style={[StyleSheet.absoluteFill, styles.dim]} />
+          <View style={[StyleSheet.absoluteFill, styles.dim]} />
         </Pressable>
       </Animated.View>
       {message ? (
-        <Animated.View entering={SlideInDown.springify().damping(18)} style={styles.sheet}>
+        <Animated.View
+          entering={FadeInDown.duration(180).easing(Easing.out(Easing.cubic))}
+          style={styles.sheet}
+        >
           <Text style={styles.quote} numberOfLines={2}>
             {messageSummary(message)}
           </Text>
@@ -150,11 +153,7 @@ const useStyles = makeStyles(({ colors, radius, shadows }) => ({
     justifyContent: 'center',
     backgroundColor: colors.surfaceAlt,
   },
-  reactionActive: {
-    backgroundColor: colors.primarySoft,
-    borderWidth: 2,
-    borderColor: colors.primary,
-  },
+  reactionActive: { backgroundColor: colors.primarySoft },
   pressed: { transform: [{ scale: 1.15 }] },
   emoji: { fontSize: 26 },
   action: {

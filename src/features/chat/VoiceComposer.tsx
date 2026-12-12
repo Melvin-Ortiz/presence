@@ -68,6 +68,14 @@ export function VoiceMicButton({
   useEffect(() => {
     scale.set(withSpring(voice.phase === 'holding' ? 1.45 : 1, { damping: 14, stiffness: 220 }));
   }, [voice.phase, scale]);
+  // Locking swaps this button for Send mid-drag, so the gesture never finalizes and the drag
+  // offset stayed behind: the mic came back floating over the chat. Start from rest each time
+  // it appears, and whenever the recorder goes idle.
+  useEffect(() => {
+    if (voice.phase !== 'idle') return;
+    dx.set(0);
+    dy.set(0);
+  }, [voice.phase, dx, dy]);
 
   const { dispatch, elapsedSinceStart } = voice;
 
