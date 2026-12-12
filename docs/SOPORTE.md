@@ -172,3 +172,7 @@ Brevo puede bloquear la API desde IP desconocidas. Los servidores de Supabase ca
 autorizar una sola no basta. En https://app.brevo.com/security/authorised_ips usa **Desactivar el
 bloqueo**. La clave de API sigue protegiendo la cuenta. Para comprobarlo, mira la última respuesta en
 `net._http_response`: debe ser 201, no 401.
+
+## Diseño de los correos
+
+Todo correo sale por `private.send_email` con una plantilla HTML: logo, título, texto, firma «Equipo de Presence» y enlaces al centro de ayuda y al estado. Quien llama sigue pasando texto plano; la plantilla (`private.email_html`) lo escapa y lo envuelve, y el texto plano va también como alternativa. El logo se sirve desde la web pública (`site/brand/logo-email.png`, GitHub Pages), así que un cambio de logo se despliega con ese workflow. Migración: `20261221000000_branded_emails.sql`.
