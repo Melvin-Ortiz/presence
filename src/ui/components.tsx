@@ -646,17 +646,6 @@ export function Field({
 // ---------------------------------------------------------------- people
 
 /** Soft shadow in the ring's own color, so a ring reads as lit rather than outlined. */
-function ringShadow(color: string, size: number): ViewStyle {
-  return {
-    borderRadius: size / 2,
-    shadowColor: color,
-    shadowOpacity: 0.35,
-    shadowRadius: size * 0.12,
-    shadowOffset: { width: 0, height: size * 0.05 },
-    elevation: 3,
-  };
-}
-
 export function Avatar({
   name,
   url,
@@ -673,8 +662,8 @@ export function Avatar({
   color: string;
   size?: number;
   /**
-   * Gradient ring in the member's color (light highlight to deep shade), a thin gap in the
-   * surface color and a soft tinted shadow. Grey when the status is stale or off.
+   * Thin gradient ring in the member's color, touching the photo (no gap, no shadow) so the
+   * picture takes as much of the circle as possible. Grey when the status is stale or off.
    */
   ring?: boolean;
   /** Status badge: online (green), stale (amber, clock) or off (grey, pause). */
@@ -683,9 +672,8 @@ export function Avatar({
   const t = useTheme();
   const muted = status === 'stale' || status === 'off';
   const ringColor = muted ? t.colors.subtle : color;
-  const stroke = ring ? Math.max(2.5, Math.round(size * 0.065 * 2) / 2) : 0;
-  const gap = ring ? Math.max(2, Math.round(size * 0.045)) : 0;
-  const inner = size - 2 * (stroke + gap);
+  const stroke = ring ? Math.max(2, Math.round(size * 0.035 * 2) / 2) : 0;
+  const inner = size - 2 * stroke;
   const dot = Math.max(12, Math.round(size * 0.3));
   const dotColor =
     status === 'live' ? t.colors.ok : status === 'stale' ? t.colors.warn : t.colors.subtle;
@@ -731,7 +719,7 @@ export function Avatar({
       accessibilityLabel={`Foto de ${name}`}
     >
       {ring && status === 'live' ? (
-        <View style={[styles.round, ringShadow(ringColor, size)]}>
+        <View style={styles.round}>
           <SpinRing
             size={size}
             stroke={stroke}
@@ -747,11 +735,7 @@ export function Avatar({
           colors={ringStops(ringColor)}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
-          style={[
-            styles.center,
-            { width: size, height: size, borderRadius: size / 2 },
-            ringShadow(ringColor, size),
-          ]}
+          style={[styles.center, { width: size, height: size, borderRadius: size / 2 }]}
         >
           <View
             style={[

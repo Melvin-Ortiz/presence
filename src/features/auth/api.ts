@@ -4,12 +4,24 @@ import { supabase } from '@/lib/supabase';
 import { stopSharingAndForget } from '@/location/lifecycle';
 import { track } from '@/lib/telemetry';
 
-export async function signUp(input: { email: string; password: string; displayName: string }) {
+export async function signUp(input: {
+  email: string;
+  password: string;
+  displayName: string;
+  birthYear: number;
+}) {
   const { error } = await supabase.auth.signUp({
     email: input.email.trim(),
     password: input.password,
-    // `legal`: the versions accepted in the form; a database trigger records them with the account.
-    options: { data: { display_name: input.displayName.trim(), legal: signupAcceptances() } },
+    // `legal` and `birth_year`: database triggers save them with the account (the year goes to
+    // the owner-only profile_private, so the profile already has it).
+    options: {
+      data: {
+        display_name: input.displayName.trim(),
+        birth_year: String(input.birthYear),
+        legal: signupAcceptances(),
+      },
+    },
   });
   if (error) throw error;
   track('signup_completed');
