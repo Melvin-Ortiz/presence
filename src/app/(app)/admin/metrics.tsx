@@ -3,6 +3,8 @@ import { Redirect, Stack } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { issueDetail } from '@/features/admin/errorGuide';
+
 import {
   amIAdmin,
   fetchMetrics,
@@ -202,7 +204,7 @@ function Issues({ issues, range }: { issues: Issue[]; range: Range }) {
       setIssueState(issue.fingerprint, state)
         .then(() => queryClient.invalidateQueries({ queryKey: metricsKeys.metrics(range) }))
         .catch((e: unknown) => setError(toUserMessage(e)));
-    Alert.alert(issue.name, issue.message, [
+    Alert.alert(issue.name, issueDetail(issue.name, issue.message), [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Ignorar', onPress: () => void run('ignored') },
       { text: 'Resuelto', onPress: () => void run('resolved') },

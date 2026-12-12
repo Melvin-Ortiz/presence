@@ -1,9 +1,13 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import { AppState } from 'react-native';
 
-import { channelLabel, debounce, subscribeWithRecovery } from './realtime';
+import { channelLabel, debounce, measurableDrop, subscribeWithRecovery } from './realtime';
 import { track } from './telemetry';
 
 jest.mock('./telemetry', () => ({ track: jest.fn() }));
+
+// The app is in front unless a test says otherwise.
+Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
 
 function fakeChannel() {
   let cb: ((status: string) => void) | null = null;
@@ -73,5 +77,13 @@ describe('debounce', () => {
     d.cancel();
     jest.advanceTimersByTime(200);
     expect(fn).not.toHaveBeenCalled();
+  });
+});
+
+describe('measurableDrop', () => {
+  it('counts only outages that happened with the app in front', () => {
+    expect(measurableDrop(1000, 0, true)).toBe(true);
+    expect(measurableDrop(1000, 1500, true)).toBe(false); // went to the background meanwhile
+    expect(measurableDrop(1000, 0, false)).toBe(false); // recovered in the background
   });
 });
