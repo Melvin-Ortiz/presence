@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -36,6 +36,8 @@ import {
   setMuted,
   unreact,
 } from '@/features/chat/api';
+import { backgroundFor, useChatBackgrounds } from '@/features/chat/backgrounds';
+import { ChatBackdrop } from '@/features/chat/ChatBackdrop';
 import { EmojiBar } from '@/features/chat/EmojiBar';
 import { useChat, useConversations } from '@/features/chat/hooks';
 import { ImageBubble } from '@/features/chat/ImageBubble';
@@ -155,6 +157,9 @@ function Chat({
   const [showEmojis, setShowEmojis] = useState(false);
   const [showAttach, setShowAttach] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  // Backgrounds are chosen on another screen: read them again when coming back.
+  const backgrounds = useChatBackgrounds();
+  useFocusEffect(backgrounds.reload);
   const [showJump, setShowJump] = useState(false);
   const listRef = useRef<FlatList<Message>>(null);
   const replyRef = useRef<Message | null>(null);
@@ -442,6 +447,12 @@ function Chat({
       onPress: () => router.push({ pathname: '/chats/media', params: { id: conversationId } }),
     },
     {
+      id: 'background',
+      label: 'Fondo del chat',
+      icon: 'color-palette-outline',
+      onPress: () => router.push({ pathname: '/chats/background', params: { id: conversationId } }),
+    },
+    {
       id: 'location',
       label: 'Compartir mi ubicación',
       icon: 'location-outline',
@@ -470,6 +481,7 @@ function Chat({
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom', 'left', 'right']}>
+      <ChatBackdrop background={backgroundFor(backgrounds.prefs, conversationId)} />
       <Stack.Screen
         options={{
           title,
