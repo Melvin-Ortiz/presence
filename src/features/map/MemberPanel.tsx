@@ -207,6 +207,7 @@ export function MemberDetail({
   isMe,
   from,
   following,
+  canFollow = true,
   onCenter,
   onFollow,
 }: {
@@ -214,6 +215,8 @@ export function MemberDetail({
   isMe: boolean;
   from: { lat: number; lng: number } | null;
   following: boolean;
+  /** False when they turned off "Permitir que me sigan". */
+  canFollow?: boolean;
   onCenter: () => void;
   onFollow: () => void;
 }) {
@@ -345,7 +348,7 @@ export function MemberDetail({
           </>
         ) : (
           <>
-            {l ? (
+            {l && (canFollow || following) ? (
               <Action
                 icon={following ? 'stop-circle-outline' : 'navigate-circle-outline'}
                 label={following ? 'Dejar' : 'Seguir'}

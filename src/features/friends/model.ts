@@ -16,6 +16,8 @@ export type PrivacySettings = {
   analytics_enabled: boolean;
   /** Error reports. */
   crash_reports_enabled: boolean;
+  /** Circle-mates may follow me on the map (live route). */
+  allow_follow: boolean;
 };
 
 export const DEFAULT_PRIVACY: PrivacySettings = {
@@ -26,6 +28,7 @@ export const DEFAULT_PRIVACY: PrivacySettings = {
   profile_visibility: 'friends',
   analytics_enabled: true,
   crash_reports_enabled: true,
+  allow_follow: true,
 };
 
 /** Relationship with another person, as relationship_with() returns it. */

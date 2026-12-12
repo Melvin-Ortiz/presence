@@ -173,6 +173,15 @@ export default function SocialPrivacy() {
                 disabled={settings.isPending}
                 onValueChange={(on) => void save({ show_presence: on })}
               />
+              <RowDivider />
+              <SettingsSwitchRow
+                icon="navigate-circle-outline"
+                title="Permitir que me sigan"
+                subtitle="Tu círculo puede trazar una ruta hacia ti."
+                value={s.allow_follow}
+                disabled={settings.isPending}
+                onValueChange={(on) => void save({ allow_follow: on })}
+              />
             </SettingsCard>
           </SettingsSection>
 
