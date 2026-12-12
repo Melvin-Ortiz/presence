@@ -1,5 +1,7 @@
 // Copyright © 2026 Quisoft One. Todos los derechos reservados.
-// Reviewed by a lawyer. Values in {LLAVES} are filled in from LEGAL_VALUES (src/legal/documents.ts).
+// Legal review: version 1.2 was reviewed and approved by a lawyer. Version 1.3 only adds the Android
+// push lines (Avisos and Proveedores: Expo + Google FCM); update this line once they are confirmed.
+// Values in {LLAVES} are filled in from LEGAL_VALUES (src/legal/documents.ts).
 
 export default `
 ## 1. Responsable
