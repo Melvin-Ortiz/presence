@@ -13,6 +13,13 @@ import {
 } from './model';
 import type { DirectChatStatus } from './requests';
 import { buildMates, mergeFriends, type FriendCard, type Mate, type MateRow } from './people';
+import {
+  attachmentPath,
+  attachmentProblem,
+  attachmentType,
+  cleanFileName,
+  MAX_VIDEO_MS,
+} from './attachments';
 import { MAX_VOICE_BYTES, MAX_VOICE_MS, MIN_VOICE_MS, voicePath } from './voice';
 import { track } from '@/lib/telemetry';
 
@@ -203,6 +210,82 @@ export async function sendVoiceNote(
   }
 }
 
+/** Uploads an attachment to chat-media; removes it again if the message cannot be saved. */
+async function sendAttachment(
+  conversationId: string,
+  senderId: string,
+  kind: 'video' | 'file',
+  file: { uri: string; type: string; durationMs?: number | null },
+  payload: (path: string, bytes: number) => Record<string, unknown>,
+  replyTo: string | null,
+): Promise<Message> {
+  const body = await (await fetch(file.uri)).arrayBuffer();
+  const problem = attachmentProblem(kind, file.type, body.byteLength, file.durationMs);
+  if (problem) throw new Error(problem);
+  const path = attachmentPath(conversationId, senderId, file.type, Date.now());
+  const { error } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .upload(path, body, { contentType: file.type, upsert: false });
+  if (error) throw error;
+  try {
+    return await insertMessage({
+      conversation_id: conversationId,
+      sender_id: senderId,
+      kind,
+      payload: payload(path, body.byteLength),
+      reply_to: replyTo,
+    });
+  } catch (e) {
+    await supabase.storage
+      .from(MEDIA_BUCKET)
+      .remove([path])
+      .catch(() => undefined);
+    throw e;
+  }
+}
+
+/** Sends a video picked from the gallery (with its sound, played by expo-video). */
+export function sendVideo(
+  conversationId: string,
+  senderId: string,
+  asset: ImagePickerAsset,
+  replyTo: string | null = null,
+): Promise<Message> {
+  const type = attachmentType(asset.mimeType, asset.fileName) || 'video/mp4';
+  const durationMs = Math.round(asset.duration ?? 0);
+  return sendAttachment(
+    conversationId,
+    senderId,
+    'video',
+    { uri: asset.uri, type, durationMs },
+    (path) => ({
+      path,
+      duration_ms: Math.min(durationMs, MAX_VIDEO_MS),
+      ...(asset.width && asset.height ? { width: asset.width, height: asset.height } : {}),
+    }),
+    replyTo,
+  );
+}
+
+/** Sends a document picked with the system file picker. */
+export function sendDocument(
+  conversationId: string,
+  senderId: string,
+  doc: { uri: string; name: string; mimeType?: string | null },
+  replyTo: string | null = null,
+): Promise<Message> {
+  const name = cleanFileName(doc.name);
+  const type = attachmentType(doc.mimeType, name);
+  return sendAttachment(
+    conversationId,
+    senderId,
+    'file',
+    { uri: doc.uri, type },
+    (path, bytes) => ({ path, name, size: bytes, mime: type }),
+    replyTo,
+  );
+}
+
 /** Short-lived URL for a chat photo; the bucket is private (members only, via RLS). */
 export async function chatMediaUrl(path: string): Promise<string> {
   const { data, error } = await supabase.storage
@@ -222,7 +305,7 @@ export async function deleteMessage(message: Pick<Message, 'id' | 'kind' | 'payl
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', message.id);
   if (error) throw error;
-  if ((message.kind === 'image' || message.kind === 'audio') && message.payload?.path) {
+  if (message.kind !== 'text' && message.kind !== 'location' && message.payload?.path) {
     await supabase.storage
       .from(MEDIA_BUCKET)
       .remove([message.payload.path])

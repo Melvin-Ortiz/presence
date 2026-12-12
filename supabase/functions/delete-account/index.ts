@@ -25,7 +25,7 @@ export default {
       .from('messages')
       .select('payload')
       .eq('sender_id', userId)
-      .in('kind', ['image', 'audio']);
+      .in('kind', ['image', 'audio', 'video', 'file']);
     if (photosError) {
       return Response.json({ error: 'media_lookup_failed' }, { status: 500 });
     }

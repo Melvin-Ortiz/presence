@@ -65,6 +65,13 @@ export function toUserMessage(error: unknown): string {
   if (message.includes('voice_too_short')) return 'La nota de voz es muy corta.';
   if (message.includes('voice_too_long')) return 'Las notas de voz duran como máximo 10 minutos.';
   if (message.includes('voice_empty')) return 'La grabación quedó vacía. Prueba de nuevo.';
+  if (message.includes('attachment_type_unsupported'))
+    return 'Ese tipo de archivo no se puede enviar.';
+  if (message.includes('attachment_too_large')) return 'El archivo pesa más de 25 MB.';
+  if (message.includes('attachment_empty')) return 'El archivo está vacío.';
+  if (message.includes('video_too_long') || message.includes('invalid_video'))
+    return 'El video dura más de 5 minutos.';
+  if (message.includes('invalid_file')) return 'No se pudo enviar el documento.';
   if (message.includes('invalid_voice_note') || message.includes('invalid_media_path'))
     return 'No se pudo enviar la nota de voz. Prueba de nuevo.';
   if (message.includes('reply_to must be')) return 'No se puede responder a ese mensaje.';

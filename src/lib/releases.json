@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.6.0",
+    "title": "Videos y documentos",
+    "date": "2026-12-12",
+    "changes": [
+      "Envía videos con sonido desde la galería.",
+      "Envía PDF, Word, Excel y más desde Documento.",
+      "Hasta 25 MB por archivo."
+    ]
+  },
+  {
     "id": "2.5.0",
     "title": "Avisos directos en Android",
     "date": "2026-12-11",

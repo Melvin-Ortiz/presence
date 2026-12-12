@@ -1,3 +1,3 @@
-• En Android, los avisos de mensajes llegan sin instalar nada más.
-• Puedes apagarlo en Ajustes › Avisos.
-• Actualizamos la política de privacidad: tendrás que aceptarla de nuevo.
+• Envía videos con sonido desde la galería.
+• Envía PDF, Word, Excel y más desde Documento.
+• Hasta 25 MB por archivo.
