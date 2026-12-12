@@ -18,12 +18,15 @@ export function LocationBubble({
   accuracy,
   label,
   meta,
+  onLongPress,
 }: {
   lat: number;
   lng: number;
   accuracy: number | null | undefined;
   label: string;
   meta?: ReactNode;
+  /** The bubble's menu (react, reply): these Pressables take the touch, so they forward it. */
+  onLongPress?: () => void;
 }) {
   const styles = useStyles();
   const t = useTheme();
@@ -39,6 +42,8 @@ export function LocationBubble({
     <View style={styles.wrap}>
       <Pressable
         onPress={open}
+        onLongPress={onLongPress}
+        delayLongPress={300}
         accessibilityRole="button"
         accessibilityLabel={`Ubicación de ${label}${acc ? `, precisión ${acc}` : ''}. Abrir cómo llegar`}
       >
@@ -74,6 +79,8 @@ export function LocationBubble({
       </Pressable>
       <Pressable
         onPress={open}
+        onLongPress={onLongPress}
+        delayLongPress={300}
         accessibilityRole="button"
         accessibilityLabel="Cómo llegar"
         style={({ pressed }) => [styles.action, pressed && styles.pressed]}
