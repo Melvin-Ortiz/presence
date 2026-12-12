@@ -36,6 +36,7 @@ import {
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { askToEnableLocation, locationServicesEnabled } from '@/location/services';
+import { GradientTile } from '@/ui/Emblem';
 import { PERMISSIONS, permissionsFor, type PermissionId } from '@/permissions/catalog';
 import { markReleaseSeen } from '@/lib/changelog';
 import { markOnboardingDone } from '@/permissions/onboarding';
@@ -364,15 +365,8 @@ function PermissionStep({
       <ScrollView contentContainerStyle={styles.scroll}>
         <Animated.View entering={FadeInRight.duration(240)} style={styles.stepBody}>
           <View style={styles.stepHead}>
-            <View style={[styles.permRing, { backgroundColor: t.colors.primarySoft }]}>
-              <LinearGradient
-                colors={t.colors.gradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.permIcon}
-              >
-                <Icon name={icon} size={34} color="#FFFFFF" />
-              </LinearGradient>
+            <View style={styles.permTile}>
+              <GradientTile icon={icon} />
             </View>
             <Text variant="overline" tone="primary">
               {`Permiso ${position} de ${total}`}
@@ -431,26 +425,7 @@ function Summary({
     <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <Animated.View entering={FadeInDown.duration(300)} style={styles.summaryHead}>
-          <View style={styles.badgeWrap}>
-            <View style={styles.sparkL}>
-              <Icon name="sparkles" size={20} color={t.colors.primary} />
-            </View>
-            <View style={styles.sparkR}>
-              <Icon name="sparkles" size={16} color={t.colors.primary} />
-            </View>
-            <View
-              style={[styles.permRing, styles.doneRing, { backgroundColor: t.colors.primarySoft }]}
-            >
-              <LinearGradient
-                colors={t.colors.gradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[styles.permIcon, styles.doneIcon]}
-              >
-                <Icon name="checkmark" size={42} color="#FFFFFF" />
-              </LinearGradient>
-            </View>
-          </View>
+          <GradientTile icon="checkmark" size={84} />
           <Text variant="title" align="center" accessibilityRole="header">
             {allOn ? 'Tu Presence está listo' : 'Tu Presence está casi listo'}
           </Text>
@@ -549,27 +524,8 @@ const styles = StyleSheet.create({
   scroll: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },
   stepBody: { gap: spacing.lg },
   stepHead: { alignItems: 'center', gap: spacing.sm },
-  permRing: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
-  permIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  permTile: { marginBottom: spacing.xs },
   summaryHead: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.sm },
-  badgeWrap: { paddingHorizontal: 36 },
-  sparkL: { position: 'absolute', left: 0, top: 18 },
-  sparkR: { position: 'absolute', right: 6, top: 0 },
-  doneRing: { width: 104, height: 104, borderRadius: 52 },
-  doneIcon: { width: 80, height: 80, borderRadius: 40 },
   listCard: {
     borderRadius: radius.xl,
     borderWidth: StyleSheet.hairlineWidth,

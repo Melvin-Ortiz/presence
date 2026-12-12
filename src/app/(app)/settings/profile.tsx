@@ -55,7 +55,6 @@ import {
   Text,
 } from '@/ui/components';
 import { gridLayout } from '@/ui/grid';
-import { Glow } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -520,12 +519,6 @@ function ProfileHero({
   return (
     <View style={styles.hero}>
       <View>
-        <Glow
-          size={HERO_SIZE * 1.25}
-          color={color}
-          strength={light ? 0.9 : 1.2}
-          style={styles.glow}
-        />
         <View
           style={[
             styles.rim,
@@ -533,7 +526,6 @@ function ProfileHero({
               padding: rim,
               backgroundColor: light ? '#FFFFFF' : t.colors.surface,
               borderColor: withAlpha(color, light ? 0.22 : 0.4),
-              shadowColor: color,
             },
           ]}
         >
@@ -609,13 +601,8 @@ const styles = StyleSheet.create({
     height: HERO_SIZE,
     borderRadius: HERO_SIZE / 2,
     borderWidth: 1,
-    shadowOpacity: 0.32,
-    shadowRadius: 22,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 8,
   },
   sheen: { position: 'absolute', borderRadius: HERO_SIZE / 2 },
-  glow: { marginTop: 8 },
   round: { borderRadius: 999 },
   camera: {
     position: 'absolute',
