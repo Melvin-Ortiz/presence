@@ -32,7 +32,7 @@ describe('sharing modes', () => {
 
   it('saver mode samples far less often', () => {
     const saver = modeOptions('saver', false);
-    expect(saver.accuracy).toBe('low');
+    expect(saver.accuracy).toBe('balanced');
     expect(saver.timeInterval).toBe(120_000);
     expect(saver.deferredUpdatesInterval).toBeGreaterThan(
       modeOptions('normal', false).deferredUpdatesInterval,

@@ -19,7 +19,6 @@ import type { CircleMember } from '@/lib/types';
 import { CARD_ICONS } from '@/ui/card-icons';
 import { mix, withAlpha } from '@/ui/color';
 import { Avatar, Button, Field, Icon, Skeleton, Text, type IconName } from '@/ui/components';
-import { GroundHalo } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
 import { IdentityHeader } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
@@ -127,12 +126,10 @@ export function CircleHero({
   onChat: () => void;
   chatBusy: boolean;
 }) {
-  const t = useTheme();
   return (
     <IdentityHeader art={false}>
       <View style={styles.heroRow}>
         <View style={styles.emblemStack}>
-          <GroundHalo width={120} color={t.colors.primary} style={styles.emblemGround} />
           <CircleEmblem id={id} name={name} />
         </View>
         <View style={styles.flex}>
@@ -557,7 +554,6 @@ const styles = StyleSheet.create({
     width: 100,
     paddingBottom: spacing.sm,
   },
-  emblemGround: { position: 'absolute', bottom: -14 },
   emblem: {
     alignItems: 'center',
     justifyContent: 'center',

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Redirect, Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
@@ -29,7 +29,7 @@ import {
 } from '@/features/settings/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { Avatar, Button, EmptyState, ErrorText, Skeleton, Text } from '@/ui/components';
+import { Avatar, Button, EmptyState, ErrorText, Icon, Skeleton, Text } from '@/ui/components';
 import { useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -274,9 +274,23 @@ export default function Person() {
                 </View>
               </ListCard>
             ) : publicProfile.data && !publicProfile.data.full_view ? (
-              <Text tone="muted" align="center" variant="caption">
-                Perfil limitado.
-              </Text>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="Perfil limitado. Qué significa"
+                hitSlop={10}
+                onPress={() =>
+                  Alert.alert(
+                    'Perfil limitado',
+                    `Solo ves el nombre y el @usuario de ${name}, porque no son amigos ni comparten un círculo, y ${name} no muestra su perfil a todos. Si se hacen amigos, verás su foto y su bio.`,
+                  )
+                }
+                style={styles.limited}
+              >
+                <Text tone="primary" align="center" variant="caption" style={styles.limitedText}>
+                  Perfil limitado
+                </Text>
+                <Icon name="information-circle-outline" size={16} color={t.colors.primary} />
+              </Pressable>
             ) : null}
 
             {mate && mate.circles.length > 0 ? (
@@ -347,6 +361,14 @@ export default function Person() {
 }
 
 const styles = StyleSheet.create({
+  limited: {
+    flexDirection: 'row',
+    alignSelf: 'center',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: spacing.xs,
+  },
+  limitedText: { textDecorationLine: 'underline' },
   flex: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.lg },
   hero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },

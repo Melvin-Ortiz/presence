@@ -41,7 +41,8 @@ export function modeOptions(mode: SharingMode, mapOpen: boolean, os: Os = 'andro
   const ios = os === 'ios';
   if (mode === 'saver') {
     return {
-      accuracy: mapOpen ? 'balanced' : 'low',
+      // Never 'low': on Android it means cell towers only, often a kilometer or more off.
+      accuracy: 'balanced',
       distanceInterval: ios ? 50 : 0,
       timeInterval: 120_000,
       deferredUpdatesInterval: mapOpen ? 0 : 300_000,

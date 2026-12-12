@@ -7,7 +7,6 @@ import { type Release, releaseDate } from '@/lib/changelog';
 import { BrandMark } from '@/ui/BrandMark';
 import { withAlpha } from '@/ui/color';
 import { Badge, Button, Divider, Icon, Text, type IconName } from '@/ui/components';
-import { GroundHalo } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
 import { IdentityHeader } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
@@ -34,17 +33,7 @@ export function AboutHero({
   return (
     <IdentityHeader bleed={bleed} art={false}>
       <View style={styles.heroRow}>
-        {/* The logo stands on location waves: centered under it, seen in perspective. */}
-        <View style={[styles.logoStack, { width: logo * 1.5 }]}>
-          <GroundHalo
-            width={logo * 1.5}
-            color={t.colors.primary}
-            style={[styles.logoGround, { top: logo * 0.72 }]}
-          />
-          <View style={[styles.logoHalo, { shadowColor: t.colors.primary }]}>
-            <BrandMark size={logo} />
-          </View>
-        </View>
+        <BrandMark size={logo} />
         <View style={styles.heroText}>
           <Text variant="display" accessibilityRole="header" style={styles.brand}>
             Presence
@@ -416,13 +405,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  logoStack: { alignItems: 'center', paddingBottom: spacing.sm },
-  logoGround: { position: 'absolute' },
-  logoHalo: {
-    shadowOpacity: 0.35,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
-  },
   heroText: { flex: 1, gap: 4 },
   brand: { fontSize: 34, lineHeight: 40 },
   heroMeta: {

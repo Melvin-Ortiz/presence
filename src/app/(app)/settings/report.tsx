@@ -33,7 +33,7 @@ import { readSnapshot } from '@/permissions/system';
 import { Button, ErrorText, Icon, Screen, Text, type IconName } from '@/ui/components';
 import { TicketProgress } from '@/features/support/Progress';
 import { Tile } from '@/ui/depth';
-import { Glow, Ripples } from '@/ui/Halo';
+import { TicketEmblem } from '@/ui/Emblem';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
@@ -126,11 +126,7 @@ export default function Report() {
       <Screen>
         <Stack.Screen options={{ title: '', ...headerOptions }} />
         <View style={styles.hero}>
-          <Ripples size={210} color={t.colors.ok} count={3} duration={3400} maxOpacity={0.45} />
-          <Glow size={150} color={t.colors.ok} strength={0.9} />
-          <View style={[styles.doneIcon, { backgroundColor: t.colors.ok }]}>
-            <Icon name="checkmark" size={40} color={t.colors.onPrimary} />
-          </View>
+          <TicketEmblem />
         </View>
         <View style={styles.doneHead}>
           <Text variant="display" align="center" accessibilityRole="header">
@@ -437,17 +433,10 @@ function Step({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: {
-    height: 210,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: spacing.md,
-  },
-  doneIcon: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
   },
   doneHead: { alignItems: 'center', gap: spacing.sm },
   number: {

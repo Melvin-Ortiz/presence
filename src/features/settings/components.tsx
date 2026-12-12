@@ -316,11 +316,7 @@ export function ProfileHeroCard({
               haptics.tap();
               onPress();
             }}
-            style={({ pressed }) => [
-              styles.idAvatar,
-              { shadowColor: t.colors.primary },
-              pressed && styles.pressed,
-            ]}
+            style={({ pressed }) => [styles.idAvatar, pressed && styles.pressed]}
           >
             <Avatar
               name={name}
@@ -419,10 +415,6 @@ const styles = StyleSheet.create({
   idRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   idAvatar: {
     borderRadius: 52,
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
   },
   idText: { flex: 1, gap: 6, alignItems: 'flex-start', paddingTop: spacing.lg },
   idName: { fontSize: 24, lineHeight: 30 },

@@ -1,5 +1,5 @@
 import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
-import { useQuery } from '@tanstack/react-query';
+import { onlineManager, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -22,7 +22,7 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { isPaused } from '@/location/pause';
 import { setMapPrecision } from '@/location/service';
-import { pendingCount } from '@/location/upload';
+import { pendingCount, retryQueue } from '@/location/upload';
 import {
   Button,
   EmptyState,
@@ -199,8 +199,12 @@ function LiveMap({
 
   const pending = useQuery({
     queryKey: ['pending-locations'],
-    queryFn: pendingCount,
-    refetchInterval: 30_000,
+    // Something waiting while online: try to send it now instead of leaving "Enviando…" up.
+    queryFn: async () => {
+      if (pendingCount() > 0 && onlineManager.isOnline()) await retryQueue().catch(() => undefined);
+      return pendingCount();
+    },
+    refetchInterval: (query) => ((query.state.data ?? 0) > 0 ? 5_000 : 30_000),
   });
   const conversations = useConversations();
   const unread = totalUnread(conversations.data ?? []);

@@ -2,7 +2,7 @@
 import { supabase } from '@/lib/supabase';
 
 import { readBattery } from './battery';
-import { pickLatest, thinHistory, toHistoryRow, toLiveRow, type RawLocation } from './batch';
+import { pickBest, thinHistory, toHistoryRow, toLiveRow, type RawLocation } from './batch';
 import { isPaused } from './pause';
 import { enqueue, flush, pending, type KeyValue } from './queue';
 import { cancelStaleAlarm, rescheduleStaleAlarm } from './stale-alarm';
@@ -26,7 +26,7 @@ export function cachedPause(): string | null {
 }
 
 async function send(userId: string, locations: RawLocation[]): Promise<void> {
-  const latest = pickLatest(locations);
+  const latest = pickBest(locations);
   if (!latest) return;
   // History first: duplicates are ignored (unique user_id + recorded_at), so a retry is harmless.
   const lastKept = Number(storage().getItem(HISTORY_KEY)) || null;
