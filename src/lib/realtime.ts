@@ -1,7 +1,20 @@
 // Realtime helpers shared by the chat and the map.
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import { AppState } from 'react-native';
 
 import { track } from './telemetry';
+
+// In the background Android suspends the network and the socket drops on its own: that is not a
+// failure, so drops are only measured while the app is in front for the whole outage.
+let lastBackgroundAt = 0;
+AppState.addEventListener('change', (state) => {
+  if (state !== 'active') lastBackgroundAt = Date.now();
+});
+
+/** True when a drop that started at `since` happened entirely with the app in front. */
+export function measurableDrop(since: number, background: number, active: boolean): boolean {
+  return active && background < since;
+}
 
 /**
  * Subscribes and calls `onRecover` every time the channel joins again after a drop (weak
@@ -20,18 +33,21 @@ export function subscribeWithRecovery(
     if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
       if (downSince === null) {
         downSince = Date.now();
-        track('realtime_status', { channel: label, status });
+        if (AppState.currentState === 'active')
+          track('realtime_status', { channel: label, status });
       }
       return;
     }
     if (status !== 'SUBSCRIBED') return;
     if (joined) onRecover();
     if (downSince !== null) {
-      track('realtime_status', {
-        channel: label,
-        status: 'RECOVERED',
-        down_ms: Date.now() - downSince,
-      });
+      if (measurableDrop(downSince, lastBackgroundAt, AppState.currentState === 'active')) {
+        track('realtime_status', {
+          channel: label,
+          status: 'RECOVERED',
+          down_ms: Date.now() - downSince,
+        });
+      }
       downSince = null;
     }
     joined = true;
