@@ -14,6 +14,7 @@ import { Button, ErrorText } from '@/ui/components';
 
 export default function Register() {
   const [name, setName] = useState('');
+  const [birthYear, setBirthYear] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -22,6 +23,7 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [consentError, setConsentError] = useState<string | null>(null);
+  const yearRef = useRef<TextInputInstance>(null);
   const emailRef = useRef<TextInputInstance>(null);
   const passwordRef = useRef<TextInputInstance>(null);
   const confirmRef = useRef<TextInputInstance>(null);
@@ -35,7 +37,7 @@ export default function Register() {
 
   async function onSubmit() {
     if (busy) return;
-    const invalid = registerErrors({ name, email, password, confirm });
+    const invalid = registerErrors({ name, birthYear, email, password, confirm });
     setErrors(invalid ?? {});
     const consent = accepted ? null : 'Acepta los documentos para crear tu cuenta.';
     setConsentError(consent);
@@ -43,7 +45,7 @@ export default function Register() {
     setServerError(null);
     setBusy(true);
     try {
-      await signUp({ email, password, displayName: name });
+      await signUp({ email, password, displayName: name, birthYear: Number(birthYear.trim()) });
       // The root layout switches to the app when the session arrives.
     } catch (e) {
       setServerError(toUserMessage(e));
@@ -75,6 +77,22 @@ export default function Register() {
         autoComplete="name"
         textContentType="name"
         maxLength={MAX_DISPLAY_NAME_LENGTH}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => yearRef.current?.focus()}
+      />
+      <AuthField
+        ref={yearRef}
+        label="Año de nacimiento"
+        icon="calendar-outline"
+        placeholder="Por ejemplo, 1995"
+        hint="Solo tú lo ves."
+        value={birthYear}
+        onChangeText={edit('birthYear', (v) => setBirthYear(v.replace(/\D/g, '')))}
+        error={errors.birthYear}
+        editable={!busy}
+        keyboardType="number-pad"
+        maxLength={4}
         returnKeyType="next"
         submitBehavior="submit"
         onSubmitEditing={() => emailRef.current?.focus()}

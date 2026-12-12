@@ -336,9 +336,32 @@ function ProfileForm({
           </>
         ) : null}
         {mode === 'initials' ? (
-          <Text variant="caption" tone="muted">
-            Tus iniciales sobre un color sólido. Elígelo abajo.
-          </Text>
+          <>
+            <Text variant="caption" tone="muted">
+              Tus iniciales sobre el color que elijas.
+            </Text>
+            <View style={styles.colors} accessibilityRole="radiogroup">
+              {PROFILE_COLORS.map((c) => (
+                <Pressable
+                  key={c}
+                  accessibilityRole="radio"
+                  accessibilityLabel={COLOR_NAMES[c]}
+                  accessibilityState={{ selected: c === color }}
+                  onPress={() => {
+                    haptics.tap();
+                    setColor(c);
+                  }}
+                  style={[
+                    styles.swatch,
+                    { backgroundColor: c },
+                    c === color && { borderColor: t.colors.text, borderWidth: 3 },
+                  ]}
+                >
+                  {c === color ? <Icon name="checkmark" size={20} color="#FFFFFF" /> : null}
+                </Pressable>
+              ))}
+            </View>
+          </>
         ) : null}
       </Card>
 
@@ -456,30 +479,6 @@ function ProfileForm({
         </View>
       </Card>
 
-      <Card>
-        <Text variant="label">Tu color</Text>
-        <View style={styles.colors} accessibilityRole="radiogroup">
-          {PROFILE_COLORS.map((c) => (
-            <Pressable
-              key={c}
-              accessibilityRole="radio"
-              accessibilityLabel={COLOR_NAMES[c]}
-              accessibilityState={{ selected: c === color }}
-              onPress={() => {
-                haptics.tap();
-                setColor(c);
-              }}
-              style={[
-                styles.swatch,
-                { backgroundColor: c },
-                c === color && { borderColor: t.colors.text, borderWidth: 3 },
-              ]}
-            >
-              {c === color ? <Icon name="checkmark" size={20} color="#FFFFFF" /> : null}
-            </Pressable>
-          ))}
-        </View>
-      </Card>
       <ErrorText>{error}</ErrorText>
       {saved ? <Badge tone="ok" icon="checkmark-circle" label="Guardado" /> : null}
       <Button label="Guardar cambios" icon="checkmark" onPress={onSave} loading={busy === 'save'} />
@@ -524,8 +523,9 @@ function ProfileHero({
             styles.rim,
             {
               padding: rim,
-              backgroundColor: light ? '#FFFFFF' : t.colors.surface,
-              borderColor: withAlpha(color, light ? 0.22 : 0.4),
+              // A thin rim in the person's own color, touching the photo (no dark gap).
+              backgroundColor: color,
+              borderColor: color,
             },
           ]}
         >
@@ -585,7 +585,7 @@ function ProfileHero({
 }
 
 const HERO_SIZE = 168;
-const HERO_RIM = 5;
+const HERO_RIM = 3;
 
 const styles = StyleSheet.create({
   handleNote: { marginTop: spacing.xs },

@@ -65,7 +65,7 @@ export function MemberMarker({
       url={member.avatar_url}
       emoji={member.avatar_emoji}
       color={member.color}
-      size={40}
+      size={FACE}
     />
   );
 
@@ -93,7 +93,7 @@ export function MemberMarker({
           {live ? (
             <SpinRing
               size={52}
-              stroke={4}
+              stroke={RING_STROKE}
               colors={spinStops(member.color)}
               gapColor={t.colors.surface}
               duration={isMe ? 5000 : 8000}
@@ -125,6 +125,10 @@ export function MemberMarker({
   );
 }
 
+// A thin ring that touches the photo: no dark gap, so the picture fills the pin.
+const RING_STROKE = 2.5;
+const FACE = 52 - 2 * RING_STROKE;
+
 const styles = StyleSheet.create({
   pin: { alignItems: 'center' },
   head: { alignItems: 'center', justifyContent: 'center' },
@@ -152,9 +156,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   gap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: FACE,
+    height: FACE,
+    borderRadius: FACE / 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -14,7 +14,13 @@ describe('signInErrors', () => {
 });
 
 describe('registerErrors', () => {
-  const ok = { name: 'Ana', email: 'ana@correo.com', password: '12345678', confirm: '12345678' };
+  const ok = {
+    name: 'Ana',
+    birthYear: '1995',
+    email: 'ana@correo.com',
+    password: '12345678',
+    confirm: '12345678',
+  };
   it('passes a valid form', () => {
     expect(registerErrors(ok)).toBeNull();
   });
@@ -26,5 +32,13 @@ describe('registerErrors', () => {
       'Las contraseñas no coinciden.',
     );
     expect(registerErrors({ ...ok, password: '1', confirm: '2' })?.confirm).toBeUndefined();
+  });
+  it('asks for the birth year and applies the minimum age', () => {
+    expect(registerErrors({ ...ok, birthYear: '' })?.birthYear).toBe(
+      'Escribe tu año de nacimiento.',
+    );
+    expect(registerErrors({ ...ok, birthYear: '19x5' })?.birthYear).toContain('año válido');
+    const young = String(new Date().getFullYear() - 5);
+    expect(registerErrors({ ...ok, birthYear: young })?.birthYear).toContain('13');
   });
 });

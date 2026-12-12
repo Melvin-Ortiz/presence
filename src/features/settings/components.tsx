@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Avatar, Icon, Skeleton, Text, type IconName } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
-import { IdentityHeader, PresenceChip } from '@/ui/IdentityHeader';
+import { HeaderArt, IdentityHeader, PresenceChip } from '@/ui/IdentityHeader';
 import { Tile } from '@/ui/depth';
 import { fontFamily, radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -296,7 +296,17 @@ export function ProfileHeroCard({
 }) {
   const t = useTheme();
   return (
-    <IdentityHeader bleed={bleed} contentTop={spacing.xl + spacing.lg}>
+    // The art sits behind the profile row, at its height, as a soft backdrop: no empty band
+    // above the photo and nothing floating apart from it.
+    <IdentityHeader
+      bleed={bleed}
+      contentTop={spacing.lg}
+      art={
+        <View style={styles.heroArt} pointerEvents="none">
+          <HeaderArt name="headerSettings" />
+        </View>
+      }
+    >
       {loading ? (
         <View style={styles.idRow}>
           <Skeleton width={96} height={96} rounded={48} />
@@ -337,25 +347,27 @@ export function ProfileHeroCard({
                 {statusText}
               </Text>
             ) : null}
-            <PresenceChip live={sharing} label={sharingLabel} />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Editar perfil"
-              onPress={() => {
-                haptics.tap();
-                onPress();
-              }}
-              style={({ pressed }) => [
-                styles.idEdit,
-                { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Icon name="pencil" size={15} color={t.colors.primary} />
-              <Text variant="label" color={t.colors.primary}>
-                Editar
-              </Text>
-            </Pressable>
+            <View style={styles.idActions}>
+              <PresenceChip live={sharing} label={sharingLabel} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Editar perfil"
+                onPress={() => {
+                  haptics.tap();
+                  onPress();
+                }}
+                style={({ pressed }) => [
+                  styles.idEdit,
+                  { backgroundColor: t.colors.surface, borderColor: t.colors.border },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Icon name="pencil" size={15} color={t.colors.primary} />
+                <Text variant="label" color={t.colors.primary}>
+                  Editar
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       )}
@@ -416,7 +428,9 @@ const styles = StyleSheet.create({
   idAvatar: {
     borderRadius: 52,
   },
-  idText: { flex: 1, gap: 6, alignItems: 'flex-start', paddingTop: spacing.lg },
+  idText: { flex: 1, gap: 6, alignItems: 'flex-start' },
+  idActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
+  heroArt: { marginTop: spacing.md, opacity: 0.55 },
   idName: { fontSize: 24, lineHeight: 30 },
   idEdit: {
     flexDirection: 'row',

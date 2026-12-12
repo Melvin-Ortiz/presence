@@ -6,9 +6,10 @@ import {
   validateNewPassword,
   validatePassword,
 } from './validation';
+import { birthYearError } from '@/features/profile/handle';
 
 export type SignInErrors = { email?: string; password?: string };
-export type RegisterErrors = SignInErrors & { name?: string; confirm?: string };
+export type RegisterErrors = SignInErrors & { name?: string; birthYear?: string; confirm?: string };
 
 function clean<T extends object>(errors: T): T | null {
   return Object.values(errors).some(Boolean) ? errors : null;
@@ -23,6 +24,7 @@ export function signInErrors(email: string, password: string): SignInErrors | nu
 
 export function registerErrors(input: {
   name: string;
+  birthYear: string;
   email: string;
   password: string;
   confirm: string;
@@ -30,6 +32,9 @@ export function registerErrors(input: {
   const passwordError = validatePassword(input.password);
   return clean({
     name: validateDisplayName(input.name) ?? undefined,
+    birthYear: input.birthYear.trim()
+      ? (birthYearError(input.birthYear) ?? undefined)
+      : 'Escribe tu año de nacimiento.',
     email: validateEmail(input.email) ?? undefined,
     password: passwordError ?? undefined,
     confirm: passwordError

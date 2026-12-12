@@ -76,18 +76,11 @@ export function AboutHero({
 
 // ---------------------------------------------------------------- values
 
-const VALUES: { icon: IconName; title: string; text: string }[] = [
-  {
-    icon: 'lock-closed-outline',
-    title: 'Privacidad primero',
-    text: 'Tú decides cuándo compartir.',
-  },
-  { icon: 'locate-outline', title: 'En tiempo real', text: 'Mantén tu círculo al tanto.' },
-  {
-    icon: 'heart-outline',
-    title: 'Gratis y sin anuncios',
-    text: 'Sin publicidad ni interrupciones.',
-  },
+// Titles only: a subtitle under each one repeated the title and made the page longer.
+const VALUES: { icon: IconName; title: string }[] = [
+  { icon: 'lock-closed-outline', title: 'Privacidad primero' },
+  { icon: 'locate-outline', title: 'En tiempo real' },
+  { icon: 'heart-outline', title: 'Gratis y sin anuncios' },
 ];
 
 /** Three columns when each one has room; stacked rows on narrow screens or large text. */
@@ -102,7 +95,7 @@ export function ValuesSection() {
         <View
           key={v.title}
           accessible
-          accessibilityLabel={`${v.title}. ${v.text}`}
+          accessibilityLabel={v.title}
           style={[
             columns ? styles.valueCol : styles.valueRow,
             i > 0 &&
@@ -118,9 +111,6 @@ export function ValuesSection() {
           <View style={columns ? styles.valueTextCol : styles.flex}>
             <Text variant="bodyStrong" align={columns ? 'center' : undefined}>
               {v.title}
-            </Text>
-            <Text variant="caption" tone="muted" align={columns ? 'center' : undefined}>
-              {v.text}
             </Text>
           </View>
         </View>
