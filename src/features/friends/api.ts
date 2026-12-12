@@ -113,7 +113,7 @@ export async function fetchPrivacySettings(): Promise<PrivacySettings> {
   const { data, error } = await supabase
     .from('privacy_settings')
     .select(
-      'request_policy, message_policy, show_presence, discoverable, profile_visibility, analytics_enabled, crash_reports_enabled',
+      'request_policy, message_policy, show_presence, discoverable, profile_visibility, analytics_enabled, crash_reports_enabled, allow_follow',
     )
     .single();
   if (error) throw error;

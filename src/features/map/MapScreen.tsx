@@ -1,8 +1,15 @@
-import { Camera, Map, Marker, type CameraRef } from '@maplibre/maplibre-react-native';
+import {
+  Camera,
+  GeoJSONSource,
+  Layer,
+  Map,
+  Marker,
+  type CameraRef,
+} from '@maplibre/maplibre-react-native';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, AppState, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -22,6 +29,7 @@ import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import { isPaused } from '@/location/pause';
 import { setMapPrecision } from '@/location/service';
+import { isStale } from '@/location/time';
 import { pendingCount, retryQueue } from '@/location/upload';
 import {
   Button,
@@ -37,7 +45,7 @@ import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
-import { useCircleMap } from './api';
+import { fetchUnfollowable, useCircleMap } from './api';
 import { trayOrder } from './geo';
 import { MapBanners } from './MapBanners';
 import { CONTROL_WIDTH, MapControl, MapFab } from './MapControls';
@@ -48,8 +56,10 @@ import { DetailHeader, FocusRow, MemberDetail } from './MemberPanel';
 import { MemberSheet } from './MemberSheet';
 import { membersLabel, sharingLabel } from './presentation';
 import { boundsFor, type MapMember } from './model';
+import { etaText, straightLine } from './route';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
 import { mapStyleUrl } from './style';
+import { useFollowRoute } from './useFollowRoute';
 import { useGlide } from './useGlide';
 import { useScreenLoad, useTrackOnce } from '@/lib/telemetry/perf';
 
@@ -160,7 +170,15 @@ function LiveMap({
   const [picking, setPicking] = useState(false);
   const camera = useRef<CameraRef>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [following, setFollowing] = useState<string | null>(null);
+  const [followPick, setFollowing] = useState<string | null>(null);
+  // Who turned off "Permitir que me sigan" in this circle: never followed, even mid-follow.
+  const unfollowable = useQuery({
+    queryKey: ['unfollowable', circleId],
+    queryFn: () => fetchUnfollowable(circleId),
+    staleTime: 60_000,
+  });
+  const blockedFollow = new Set(unfollowable.data ?? []);
+  const following = followPick && !blockedFollow.has(followPick) ? followPick : null;
   const [level, setLevel] = useState(0);
   const sheetHeight = useSharedValue(0);
   const fittedFor = useRef<string | null>(null);
@@ -212,7 +230,50 @@ function LiveMap({
   const me = members.find((m) => m.user_id === userId);
   const paused = isPaused(me?.sharing_paused_until);
   const selectedMember = members.find((m) => m.user_id === selected) ?? null;
-  const followedName = members.find((m) => m.user_id === following)?.display_name;
+  const followedMember = members.find((m) => m.user_id === following) ?? null;
+  const followedName = followedMember?.display_name;
+
+  // Live route from me to them. Stops when they pause or their location goes stale.
+  const myLoc = me?.location ?? null;
+  const followGone =
+    !!followedMember &&
+    (!followed || isPaused(followedMember.sharing_paused_until) || isStale(followed.recorded_at));
+  const tracking = !!followedMember && !followGone;
+  const routeFrom = tracking ? myLoc : null;
+  const routeTo = tracking ? followed : null;
+  const live = useFollowRoute(routeFrom, routeTo);
+  const routeLine = useMemo(() => {
+    if (!routeFrom || !routeTo) return null;
+    return {
+      type: 'Feature' as const,
+      properties: {},
+      geometry: {
+        type: 'LineString' as const,
+        coordinates: live.route?.coords ?? straightLine(routeFrom, routeTo),
+      },
+    };
+  }, [routeFrom, routeTo, live.route]);
+  const eta = routeLine && live.route ? etaText(live.route.duration, live.route.profile) : null;
+
+  // Tell me once when the person I follow stops sharing live.
+  const warnedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!following) {
+      warnedFor.current = null;
+      return;
+    }
+    if (!followGone || warnedFor.current === following) return;
+    warnedFor.current = following;
+    haptics.warning();
+    Alert.alert(
+      `${(followedName ?? 'Esta persona').split(' ')[0]} ya no comparte en vivo`,
+      'Ves su última ubicación conocida.',
+      [
+        { text: 'Seguir viendo' },
+        { text: 'Dejar de seguir', style: 'destructive', onPress: () => setFollowing(null) },
+      ],
+    );
+  }, [following, followGone, followedName]);
   const circleName = circles.find((c) => c.id === circleId)?.name ?? 'Círculo';
 
   const fitAll = () => {
@@ -268,6 +329,26 @@ function LiveMap({
         accessibilityLabel="Mapa del círculo"
       >
         <Camera ref={camera} initialViewState={{ center: [-74.08, 4.6], zoom: 3 }} />
+        {routeLine ? (
+          <GeoJSONSource id="follow-route" data={routeLine}>
+            <Layer
+              type="line"
+              id="follow-route-casing"
+              layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+              paint={{ 'line-color': t.colors.surface, 'line-width': 9, 'line-opacity': 0.9 }}
+            />
+            <Layer
+              type="line"
+              id="follow-route-line"
+              layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+              paint={{
+                'line-color': t.colors.primary,
+                'line-width': 5,
+                ...(live.route ? {} : { 'line-dasharray': [1.5, 1.5] }),
+              }}
+            />
+          </GeoJSONSource>
+        ) : null}
         {members.map((m) =>
           m.location ? (
             <GlidingMarker
@@ -334,7 +415,11 @@ function LiveMap({
                   numberOfLines={1}
                   style={styles.shrink}
                 >
-                  Siguiendo a {followedName.split(' ')[0]}
+                  {followGone
+                    ? `${followedName.split(' ')[0]} ya no comparte`
+                    : eta
+                      ? `${followedName.split(' ')[0]} · ${eta}`
+                      : `Siguiendo a ${followedName.split(' ')[0]}`}
                 </Text>
                 <Icon name="close" size={16} color={t.colors.onPrimary} />
               </Pressable>
@@ -501,6 +586,7 @@ function LiveMap({
               isMe={selectedMember.user_id === userId}
               from={me?.location ?? null}
               following={following === selectedMember.user_id}
+              canFollow={!blockedFollow.has(selectedMember.user_id)}
               onCenter={() => {
                 setFollowing(null);
                 flyTo(selectedMember);

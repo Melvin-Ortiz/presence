@@ -42,6 +42,13 @@ export async function fetchMapMembers(circleId: string): Promise<Omit<MapMember,
     }));
 }
 
+/** Circle-mates who turned off "Permitir que me sigan" (the setting itself stays private). */
+export async function fetchUnfollowable(circleId: string): Promise<string[]> {
+  const { data, error } = await supabase.rpc('unfollowable_members', { circle: circleId });
+  if (error) throw error;
+  return (data ?? []) as string[];
+}
+
 /** RLS returns only circle-mates who are not paused (and the caller). */
 export async function fetchLocations(userIds: string[]): Promise<LiveLocation[]> {
   if (userIds.length === 0) return [];
