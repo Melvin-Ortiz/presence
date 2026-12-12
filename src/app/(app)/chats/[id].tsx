@@ -7,9 +7,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   ActivityIndicator,
+  Alert,
   AppState,
   FlatList,
-  Alert,
+  Keyboard,
   Platform,
   Pressable,
   StyleSheet,
@@ -680,6 +681,7 @@ function Chat({
                 a11y: 'Mostrar emojis',
                 run: () => {
                   setShowAttach(false);
+                  Keyboard.dismiss();
                   setShowEmojis(true);
                 },
               },
@@ -789,6 +791,7 @@ function Chat({
                     multiline
                     maxLength={4000}
                     accessibilityLabel="Mensaje"
+                    onFocus={() => setShowEmojis(false)}
                   />
                   <Pressable
                     accessibilityRole="button"
@@ -797,6 +800,8 @@ function Chat({
                     onPress={() => {
                       haptics.tap();
                       setShowAttach(false);
+                      // The panel takes the keyboard's place, like on WhatsApp.
+                      if (!showEmojis) Keyboard.dismiss();
                       setShowEmojis((v) => !v);
                     }}
                     hitSlop={6}
