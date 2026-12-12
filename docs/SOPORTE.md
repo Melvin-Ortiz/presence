@@ -165,3 +165,10 @@ por `pg_net` desde `private.send_email`.
   https://www.bitrix24.com/articles/first-response-time-design-decision.php
 - HubSpot, gestión de SLA: https://blog.hubspot.com/service/sla-management-software
 - Featurebase, niveles de prioridad: https://www.featurebase.app/blog/ticket-prioritization
+
+## Si los correos no salen (error 401 de Brevo)
+
+Brevo puede bloquear la API desde IP desconocidas. Los servidores de Supabase cambian de IP, así que
+autorizar una sola no basta. En https://app.brevo.com/security/authorised_ips usa **Desactivar el
+bloqueo**. La clave de API sigue protegiendo la cuenta. Para comprobarlo, mira la última respuesta en
+`net._http_response`: debe ser 201, no 401.

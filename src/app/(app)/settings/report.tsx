@@ -31,7 +31,9 @@ import {
 import { toUserMessage } from '@/lib/errors';
 import { readSnapshot } from '@/permissions/system';
 import { Button, ErrorText, Icon, Screen, Text, type IconName } from '@/ui/components';
+import { TicketProgress } from '@/features/support/Progress';
 import { Tile } from '@/ui/depth';
+import { Glow, Ripples } from '@/ui/Halo';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { fontFamily, radius, spacing } from '@/ui/theme';
@@ -123,29 +125,39 @@ export default function Report() {
     return (
       <Screen>
         <Stack.Screen options={{ title: '', ...headerOptions }} />
-        <Tile flat style={[styles.done]}>
-          <View style={[styles.doneIcon, { backgroundColor: t.colors.okSoft }]}>
-            <Icon name="checkmark" size={30} color={t.colors.ok} />
+        <View style={styles.hero}>
+          <Ripples size={210} color={t.colors.ok} count={3} duration={3400} maxOpacity={0.45} />
+          <Glow size={150} color={t.colors.ok} strength={0.9} />
+          <View style={[styles.doneIcon, { backgroundColor: t.colors.ok }]}>
+            <Icon name="checkmark" size={40} color={t.colors.onPrimary} />
           </View>
-          <Text variant="title" align="center" accessibilityRole="header">
-            {`Consulta #${sent.number}`}
+        </View>
+        <View style={styles.doneHead}>
+          <Text variant="display" align="center" accessibilityRole="header">
+            Consulta enviada
           </Text>
-          <Text tone="muted" align="center">
-            {`${responsePromise(category)}.`}
-          </Text>
-          <Text tone="muted" align="center">
-            Te avisamos por correo.
-          </Text>
-          <View style={styles.doneActions}>
-            <Button
-              label="Ver mis consultas"
-              icon="file-tray-full-outline"
-              pill
-              onPress={() => router.replace('/settings/support')}
-            />
-            <Button label="Listo" variant="ghost" onPress={() => router.back()} />
+          <View style={[styles.number, { backgroundColor: t.colors.primarySoft }]}>
+            <Text variant="bodyStrong" tone="primary">
+              {`#${sent.number}`}
+            </Text>
           </View>
+        </View>
+        <Tile flat style={styles.doneCard}>
+          <TicketProgress status="open" />
+          <View style={[styles.divider, { backgroundColor: t.colors.divider }]} />
+          <DoneRow icon="time-outline" text={`${responsePromise(category)}.`} />
+          <DoneRow icon="mail-outline" text="Te avisamos por correo." />
+          <DoneRow icon="file-tray-outline" text="La verás en Mis consultas." />
         </Tile>
+        <View style={styles.doneActions}>
+          <Button
+            label="Ver mis consultas"
+            icon="file-tray-full-outline"
+            pill
+            onPress={() => router.replace('/settings/support')}
+          />
+          <Button label="Listo" variant="ghost" onPress={() => router.back()} />
+        </View>
       </Screen>
     );
   }
@@ -363,6 +375,18 @@ export default function Report() {
 }
 
 /** A numbered card; the badge turns into a check once the step is answered. */
+function DoneRow({ icon, text }: { icon: IconName; text: string }) {
+  const t = useTheme();
+  return (
+    <View style={styles.doneRow}>
+      <Icon name={icon} size={18} color={t.colors.primary} />
+      <Text tone="muted" style={styles.doneText}>
+        {text}
+      </Text>
+    </View>
+  );
+}
+
 function Step({
   n,
   title,
@@ -412,21 +436,30 @@ function Step({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  done: {
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.xl,
-    marginTop: spacing.lg,
-  },
-  doneIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+  hero: {
+    height: 210,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.sm,
+    marginTop: spacing.md,
   },
-  doneActions: { alignSelf: 'stretch', gap: spacing.xs, marginTop: spacing.md },
+  doneIcon: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  doneHead: { alignItems: 'center', gap: spacing.sm },
+  number: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.pill,
+  },
+  doneCard: { padding: spacing.md, gap: spacing.md, borderRadius: radius.xl },
+  divider: { height: StyleSheet.hairlineWidth },
+  doneRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
+  doneText: { flex: 1 },
+  doneActions: { alignSelf: 'stretch', gap: spacing.xs, marginTop: spacing.sm },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   header: { marginTop: -spacing.lg },
   heroText: { gap: spacing.xs, maxWidth: '58%' },

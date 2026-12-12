@@ -1,6 +1,8 @@
 import type { DiagnosticInfo } from '@/features/about/diagnostics';
 
 import {
+  PROGRESS_STEPS,
+  progressIndex,
   deviceFromDiagnostics,
   hoursText,
   needsMyAttention,
@@ -61,5 +63,15 @@ describe('support model', () => {
       'Ya enviaste varias hoy. Prueba mañana.',
     );
     expect(supportErrorMessage(new Error('boom'))).toBeNull();
+  });
+});
+
+describe('ticket progress', () => {
+  it('maps each status to its step', () => {
+    expect(progressIndex('open')).toBe(0);
+    expect(progressIndex('waiting')).toBe(1);
+    expect(progressIndex('resolved')).toBe(2);
+    expect(progressIndex('closed')).toBe(2);
+    expect(PROGRESS_STEPS).toHaveLength(3);
   });
 });
