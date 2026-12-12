@@ -53,6 +53,41 @@ select pg_temp.expect(
   (select lat from public.live_locations where user_id = '00000000-0000-0000-0000-00000000000a') = 10,
   'an older upsert never replaces a newer live location');
 
+-- Precision guard: a cell-tower fix (500 m) or an impossible jump does not replace a recent
+-- good fix; after 10 minutes without one, a rough fix is shown.
+insert into public.live_locations (user_id, lat, lng, accuracy_m, recorded_at)
+values ('00000000-0000-0000-0000-00000000000a', 18.4020, -70.1050, 20, now() + interval '2 minutes')
+on conflict (user_id) do update set lat = excluded.lat, lng = excluded.lng,
+  accuracy_m = excluded.accuracy_m, recorded_at = excluded.recorded_at;
+insert into public.live_locations (user_id, lat, lng, accuracy_m, recorded_at)
+values ('00000000-0000-0000-0000-00000000000a', 18.3986, -70.1082, 500, now() + interval '3 minutes')
+on conflict (user_id) do update set lat = excluded.lat, lng = excluded.lng,
+  accuracy_m = excluded.accuracy_m, recorded_at = excluded.recorded_at;
+select pg_temp.expect(
+  (select accuracy_m from public.live_locations where user_id = '00000000-0000-0000-0000-00000000000a') = 20,
+  'a 500 m fix does not replace a recent precise one');
+insert into public.live_locations (user_id, lat, lng, accuracy_m, recorded_at)
+values ('00000000-0000-0000-0000-00000000000a', 18.5000, -70.1050, 60, now() + interval '3 minutes')
+on conflict (user_id) do update set lat = excluded.lat, lng = excluded.lng,
+  accuracy_m = excluded.accuracy_m, recorded_at = excluded.recorded_at;
+select pg_temp.expect(
+  (select lat from public.live_locations where user_id = '00000000-0000-0000-0000-00000000000a') = 18.4020,
+  'an 11 km jump in one minute is ignored');
+insert into public.live_locations (user_id, lat, lng, accuracy_m, recorded_at)
+values ('00000000-0000-0000-0000-00000000000a', 18.4030, -70.1050, 15, now() + interval '4 minutes')
+on conflict (user_id) do update set lat = excluded.lat, lng = excluded.lng,
+  accuracy_m = excluded.accuracy_m, recorded_at = excluded.recorded_at;
+select pg_temp.expect(
+  (select lat from public.live_locations where user_id = '00000000-0000-0000-0000-00000000000a') = 18.4030,
+  'a precise nearby fix still moves the person');
+insert into public.live_locations (user_id, lat, lng, accuracy_m, recorded_at)
+values ('00000000-0000-0000-0000-00000000000a', 18.3986, -70.1082, 500, now() + interval '20 minutes')
+on conflict (user_id) do update set lat = excluded.lat, lng = excluded.lng,
+  accuracy_m = excluded.accuracy_m, recorded_at = excluded.recorded_at;
+select pg_temp.expect(
+  (select accuracy_m from public.live_locations where user_id = '00000000-0000-0000-0000-00000000000a') = 500,
+  'after 10 minutes without a good fix, a rough one is shown');
+
 select pg_temp.expect_error(
   $$insert into public.live_locations (user_id, lat, lng, recorded_at)
     values ('00000000-0000-0000-0000-00000000000b', 0, 0, now())

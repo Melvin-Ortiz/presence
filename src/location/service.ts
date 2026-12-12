@@ -1,6 +1,6 @@
 // Starts/stops background sharing. Called from the UI after permissions are granted.
 import * as Location from 'expo-location';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import PresenceDevice from '../../modules/presence-device';
 import { readBattery } from './battery';
@@ -49,8 +49,28 @@ async function apply(force = false): Promise<void> {
   const key = JSON.stringify(options);
   if (!force && key === applied) return;
   applied = key;
-  await Location.startLocationUpdatesAsync(LOCATION_TASK, options);
+  try {
+    await Location.startLocationUpdatesAsync(LOCATION_TASK, options);
+  } catch (e) {
+    // Android 12+ refuses to (re)start a foreground service while the app is in the background,
+    // e.g. when the map closes as the app goes away. The running task keeps its old options;
+    // the new ones are applied when the app is back in front.
+    if (/foreground service/i.test(String((e as Error)?.message ?? e))) {
+      applied = null;
+      deferred = true;
+      return;
+    }
+    applied = null;
+    throw e;
+  }
 }
+
+let deferred = false;
+AppState.addEventListener('change', (state) => {
+  if (state !== 'active' || !deferred) return;
+  deferred = false;
+  void isSharingRunning().then((running) => (running ? apply() : undefined));
+});
 
 /** High accuracy while the map is on screen (docs/02). */
 export async function setMapPrecision(open: boolean): Promise<void> {

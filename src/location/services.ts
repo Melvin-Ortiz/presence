@@ -44,11 +44,15 @@ export async function reportCurrentPosition(): Promise<boolean> {
   try {
     const perm = await Location.getForegroundPermissionsAsync();
     if (!perm.granted || !(await locationServicesEnabled())) return false;
-    const last = await Location.getLastKnownPositionAsync({ maxAge: 30_000 });
+    // A cached fix only if it is recent and precise; otherwise ask for a fresh GPS fix.
+    const last = await Location.getLastKnownPositionAsync({
+      maxAge: 30_000,
+      requiredAccuracy: 100,
+    });
     const fix =
       last ??
       (await Promise.race([
-        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 15_000)),
       ]));
     if (!fix) return false;

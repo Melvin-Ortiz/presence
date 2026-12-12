@@ -44,18 +44,25 @@ export function IdentityHeader({
   const bg = t.colors.background;
   const top = identityTopColor(t);
   return (
-    <View style={[styles.wrap, { marginHorizontal: -bleed, marginTop: -spacing.md }, style]}>
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        {/* Solid, vertical stops: the top row matches the navigation bar exactly (no seam). */}
-        <LinearGradient
-          colors={[top, mix(bg, t.colors.primary, dark ? 0.1 : 0.06), bg]}
-          locations={[0, 0.6, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-      </View>
-      <View style={styles.art}>{art ?? <HeaderArt name="headerSettings" />}</View>
-      <View style={{ paddingHorizontal: bleed, paddingTop: contentTop, paddingBottom: spacing.xl }}>
-        {children}
+    <View style={[styles.outer, { marginHorizontal: -bleed, marginTop: -spacing.md }, style]}>
+      {/* Overscroll: when the list is pulled down, this continues the navigation bar color above
+          the content instead of showing the page background as a pale stripe. */}
+      <View pointerEvents="none" style={[styles.cap, { backgroundColor: top }]} />
+      <View style={styles.wrap}>
+        <View style={StyleSheet.absoluteFill} pointerEvents="none">
+          {/* Solid, vertical stops: the top row matches the navigation bar exactly (no seam). */}
+          <LinearGradient
+            colors={[top, mix(bg, t.colors.primary, dark ? 0.1 : 0.06), bg]}
+            locations={[0, 0.6, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+        <View style={styles.art}>{art ?? <HeaderArt name="headerSettings" />}</View>
+        <View
+          style={{ paddingHorizontal: bleed, paddingTop: contentTop, paddingBottom: spacing.xl }}
+        >
+          {children}
+        </View>
       </View>
     </View>
   );
@@ -92,6 +99,8 @@ export function PresenceChip({ live, label }: { live: boolean; label: string }) 
 }
 
 const styles = StyleSheet.create({
+  outer: {},
+  cap: { position: 'absolute', left: 0, right: 0, top: -1200, height: 1200 },
   wrap: { overflow: 'hidden' },
   art: { position: 'absolute', top: 10, right: 0 },
   artSlot: { width: 150, height: 100 },

@@ -98,7 +98,9 @@ export function useLocationServices() {
     queryFn: locationServicesEnabled,
     staleTime: 0,
     refetchOnWindowFocus: 'always',
-    refetchInterval: 15_000,
+    // While the "location is off" banner shows, look again every 3 s so it goes away as soon as
+    // the person turns location on (also from the quick settings panel, which fires no focus event).
+    refetchInterval: (query) => (query.state.data === false ? 3_000 : 15_000),
     retry: false,
   });
 }

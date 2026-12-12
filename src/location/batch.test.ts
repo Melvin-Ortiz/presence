@@ -1,5 +1,8 @@
 import {
+  MAX_GOOD_ACCURACY_M,
+  isPrecise,
   newerThan,
+  pickBest,
   pickLatest,
   thinHistory,
   toHistoryRow,
@@ -20,6 +23,23 @@ describe('pickLatest', () => {
     expect(pickLatest([loc(1000), loc(9000, 200, 0)])?.timestamp).toBe(1000);
     expect(pickLatest([loc(NaN)])).toBeNull();
     expect(pickLatest([])).toBeNull();
+  });
+});
+
+describe('pickBest', () => {
+  const acc = (t: number, accuracy: number | null) => loc(t, 4.6, -74.08, { accuracy });
+  it('prefers the newest precise fix over a newer cell-tower fix', () => {
+    expect(pickBest([acc(1000, 12), acc(2000, 500)])?.timestamp).toBe(1000);
+  });
+  it('falls back to the newest fix when none is precise', () => {
+    expect(pickBest([acc(1000, 400), acc(2000, 500)])?.timestamp).toBe(2000);
+    expect(pickBest([])).toBeNull();
+  });
+  it('treats unknown accuracy as precise', () => {
+    expect(isPrecise(acc(1, null))).toBe(true);
+    expect(isPrecise(acc(1, -1))).toBe(true);
+    expect(isPrecise(acc(1, MAX_GOOD_ACCURACY_M))).toBe(true);
+    expect(isPrecise(acc(1, MAX_GOOD_ACCURACY_M + 1))).toBe(false);
   });
 });
 
@@ -77,6 +97,13 @@ describe('thinHistory', () => {
   it('continues from the last stored point across batches', () => {
     expect(thinHistory([at(10_000), at(35_000)], 0).map((l) => l.timestamp)).toEqual([35_000]);
     expect(thinHistory([at(10_000)], 0)).toEqual([]);
+  });
+
+  it('leaves cell-tower fixes out of the history', () => {
+    const coarse = { ...at(30_000), coords: { ...at(0).coords, accuracy: 500 } };
+    expect(thinHistory([at(0), coarse, at(60_000)], null).map((l) => l.timestamp)).toEqual([
+      0, 60_000,
+    ]);
   });
 
   it('sorts first and drops invalid points', () => {

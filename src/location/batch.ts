@@ -55,6 +55,26 @@ export function toHistoryRow(userId: string, l: RawLocation): HistoryRow {
   };
 }
 
+/**
+ * Fixes worse than this come from cell towers, not GPS or Wi-Fi: they can be hundreds of meters
+ * off and would move the person on the map. They are kept only when nothing better exists.
+ */
+export const MAX_GOOD_ACCURACY_M = 150;
+
+/** True when the fix is precise enough to show (unknown accuracy counts as good). */
+export function isPrecise(l: RawLocation): boolean {
+  const a = l.coords.accuracy;
+  return a == null || !Number.isFinite(a) || a < 0 || a <= MAX_GOOD_ACCURACY_M;
+}
+
+/**
+ * The location to show live: the most recent precise fix of the batch, or the most recent fix
+ * of any accuracy when none is precise (the server then keeps a recent precise one instead).
+ */
+export function pickBest<T extends RawLocation>(locations: readonly T[]): T | null {
+  return pickLatest(locations.filter(isPrecise)) ?? pickLatest(locations);
+}
+
 /** Most recent valid location of a batch (batches are not guaranteed to be sorted). */
 export function pickLatest<T extends RawLocation>(locations: readonly T[]): T | null {
   let latest: T | null = null;
@@ -102,7 +122,10 @@ export function thinHistory<T extends RawLocation>(
   lastKept: number | null,
   minGap = HISTORY_MIN_GAP_MS,
 ): T[] {
-  const sorted = locations.filter(valid).sort((a, b) => a.timestamp - b.timestamp);
+  // Coarse fixes stay out of the history: a trail jumping to a cell tower is worse than a gap.
+  const sorted = locations
+    .filter((l) => valid(l) && isPrecise(l))
+    .sort((a, b) => a.timestamp - b.timestamp);
   const kept: T[] = [];
   let last = lastKept ?? -Infinity;
   for (const l of sorted) {
