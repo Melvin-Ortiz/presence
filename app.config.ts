@@ -86,6 +86,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-dev-client',
     './plugins/with-android-release-signing',
     'expo-sqlite',
+    // Chat videos with sound (no background playback or picture in picture).
+    'expo-video',
     // Map with free OpenFreeMap tiles (docs/07-costo-cero.md).
     '@maplibre/maplibre-react-native',
     [

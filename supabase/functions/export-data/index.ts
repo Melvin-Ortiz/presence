@@ -186,7 +186,7 @@ export default {
       version: 1,
       generated_at: now.toISOString(),
       owner: 'Presence, un producto de Quisoft One',
-      note: 'Fotos y notas de voz aparecen por su ruta (payload.path); solo las ven los miembros de cada chat.',
+      note: 'Fotos, notas de voz, videos y documentos aparecen por su ruta (payload.path); solo las ven los miembros de cada chat.',
       ...data,
     };
 

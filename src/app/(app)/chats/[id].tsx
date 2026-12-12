@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -31,14 +32,18 @@ import {
   respondMessageRequest,
   react,
   sendCurrentLocation,
+  sendDocument,
   sendImage,
   sendText,
+  sendVideo,
   sendVoiceNote,
   setMuted,
   unreact,
 } from '@/features/chat/api';
 import { backgroundFor, useChatBackgrounds } from '@/features/chat/backgrounds';
 import { ChatBackdrop } from '@/features/chat/ChatBackdrop';
+import { FileBubble, VideoBubble } from '@/features/chat/AttachmentBubbles';
+import { DOCUMENT_TYPES } from '@/features/chat/attachments';
 import { EmojiBar } from '@/features/chat/EmojiBar';
 import { useChat, useConversations } from '@/features/chat/hooks';
 import { ImageBubble } from '@/features/chat/ImageBubble';
@@ -152,7 +157,7 @@ function Chat({
   );
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [sending, setSending] = useState<'text' | 'location' | 'image' | null>(null);
+  const [sending, setSending] = useState<'text' | 'location' | 'image' | 'file' | null>(null);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [actionFor, setActionFor] = useState<Message | null>(null);
   const [showEmojis, setShowEmojis] = useState(false);
@@ -325,20 +330,57 @@ function Chat({
     let result: ImagePicker.ImagePickerResult;
     try {
       result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
+        mediaTypes: ['images', 'videos'],
         quality: 0.7,
         exif: false,
+        // Videos: 5 minutes at most, medium quality on iPhone to keep them under 25 MB.
+        videoMaxDuration: 300,
+        videoQuality: ImagePicker.UIImagePickerControllerQualityType.Medium,
       });
     } catch (e) {
       setError(toUserMessage(e));
       return;
     }
-    if (result.canceled || !result.assets[0]) return;
-    setSending('image');
+    const asset = result.canceled ? null : result.assets[0];
+    if (!asset) return;
+    const isVideo = asset.type === 'video';
+    setSending(isVideo ? 'file' : 'image');
     setError(null);
     try {
-      chat.addLocal(await sendImage(conversationId, myId, result.assets[0], replyTo?.id ?? null));
-      void queryClient.invalidateQueries({ queryKey: chatKeys.photos(conversationId) });
+      chat.addLocal(
+        await (isVideo ? sendVideo : sendImage)(conversationId, myId, asset, replyTo?.id ?? null),
+      );
+      if (!isVideo) {
+        void queryClient.invalidateQueries({ queryKey: chatKeys.photos(conversationId) });
+      }
+      setReplyTo(null);
+      haptics.success();
+    } catch (e) {
+      setError(toUserMessage(e));
+    } finally {
+      setSending(null);
+    }
+  }
+
+  async function onPickDocument() {
+    setShowAttach(false);
+    let result: DocumentPicker.DocumentPickerResult;
+    try {
+      result = await DocumentPicker.getDocumentAsync({
+        type: [...Object.keys(DOCUMENT_TYPES)],
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+    } catch (e) {
+      setError(toUserMessage(e));
+      return;
+    }
+    const doc = result.canceled ? null : result.assets[0];
+    if (!doc) return;
+    setSending('file');
+    setError(null);
+    try {
+      chat.addLocal(await sendDocument(conversationId, myId, doc, replyTo?.id ?? null));
       setReplyTo(null);
       haptics.success();
     } catch (e) {
@@ -659,8 +701,16 @@ function Chat({
                 label: 'Galería',
                 icon: 'images' as const,
                 color: '#7C3AED',
-                a11y: 'Enviar una foto de la galería',
+                a11y: 'Enviar una foto o un video de la galería',
                 run: () => void onPickImage(),
+              },
+              {
+                id: 'document',
+                label: 'Documento',
+                icon: 'document-text' as const,
+                color: '#2563EB',
+                a11y: 'Enviar un documento',
+                run: () => void onPickDocument(),
               },
               {
                 id: 'location',
@@ -766,7 +816,7 @@ function Chat({
                     disabled={sending !== null}
                     style={styles.iconButton}
                   >
-                    {sending === 'location' || sending === 'image' ? (
+                    {sending === 'location' || sending === 'image' || sending === 'file' ? (
                       <ActivityIndicator color={t.colors.primary} />
                     ) : (
                       <Icon
@@ -929,6 +979,8 @@ function Bubble({
   const isImage = message.kind === 'image' && !!p?.path;
   const isLocation = message.kind === 'location' && p?.lat != null && p?.lng != null;
   const isAudio = message.kind === 'audio';
+  const isVideo = message.kind === 'video' && !!p?.path;
+  const isFile = message.kind === 'file' && !!p?.path;
   const meta = (onPhoto: boolean) => (
     <View style={styles.metaRow}>
       <Text style={[styles.meta, mine && styles.metaMine, onPhoto && styles.metaPhoto]}>
@@ -949,7 +1001,11 @@ function Bubble({
     <>
       {showName && !mine && firstInBlock ? (
         <Text
-          style={[styles.sender, { color: nameColor }, (isImage || isLocation) && styles.mediaPad]}
+          style={[
+            styles.sender,
+            { color: nameColor },
+            (isImage || isLocation || isVideo) && styles.mediaPad,
+          ]}
         >
           {senderName}
         </Text>
@@ -980,6 +1036,26 @@ function Bubble({
           meta={meta(true)}
           onLongPress={onLongPress}
         />
+      ) : isVideo ? (
+        <VideoBubble
+          path={p.path as string}
+          width={p.width}
+          height={p.height}
+          durationMs={p.duration_ms}
+          label={mine ? 'ti' : senderName}
+          meta={meta(true)}
+          onLongPress={onLongPress}
+        />
+      ) : isFile ? (
+        <FileBubble
+          path={p.path as string}
+          name={p.name}
+          size={p.size}
+          mime={p.mime}
+          mine={mine}
+          meta={meta(false)}
+          onLongPress={onLongPress}
+        />
       ) : isAudio ? (
         <VoiceNoteBubble
           id={message.id}
@@ -1003,7 +1079,7 @@ function Bubble({
   const shape = [
     styles.bubble,
     mine ? styles.mine : styles.theirs,
-    (isImage || isLocation) && styles.mediaBubble,
+    (isImage || isLocation || isVideo) && styles.mediaBubble,
     mine
       ? [!firstInBlock && styles.mineTop, lastInBlock && styles.mineTail]
       : [!firstInBlock && styles.theirsTop, lastInBlock && styles.theirsTail],
