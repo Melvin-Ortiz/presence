@@ -30,12 +30,28 @@
 ### Instalar y renovar (con un computador, una vez)
 Opciones, de más a menos recomendada:
 - **SideStore**: se instala una vez con ayuda de un computador (genera un *pairing file*) y después **renueva desde el propio iPhone** usando una VPN local (LocalDevVPN), sin computador. Fuentes de la comunidad (marzo-mayo 2026) indican que funciona en iOS 26 usando la versión más reciente o *nightly*; versiones viejas fallaron en 26.4. Es la que mejor encaja con "activo todo el tiempo".
+  **Pero la renovación automática es frágil** (diciembre de 2026): depende de que LocalDevVPN esté activo y bien configurado, hay reportes de fallos de abril a junio de 2026 en GitHub (SideStore #1332 y #1237, alguno cerrado sin arreglo) y iOS 26.4 y 26.5 la rompieron durante un tiempo. No hay confirmación oficial para iOS 27. Son fuentes de la comunidad, no pruebas propias.
 - **AltStore**: requiere que **AltServer** corra en un PC o Mac en la misma red Wi-Fi para renovar cada semana.
 - **Sideloadly**: se conecta el iPhone por cable y se firma el IPA con el Apple ID; hay que repetirlo cada 7 días a mano.
 
 Pasos genéricos: usar un Apple ID gratuito de ella, activar **Modo desarrollador** (Ajustes > Privacidad y seguridad), instalar la herramienta, cargar `Presence.ipa`, confiar en el perfil (Ajustes > General > VPN y administración de dispositivos).
 
 > Estas herramientas son de terceros y cambian con cada versión de iOS. Antes de la fase 5, comprobar su estado actual y qué iOS soportan. Plan B: una Mac prestada con Xcode.
+
+### Otras vías investigadas (diciembre de 2026)
+
+Se buscó una forma gratuita, segura y sin renovaciones de instalar Presence en un iPhone normal. No existe. Lo que se encontró:
+
+| Vía | ¿Sirve? | Por qué |
+|---|---|---|
+| Tiendas alternativas de apps | **No en República Dominicana** | Solo existen en la Unión Europea, Japón y Brasil (fuentes secundarias, no de Apple). |
+| Exención de la cuota de 99 USD | **No** | Apple la da solo a organizaciones sin fines de lucro, escuelas y gobiernos, no a personas. |
+| Perfil *ad hoc* firmado por alguien con cuenta de pago | **Posible, sin probar** | Una cuenta de pago registra hasta 100 dispositivos por su UDID y el perfil dura unos 12 meses (fuente antigua, sin confirmar con documentación vigente). La renovación anual la haría esa persona; hay que confiarle el IPA. |
+| TrollStore | **Casi seguro no** | Solo iOS 14.0 beta 2 a 16.6.1, 16.7 RC y 17.0. |
+| PWA (web instalable) | **No** | No hay evidencia de ubicación en segundo plano fiable en iOS, que es el centro de Presence. |
+| Servicios con certificados compartidos (estilo Scarlet) | **No recomendado** | Apple puede revocar el certificado sin aviso y no se pudo comprobar su seguridad; Presence maneja ubicaciones y chats privados. |
+
+Conclusión: en iPhone hay que elegir entre SideStore (con su fragilidad), un firmante de confianza con cuenta de pago, pagar los 99 USD o usar un Android. El IPA sin firmar se sigue publicando en cada versión para cuando haga falta.
 
 ### Riesgo principal a aceptar
 Si la renovación semanal falla, la app **deja de abrirse** hasta renovarla y su ubicación no se comparte. Por eso la app muestra a los demás "sin actualizar desde…" y recuerda a la persona renovar 2 días antes de caducar con una notificación local programada (la fecha de instalación se guarda en el propio teléfono; no hace falta subirla).

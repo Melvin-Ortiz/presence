@@ -22,7 +22,17 @@ Los textos de `store/` quedan listos por si eso pasa.
 | APK en GitHub Releases + página de descarga | 0     | Lo actual. Las personas permiten «instalar apps desconocidas».        |
 | Obtainium                                  | 0     | App de terceros que instala y actualiza APK desde GitHub Releases.     |
 | F-Droid / IzzyOnDroid                      | 0     | **No aplica**: exigen código abierto y Presence tiene todos los derechos reservados (`LICENSE`). |
-| SideStore / AltStore (iPhone)              | 0     | Lo actual, con renovación cada 7 días.                                |
+| SideStore / AltStore (iPhone)              | 0     | Lo actual, con renovación cada 7 días. La automática de SideStore falla a veces (`06-distribucion.md`). |
+| Tiendas alternativas de iOS                | 0 o más | **No aplican en República Dominicana**: solo existen en la UE, Japón y Brasil. |
+
+### Anuncios (AdMob) sin tienda
+
+AdMob exige que la app esté publicada y vinculada a una tienda compatible (Google Play, App Store
+y algunas tiendas de fabricantes como Amazon, Samsung, OPPO, VIVO o Xiaomi). Una app que solo se
+reparte como APK puede registrarse como «sin publicar», pero únicamente para pruebas y con
+publicidad muy limitada. Es decir: **sin publicar en una tienda no hay ingresos por anuncios
+reales.** Además, Google Play pide su propio sistema de pago para desbloquear funciones dentro de la
+app (`MONETIZACION.md`). Los anuncios y los pagos siguen apagados por sus interruptores.
 
 ### Verificación de desarrolladores de Android
 
@@ -92,6 +102,13 @@ haría falta: APNs o seguir con ntfy, revisión de ubicación «Siempre», y pol
 pública.
 
 ## Fuentes
+
+- AdMob, la app debe estar en una tienda: https://support.google.com/admob/answer/10564477
+- Apple, exención de la cuota del programa: https://developer.apple.com/support/fee-waiver
+- SideStore, renovación automática: https://github.com/SideStore/SideStore/issues/1332 y
+  https://github.com/SideStore/SideStore/issues/1237
+- Tiendas alternativas en iOS (UE, Japón y Brasil):
+  https://techcrunch.com/2026/02/22/move-over-apple-meet-the-alternative-app-stores-available-in-the-eu-and-elsewhere/
 
 - Google Play, requisito de prueba cerrada para cuentas personales nuevas:
   https://support.google.com/googleplay/android-developer/answer/14151465
