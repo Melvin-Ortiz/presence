@@ -13,6 +13,7 @@ import Animated, {
 
 import { useTheme } from '@/ui/ThemeProvider';
 
+import { BACKGROUND_ART } from './background-art';
 import { ANIMATED, GRADIENTS, SOLIDS, type ChatBackground } from './backgrounds';
 
 /** Two gradients over each other; the top one fades in and out, so the colors drift. */
@@ -74,6 +75,12 @@ export function ChatBackdrop({ background }: { background: ChatBackground }) {
     case 'animated': {
       const a = ANIMATED.find((x) => x.id === background.id);
       if (a) body = <Drifting stops={a.stops[mode]} />;
+      break;
+    }
+    case 'art': {
+      const art = BACKGROUND_ART[background.id];
+      if (art)
+        body = <Image source={art[mode]} contentFit="cover" style={StyleSheet.absoluteFill} />;
       break;
     }
     case 'photo':

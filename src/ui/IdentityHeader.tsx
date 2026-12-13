@@ -26,6 +26,7 @@ export function HeaderArt({ name }: { name: HeaderArtName }) {
 export function IdentityHeader({
   children,
   art,
+  backdrop,
   bleed = spacing.md,
   contentTop = spacing.lg,
   style,
@@ -33,6 +34,8 @@ export function IdentityHeader({
   children: ReactNode;
   /** Decorative element on the right (settings art by default; `false` for none). */
   art?: ReactNode;
+  /** Full-bleed art behind the content (replaces the art slot when given). */
+  backdrop?: ReactNode;
   /** Horizontal padding of the screen, so the wash reaches the screen edges. */
   bleed?: number;
   /** Space above the content: raise it when the art would overlap a wide first line. */
@@ -57,7 +60,13 @@ export function IdentityHeader({
             style={StyleSheet.absoluteFill}
           />
         </View>
-        <View style={styles.art}>{art ?? <HeaderArt name="headerSettings" />}</View>
+        {backdrop ? (
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            {backdrop}
+          </View>
+        ) : (
+          <View style={styles.art}>{art ?? <HeaderArt name="headerSettings" />}</View>
+        )}
         <View
           style={{ paddingHorizontal: bleed, paddingTop: contentTop, paddingBottom: spacing.xl }}
         >
