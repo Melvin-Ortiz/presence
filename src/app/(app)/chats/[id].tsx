@@ -34,6 +34,7 @@ import {
   sendCurrentLocation,
   sendDocument,
   sendImage,
+  sendSticker,
   sendText,
   sendVideo,
   sendVoiceNote,
@@ -45,6 +46,8 @@ import { ChatBackdrop } from '@/features/chat/ChatBackdrop';
 import { FileBubble, VideoBubble } from '@/features/chat/AttachmentBubbles';
 import { DOCUMENT_TYPES } from '@/features/chat/attachments';
 import { EmojiBar } from '@/features/chat/EmojiBar';
+import { StickerBubble } from '@/features/chat/StickerBubble';
+import { isSticker as isStickerId } from '@/features/chat/stickers';
 import { useChat, useConversations } from '@/features/chat/hooks';
 import { ImageBubble } from '@/features/chat/ImageBubble';
 import { LocationBubble } from '@/features/chat/LocationBubble';
@@ -301,6 +304,19 @@ function Chat({
       setReplyTo(null);
       if (isDirect)
         void queryClient.invalidateQueries({ queryKey: chatKeys.status(conversationId) });
+    } catch (e) {
+      setError(toUserMessage(e));
+    } finally {
+      setSending(null);
+    }
+  }
+
+  async function onSticker(sticker: string) {
+    setSending('image');
+    setError(null);
+    try {
+      chat.addLocal(await sendSticker(conversationId, myId, sticker, replyTo?.id ?? null));
+      setReplyTo(null);
     } catch (e) {
       setError(toUserMessage(e));
     } finally {
@@ -754,7 +770,12 @@ function Chat({
             ))}
           </Animated.View>
         ) : null}
-        {showEmojis ? <EmojiBar onPick={(e) => setDraft((d) => d + e)} /> : null}
+        {showEmojis ? (
+          <EmojiBar
+            onPick={(e) => setDraft((d) => d + e)}
+            onSticker={mode.kind === 'textOnly' || sending !== null ? undefined : onSticker}
+          />
+        ) : null}
         {voice.phase === 'holding' ? <VoiceLockHint dy={dragY} bottom={composerHeight} /> : null}
         {voice.hint ? <VoiceHint text={voice.hint} bottom={composerHeight} /> : null}
         {mode.kind === 'textOnly' ? (
@@ -981,6 +1002,7 @@ function Bubble({
   const isAudio = message.kind === 'audio';
   const isVideo = message.kind === 'video' && !!p?.path;
   const isFile = message.kind === 'file' && !!p?.path;
+  const isSticker = message.kind === 'sticker' && isStickerId(p?.sticker);
   const meta = (onPhoto: boolean) => (
     <View style={styles.metaRow}>
       <Text style={[styles.meta, mine && styles.metaMine, onPhoto && styles.metaPhoto]}>
@@ -993,6 +1015,18 @@ function Bubble({
           color={
             onPhoto ? '#FFFFFF' : status === 'read' ? t.colors.readTick : t.colors.bubbleMineMeta
           }
+        />
+      ) : null}
+    </View>
+  );
+  const stickerMeta = (
+    <View style={styles.metaRow}>
+      <Text style={[styles.meta, { color: t.colors.subtle }]}>{time}</Text>
+      {status ? (
+        <Icon
+          name={status === 'read' ? 'checkmark-done' : 'checkmark'}
+          size={15}
+          color={status === 'read' ? t.colors.readTick : t.colors.subtle}
         />
       ) : null}
     </View>
@@ -1027,6 +1061,8 @@ function Bubble({
           meta={meta(false)}
           onLongPress={onLongPress}
         />
+      ) : isSticker ? (
+        <StickerBubble id={p?.sticker as string} meta={stickerMeta} />
       ) : isImage ? (
         <ImageBubble
           path={p.path as string}
@@ -1080,6 +1116,7 @@ function Bubble({
     styles.bubble,
     mine ? styles.mine : styles.theirs,
     (isImage || isLocation || isVideo) && styles.mediaBubble,
+    isSticker && styles.stickerBubble,
     mine
       ? [!firstInBlock && styles.mineTop, lastInBlock && styles.mineTail]
       : [!firstInBlock && styles.theirsTop, lastInBlock && styles.theirsTail],
@@ -1222,6 +1259,13 @@ const useStyles = makeStyles(({ colors }) => ({
     columnGap: 0,
   },
   mediaBubble: { padding: 4 },
+  // Stickers float on the chat background, with no bubble behind them.
+  stickerBubble: {
+    backgroundColor: 'transparent',
+    padding: 0,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
   mediaPad: { paddingHorizontal: spacing.xs, paddingTop: 2, paddingBottom: 4 },
   quote: {
     borderLeftWidth: 3,

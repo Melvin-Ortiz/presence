@@ -1,4 +1,5 @@
 // Pure chat helpers (tested).
+import { stickerName } from './stickers';
 
 export type ConversationRow = {
   id: string;
@@ -22,7 +23,7 @@ export type Message = {
   id: string;
   conversation_id: string;
   sender_id: string;
-  kind: 'text' | 'location' | 'image' | 'audio' | 'video' | 'file';
+  kind: 'text' | 'location' | 'image' | 'audio' | 'video' | 'file' | 'sticker';
   body: string | null;
   payload: {
     lat?: number;
@@ -38,6 +39,8 @@ export type Message = {
     name?: string;
     size?: number;
     mime?: string;
+    /** Stickers: the id of one of the app's own stickers. */
+    sticker?: string;
   } | null;
   created_at: string;
   deleted_at: string | null;
@@ -65,6 +68,7 @@ export function previewText(c: ConversationRow, myId: string): string {
   if (c.last_kind === 'audio') return `${who}🎤 Nota de voz`;
   if (c.last_kind === 'video') return `${who}🎬 Video`;
   if (c.last_kind === 'file') return `${who}📄 Documento`;
+  if (c.last_kind === 'sticker') return `${who}Sticker`;
   return `${who}${(c.last_body ?? '').replace(/\s+/g, ' ').trim()}`;
 }
 
@@ -118,6 +122,7 @@ export function messageSummary(
   if (m.kind === 'audio') return '🎤 Nota de voz';
   if (m.kind === 'video') return '🎬 Video';
   if (m.kind === 'file') return `📄 ${m.payload?.name ?? 'Documento'}`;
+  if (m.kind === 'sticker') return `Sticker: ${stickerName(m.payload?.sticker)}`;
   const t = (m.body ?? '').replace(/\s+/g, ' ').trim();
   return t.length > 80 ? `${t.slice(0, 79)}…` : t;
 }

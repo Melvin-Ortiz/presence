@@ -139,6 +139,7 @@ function previewIcon(c: ConversationRow): IconName | null {
   if (c.last_kind === 'image') return 'image';
   if (c.last_kind === 'video') return 'videocam';
   if (c.last_kind === 'file') return 'document-text';
+  if (c.last_kind === 'sticker') return 'happy';
   return null;
 }
 
