@@ -1,7 +1,7 @@
 import { Stack, router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon, Screen, Text, type IconName } from '@/ui/components';
+import { GlyphIcon, Icon, type IconName, Screen, Text } from '@/ui/components';
 import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -76,9 +76,13 @@ export default function Terms() {
               },
             ]}
           >
-            <View style={[styles.pillarIcon, { backgroundColor: t.colors.primarySoft }]}>
-              <Icon name={s.icon} size={18} color={t.colors.primary} />
-            </View>
+            <GlyphIcon
+              name={s.icon}
+              size={18}
+              color={t.colors.primary}
+              bg={t.colors.primarySoft}
+              style={styles.pillarIcon}
+            />
             <Text variant="bodyStrong" numberOfLines={1}>
               {s.value}
             </Text>
@@ -116,9 +120,13 @@ export default function Terms() {
           {RULES.map((r, i) => (
             <View key={r.title} accessible style={styles.rule}>
               <View style={styles.rail}>
-                <View style={[styles.ruleIcon, { backgroundColor: t.colors.primarySoft }]}>
-                  <Icon name={r.icon} size={16} color={t.colors.primary} />
-                </View>
+                <GlyphIcon
+                  name={r.icon}
+                  size={16}
+                  color={t.colors.primary}
+                  bg={t.colors.primarySoft}
+                  style={styles.ruleIcon}
+                />
                 {i < RULES.length - 1 ? (
                   <View style={[styles.line, { backgroundColor: t.colors.border }]} />
                 ) : null}

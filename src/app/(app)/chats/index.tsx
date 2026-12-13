@@ -34,6 +34,7 @@ import {
   EmptyState,
   ErrorState,
   ErrorText,
+  GlyphIcon,
   Icon,
   type IconName,
   Skeleton,
@@ -502,9 +503,13 @@ export default function Conversations() {
                     pressed && { backgroundColor: t.colors.surfaceAlt },
                   ]}
                 >
-                  <View style={[styles.archivedIcon, { backgroundColor: t.colors.primarySoft }]}>
-                    <Icon name="mail-unread-outline" size={18} color={t.colors.primary} />
-                  </View>
+                  <GlyphIcon
+                    name="mail-unread-outline"
+                    size={18}
+                    color={t.colors.primary}
+                    bg={t.colors.primarySoft}
+                    style={styles.archivedIcon}
+                  />
                   <Text variant="label" style={styles.flex} numberOfLines={1}>
                     Solicitudes de mensaje
                   </Text>

@@ -12,7 +12,7 @@ import { deleteAccount } from '@/features/account/api';
 import { signOut } from '@/features/auth/api';
 import { CopyrightFooter } from '@/legal/CopyrightFooter';
 import { toUserMessage } from '@/lib/errors';
-import { Button, ErrorText, Icon, Text } from '@/ui/components';
+import { Button, ErrorText, GlyphIcon, Icon, Text } from '@/ui/components';
 import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { Illustration } from '@/ui/Illustration';
@@ -139,9 +139,13 @@ function Gate({
                 pressed && { backgroundColor: t.colors.surfaceAlt },
               ]}
             >
-              <View style={[styles.rowIcon, { backgroundColor: t.colors.primarySoft }]}>
-                <Icon name={d.icon} size={18} color={t.colors.primary} />
-              </View>
+              <GlyphIcon
+                name={d.icon}
+                size={18}
+                color={t.colors.primary}
+                bg={t.colors.primarySoft}
+                style={styles.rowIcon}
+              />
               <View style={styles.flex}>
                 <Text variant="bodyStrong" numberOfLines={1}>
                   {d.title}

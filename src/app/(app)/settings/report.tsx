@@ -30,7 +30,7 @@ import {
 } from '@/features/support/model';
 import { toUserMessage } from '@/lib/errors';
 import { readSnapshot } from '@/permissions/system';
-import { Button, ErrorText, Icon, Screen, Text, type IconName } from '@/ui/components';
+import { Button, ErrorText, GlyphIcon, Icon, type IconName, Screen, Text } from '@/ui/components';
 import { TicketProgress } from '@/features/support/Progress';
 import { Tile } from '@/ui/depth';
 import { TicketEmblem } from '@/ui/Emblem';
@@ -283,9 +283,13 @@ export default function Report() {
       {idea ? null : (
         <Step n={3} title="Datos técnicos" done={false} optional>
           <View style={styles.attachRow}>
-            <View style={[styles.attachIcon, { backgroundColor: t.colors.primarySoft }]}>
-              <Icon name="pulse" size={18} color={t.colors.primary} />
-            </View>
+            <GlyphIcon
+              name="pulse"
+              size={18}
+              color={t.colors.primary}
+              bg={t.colors.primarySoft}
+              style={styles.attachIcon}
+            />
             <View style={styles.flex}>
               <Text variant="label">Adjuntar diagnóstico</Text>
               <Text variant="caption" tone="muted">

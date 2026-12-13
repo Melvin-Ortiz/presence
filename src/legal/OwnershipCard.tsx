@@ -4,7 +4,7 @@
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { BrandMark } from '@/ui/BrandMark';
-import { Icon, Text } from '@/ui/components';
+import { GlyphIcon, Icon, Text } from '@/ui/components';
 import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
@@ -47,9 +47,13 @@ export function OwnershipCard({ version }: { version: string }) {
           pressed && { backgroundColor: t.colors.surfaceAlt },
         ]}
       >
-        <View style={[styles.icon, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name="mail-outline" size={18} color={t.colors.primary} />
-        </View>
+        <GlyphIcon
+          name="mail-outline"
+          size={18}
+          color={t.colors.primary}
+          bg={t.colors.primarySoft}
+          style={styles.icon}
+        />
         <View style={styles.flex}>
           <Text variant="bodyStrong">Contacto y soporte</Text>
           <Text variant="caption" tone="muted" numberOfLines={1}>

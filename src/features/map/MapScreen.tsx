@@ -35,6 +35,7 @@ import {
   Button,
   EmptyState,
   ErrorText,
+  GlyphIcon,
   Icon,
   Loading,
   Screen,
@@ -613,9 +614,13 @@ function LiveMap({
                 pressed && { backgroundColor: t.colors.surfaceAlt },
               ]}
             >
-              <View style={[styles.inviteIcon, { backgroundColor: t.colors.primarySoft }]}>
-                <Icon name="person-add-outline" size={20} color={t.colors.primary} />
-              </View>
+              <GlyphIcon
+                name="person-add-outline"
+                size={20}
+                color={t.colors.primary}
+                bg={t.colors.primarySoft}
+                style={styles.inviteIcon}
+              />
               <View style={styles.flex}>
                 <Text variant="bodyStrong">Invitar a alguien</Text>
                 <Text variant="caption" tone="muted">

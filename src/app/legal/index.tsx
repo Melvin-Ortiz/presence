@@ -13,7 +13,7 @@ import {
 } from '@/legal/documents';
 import { downloadMarkdown } from '@/legal/download';
 import { CopyrightFooter } from '@/legal/CopyrightFooter';
-import { Button, Icon, Screen, Text } from '@/ui/components';
+import { Button, GlyphIcon, Icon, Screen, Text } from '@/ui/components';
 import { Gem, Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -93,9 +93,13 @@ export default function LegalIndex() {
                 pressed && { backgroundColor: t.colors.surfaceAlt },
               ]}
             >
-              <View style={[styles.rowIcon, { backgroundColor: t.colors.primarySoft }]}>
-                <Icon name={d.icon} size={18} color={t.colors.primary} />
-              </View>
+              <GlyphIcon
+                name={d.icon}
+                size={18}
+                color={t.colors.primary}
+                bg={t.colors.primarySoft}
+                style={styles.rowIcon}
+              />
               <View style={styles.flex}>
                 <Text variant="bodyStrong" numberOfLines={1}>
                   {d.title}
@@ -126,9 +130,13 @@ export default function LegalIndex() {
               pressed && { backgroundColor: t.colors.surfaceAlt },
             ]}
           >
-            <View style={[styles.rowIcon, { backgroundColor: t.colors.primarySoft }]}>
-              <Icon name="code-slash-outline" size={18} color={t.colors.primary} />
-            </View>
+            <GlyphIcon
+              name="code-slash-outline"
+              size={18}
+              color={t.colors.primary}
+              bg={t.colors.primarySoft}
+              style={styles.rowIcon}
+            />
             <View style={styles.flex}>
               <Text variant="bodyStrong" numberOfLines={1}>
                 Licencias de terceros
@@ -152,9 +160,13 @@ export default function LegalIndex() {
               pressed && { backgroundColor: t.colors.surfaceAlt },
             ]}
           >
-            <View style={[styles.rowIcon, { backgroundColor: t.colors.primarySoft }]}>
-              <Icon name="mail-outline" size={18} color={t.colors.primary} />
-            </View>
+            <GlyphIcon
+              name="mail-outline"
+              size={18}
+              color={t.colors.primary}
+              bg={t.colors.primarySoft}
+              style={styles.rowIcon}
+            />
             <View style={styles.flex}>
               <Text variant="bodyStrong" numberOfLines={1}>
                 Contacto legal

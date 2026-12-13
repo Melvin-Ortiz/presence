@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.7.0",
+    "title": "Íconos nuevos",
+    "date": "2026-12-13",
+    "changes": [
+      "Íconos de cristal en toda la app.",
+      "Más nítidos y con mejor color.",
+      "Funcionan igual en claro y oscuro."
+    ]
+  },
+  {
     "id": "2.6.0",
     "title": "Videos y documentos",
     "date": "2026-12-12",

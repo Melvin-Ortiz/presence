@@ -16,12 +16,13 @@ import {
   Button,
   Divider,
   ErrorText,
+  GlyphIcon,
   Icon,
+  type IconName,
   Loading,
   Screen,
   Section,
   Text,
-  type IconName,
 } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { Gem, Tile } from '@/ui/depth';
@@ -194,9 +195,13 @@ function MissingCard({
       ]}
     >
       <View style={styles.cardHead}>
-        <View style={[styles.cardIcon, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name={PERMISSION_ICONS[entry.id] as IconName} size={20} color={t.colors.primary} />
-        </View>
+        <GlyphIcon
+          name={PERMISSION_ICONS[entry.id] as IconName}
+          size={20}
+          color={t.colors.primary}
+          bg={t.colors.primarySoft}
+          style={styles.cardIcon}
+        />
         <View style={styles.flex}>
           <Text variant="bodyStrong">{entry.title}</Text>
           <View style={styles.tags}>

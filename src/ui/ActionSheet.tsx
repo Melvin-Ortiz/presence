@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { Icon, type IconName, Text } from '@/ui/components';
+import { GlyphIcon, type IconName, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
@@ -82,14 +82,13 @@ export function ActionSheet({
               accessibilityHint={a.hint}
               style={({ pressed }) => [styles.action, pressed && styles.pressedRow]}
             >
-              <View
-                style={[
-                  styles.iconWrap,
-                  { backgroundColor: a.danger ? t.colors.dangerSoft : t.colors.surfaceAlt },
-                ]}
-              >
-                <Icon name={a.icon} size={20} color={a.danger ? t.colors.danger : t.colors.text} />
-              </View>
+              <GlyphIcon
+                name={a.icon}
+                size={20}
+                color={a.danger ? t.colors.danger : t.colors.text}
+                bg={a.danger ? t.colors.dangerSoft : t.colors.surfaceAlt}
+                style={styles.iconWrap}
+              />
               <View style={styles.flex}>
                 <Text variant="label" color={a.danger ? t.colors.danger : t.colors.text}>
                   {a.label}
