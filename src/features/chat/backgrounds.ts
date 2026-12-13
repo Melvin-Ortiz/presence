@@ -86,6 +86,7 @@ export const ARTS: { id: string; name: string }[] = [
   { id: 'mapa', name: 'Mapa' },
   { id: 'lugares', name: 'Lugares' },
   { id: 'ondas', name: 'Ondas' },
+  { id: 'constelacion', name: 'Constelación' },
 ];
 
 export type BackgroundPrefs = {

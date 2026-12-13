@@ -5,6 +5,7 @@ export const STICKERS: readonly { id: string; name: string }[] = [
   { id: 'llegue', name: 'Ya llegué' },
   { id: 'en-camino', name: 'En camino' },
   { id: 'te-espero', name: 'Te espero' },
+  { id: 'pulgar', name: 'Pulgar arriba' },
   { id: 'corazon', name: 'Corazón' },
   { id: 'risa', name: 'Risa' },
   { id: 'duda', name: 'Duda' },
