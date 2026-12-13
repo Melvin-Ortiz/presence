@@ -74,6 +74,14 @@ describe('notify-message rules', () => {
         conversationTitle: null,
       }),
     ).toMatchObject({ message: 'Beto envió una nota de voz', tags: ['microphone'] });
+    expect(
+      notificationFor({
+        kind: 'sticker',
+        senderName: 'Beto',
+        conversationId: 'c1',
+        conversationTitle: null,
+      }),
+    ).toMatchObject({ message: 'Beto envió un sticker' });
   });
 });
 

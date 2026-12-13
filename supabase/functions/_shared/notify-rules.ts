@@ -62,7 +62,9 @@ export function notificationFor(input: {
         ? `${name} envió una foto`
         : input.kind === 'audio'
           ? `${name} envió una nota de voz`
-          : `Nuevo mensaje de ${name}`;
+          : input.kind === 'sticker'
+            ? `${name} envió un sticker`
+            : `Nuevo mensaje de ${name}`;
   return {
     title: input.conversationTitle ? `Presence · ${input.conversationTitle}` : 'Presence',
     message,

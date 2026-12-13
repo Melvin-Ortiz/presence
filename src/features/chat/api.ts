@@ -138,6 +138,22 @@ export function sendText(
   });
 }
 
+/** Sends one of the app's stickers: the message holds only its id, no file. */
+export function sendSticker(
+  conversationId: string,
+  senderId: string,
+  sticker: string,
+  replyTo: string | null = null,
+) {
+  return insertMessage({
+    conversation_id: conversationId,
+    sender_id: senderId,
+    kind: 'sticker',
+    payload: { sticker },
+    reply_to: replyTo,
+  });
+}
+
 const MEDIA_BUCKET = 'chat-media';
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const SIGNED_URL_TTL_S = 60 * 60;
