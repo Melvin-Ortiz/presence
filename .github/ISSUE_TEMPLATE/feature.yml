@@ -1,0 +1,25 @@
+name: Idea o mejora
+description: Una función nueva o un cambio a algo existente
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qué problema resuelve
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Qué propones
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Reglas del proyecto
+      options:
+        - label: No requiere pagos, tarjeta ni cuenta de Apple Developer
+          required: true
+        - label: No pide más datos personales de los necesarios
+          required: true

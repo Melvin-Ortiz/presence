@@ -1,47 +1,124 @@
+<div align="center">
+
 # Presence
 
-Presence™ es un producto de Quisoft One. © 2026 Quisoft One. Todos los derechos reservados.
+**Ubicación en tiempo real y chats entre personas de confianza.**
 
-Aplicación móvil (Android y iPhone) para que dos o más personas vean en tiempo real la ubicación de las demás y conversen en chats individuales y grupales. Funciona en segundo plano todo el tiempo, con permisos que cada persona concede sabiendo exactamente qué son y para qué sirven.
+Android e iPhone · Expo SDK 58 · Supabase · MapLibre
 
-Primeros usuarios: una pareja, una persona con Android y otra con iPhone.
+[![CI](https://github.com/Melvin-Ortiz/presence/actions/workflows/ci.yml/badge.svg)](https://github.com/Melvin-Ortiz/presence/actions/workflows/ci.yml)
+[![Última versión](https://img.shields.io/github/v/release/Melvin-Ortiz/presence?label=versi%C3%B3n)](https://github.com/Melvin-Ortiz/presence/releases/latest)
+![Licencia](https://img.shields.io/badge/licencia-propietaria-lightgrey)
 
-## Estado
+</div>
 
-Las fases 0 a 5 del [plan por fases](docs/05-plan-por-fases.md) están implementadas (versión 1.0.0), con pruebas unitarias y pruebas de RLS. **Falta la prueba en teléfonos reales**: segundo plano, batería, reinicio del Android y avisos de ntfy. Para empezar hay que crear el proyecto de Supabase y los secretos de GitHub (ver [docs/06-distribucion.md](docs/06-distribucion.md), "Poner en marcha Supabase").
+Presence es una aplicación móvil para que dos o más personas vean en tiempo real dónde está cada una y conversen en chats individuales y grupales. Cada persona decide con quién comparte, puede pausar cuando quiera y concede cada permiso sabiendo para qué sirve.
 
-Qué hace la v1:
-- Cuentas, perfil con foto y color, círculos con código de invitación.
-- Permisos explicados antes de cada diálogo del sistema, y pantalla "Estado de permisos" con semáforo.
-- Ubicación en segundo plano, cola sin conexión y mapa en vivo (MapLibre + OpenFreeMap).
-- Pausa (1 h, 8 h, hasta mañana o indefinida) y modo ahorro de batería.
-- Chats del círculo, 1:1 y grupos: escribiendo…, leído, compartir ubicación.
-- Avisos por ntfy y aviso local si tu ubicación lleva 1 h sin enviarse.
+© 2026 Quisoft One. Todos los derechos reservados.
+
+## Qué incluye
+
+| Área | Funciones |
+|---|---|
+| Mapa | Ubicación en segundo plano, mapa en vivo (MapLibre + OpenFreeMap), seguimiento con ruta en tiempo real, estado y batería de cada miembro |
+| Círculos | Creación con imagen, color o degradado; código de invitación revocable; roles y varios administradores |
+| Chats | Individuales, de círculo y grupos; escribiendo…, leído, notas de voz, imágenes, video, documentos, stickers, emojis, reacciones, respuestas y fondos por chat |
+| Personas | Amigos, solicitudes, búsqueda y perfiles |
+| Privacidad | Pausa (1 h, 8 h, hasta mañana o indefinida), modo ahorro de batería, opción de no ser seguido, historial máximo de 7 días, exportar y eliminar los datos propios |
+| Avisos | Por ntfy en iPhone y Android; push directo con FCM en Android |
+| Seguridad y soporte | Reportes, moderación, centro de ayuda, soporte, diagnóstico y estado del servicio |
+| Interfaz | Tema claro y oscuro, dos familias de íconos propias, copy en español neutro |
+
+La app no muestra anuncios ni cobra. La monetización existe en el código pero está apagada por una bandera (ver [docs/MONETIZACION.md](docs/MONETIZACION.md)).
+
+## Instalar
+
+Presence no está en ninguna tienda. Las compilaciones salen de GitHub Actions y se publican en [Releases](https://github.com/Melvin-Ortiz/presence/releases/latest).
+
+| Plataforma | Archivo | Cómo |
+|---|---|---|
+| Android | `Presence-vX.Y.Z.apk` | Descargar, permitir «Instalar apps desconocidas» para el navegador e instalar encima de la versión anterior |
+| iPhone | `Presence-vX.Y.Z-unsigned.ipa` | Instalación lateral con un Apple ID gratuito (SideStore o AltStore). Caduca cada 7 días y se renueva sola mientras SideStore funcione |
+
+Detalle, límites y renovación en [docs/06-distribucion.md](docs/06-distribucion.md). El JavaScript se actualiza solo (EAS Update) dentro de la misma versión; una versión con cambios nativos exige instalar el APK o el IPA nuevo.
+
+## Tecnología
+
+| Capa | Elección |
+|---|---|
+| App | Expo SDK 58, React Native, TypeScript, Expo Router |
+| Ubicación | `expo-location` + `expo-task-manager` |
+| Mapa | MapLibre con estilos de OpenFreeMap |
+| Gráficos | `react-native-svg` (íconos de cristal) |
+| Datos | TanStack Query |
+| Backend | Supabase (Postgres con RLS, Auth, Realtime, Storage, Edge Functions), plan Free |
+| Avisos | ntfy y Expo Push con FCM |
+| CI/CD | GitHub Actions, EAS Update, GitHub Pages |
+
+Todo el proyecto cumple dos reglas: **costo cero** (sin tarjeta ni planes de pago, ni para desarrollar ni para operar) y **sin cuenta de Apple Developer** (sin TestFlight, APNs ni Sign in with Apple). Ver [docs/07-costo-cero.md](docs/07-costo-cero.md).
+
+## Estructura
+
+```
+src/app/            Rutas (Expo Router)
+src/features/       Funciones por dominio: map, circles, chat, friends, settings...
+src/location/       Tarea de ubicación en segundo plano y cola sin conexión
+src/permissions/    Catálogo de permisos y sus textos
+src/legal/          Documentos legales que muestra la app
+src/ui/             Componentes, tema e íconos (src/ui/icons)
+src/lib/            Cliente de Supabase, versiones y utilidades
+supabase/           Migraciones, Edge Functions y pruebas SQL de RLS
+docs/               Producto, arquitectura, operación y decisiones
+site/               Sitio público (GitHub Pages)
+store/              Fichas de tienda preparadas (hoy sin uso)
+preview/            Arnés para ver pantallas en el navegador
+```
 
 ## Desarrollo
 
+Requisitos: Node 22 y un development build en el teléfono (Expo Go no sirve: usa código nativo).
+
 ```bash
 npm ci
-cp .env.example .env   # rellena la URL y la publishable key de Supabase
-npx expo start         # con un development build instalado en el teléfono
+cp .env.example .env     # URL y publishable key de tu proyecto de Supabase
+npx expo start
 ```
 
-Comprobaciones: `npx tsc --noEmit`, `npx expo lint`, `npx prettier --check .`, `npx jest` y `npm run test:sql`. Los builds instalables salen de GitHub Actions (ver [docs/06-distribucion.md](docs/06-distribucion.md)).
-
-## Documentos
-
-| Documento | Contenido |
+| Comando | Para qué |
 |---|---|
-| [docs/01-producto.md](docs/01-producto.md) | Visión, usuarios, funciones, lo que queda fuera |
-| [docs/02-arquitectura.md](docs/02-arquitectura.md) | Stack, componentes, flujo de ubicación y chat, límites de iOS y Android |
-| [docs/03-permisos.md](docs/03-permisos.md) | Cada permiso, para qué sirve y el texto exacto que verá la persona |
-| [docs/04-modelo-de-datos.md](docs/04-modelo-de-datos.md) | Tablas, relaciones, políticas de seguridad (RLS) y tiempo real |
-| [docs/05-plan-por-fases.md](docs/05-plan-por-fases.md) | Fases con criterios de aceptación |
-| [docs/06-distribucion.md](docs/06-distribucion.md) | Cómo instalarla en los dos teléfonos (APK y instalación lateral en iPhone, sin cuenta de Apple Developer) |
-| [docs/07-costo-cero.md](docs/07-costo-cero.md) | Qué servicios gratuitos se usan y sus límites |
-| [docs/09-decisiones.md](docs/09-decisiones.md) | Registro de decisiones y verificaciones con fuentes |
-| [docs/10-plan-v2.md](docs/10-plan-v2.md) | Plan de la v2 comercial y sistema de diseño |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Instrucciones para quien desarrolle |
+| `npm run typecheck` | Tipos |
+| `npm run lint` | Lint |
+| `npm run format:check` | Formato (Prettier) |
+| `npm test` | Pruebas unitarias (Jest) |
+| `npm run test:sql` | Pruebas de RLS (necesita Postgres local) |
+| `npm run preview:web` | Exporta las pantallas a `dist-preview/` para revisarlas en el navegador |
+
+Reglas de trabajo, flujo de ramas y de PR en [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Integración y entrega continuas
+
+| Flujo | Cuándo corre | Qué hace |
+|---|---|---|
+| CI | Cada PR y cada push a `main` | Tipos, lint, formato, Jest y pruebas de RLS |
+| Android APK / iOS unsigned IPA | PR con cambios nativos y a mano | Compila el APK y el IPA sin firmar |
+| EAS Update | Push a `main` | Publica el JavaScript nuevo |
+| Release | Cambia `version` en `package.json` en `main` | Compila y publica APK e IPA en Releases |
+| Supabase functions | Cambios en `supabase/functions` | Despliega las Edge Functions |
+| Public site | Cambios en `site/` | Publica el sitio en GitHub Pages |
+| Backup, Restore drill, Uptime, Rollback | Programados o a mano | Copias, simulacro de restauración, disponibilidad y vuelta atrás |
+
+## Documentación
+
+Índice completo en [docs/README.md](docs/README.md). Para empezar:
+
+- [Producto](docs/01-producto.md) y [arquitectura](docs/02-arquitectura.md)
+- [Permisos](docs/03-permisos.md) y [modelo de datos](docs/04-modelo-de-datos.md)
+- [Distribución](docs/06-distribucion.md) y [costo cero](docs/07-costo-cero.md)
+- [Iconografía](docs/16-iconografia.md)
+
+## Seguridad
+
+Para reportar una vulnerabilidad lee [SECURITY.md](SECURITY.md). No abras un issue público con datos sensibles.
 
 ## Propiedad y licencia
 

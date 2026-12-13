@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # Acciones de GitHub: actualizaciones semanales.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ['*']
+  # npm: solo avisos de seguridad. Las versiones de Expo y de React Native se
+  # mueven juntas con el SDK (`npx expo install`), no paquete por paquete.
+  - package-ecosystem: npm
+    directory: /
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly

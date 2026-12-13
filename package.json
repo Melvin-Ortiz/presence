@@ -3,6 +3,14 @@
   "version": "2.7.0",
   "description": "Presence, un producto de Quisoft One.",
   "author": "Quisoft One",
+  "homepage": "https://github.com/Melvin-Ortiz/presence#readme",
+  "bugs": {
+    "url": "https://github.com/Melvin-Ortiz/presence/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Melvin-Ortiz/presence.git"
+  },
   "license": "UNLICENSED",
   "main": "expo-router/entry",
   "private": true,
@@ -82,5 +90,8 @@
       "/supabase/",
       "/scripts/"
     ]
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
