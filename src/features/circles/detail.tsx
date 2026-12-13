@@ -25,6 +25,8 @@ import { fontFamily, radius, spacing } from '@/ui/theme';
 import { colorBase, Raised } from '@/ui/depth';
 import { makeStyles, useTheme } from '@/ui/ThemeProvider';
 
+import { CIRCLE_ART_SOURCE } from './circle-art';
+import { CIRCLE_ART, circleArtInfo } from './circle-art-list';
 import { formatInviteCode } from './invite-code';
 import { circlePhotoUrl } from './api';
 import {
@@ -60,7 +62,9 @@ export function CircleEmblem({
       ? look.colors
       : look.kind === 'solid'
         ? ([look.color, look.color] as const)
-        : (['#4F46E5', '#7C3AED'] as const);
+        : look.kind === 'art'
+          ? (circleArtInfo(look.id)?.tint ?? (['#E0E7FF', '#C7D2FE'] as const))
+          : (['#4F46E5', '#7C3AED'] as const);
   return (
     <Raised
       radius={corner}
@@ -68,7 +72,21 @@ export function CircleEmblem({
       edge={Math.max(2, Math.round(size * 0.05))}
       style={{ width: size }}
     >
-      {look.kind === 'photo' ? (
+      {look.kind === 'art' ? (
+        <LinearGradient
+          colors={circleArtInfo(look.id)?.tint ?? ['#E0E7FF', '#C7D2FE']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[styles.emblem, { width: size, height: size, borderRadius: corner }]}
+        >
+          <Image
+            source={CIRCLE_ART_SOURCE[look.id]}
+            contentFit="contain"
+            accessibilityIgnoresInvertColors
+            style={{ width: size * 0.78, height: size * 0.78 }}
+          />
+        </LinearGradient>
+      ) : look.kind === 'photo' ? (
         <Image
           source={{ uri: circlePhotoUrl(look.path) }}
           contentFit="cover"
@@ -129,10 +147,36 @@ export function EmblemPicker({
     ...EMBLEMS.map((_, i) => ({ key: `g${i}`, emblem: `g:${i}`, label: `Degradado ${i + 1}` })),
     ...EMBLEM_COLORS.map((c, i) => ({ key: c, emblem: `s:${c}`, label: `Color ${i + 1}` })),
   ];
+  const arts = CIRCLE_ART.map((a) => ({ key: `a-${a.id}`, emblem: `a:${a.id}`, label: a.name }));
   return (
     <View style={styles.pickerWrap}>
       <View style={styles.pickerGrid} accessibilityRole="radiogroup">
         {options.map((o) => {
+          const selected = (value ?? null) === o.emblem;
+          return (
+            <Pressable
+              key={o.key}
+              onPress={() => {
+                haptics.tap();
+                onChange(o.emblem);
+              }}
+              disabled={busy}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              accessibilityLabel={o.label}
+              style={[
+                styles.pickerCell,
+                { borderColor: selected ? t.colors.primary : 'transparent' },
+              ]}
+            >
+              <CircleEmblem id={id} name={name} emblem={o.emblem} size={44} />
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text variant="bodyStrong">Dibujos</Text>
+      <View style={styles.pickerGrid} accessibilityRole="radiogroup">
+        {arts.map((o) => {
           const selected = (value ?? null) === o.emblem;
           return (
             <Pressable

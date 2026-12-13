@@ -90,6 +90,8 @@ describe('circle emblem', () => {
   it('reads gradients, colors and photos', () => {
     expect(emblemLook('g:2', id)).toEqual({ kind: 'gradient', colors: EMBLEMS[2] });
     expect(emblemLook('s:#047857', id)).toEqual({ kind: 'solid', color: '#047857' });
+    expect(emblemLook('a:casa', id)).toEqual({ kind: 'art', id: 'casa' });
+    expect(emblemLook('a:nope', id).kind).toBe('gradient');
     expect(emblemLook(`p:${id}/1.jpg`, id)).toEqual({ kind: 'photo', path: `${id}/1.jpg` });
   });
   it('ignores a photo from another circle', () => {

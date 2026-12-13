@@ -1,6 +1,8 @@
 // Pure texts for the circle detail screen (docs/10, "Rediseño del detalle de círculo"). Tested.
 import type { CircleMember } from '@/lib/types';
 
+import { circleArtInfo } from './circle-art-list';
+
 export function peopleLabel(n: number): string {
   return n === 1 ? '1 persona' : `${n} personas`;
 }
@@ -91,6 +93,7 @@ export const EMBLEM_COLORS = [
 export type EmblemLook =
   | { kind: 'gradient'; colors: readonly [string, string] }
   | { kind: 'solid'; color: string }
+  | { kind: 'art'; id: string }
   | { kind: 'photo'; path: string };
 
 /**
@@ -107,6 +110,7 @@ export function emblemLook(emblem: string | null | undefined, circleId: string):
   }
   if (kind === 's:')
     return /^#[0-9A-Fa-f]{6}$/.test(value) ? { kind: 'solid', color: value } : fallback;
+  if (kind === 'a:') return circleArtInfo(value) ? { kind: 'art', id: value } : fallback;
   if (kind === 'p:')
     return value.startsWith(`${circleId}/`) ? { kind: 'photo', path: value } : fallback;
   return fallback;
