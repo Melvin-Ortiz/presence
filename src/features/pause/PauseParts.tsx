@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { withAlpha } from '@/ui/color';
-import { Icon, Skeleton, Text, type IconName } from '@/ui/components';
+import { GlyphIcon, Icon, type IconName, Skeleton, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { Illustration } from '@/ui/Illustration';
 import { radius, spacing } from '@/ui/theme';
@@ -157,9 +157,13 @@ export function PauseOptionCard({
       style={({ pressed }) => [styles.optionSlot, pressed && styles.pressed]}
     >
       <Animated.View style={[s.option, t.scheme === 'light' && t.shadows.sm, frame]}>
-        <View style={[s.optionIcon, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name={icon} size={28} color={t.colors.primary} />
-        </View>
+        <GlyphIcon
+          name={icon}
+          size={28}
+          color={t.colors.primary}
+          bg={t.colors.primarySoft}
+          style={s.optionIcon}
+        />
         <Text variant="bodyStrong">{title}</Text>
         <Text variant="caption" tone="muted">
           {subtitle}
@@ -204,9 +208,13 @@ export function PauseScheduleRow({
       style={({ pressed }) => pressed && styles.pressed}
     >
       <Animated.View style={[s.schedule, frame]}>
-        <View style={[s.optionIcon, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name="calendar-outline" size={24} color={t.colors.primary} />
-        </View>
+        <GlyphIcon
+          name="calendar-outline"
+          size={24}
+          color={t.colors.primary}
+          bg={t.colors.primarySoft}
+          style={s.optionIcon}
+        />
         <View style={styles.flex}>
           <Text variant="bodyStrong">Pausa personalizada</Text>
           <Text variant="caption" tone="muted">

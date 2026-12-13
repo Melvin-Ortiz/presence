@@ -10,7 +10,15 @@ import type { PrivacySettings } from '@/features/friends/model';
 import { toUserMessage } from '@/lib/errors';
 import { useFlag } from '@/lib/flags';
 
-import { ErrorText, Icon, Screen, SwitchRow, Text, type IconName } from '@/ui/components';
+import {
+  ErrorText,
+  GlyphIcon,
+  Icon,
+  type IconName,
+  Screen,
+  SwitchRow,
+  Text,
+} from '@/ui/components';
 import { Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -21,7 +29,7 @@ import { useTheme } from '@/ui/ThemeProvider';
 // the daily purge (20261207040000), the delete-account function and notify-rules.ts.
 
 const PILLARS: { icon: IconName; value: string; label: string }[] = [
-  { icon: 'people-outline', value: 'Círculos', label: 'Quién te ve' },
+  { icon: 'people-circle-outline', value: 'Círculos', label: 'Quién te ve' },
   { icon: 'time-outline', value: '7 días', label: 'Historial' },
   { icon: 'ban-outline', value: 'Cero', label: 'Anuncios' },
 ];
@@ -84,7 +92,7 @@ const PROMISES: { icon: IconName; title: string; text: string }[] = [
     text: 'Ni anuncios, ni venta, ni SDK ajenos.',
   },
   {
-    icon: 'trash-outline',
+    icon: 'close-circle-outline',
     title: 'Borrado completo',
     text: 'Tu cuenta se va con todos tus datos.',
   },
@@ -149,9 +157,13 @@ export default function Privacy() {
               },
             ]}
           >
-            <View style={[styles.pillarIcon, { backgroundColor: t.colors.primarySoft }]}>
-              <Icon name={p.icon} size={18} color={t.colors.primary} />
-            </View>
+            <GlyphIcon
+              name={p.icon}
+              size={18}
+              color={t.colors.primary}
+              bg={t.colors.primarySoft}
+              style={styles.pillarIcon}
+            />
             <Text variant="bodyStrong" numberOfLines={1}>
               {p.value}
             </Text>
@@ -190,7 +202,7 @@ export default function Privacy() {
                   { backgroundColor: mine ? t.colors.okSoft : t.colors.primarySoft },
                 ]}
               >
-                <Icon name={a.icon} size={11} color={mine ? t.colors.ok : t.colors.primary} />
+                <Icon name={a.icon} size={11} color={mine ? t.colors.ok : t.colors.primary} plain />
                 <Text variant="caption" color={mine ? t.colors.ok : t.colors.primary}>
                   {a.label}
                 </Text>
@@ -203,9 +215,13 @@ export default function Privacy() {
       <Group title="Lo que prometemos">
         {PROMISES.map((p, i) => (
           <View key={p.title} accessible style={[styles.row, i > 0 && divider(t.colors.border)]}>
-            <View style={[styles.rowIcon, { backgroundColor: t.colors.okSoft }]}>
-              <Icon name={p.icon} size={18} color={t.colors.ok} />
-            </View>
+            <GlyphIcon
+              name={p.icon}
+              size={18}
+              color={t.colors.ok}
+              bg={t.colors.okSoft}
+              style={styles.rowIcon}
+            />
             <View style={styles.flex}>
               <Text variant="bodyStrong" numberOfLines={1}>
                 {p.title}
@@ -223,7 +239,7 @@ export default function Privacy() {
       <Group title="Tú decides">
         <Action
           first
-          icon="pause-circle-outline"
+          icon="hourglass-outline"
           title="Pausar ubicación"
           text="Por un rato o sin límite."
           href="/pause"
@@ -403,14 +419,13 @@ function Action({
         pressed && { backgroundColor: t.colors.surfaceAlt },
       ]}
     >
-      <View
-        style={[
-          styles.rowIcon,
-          { backgroundColor: danger ? t.colors.dangerSoft : t.colors.primarySoft },
-        ]}
-      >
-        <Icon name={icon} size={18} color={color} />
-      </View>
+      <GlyphIcon
+        name={icon}
+        size={18}
+        color={color}
+        bg={danger ? t.colors.dangerSoft : t.colors.primarySoft}
+        style={styles.rowIcon}
+      />
       <View style={styles.flex}>
         <Text variant="bodyStrong" numberOfLines={1} color={danger ? t.colors.danger : undefined}>
           {title}

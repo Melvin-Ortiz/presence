@@ -30,6 +30,7 @@ import { mix, ringStops } from './color';
 import { colorBase, EDGE, Gloss, Raised, surfaceBase } from './depth';
 import { avatarArt, avatarBackground } from './avatar-art';
 import { SpinRing, spinStops } from './Halo';
+import { GlassIcon, LineIcon, shapeFor, type GlassTone } from './icons';
 import { haptics } from './haptics';
 import { fontFamily, radius, spacing, type TextVariant } from './theme';
 import { Illustration } from './Illustration';
@@ -108,7 +109,7 @@ export function ErrorText({ children }: { children: ReactNode }) {
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
     >
-      <Ionicons name="alert-circle" size={18} color={t.colors.danger} />
+      <Icon name="alert-circle" size={18} color={t.colors.danger} />
       <Text variant="label" tone="danger" style={styles.flex}>
         {children}
       </Text>
@@ -273,7 +274,7 @@ export function Button({
     <ActivityIndicator color={fg} />
   ) : (
     <View style={styles.row}>
-      {icon ? <Ionicons name={icon} size={size === 'sm' ? 16 : 20} color={fg} /> : null}
+      {icon ? <Icon name={icon} size={size === 'sm' ? 18 : 22} color={fg} /> : null}
       <Text variant={size === 'sm' ? 'label' : 'bodyStrong'} color={fg}>
         {label}
       </Text>
@@ -382,7 +383,7 @@ export function IconButton({
           style={[StyleSheet.absoluteFill, styles.iconBlur, { borderRadius: size / 2 }]}
         />
       ) : null}
-      <Ionicons name={icon} size={size * 0.48} color={fg} />
+      <Icon name={icon} size={Math.round(size * 0.5)} color={fg} />
       {badge ? <CountBadge count={badge} style={styles.iconBadge} /> : null}
     </Pressable>
   );
@@ -407,10 +408,12 @@ export function Badge({
   label,
   tone = 'neutral',
   icon,
+  plainIcon,
 }: {
   label: string;
   tone?: 'neutral' | 'primary' | 'ok' | 'warn' | 'danger';
   icon?: IconName;
+  plainIcon?: boolean;
 }) {
   const t = useTheme();
   const [bg, fg] = {
@@ -422,7 +425,7 @@ export function Badge({
   }[tone];
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
-      {icon ? <Ionicons name={icon} size={13} color={fg} /> : null}
+      {icon ? <Icon name={icon} size={14} color={fg} plain={plainIcon} /> : null}
       <Text variant="caption" color={fg} style={styles.badgeText}>
         {label}
       </Text>
@@ -457,18 +460,32 @@ export function ListRow({
 }) {
   const t = useTheme();
   const tint = destructive ? t.colors.danger : (iconColor ?? t.colors.primary);
+  const rowTone: GlassTone =
+    destructive || iconColor === t.colors.danger
+      ? 'danger'
+      : iconColor === t.colors.ok
+        ? 'ok'
+        : iconColor === t.colors.warn
+          ? 'warn'
+          : iconColor === t.colors.muted || iconColor === t.colors.subtle
+            ? 'neutral'
+            : 'brand';
   const body = (
     <>
       {left ??
         (icon ? (
-          <View
-            style={[
-              styles.rowIcon,
-              { backgroundColor: destructive ? t.colors.dangerSoft : t.colors.primarySoft },
-            ]}
-          >
-            <Ionicons name={icon} size={18} color={tint} />
-          </View>
+          shapeFor(icon) ? (
+            <GlassIcon shape={shapeFor(icon)!} source={icon} size={34} tone={rowTone} />
+          ) : (
+            <View
+              style={[
+                styles.rowIcon,
+                { backgroundColor: destructive ? t.colors.dangerSoft : t.colors.primarySoft },
+              ]}
+            >
+              <Ionicons name={icon} size={18} color={tint} />
+            </View>
+          )
         ) : null)}
       <View style={styles.flex}>
         <Text variant="label" tone={destructive ? 'danger' : 'default'} numberOfLines={1}>
@@ -579,9 +596,9 @@ export function Segmented<T extends string>({
             <Raised radius={radius.sm + 2} base={selected ? surfaceBase(t) : null} edge={2}>
               <View style={[styles.segment, selected && { backgroundColor: t.colors.surface }]}>
                 {o.icon ? (
-                  <Ionicons
+                  <Icon
                     name={o.icon}
-                    size={16}
+                    size={18}
                     color={selected ? t.colors.primary : t.colors.muted}
                   />
                 ) : null}
@@ -620,7 +637,7 @@ export function Field({
           },
         ]}
       >
-        {icon ? <Ionicons name={icon} size={18} color={t.colors.subtle} /> : null}
+        {icon ? <Icon name={icon} size={20} color={t.colors.subtle} /> : null}
         <TextInput
           accessibilityLabel={label}
           accessibilityHint={hint}
@@ -956,17 +973,77 @@ export function Skeleton({
   );
 }
 
+/**
+ * Icon of the app. Names that have a drawing (docs/16-iconografia.md) render it: the faceted glass
+ * at 36 px and up, the glass line below. Anything else (arrows, chevrons, close...) is the plain
+ * Ionicons glyph. Without `color` the drawing keeps its own brand colours.
+ */
 export function Icon({
   name,
   size = 20,
   color,
+  tone,
+  plain,
 }: {
   name: IconName;
   size?: number;
   color?: string;
+  tone?: GlassTone;
+  /** A glyph that repeats by data (one per row): the plain glyph, so the screen has no repeated drawing. */
+  plain?: boolean;
 }) {
   const t = useTheme();
-  return <Ionicons name={name} size={size} color={color ?? t.colors.text} />;
+  const shape = plain ? null : shapeFor(name);
+  if (!shape) return <Ionicons name={name} size={size} color={color ?? t.colors.text} />;
+  if (size >= 36) return <GlassIcon shape={shape} source={name} size={size} tone={tone} />;
+  return <LineIcon shape={shape} source={name} size={size} color={color} />;
+}
+
+/** Glass tone for a colour taken from the theme (a row icon tinted red, green, amber or grey). */
+function toneFor(color: string | undefined, t: ReturnType<typeof useTheme>): GlassTone {
+  const c = t.colors;
+  if (color === c.danger || color === c.onDanger) return 'danger';
+  if (color === c.ok) return 'ok';
+  if (color === c.warn) return 'warn';
+  if (color === c.muted || color === c.subtle) return 'neutral';
+  return 'brand';
+}
+
+/**
+ * Icon that used to sit on a soft coloured disc. With a drawing it is the glass icon on its own,
+ * filling the old disc's box; without one, it keeps the disc and the plain glyph.
+ */
+export function GlyphIcon({
+  name,
+  size,
+  color,
+  bg,
+  style,
+}: {
+  name: IconName;
+  /** Size of the old inner glyph. */
+  size: number;
+  color?: string;
+  /** Background of the old disc, kept only when the icon has no drawing. */
+  bg: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const t = useTheme();
+  const shape = shapeFor(name);
+  if (!shape) {
+    return (
+      <View style={[style, styles.center, { backgroundColor: bg }]}>
+        <Icon name={name} size={size} color={color} />
+      </View>
+    );
+  }
+  const box = StyleSheet.flatten(style);
+  const side = typeof box?.width === 'number' ? box.width : Math.round(size * 1.8);
+  return (
+    <View style={[style, styles.center, { backgroundColor: 'transparent' }]}>
+      <GlassIcon shape={shape} source={name} size={side} tone={toneFor(color, t)} />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

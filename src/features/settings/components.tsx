@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { Avatar, Icon, Skeleton, Text, type IconName } from '@/ui/components';
+import { Avatar, GlyphIcon, Icon, type IconName, Skeleton, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { IdentityHeader, PresenceChip } from '@/ui/IdentityHeader';
 import { Tile } from '@/ui/depth';
@@ -53,18 +53,13 @@ type RowTone = 'default' | 'danger';
 function RowIcon({ icon, tone, color }: { icon: IconName; tone: RowTone; color?: string }) {
   const t = useTheme();
   return (
-    <View
-      style={[
-        styles.icon,
-        { backgroundColor: tone === 'danger' ? t.colors.dangerSoft : t.colors.primarySoft },
-      ]}
-    >
-      <Icon
-        name={icon}
-        size={22}
-        color={color ?? (tone === 'danger' ? t.colors.danger : t.colors.primary)}
-      />
-    </View>
+    <GlyphIcon
+      name={icon}
+      size={22}
+      color={color ?? (tone === 'danger' ? t.colors.danger : t.colors.primary)}
+      bg={tone === 'danger' ? t.colors.dangerSoft : t.colors.primarySoft}
+      style={styles.icon}
+    />
   );
 }
 

@@ -13,7 +13,7 @@ import { STATUS_PAGE_URL } from '@/lib/service-health';
 import { pauseLabel } from '@/location/pause';
 import { currentPlatform } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
-import { Button, Divider, Icon, Screen, Text, type IconName } from '@/ui/components';
+import { Button, Divider, GlyphIcon, Icon, type IconName, Screen, Text } from '@/ui/components';
 import { Gem, Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -83,9 +83,13 @@ export default function Help() {
           return (
             <View key={x.id} style={styles.group}>
               <View style={styles.groupHead}>
-                <View style={[styles.groupIcon, { backgroundColor: t.colors.primarySoft }]}>
-                  <Icon name={x.icon as IconName} size={15} color={t.colors.primary} />
-                </View>
+                <GlyphIcon
+                  name={x.icon as IconName}
+                  size={15}
+                  color={t.colors.primary}
+                  bg={t.colors.primarySoft}
+                  style={styles.groupIcon}
+                />
                 <Text variant="overline" tone="subtle">
                   {x.label}
                 </Text>
@@ -104,9 +108,13 @@ export default function Help() {
       )}
 
       <Tile flat style={[styles.contact]}>
-        <View style={[styles.contactIcon, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name="chatbubble-ellipses" size={22} color={t.colors.primary} />
-        </View>
+        <GlyphIcon
+          name="chatbubble-ellipses"
+          size={22}
+          color={t.colors.primary}
+          bg={t.colors.primarySoft}
+          style={styles.contactIcon}
+        />
         <Text variant="subheading" align="center">
           ¿Sigues con dudas?
         </Text>
@@ -182,7 +190,7 @@ function HealthCard() {
   const online = onlineManager.isOnline();
   const checks: Check[] = [
     {
-      icon: 'shield-checkmark-outline',
+      icon: 'checkmark-circle-outline',
       label: 'Permisos',
       value: perms.tone === 'ok' ? 'Completos' : perms.label,
       ok: perms.tone !== 'warn',

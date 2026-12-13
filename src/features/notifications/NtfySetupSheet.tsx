@@ -7,7 +7,7 @@ import { useUserId } from '@/features/auth/session';
 import { hasUnseenRelease } from '@/lib/changelog';
 import { pushState } from './push';
 import { isOnboardingDone } from '@/permissions/onboarding';
-import { Button, Icon, Text } from '@/ui/components';
+import { Button, GlyphIcon, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -75,9 +75,13 @@ export function NtfySetupSheet() {
       <View style={styles.points}>
         {POINTS.map((p) => (
           <View key={p} style={styles.point}>
-            <View style={[styles.check, { backgroundColor: t.colors.primarySoft }]}>
-              <Icon name="checkmark" size={14} color={t.colors.primary} />
-            </View>
+            <GlyphIcon
+              name="checkmark"
+              size={14}
+              color={t.colors.primary}
+              bg={t.colors.primarySoft}
+              style={styles.check}
+            />
             <Text style={styles.flex}>{p}</Text>
           </View>
         ))}

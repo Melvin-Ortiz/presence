@@ -34,6 +34,7 @@ import {
   EmptyState,
   ErrorState,
   ErrorText,
+  GlyphIcon,
   Icon,
   type IconName,
   Skeleton,
@@ -206,7 +207,12 @@ function ChatRow({
         </View>
         <View style={styles.line}>
           {kindIcon ? (
-            <Icon name={kindIcon} size={14} color={unread ? t.colors.text : t.colors.subtle} />
+            <Icon
+              name={kindIcon}
+              size={14}
+              color={unread ? t.colors.text : t.colors.subtle}
+              plain
+            />
           ) : null}
           <Text
             variant="caption"
@@ -502,9 +508,13 @@ export default function Conversations() {
                     pressed && { backgroundColor: t.colors.surfaceAlt },
                   ]}
                 >
-                  <View style={[styles.archivedIcon, { backgroundColor: t.colors.primarySoft }]}>
-                    <Icon name="mail-unread-outline" size={18} color={t.colors.primary} />
-                  </View>
+                  <GlyphIcon
+                    name="mail-unread-outline"
+                    size={18}
+                    color={t.colors.primary}
+                    bg={t.colors.primarySoft}
+                    style={styles.archivedIcon}
+                  />
                   <Text variant="label" style={styles.flex} numberOfLines={1}>
                     Solicitudes de mensaje
                   </Text>

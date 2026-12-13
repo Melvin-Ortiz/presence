@@ -192,7 +192,7 @@ export default function About() {
         />
 
         <View style={styles.section}>
-          <AboutSectionTitle title="Lo que nos define" icon="sparkles-outline" />
+          <AboutSectionTitle title="Lo que nos define" icon="flag-outline" />
           <ValuesSection />
         </View>
 

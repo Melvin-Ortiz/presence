@@ -6,7 +6,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { type Release, releaseDate } from '@/lib/changelog';
 import { BrandMark } from '@/ui/BrandMark';
 import { withAlpha } from '@/ui/color';
-import { Badge, Button, Divider, Icon, Text, type IconName } from '@/ui/components';
+import { Badge, Button, Divider, GlyphIcon, Icon, type IconName, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { IdentityHeader } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
@@ -105,9 +105,13 @@ export function ValuesSection() {
               },
           ]}
         >
-          <View style={[styles.valueIcon, { backgroundColor: t.colors.primarySoft }]}>
-            <Icon name={v.icon} size={20} color={t.colors.primary} />
-          </View>
+          <GlyphIcon
+            name={v.icon}
+            size={20}
+            color={t.colors.primary}
+            bg={t.colors.primarySoft}
+            style={styles.valueIcon}
+          />
           <View style={columns ? styles.valueTextCol : styles.flex}>
             <Text variant="bodyStrong" align={columns ? 'center' : undefined}>
               {v.title}
@@ -152,9 +156,13 @@ export function UpdateStatusCard({
   return (
     <View style={s.card}>
       <View style={styles.updHead}>
-        <View style={[styles.updIcon, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name="cloud-download-outline" size={22} color={t.colors.primary} />
-        </View>
+        <GlyphIcon
+          name="cloud-download-outline"
+          size={22}
+          color={t.colors.primary}
+          bg={t.colors.primarySoft}
+          style={styles.updIcon}
+        />
         <View style={styles.flex}>
           <Text variant="subheading">Actualizaciones</Text>
           <Text variant="caption" tone="subtle">
@@ -216,7 +224,7 @@ export function UpdateStatusCard({
         }}
         style={({ pressed }) => [styles.link, styles.minTouch, pressed && styles.pressed]}
       >
-        <Icon name="help-circle-outline" size={16} color={t.colors.primary} />
+        <Icon name="eye-outline" size={16} color={t.colors.primary} />
         <Text variant="label" color={t.colors.primary}>
           ¿Cómo funcionan?
         </Text>
@@ -249,7 +257,7 @@ export function ReleaseHighlights({
   return (
     <View style={s.card}>
       <View style={styles.hlHead}>
-        <Badge label={release.title} tone="primary" icon="sparkles" />
+        <Badge label={release.title} tone="primary" icon="star" />
         {isNew ? <Badge label="Nuevo" tone="ok" /> : null}
       </View>
       <Text variant="caption" tone="subtle">
@@ -259,9 +267,13 @@ export function ReleaseHighlights({
         <View key={c}>
           {i > 0 ? <Divider /> : null}
           <View style={styles.hlRow}>
-            <View style={[styles.hlDot, { backgroundColor: t.colors.primarySoft }]}>
-              <Icon name="checkmark" size={14} color={t.colors.primary} />
-            </View>
+            <GlyphIcon
+              name="checkmark"
+              size={14}
+              color={t.colors.primary}
+              bg={t.colors.primarySoft}
+              style={styles.hlDot}
+            />
             <Text style={styles.flex}>{c}</Text>
           </View>
         </View>

@@ -8,7 +8,7 @@ import { Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
 
-import { COMPANY, COPYRIGHT, PRODUCT } from './documents';
+import { COPYRIGHT } from './documents';
 
 export function CopyrightFooter({
   link = false,
@@ -20,9 +20,6 @@ export function CopyrightFooter({
 }) {
   const body = (
     <>
-      <Text variant="caption" tone="subtle" align="center">
-        {`${PRODUCT}™ es un producto de ${COMPANY}™`}
-      </Text>
       <Text variant="caption" tone="subtle" align="center">
         {COPYRIGHT}
       </Text>

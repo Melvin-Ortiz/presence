@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Text } from '@/ui/components';
+import { Button, GlyphIcon, Icon, Text } from '@/ui/components';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
@@ -28,9 +28,13 @@ export function RequestBar({
       accessibilityLiveRegion="polite"
     >
       <View style={styles.head}>
-        <View style={[styles.icon, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name="mail-unread-outline" size={18} color={t.colors.primary} />
-        </View>
+        <GlyphIcon
+          name="mail-unread-outline"
+          size={18}
+          color={t.colors.primary}
+          bg={t.colors.primarySoft}
+          style={styles.icon}
+        />
         <View style={styles.flex}>
           <Text variant="bodyStrong" numberOfLines={1}>
             {`${name} quiere escribirte`}

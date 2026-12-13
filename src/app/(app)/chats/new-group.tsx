@@ -14,6 +14,7 @@ import {
   ErrorState,
   ErrorText,
   Field,
+  GlyphIcon,
   Icon,
   Screen,
   Text,
@@ -197,9 +198,13 @@ export default function NewGroup() {
             </View>
             {pickedMates.length === 0 ? (
               <View style={styles.trayEmpty}>
-                <View style={[styles.trayIcon, { backgroundColor: t.colors.primarySoft }]}>
-                  <Icon name="person-add-outline" size={18} color={t.colors.primary} />
-                </View>
+                <GlyphIcon
+                  name="person-add-outline"
+                  size={18}
+                  color={t.colors.primary}
+                  bg={t.colors.primarySoft}
+                  style={styles.trayIcon}
+                />
                 <Text tone="muted" style={styles.flex}>
                   Toca a quien quieras sumar.
                 </Text>

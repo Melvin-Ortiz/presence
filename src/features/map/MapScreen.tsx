@@ -35,6 +35,7 @@ import {
   Button,
   EmptyState,
   ErrorText,
+  GlyphIcon,
   Icon,
   Loading,
   Screen,
@@ -449,7 +450,7 @@ function LiveMap({
               }
             />
             <MapControl
-              icon="people-outline"
+              icon="people-circle-outline"
               label="Miembros"
               active={level > 0}
               a11yLabel={level > 0 ? 'Ocultar la lista de miembros' : 'Ver la lista de miembros'}
@@ -613,9 +614,13 @@ function LiveMap({
                 pressed && { backgroundColor: t.colors.surfaceAlt },
               ]}
             >
-              <View style={[styles.inviteIcon, { backgroundColor: t.colors.primarySoft }]}>
-                <Icon name="person-add-outline" size={20} color={t.colors.primary} />
-              </View>
+              <GlyphIcon
+                name="person-add-outline"
+                size={20}
+                color={t.colors.primary}
+                bg={t.colors.primarySoft}
+                style={styles.inviteIcon}
+              />
               <View style={styles.flex}>
                 <Text variant="bodyStrong">Invitar a alguien</Text>
                 <Text variant="caption" tone="muted">

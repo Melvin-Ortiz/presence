@@ -37,7 +37,7 @@ import { useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { useTheme, useThemePreference } from '@/ui/ThemeProvider';
 
 const THEME_OPTIONS = [
-  { value: 'system', label: 'Sistema', icon: 'phone-portrait-outline' },
+  { value: 'system', label: 'Sistema', icon: 'contrast-outline' },
   { value: 'light', label: 'Claro', icon: 'sunny-outline' },
   { value: 'dark', label: 'Oscuro', icon: 'moon-outline' },
 ] as const;
@@ -165,7 +165,7 @@ export default function Settings() {
         <SettingsSection title="Ubicación" icon="location-outline">
           <SettingsCard>
             <SettingsRow
-              icon={paused ? 'pause-circle-outline' : 'radio-outline'}
+              icon="hourglass-outline"
               iconColor={paused ? t.colors.warn : undefined}
               title="Pausa"
               subtitle={pauseText ?? 'Compartiendo con tus círculos'}
@@ -183,7 +183,7 @@ export default function Settings() {
             />
             <RowDivider />
             <SettingsRow
-              icon="shield-checkmark-outline"
+              icon="checkmark-circle-outline"
               title="Estado de permisos"
               subtitle={perms.label}
               subtitleColor={permsColor}
@@ -192,7 +192,7 @@ export default function Settings() {
           </SettingsCard>
         </SettingsSection>
 
-        <SettingsSection title="Comunidad" icon="people-outline">
+        <SettingsSection title="Comunidad" icon="people-circle-outline">
           <SettingsCard>
             <SettingsRow
               icon="people-outline"
@@ -233,7 +233,7 @@ export default function Settings() {
               <>
                 <RowDivider />
                 <SettingsRow
-                  icon="shield-checkmark-outline"
+                  icon="flag-outline"
                   title="Moderación"
                   subtitle="Reportes y apelaciones"
                   onPress={() => router.push('/admin')}
@@ -325,7 +325,7 @@ export default function Settings() {
           <ErrorText>{error}</ErrorText>
         </SettingsSection>
 
-        <SettingsSection title="Privacidad y legal" icon="shield-checkmark-outline">
+        <SettingsSection title="Privacidad y legal" icon="folder-open-outline">
           <SettingsCard>
             <SettingsRow
               icon="shield-checkmark-outline"
@@ -346,7 +346,7 @@ export default function Settings() {
         <SettingsSection title="Acerca de" icon="information-circle-outline">
           <SettingsCard>
             <SettingsRow
-              icon="information-circle-outline"
+              icon="cube-outline"
               title="Acerca de Presence"
               subtitle={version ? `Versión ${version}` : undefined}
               onPress={() => router.push('/settings/about')}

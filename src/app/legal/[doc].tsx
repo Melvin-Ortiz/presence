@@ -19,7 +19,7 @@ import {
 import { downloadMarkdown } from '@/legal/download';
 import { LegalMarkdown } from '@/legal/LegalMarkdown';
 import { blockText, parseMarkdown } from '@/legal/markdown';
-import { Button, EmptyState, Icon, IconButton, Text } from '@/ui/components';
+import { Button, EmptyState, GlyphIcon, Icon, IconButton, Text } from '@/ui/components';
 import { Gem, Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { identityTopColor, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -247,9 +247,13 @@ export default function LegalDocumentScreen() {
                 pressed && { backgroundColor: t.colors.surfaceAlt },
               ]}
             >
-              <View style={[styles.rowIcon, { backgroundColor: t.colors.primarySoft }]}>
-                <Icon name={next.icon} size={18} color={t.colors.primary} />
-              </View>
+              <GlyphIcon
+                name={next.icon}
+                size={18}
+                color={t.colors.primary}
+                bg={t.colors.primarySoft}
+                style={styles.rowIcon}
+              />
               <View style={styles.flexGap}>
                 <Text variant="caption" tone="subtle">
                   Siguiente

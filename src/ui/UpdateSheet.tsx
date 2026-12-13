@@ -16,7 +16,7 @@ import {
 import { isOnboardingDone } from '@/permissions/onboarding';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { Button, Icon, Text } from './components';
+import { Button, GlyphIcon, Icon, Text } from './components';
 import { haptics } from './haptics';
 import { radius, spacing } from './theme';
 import { useTheme } from './ThemeProvider';
@@ -96,9 +96,13 @@ export function ChangeList({ release }: { release: Release }) {
     <View style={styles.list}>
       {release.changes.map((c) => (
         <View key={c} style={styles.change}>
-          <View style={[styles.check, { backgroundColor: t.colors.primarySoft }]}>
-            <Icon name="checkmark" size={14} color={t.colors.primary} />
-          </View>
+          <GlyphIcon
+            name="checkmark"
+            size={14}
+            color={t.colors.primary}
+            bg={t.colors.primarySoft}
+            style={styles.check}
+          />
           <Text style={styles.flex}>{c}</Text>
         </View>
       ))}

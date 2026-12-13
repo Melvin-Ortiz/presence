@@ -543,7 +543,7 @@ export function MemberItem({
       </View>
       {admin || owner ? (
         <View style={[styles.role, { backgroundColor: t.colors.primarySoft }]}>
-          <Icon name={owner ? 'star' : 'shield-checkmark'} size={12} color={t.colors.primary} />
+          <Icon name={owner ? 'star' : 'ribbon'} size={12} color={t.colors.primary} />
           <Text variant="caption" color={t.colors.primary} style={styles.roleText}>
             {owner ? 'Creador' : 'Admin'}
           </Text>

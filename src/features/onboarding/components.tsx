@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ManufacturerSteps } from '@/features/permissions/components';
 import type { PermissionEntry } from '@/permissions/catalog';
 import { currentPlatform } from '@/permissions/system';
-import { Icon, Text, type IconName } from '@/ui/components';
+import { GlyphIcon, Icon, type IconName, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { fontFamily, radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -64,9 +64,13 @@ function SectionCard({ icon, children }: { icon: IconName; children: React.React
     <View
       style={[styles.section, { backgroundColor: t.colors.surface, borderColor: t.colors.border }]}
     >
-      <View style={[styles.sectionIcon, { backgroundColor: t.colors.primarySoft }]}>
-        <Icon name={icon} size={20} color={t.colors.primary} />
-      </View>
+      <GlyphIcon
+        name={icon}
+        size={20}
+        color={t.colors.primary}
+        bg={t.colors.primarySoft}
+        style={styles.sectionIcon}
+      />
       <View style={styles.flex}>{children}</View>
     </View>
   );
@@ -107,7 +111,7 @@ export function SummaryRow({
   // Granted needs no words: a green check is enough and leaves room for the name.
   const done = status.tone === 'ok' && !status.action;
   const pill = done ? (
-    <Icon name="checkmark-circle" size={22} color={fg} />
+    <Icon name="checkmark-circle" size={22} color={fg} plain />
   ) : (
     <View style={[styles.pill, { backgroundColor: bg }]}>
       <Icon
@@ -120,6 +124,7 @@ export function SummaryRow({
         }
         size={14}
         color={fg}
+        plain
       />
       <Text variant="label" color={fg} style={styles.pillText} maxFontSizeMultiplier={1.3}>
         {status.label}
@@ -128,9 +133,13 @@ export function SummaryRow({
   );
   return (
     <View style={styles.row}>
-      <View style={[styles.rowIcon, { backgroundColor: t.colors.primarySoft }]}>
-        <Icon name={icon} size={18} color={t.colors.primary} />
-      </View>
+      <GlyphIcon
+        name={icon}
+        size={18}
+        color={t.colors.primary}
+        bg={t.colors.primarySoft}
+        style={styles.rowIcon}
+      />
       <Text variant="label" style={styles.flex}>
         {title}
       </Text>
