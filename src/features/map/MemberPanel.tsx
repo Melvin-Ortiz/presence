@@ -112,7 +112,7 @@ export function FocusRow({
           tone={presence.tone}
           icon={presence.tone === 'ok' ? 'radio-button-on' : 'time-outline'}
         />
-        {battery ? <Badge label={battery.label} icon={battery.icon} /> : null}
+        {battery ? <Badge label={battery.label} icon={battery.icon} plainIcon /> : null}
       </View>
       {onClose ? (
         <IconButton icon="close" label="Cerrar detalles" size={36} onPress={onClose} />

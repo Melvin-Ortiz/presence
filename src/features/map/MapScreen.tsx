@@ -450,7 +450,7 @@ function LiveMap({
               }
             />
             <MapControl
-              icon="people-outline"
+              icon="people-circle-outline"
               label="Miembros"
               active={level > 0}
               a11yLabel={level > 0 ? 'Ocultar la lista de miembros' : 'Ver la lista de miembros'}

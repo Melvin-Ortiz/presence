@@ -25,10 +25,13 @@ import { SHAPES, type Shape, type ShapeKey } from './shapes';
  */
 export function GlassIcon({
   shape,
+  source,
   size = 40,
   tone = 'brand',
 }: {
   shape: ShapeKey;
+  /** Ionicons name it replaces; only labels the node for tests and audits. */
+  source?: string;
   size?: number;
   tone?: GlassTone;
 }) {
@@ -45,7 +48,12 @@ export function GlassIcon({
   const US = 'userSpaceOnUse';
 
   return (
-    <Svg width={size} height={size} viewBox={VIEWBOX}>
+    <Svg
+      width={size}
+      height={size}
+      viewBox={VIEWBOX}
+      testID={`icon-${shape}${source ? `:${source}` : ''}`}
+    >
       <Defs>
         <LinearGradient id={g('b')} gradientUnits={US} x1="6" y1="2" x2="42" y2="46">
           <Stop offset="0" stopColor={c.body[0]} />

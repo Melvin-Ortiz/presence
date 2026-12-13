@@ -137,6 +137,7 @@ export function MemberListItem({
             <View style={styles.meta}>
               <Icon
                 name={battery.icon}
+                plain
                 size={16}
                 color={low ? t.colors.danger : l?.is_charging ? t.colors.ok : t.colors.muted}
               />

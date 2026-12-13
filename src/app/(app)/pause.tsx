@@ -186,7 +186,7 @@ export default function PauseScreen() {
         ) : null}
 
         <SectionHeader
-          icon="time-outline"
+          icon="hourglass-outline"
           title={paused ? 'Cambiar la pausa' : 'Opciones de pausa'}
         />
         <View style={styles.grid} accessibilityRole="radiogroup">

@@ -21,7 +21,7 @@ const RULES: { icon: IconName; title: string; text: string }[] = [
     text: 'Presence es gratis y sin anuncios. Se ofrece tal cual, sin garantía de que esté siempre disponible ni libre de errores.',
   },
   {
-    icon: 'hand-left-outline',
+    icon: 'person-add-outline',
     title: 'Comparte con consentimiento',
     text: 'Únete solo a círculos de gente que conoces y que quiere compartir contigo. No uses Presence para vigilar a nadie sin su permiso.',
   },
@@ -156,7 +156,7 @@ export default function Terms() {
           href="/settings/privacy"
         />
         <LinkCard
-          icon="sparkles-outline"
+          icon="calendar-outline"
           label="Historial de versiones"
           href="/settings/releases"
         />

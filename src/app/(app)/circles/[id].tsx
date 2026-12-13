@@ -345,7 +345,7 @@ export default function CircleDetail() {
         {members.data ? (
           <StatsRow
             stats={[
-              { icon: 'people', label: 'Miembros', value: String(all.length) },
+              { icon: 'people-circle', label: 'Miembros', value: String(all.length) },
               {
                 icon: paused ? 'pause-circle' : 'radio',
                 label: 'Tu ubicación',

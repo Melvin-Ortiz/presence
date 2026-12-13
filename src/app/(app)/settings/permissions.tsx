@@ -228,7 +228,7 @@ function MissingCard({
       {entry.id === 'battery' ? <ManufacturerSteps /> : null}
       <Button
         label={status.action === 'settings' ? 'Abrir Ajustes del teléfono' : 'Activar'}
-        icon={status.action === 'settings' ? 'open-outline' : 'checkmark-circle-outline'}
+        icon={status.action === 'settings' ? 'open-outline' : 'checkmark'}
         size="md"
         loading={busy}
         onPress={() => {

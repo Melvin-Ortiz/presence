@@ -160,7 +160,7 @@ function CircleCard({
               </View>
               {isAdmin ? (
                 <View style={[styles.role, { backgroundColor: t.colors.primarySoft }]}>
-                  <Icon name="shield-checkmark" size={12} color={t.colors.primary} />
+                  <Icon name="star" size={12} color={t.colors.primary} />
                   <Text variant="caption" tone="primary">
                     Admin
                   </Text>

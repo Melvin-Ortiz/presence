@@ -29,7 +29,7 @@ import { useTheme } from '@/ui/ThemeProvider';
 // the daily purge (20261207040000), the delete-account function and notify-rules.ts.
 
 const PILLARS: { icon: IconName; value: string; label: string }[] = [
-  { icon: 'people-outline', value: 'Círculos', label: 'Quién te ve' },
+  { icon: 'people-circle-outline', value: 'Círculos', label: 'Quién te ve' },
   { icon: 'time-outline', value: '7 días', label: 'Historial' },
   { icon: 'ban-outline', value: 'Cero', label: 'Anuncios' },
 ];
@@ -92,7 +92,7 @@ const PROMISES: { icon: IconName; title: string; text: string }[] = [
     text: 'Ni anuncios, ni venta, ni SDK ajenos.',
   },
   {
-    icon: 'trash-outline',
+    icon: 'close-circle-outline',
     title: 'Borrado completo',
     text: 'Tu cuenta se va con todos tus datos.',
   },
@@ -202,7 +202,7 @@ export default function Privacy() {
                   { backgroundColor: mine ? t.colors.okSoft : t.colors.primarySoft },
                 ]}
               >
-                <Icon name={a.icon} size={11} color={mine ? t.colors.ok : t.colors.primary} />
+                <Icon name={a.icon} size={11} color={mine ? t.colors.ok : t.colors.primary} plain />
                 <Text variant="caption" color={mine ? t.colors.ok : t.colors.primary}>
                   {a.label}
                 </Text>
@@ -239,7 +239,7 @@ export default function Privacy() {
       <Group title="Tú decides">
         <Action
           first
-          icon="pause-circle-outline"
+          icon="hourglass-outline"
           title="Pausar ubicación"
           text="Por un rato o sin límite."
           href="/pause"

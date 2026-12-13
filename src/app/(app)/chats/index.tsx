@@ -207,7 +207,12 @@ function ChatRow({
         </View>
         <View style={styles.line}>
           {kindIcon ? (
-            <Icon name={kindIcon} size={14} color={unread ? t.colors.text : t.colors.subtle} />
+            <Icon
+              name={kindIcon}
+              size={14}
+              color={unread ? t.colors.text : t.colors.subtle}
+              plain
+            />
           ) : null}
           <Text
             variant="caption"

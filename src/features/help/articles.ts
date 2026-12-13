@@ -11,7 +11,7 @@ export const HELP_TOPICS: { id: HelpTopic; label: string; icon: string }[] = [
   { id: 'chats', label: 'Chats', icon: 'chatbubbles-outline' },
   { id: 'friends', label: 'Amigos', icon: 'person-add-outline' },
   { id: 'alerts', label: 'Avisos', icon: 'notifications-outline' },
-  { id: 'privacy', label: 'Privacidad', icon: 'shield-checkmark-outline' },
+  { id: 'privacy', label: 'Privacidad', icon: 'lock-closed-outline' },
   { id: 'account', label: 'Cuenta', icon: 'person-circle-outline' },
 ];
 

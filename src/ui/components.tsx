@@ -408,10 +408,12 @@ export function Badge({
   label,
   tone = 'neutral',
   icon,
+  plainIcon,
 }: {
   label: string;
   tone?: 'neutral' | 'primary' | 'ok' | 'warn' | 'danger';
   icon?: IconName;
+  plainIcon?: boolean;
 }) {
   const t = useTheme();
   const [bg, fg] = {
@@ -423,7 +425,7 @@ export function Badge({
   }[tone];
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
-      {icon ? <Icon name={icon} size={14} color={fg} /> : null}
+      {icon ? <Icon name={icon} size={14} color={fg} plain={plainIcon} /> : null}
       <Text variant="caption" color={fg} style={styles.badgeText}>
         {label}
       </Text>
@@ -473,7 +475,7 @@ export function ListRow({
       {left ??
         (icon ? (
           shapeFor(icon) ? (
-            <GlassIcon shape={shapeFor(icon)!} size={34} tone={rowTone} />
+            <GlassIcon shape={shapeFor(icon)!} source={icon} size={34} tone={rowTone} />
           ) : (
             <View
               style={[
@@ -981,17 +983,20 @@ export function Icon({
   size = 20,
   color,
   tone,
+  plain,
 }: {
   name: IconName;
   size?: number;
   color?: string;
   tone?: GlassTone;
+  /** A glyph that repeats by data (one per row): the plain glyph, so the screen has no repeated drawing. */
+  plain?: boolean;
 }) {
   const t = useTheme();
-  const shape = shapeFor(name);
+  const shape = plain ? null : shapeFor(name);
   if (!shape) return <Ionicons name={name} size={size} color={color ?? t.colors.text} />;
-  if (size >= 36) return <GlassIcon shape={shape} size={size} tone={tone} />;
-  return <LineIcon shape={shape} size={size} color={color} />;
+  if (size >= 36) return <GlassIcon shape={shape} source={name} size={size} tone={tone} />;
+  return <LineIcon shape={shape} source={name} size={size} color={color} />;
 }
 
 /** Glass tone for a colour taken from the theme (a row icon tinted red, green, amber or grey). */
@@ -1036,7 +1041,7 @@ export function GlyphIcon({
   const side = typeof box?.width === 'number' ? box.width : Math.round(size * 1.8);
   return (
     <View style={[style, styles.center, { backgroundColor: 'transparent' }]}>
-      <GlassIcon shape={shape} size={side} tone={toneFor(color, t)} />
+      <GlassIcon shape={shape} source={name} size={side} tone={toneFor(color, t)} />
     </View>
   );
 }

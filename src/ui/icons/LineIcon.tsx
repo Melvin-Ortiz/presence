@@ -13,10 +13,13 @@ import { SHAPES, type Shape, type ShapeKey } from './shapes';
  */
 export function LineIcon({
   shape,
+  source,
   size = 24,
   color,
 }: {
   shape: ShapeKey;
+  /** Ionicons name it replaces; only labels the node for tests and audits. */
+  source?: string;
   size?: number;
   /** Omit for the brand look. */
   color?: string;
@@ -38,7 +41,12 @@ export function LineIcon({
   const gem = s.a ?? [];
 
   return (
-    <Svg width={size} height={size} viewBox={VIEWBOX}>
+    <Svg
+      width={size}
+      height={size}
+      viewBox={VIEWBOX}
+      testID={`icon-${shape}${source ? `:${source}` : ''}`}
+    >
       <Defs>
         <LinearGradient id={g('s')} gradientUnits={US} x1="6" y1="2" x2="42" y2="46">
           <Stop offset="0" stopColor={lc.stroke[0]} />

@@ -224,7 +224,7 @@ export function UpdateStatusCard({
         }}
         style={({ pressed }) => [styles.link, styles.minTouch, pressed && styles.pressed]}
       >
-        <Icon name="help-circle-outline" size={16} color={t.colors.primary} />
+        <Icon name="eye-outline" size={16} color={t.colors.primary} />
         <Text variant="label" color={t.colors.primary}>
           ¿Cómo funcionan?
         </Text>
@@ -257,7 +257,7 @@ export function ReleaseHighlights({
   return (
     <View style={s.card}>
       <View style={styles.hlHead}>
-        <Badge label={release.title} tone="primary" icon="sparkles" />
+        <Badge label={release.title} tone="primary" icon="star" />
         {isNew ? <Badge label="Nuevo" tone="ok" /> : null}
       </View>
       <Text variant="caption" tone="subtle">

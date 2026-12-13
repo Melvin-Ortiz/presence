@@ -179,7 +179,7 @@ export default function Licenses() {
                     {c.license}
                   </Text>
                 </View>
-                <Icon name="open-outline" size={16} color={t.colors.subtle} />
+                <Icon name="open-outline" size={16} color={t.colors.subtle} plain />
               </Pressable>
             ))}
           </Tile>

@@ -190,7 +190,7 @@ function HealthCard() {
   const online = onlineManager.isOnline();
   const checks: Check[] = [
     {
-      icon: 'shield-checkmark-outline',
+      icon: 'checkmark-circle-outline',
       label: 'Permisos',
       value: perms.tone === 'ok' ? 'Completos' : perms.label,
       ok: perms.tone !== 'warn',

@@ -172,7 +172,7 @@ function Gate({
         <ErrorText>{error}</ErrorText>
         <Button
           label="Aceptar y continuar"
-          icon="checkmark-circle-outline"
+          icon="checkmark"
           loading={accept.isPending}
           disabled={leaving}
           onPress={onAccept}

@@ -26,12 +26,8 @@ export function OwnershipCard({ version }: { version: string }) {
         </View>
       </View>
       <View style={[styles.body, { borderTopColor: t.colors.border }]} accessible>
-        <Text variant="bodyStrong">{`Un producto de ${COMPANY}`}</Text>
         <Text variant="caption" tone="muted">
           {`© ${COPYRIGHT_YEAR} ${COMPANY}.\nTodos los derechos reservados.`}
-        </Text>
-        <Text variant="caption" tone="muted">
-          {`${PRODUCT}™ y ${COMPANY}™ son sus marcas.\nEl uso gratuito no transfiere derechos.`}
         </Text>
       </View>
       <Pressable

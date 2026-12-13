@@ -30,3 +30,11 @@ sola geometría por ícono en `src/ui/icons/shapes.ts`; la dibujan dos component
 
 Nada usa filtros SVG ni modos de mezcla: todo son degradados y recortes, para que se vea igual en
 Android, iPhone y web.
+
+## Regla: un icono no se repite en una pantalla
+
+En una misma pantalla no puede haber dos dibujos iguales. Si dos conceptos comparten dibujo, a uno se le da otro nombre de Ionicons (hay dibujos alternos: `grupo`, `estrella`, `arena`, `objetivo`, `contraste`, `escudoLlave`, `chatDoble`, `carpeta`, `cubo`).
+
+Excepción: los glifos que se repiten por datos (uno por fila: batería de cada miembro, estado de cada permiso, enlace externo de cada licencia, chips de audiencia, vista previa del chat) usan el glifo simple con `<Icon plain />`. Así la pantalla no repite ningún dibujo.
+
+Para revisar: en la vista previa web cada icono lleva `data-testid="icon-<dibujo>:<nombre Ionicons>"`.

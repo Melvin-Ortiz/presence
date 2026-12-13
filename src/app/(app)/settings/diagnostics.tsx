@@ -24,9 +24,9 @@ import { useTheme } from '@/ui/ThemeProvider';
 
 const AREA: Record<HealthArea['id'], { icon: IconName; href?: Href }> = {
   connection: { icon: 'wifi' },
-  permissions: { icon: 'shield-checkmark-outline', href: '/settings/permissions' },
+  permissions: { icon: 'checkmark-circle-outline', href: '/settings/permissions' },
   location: { icon: 'location-outline', href: '/pause' },
-  app: { icon: 'sparkles-outline', href: '/settings/about' },
+  app: { icon: 'cube-outline', href: '/settings/about' },
 };
 
 export default function Diagnostics() {

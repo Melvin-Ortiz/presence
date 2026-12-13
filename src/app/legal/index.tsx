@@ -175,7 +175,7 @@ export default function LegalIndex() {
                 {LEGAL_EMAIL}
               </Text>
             </View>
-            <Icon name="open-outline" size={16} color={t.colors.subtle} />
+            <Icon name="open-outline" size={16} color={t.colors.subtle} plain />
           </Pressable>
         </Tile>
       </View>
