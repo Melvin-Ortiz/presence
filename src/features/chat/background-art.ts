@@ -12,4 +12,8 @@ export const BACKGROUND_ART: Readonly<Record<string, { light: number; dark: numb
     light: require('../../../assets/images/chat-backgrounds/chat-bg-ondas.webp'),
     dark: require('../../../assets/images/chat-backgrounds/chat-bg-ondas-dark.webp'),
   },
+  constelacion: {
+    light: require('../../../assets/images/chat-backgrounds/chat-bg-constelacion.webp'),
+    dark: require('../../../assets/images/chat-backgrounds/chat-bg-constelacion-dark.webp'),
+  },
 };
