@@ -8,6 +8,7 @@ export type ChatBackground =
   | { kind: 'solid'; id: string }
   | { kind: 'gradient'; id: string }
   | { kind: 'animated'; id: string }
+  | { kind: 'art'; id: string }
   | { kind: 'photo'; uri: string };
 
 type Pair = { light: string; dark: string };
@@ -80,6 +81,13 @@ export const ANIMATED: { id: string; name: string; stops: Stops }[] = [
   },
 ];
 
+/** Illustrated wallpapers (assets/images/chat-backgrounds); the files live in background-art.ts. */
+export const ARTS: { id: string; name: string }[] = [
+  { id: 'mapa', name: 'Mapa' },
+  { id: 'lugares', name: 'Lugares' },
+  { id: 'ondas', name: 'Ondas' },
+];
+
 export type BackgroundPrefs = {
   global: ChatBackground | null;
   perChat: Record<string, ChatBackground>;
@@ -108,6 +116,8 @@ export function parseBackground(v: unknown): ChatBackground | null {
       return GRADIENTS.some((g) => g.id === id) ? { kind: 'gradient', id } : null;
     case 'animated':
       return ANIMATED.some((a) => a.id === id) ? { kind: 'animated', id } : null;
+    case 'art':
+      return ARTS.some((a) => a.id === id) ? { kind: 'art', id } : null;
     case 'photo':
       return typeof o.uri === 'string' && /^(data:image\/|file:|content:|https:)/.test(o.uri)
         ? { kind: 'photo', uri: o.uri }

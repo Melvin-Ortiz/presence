@@ -7,6 +7,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { ChatBackdrop } from '@/features/chat/ChatBackdrop';
 import {
   ANIMATED,
+  ARTS,
   backgroundFor,
   GRADIENTS,
   sameBackground,
@@ -179,6 +180,20 @@ export default function ChatBackgroundScreen() {
             { kind: 'animated', id: a.id },
             a.name,
             <ChatBackdrop background={{ kind: 'animated', id: a.id }} />,
+          ),
+        )}
+      </View>
+
+      <Text variant="bodyStrong" style={styles.section}>
+        Dibujos
+      </Text>
+      <View style={styles.grid}>
+        {ARTS.map((a) =>
+          tile(
+            a.id,
+            { kind: 'art', id: a.id },
+            a.name,
+            <ChatBackdrop background={{ kind: 'art', id: a.id }} />,
           ),
         )}
       </View>

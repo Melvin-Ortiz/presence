@@ -15,6 +15,13 @@ function memory() {
   };
 }
 
+describe('art backgrounds', () => {
+  it('accepts known illustrated ids only', () => {
+    expect(parseBackground({ kind: 'art', id: 'mapa' })).toEqual({ kind: 'art', id: 'mapa' });
+    expect(parseBackground({ kind: 'art', id: 'nope' })).toBeNull();
+  });
+});
+
 describe('chat backgrounds', () => {
   const empty: BackgroundPrefs = { global: null, perChat: {} };
 

@@ -1,12 +1,18 @@
+import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { Avatar, Icon, Skeleton, Text, type IconName } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
-import { HeaderArt, IdentityHeader, PresenceChip } from '@/ui/IdentityHeader';
+import { IdentityHeader, PresenceChip } from '@/ui/IdentityHeader';
 import { Tile } from '@/ui/depth';
 import { fontFamily, radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
+
+const PROFILE_HEADER = {
+  light: require('../../../assets/images/headers/header-profile.webp') as number,
+  dark: require('../../../assets/images/headers/header-profile-dark.webp') as number,
+};
 
 /** Group title with its icon and a hairline that runs to the edge (mockup "Ajustes"). */
 export function SettingsSection({
@@ -301,10 +307,13 @@ export function ProfileHeroCard({
     <IdentityHeader
       bleed={bleed}
       contentTop={spacing.lg}
-      art={
-        <View style={styles.heroArt} pointerEvents="none">
-          <HeaderArt name="headerSettings" />
-        </View>
+      backdrop={
+        <Image
+          source={t.scheme === 'dark' ? PROFILE_HEADER.dark : PROFILE_HEADER.light}
+          contentFit="cover"
+          contentPosition="right top"
+          style={StyleSheet.absoluteFill}
+        />
       }
     >
       {loading ? (
@@ -430,7 +439,6 @@ const styles = StyleSheet.create({
   },
   idText: { flex: 1, gap: 6, alignItems: 'flex-start' },
   idActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
-  heroArt: { marginTop: spacing.md, opacity: 0.55 },
   idName: { fontSize: 24, lineHeight: 30 },
   idEdit: {
     flexDirection: 'row',
