@@ -1,0 +1,44 @@
+name: Error
+description: Algo no funciona como debería
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: No incluyas ubicaciones reales, nombres ni datos de otras personas.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de la app
+      description: Ajustes → Acerca de
+      placeholder: 2.7.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Plataforma
+      options: [Android, iPhone, Vista previa web]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Teléfono y sistema
+      placeholder: Pixel 8, Android 15
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué esperabas y qué pasó
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Más información
+      description: Capturas sin datos personales, hora aproximada o el informe de Ajustes → Diagnóstico.

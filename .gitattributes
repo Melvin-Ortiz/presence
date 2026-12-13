@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ttf binary
+*.otf binary
+*.apk binary
+*.ipa binary
+package-lock.json -diff linguist-generated
+THIRD_PARTY_NOTICES.md linguist-generated
