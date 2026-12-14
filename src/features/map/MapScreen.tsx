@@ -382,7 +382,7 @@ function LiveMap({
       <Map
         style={StyleSheet.absoluteFill}
         mapStyle={mapStyleUrl(t.scheme)}
-        attribution
+        attribution={false}
         logo={false}
         compass={false}
         onPress={() => {
@@ -465,11 +465,15 @@ function LiveMap({
               }}
             />
           ) : null}
-          <MapBanners pending={pending.data ?? 0} />
-          <PermissionBanner />
-          <ErrorText>{map.error ? toUserMessage(map.error) : null}</ErrorText>
           <View style={styles.side} pointerEvents="box-none">
-            {followPill ?? <View style={styles.flex} />}
+            {/* The notices share the row with the controls: they narrow, the controls never move
+                down, so that column cannot meet the camera buttons above the sheet. */}
+            <View style={styles.col} pointerEvents="box-none">
+              <MapBanners pending={pending.data ?? 0} />
+              <PermissionBanner />
+              <ErrorText>{map.error ? toUserMessage(map.error) : null}</ErrorText>
+              {followPill}
+            </View>
             <View style={styles.controls} pointerEvents="box-none">
               <MapControl
                 icon="chatbubbles-outline"
@@ -511,7 +515,9 @@ function LiveMap({
       {immersive && followPill ? (
         <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
           <View style={styles.side} pointerEvents="box-none">
-            {followPill}
+            <View style={styles.col} pointerEvents="box-none">
+              {followPill}
+            </View>
           </View>
         </SafeAreaView>
       ) : null}
@@ -706,7 +712,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   side: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  followWrap: { flex: 1, alignItems: 'flex-start' },
+  col: { flex: 1, gap: spacing.sm },
+  followWrap: { alignItems: 'flex-start' },
   follow: {
     flexDirection: 'row',
     alignItems: 'center',

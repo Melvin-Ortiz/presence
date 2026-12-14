@@ -44,14 +44,13 @@ export function MapControl({
         styles.circle,
         {
           backgroundColor: active ? t.colors.primary : t.colors.elevated,
-          borderColor: active ? t.colors.primary : t.colors.border,
         },
-        t.shadows.md,
+        t.shadows.sm,
         pressed && styles.pressed,
       ]}
     >
       <View style={iconRotation ? { transform: [{ rotate: `${iconRotation}deg` }] } : undefined}>
-        <Icon name={icon} size={23} color={active ? t.colors.onPrimary : t.colors.text} />
+        <Icon name={icon} size={24} color={active ? t.colors.onPrimary : t.colors.primary} />
       </View>
       {badge > 0 ? (
         <View style={styles.badge} pointerEvents="none">
@@ -77,10 +76,9 @@ const styles = StyleSheet.create({
     width: CONTROL_WIDTH,
     height: CONTROL_WIDTH,
     borderRadius: CONTROL_WIDTH / 2,
-    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badge: { position: 'absolute', top: -4, right: -4 },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.94 }] },
+  pressed: { opacity: 0.9, transform: [{ scale: 0.92 }] },
 });
