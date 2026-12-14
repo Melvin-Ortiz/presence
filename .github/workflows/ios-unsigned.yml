@@ -16,9 +16,11 @@ on:
       - 'modules/**'
       - '.github/workflows/ios-unsigned.yml'
 
+# A push to main must not cancel the IPA of a release in progress (the macOS build takes
+# ~20 minutes); other refs (pull requests) still cancel their own older run.
 concurrency:
   group: ios-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
