@@ -13,6 +13,8 @@ Todo en español. Los números indican el orden de lectura recomendado.
 | [05-plan-por-fases.md](05-plan-por-fases.md) | Fases con criterios de aceptación |
 | [10-plan-v2.md](10-plan-v2.md) | Plan de la v2 y sistema de diseño |
 | [16-iconografia.md](16-iconografia.md) | Las dos familias de íconos y la regla de no repetir |
+| [17-traspaso.md](17-traspaso.md) | Estado, reglas, flujo de trabajo y pendientes para continuar el proyecto |
+| [18-prompt-de-continuidad.md](18-prompt-de-continuidad.md) | Prompt para entrar en contexto en una sesión nueva |
 | [SOCIAL.md](SOCIAL.md) | Amigos, mensajes privados, búsqueda y perfiles |
 
 ## Distribución y costos
