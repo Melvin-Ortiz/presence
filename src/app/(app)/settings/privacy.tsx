@@ -92,7 +92,7 @@ const PROMISES: { icon: IconName; title: string; text: string }[] = [
     text: 'Ni anuncios, ni venta, ni SDK ajenos.',
   },
   {
-    icon: 'close-circle-outline',
+    icon: 'cloud-offline-outline',
     title: 'Borrado completo',
     text: 'Tu cuenta se va con todos tus datos.',
   },
@@ -185,9 +185,13 @@ export default function Privacy() {
               accessibilityLabel={`${d.title}. ${d.text} Lo ven: ${a.label}.`}
               style={[styles.row, i > 0 && divider(t.colors.border)]}
             >
-              <View style={[styles.rowIcon, { backgroundColor: t.colors.surfaceAlt }]}>
-                <Icon name={d.icon} size={18} color={t.colors.text} />
-              </View>
+              <GlyphIcon
+                name={d.icon}
+                size={18}
+                color={t.colors.primary}
+                bg={t.colors.surfaceAlt}
+                style={styles.rowIcon}
+              />
               <View style={styles.flex}>
                 <Text variant="bodyStrong" numberOfLines={1}>
                   {d.title}
@@ -346,7 +350,7 @@ function UsageData() {
           onValueChange={(v) => save.mutate({ crash_reports_enabled: v })}
         />
         <Action
-          icon="close-circle-outline"
+          icon="funnel-outline"
           title="Borrar mis datos de uso"
           text={erased ? 'Listo. Se borraron.' : 'Estadísticas y errores enviados.'}
           busy={erase.isPending}

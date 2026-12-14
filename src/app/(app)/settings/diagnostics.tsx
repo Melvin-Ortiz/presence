@@ -15,7 +15,7 @@ import { formatAgo } from '@/location/time';
 import { permissionsFor } from '@/permissions/catalog';
 import { currentPlatform } from '@/permissions/system';
 import { usePermissions } from '@/permissions/use-permissions';
-import { Button, Divider, Icon, Screen, Text, type IconName } from '@/ui/components';
+import { Button, Divider, GlyphIcon, Icon, Screen, Text, type IconName } from '@/ui/components';
 import { Gem, Tile } from '@/ui/depth';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
@@ -114,9 +114,13 @@ export default function Diagnostics() {
                 ]}
               >
                 <View style={styles.tileTop}>
-                  <View style={[styles.tileIcon, { backgroundColor: soft(a.status) }]}>
-                    <Icon name={icon} size={18} color={tone(a.status)} />
-                  </View>
+                  <GlyphIcon
+                    name={icon}
+                    size={18}
+                    color={tone(a.status)}
+                    bg={soft(a.status)}
+                    style={styles.tileIcon}
+                  />
                   {meta.href ? (
                     <Icon name="chevron-forward" size={14} color={t.colors.subtle} />
                   ) : null}

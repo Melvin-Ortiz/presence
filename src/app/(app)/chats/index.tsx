@@ -541,9 +541,13 @@ export default function Conversations() {
                     pressed && { backgroundColor: t.colors.surfaceAlt },
                   ]}
                 >
-                  <View style={[styles.archivedIcon, { backgroundColor: t.colors.surfaceAlt }]}>
-                    <Icon name="archive-outline" size={18} color={t.colors.muted} />
-                  </View>
+                  <GlyphIcon
+                    name="archive-outline"
+                    size={18}
+                    color={t.colors.muted}
+                    bg={t.colors.surfaceAlt}
+                    style={styles.archivedIcon}
+                  />
                   <Text variant="label" style={styles.flex}>
                     Archivados
                   </Text>
