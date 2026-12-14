@@ -299,7 +299,8 @@ function LiveMap({
     setSelected(null);
     setLevel(0);
     setImmersive(true);
-    fitAll();
+    // Following someone keeps the camera on them: only frame everyone when not following.
+    if (!following && bounds) camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
   };
   const closeDetail = () => {
     haptics.tap();
@@ -317,6 +318,60 @@ function LiveMap({
     };
   });
 
+  const followPill = followedName ? (
+    <Animated.View entering={FadeInUp.duration(200)} style={styles.followWrap}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Siguiendo a ${followedName}`}
+        accessibilityHint="Dejar de seguir"
+        onPress={() => {
+          haptics.tap();
+          setFollowing(null);
+        }}
+        style={[styles.follow, { backgroundColor: t.colors.primary }, t.shadows.md]}
+      >
+        <Icon name="navigate" size={16} color={t.colors.onPrimary} />
+        <Text variant="label" color={t.colors.onPrimary} numberOfLines={1} style={styles.shrink}>
+          {followGone
+            ? `${followedName.split(' ')[0]} ya no comparte`
+            : eta
+              ? `${followedName.split(' ')[0]} · ${eta}`
+              : `Siguiendo a ${followedName.split(' ')[0]}`}
+        </Text>
+        <Icon name="close" size={16} color={t.colors.onPrimary} />
+      </Pressable>
+    </Animated.View>
+  ) : null;
+  const compassFab =
+    bearing !== 0 ? (
+      <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)}>
+        <MapFab
+          icon="compass-outline"
+          label="Orientar al norte"
+          iconRotation={-bearing}
+          onPress={() =>
+            camera.current?.easeTo({ center: viewCenter.current, bearing: 0, duration: 450 })
+          }
+        />
+      </Animated.View>
+    ) : null;
+  const locateFab = me?.location ? (
+    <MapFab
+      icon="locate"
+      label="Centrar en mí"
+      onPress={() => {
+        setFollowing(null);
+        flyTo(me);
+      }}
+    />
+  ) : null;
+  const exitFab = (
+    <MapFab
+      icon="contract-outline"
+      label="Salir de pantalla completa"
+      onPress={() => setImmersive(false)}
+    />
+  );
   const sheetVisible = !immersive || !!selectedMember;
   useEffect(() => {
     if (!sheetVisible) sheetHeight.set(0);
@@ -414,37 +469,7 @@ function LiveMap({
           <PermissionBanner />
           <ErrorText>{map.error ? toUserMessage(map.error) : null}</ErrorText>
           <View style={styles.side} pointerEvents="box-none">
-            {followedName ? (
-              <Animated.View entering={FadeInUp.duration(200)} style={styles.followWrap}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Siguiendo a ${followedName}`}
-                  accessibilityHint="Dejar de seguir"
-                  onPress={() => {
-                    haptics.tap();
-                    setFollowing(null);
-                  }}
-                  style={[styles.follow, { backgroundColor: t.colors.primary }, t.shadows.md]}
-                >
-                  <Icon name="navigate" size={16} color={t.colors.onPrimary} />
-                  <Text
-                    variant="label"
-                    color={t.colors.onPrimary}
-                    numberOfLines={1}
-                    style={styles.shrink}
-                  >
-                    {followGone
-                      ? `${followedName.split(' ')[0]} ya no comparte`
-                      : eta
-                        ? `${followedName.split(' ')[0]} · ${eta}`
-                        : `Siguiendo a ${followedName.split(' ')[0]}`}
-                  </Text>
-                  <Icon name="close" size={16} color={t.colors.onPrimary} />
-                </Pressable>
-              </Animated.View>
-            ) : (
-              <View style={styles.flex} />
-            )}
+            {followPill ?? <View style={styles.flex} />}
             <View style={styles.controls} pointerEvents="box-none">
               <MapControl
                 icon="chatbubbles-outline"
@@ -483,51 +508,34 @@ function LiveMap({
         </SafeAreaView>
       )}
 
+      {immersive && followPill ? (
+        <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
+          <View style={styles.side} pointerEvents="box-none">
+            {followPill}
+          </View>
+        </SafeAreaView>
+      ) : null}
+
       {immersive ? (
         selectedMember ? (
           <Animated.View style={[styles.fabs, fabStyle]} pointerEvents="box-none">
-            <MapFab
-              icon="contract-outline"
-              label="Salir de pantalla completa"
-              onPress={() => setImmersive(false)}
-            />
+            {compassFab}
+            {locateFab}
+            {exitFab}
           </Animated.View>
         ) : (
           <View
             style={[styles.fabs, { bottom: insets.bottom + spacing.md }]}
             pointerEvents="box-none"
           >
-            <MapFab
-              icon="contract-outline"
-              label="Salir de pantalla completa"
-              onPress={() => setImmersive(false)}
-            />
+            {exitFab}
           </View>
         )
       ) : (
         <Animated.View style={[styles.fabs, fabStyle]} pointerEvents="box-none">
-          {bearing !== 0 ? (
-            <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)}>
-              <MapFab
-                icon="compass-outline"
-                label="Orientar al norte"
-                iconRotation={-bearing}
-                onPress={() =>
-                  camera.current?.easeTo({ center: viewCenter.current, bearing: 0, duration: 450 })
-                }
-              />
-            </Animated.View>
-          ) : null}
-          {me?.location ? (
-            <MapFab
-              icon="locate"
-              label="Centrar en mí"
-              onPress={() => {
-                setFollowing(null);
-                flyTo(me);
-              }}
-            />
-          ) : null}
+          {compassFab}
+          {locateFab}
+          {bounds ? <MapFab icon="earth-outline" label="Ver a todos" onPress={fitAll} /> : null}
           {bounds ? (
             <MapFab icon="scan-outline" label="Pantalla completa" onPress={enterImmersive} />
           ) : null}
