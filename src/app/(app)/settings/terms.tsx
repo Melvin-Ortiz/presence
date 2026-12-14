@@ -9,7 +9,7 @@ import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
 const SUMMARY: { icon: IconName; value: string; label: string }[] = [
-  { icon: 'gift-outline', value: 'Gratis', label: 'Sin anuncios' },
+  { icon: 'cash-outline', value: 'Gratis', label: 'Sin anuncios' },
   { icon: 'hand-left-outline', value: 'Permiso', label: 'De todos' },
   { icon: 'heart-outline', value: 'Respeto', label: 'En los chats' },
 ];

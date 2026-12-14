@@ -346,7 +346,7 @@ function UsageData() {
           onValueChange={(v) => save.mutate({ crash_reports_enabled: v })}
         />
         <Action
-          icon="trash-bin-outline"
+          icon="close-circle-outline"
           title="Borrar mis datos de uso"
           text={erased ? 'Listo. Se borraron.' : 'Estadísticas y errores enviados.'}
           busy={erase.isPending}

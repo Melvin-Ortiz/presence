@@ -31,6 +31,12 @@ const GROUPS: { title: string; icon: IconName; color: string; items: Credit[] }[
         url: 'https://openfreemap.org',
       },
       {
+        name: 'OpenMapTiles',
+        role: 'Diseño de las teselas',
+        license: 'CC BY 4.0',
+        url: 'https://openmaptiles.org',
+      },
+      {
         name: 'MapLibre',
         role: 'Motor del mapa',
         license: 'BSD-2',
@@ -187,7 +193,7 @@ export default function Licenses() {
       ))}
 
       <Text variant="caption" tone="muted" align="center" style={styles.footer}>
-        © colaboradores de OpenStreetMap.
+        © colaboradores de OpenStreetMap · OpenMapTiles
       </Text>
     </Screen>
   );
