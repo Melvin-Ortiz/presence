@@ -54,6 +54,64 @@ export function renderArticle(a) {
   );
 }
 
+// Same header and footer as the other public pages (site/estado, site/instalar).
+const SITE_HEADER = `    <header class="site-header">
+      <div class="in">
+        <a class="logo" href="../">
+          <picture>
+            <source srcset="../img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
+            <img src="../img/logo.webp" alt="" width="32" height="32" />
+          </picture>
+          Presence
+        </a>
+        <nav aria-label="Principal">
+          <a href="../#como-funciona">Cómo funciona</a>
+          <a href="../#privacidad">Privacidad</a>
+          <a href="../instalar/">Instalar</a>
+          <a href="../ayuda/">Ayuda</a>
+          <a href="../estado/">Estado</a>
+        </nav>
+        <a class="btn primary sm" href="../instalar/">Descargar</a>
+      </div>
+    </header>`;
+
+const SITE_FOOTER = `    <footer class="site-footer">
+      <div class="in">
+        <div class="brand-col">
+          <a class="logo" href="../">
+            <picture>
+              <source srcset="../img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img src="../img/logo.webp" alt="" width="28" height="28" />
+            </picture>
+            Presence
+          </a>
+          <p class="small muted">Tu círculo, en el mapa. Gratis y sin anuncios.</p>
+        </div>
+        <div>
+          <h2>Producto</h2>
+          <ul>
+            <li><a href="../#como-funciona">Cómo funciona</a></li>
+            <li><a href="../#privacidad">Privacidad</a></li>
+            <li><a href="../instalar/">Instalar</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Soporte</h2>
+          <ul>
+            <li><a href="../ayuda/">Centro de ayuda</a></li>
+            <li><a href="../estado/">Estado del servicio</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Descargas</h2>
+          <ul>
+            <li><a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a></li>
+          </ul>
+        </div>
+        <p class="legal small muted">© 2026 Quisoft One. Todos los derechos reservados.</p>
+      </div>
+    </footer>`;
+
 export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey }) {
   const sections = topics
     .map((t) => {
@@ -89,14 +147,13 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ayuda de Presence</title>
     <meta name="description" content="Respuestas a las dudas más comunes de Presence y contacto con soporte." />
+    <link rel="stylesheet" href="../presence.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body>
+${SITE_HEADER}
+
     <main class="wrap">
-      <header class="top">
-        <a class="brand" href="../">Presence</a>
-        <span class="muted">Centro de ayuda</span>
-      </header>
       <h1>¿En qué te ayudamos?</h1>
       <input id="search" class="search" type="search" placeholder="Busca tu duda" aria-label="Buscar en la ayuda" />
       <p class="muted small">${nav}</p>
@@ -107,8 +164,9 @@ ${sections}
         <p>${escapeHtml(promise)} Si algo no funciona, mira antes el <a href="../estado/">estado del servicio</a>.</p>
         ${form}
       </section>
-      <footer class="muted">Presence · <a href="../estado/">Estado del servicio</a></footer>
     </main>
+
+${SITE_FOOTER}
     <script src="help.js"></script>
   </body>
 </html>

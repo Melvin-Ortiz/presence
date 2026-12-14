@@ -1,29 +1,14 @@
-/* Public site (GitHub Pages): status page and help center. Colors from src/ui/theme.ts. */
+/* Status page and help center. Shared tokens, header and footer live in presence.css. */
 :root {
-  --bg: #f7f7fb;
-  --surface: #ffffff;
-  --alt: #eef0f6;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: #e2e8f0;
-  --primary: #4f46e5;
   --ok: #15803d;
   --ok-soft: #dcfce7;
   --warn: #92400e;
   --warn-soft: #fef3c7;
   --danger: #b91c1c;
   --danger-soft: #fee2e2;
-  color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1020;
-    --surface: #131a2e;
-    --alt: #1b2340;
-    --text: #e8ecf6;
-    --muted: #a5b0c8;
-    --border: #263052;
-    --primary: #8b93ff;
     --ok: #4ade80;
     --ok-soft: #12301f;
     --warn: #fbbf24;
@@ -32,46 +17,14 @@
     --danger-soft: #3b1414;
   }
 }
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font:
-    16px/1.5 -apple-system,
-    BlinkMacSystemFont,
-    'Inter',
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-}
-a {
-  color: var(--primary);
-}
 .wrap {
-  max-width: 760px;
+  max-width: 800px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
-}
-.top {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 24px;
-}
-.brand {
-  font-weight: 800;
-  font-size: 22px;
-  color: var(--text);
-  text-decoration: none;
-}
-.muted {
-  color: var(--muted);
+  padding: 40px 20px 24px;
 }
 h1 {
-  font-size: 22px;
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  letter-spacing: -0.03em;
   margin: 0;
 }
 h2 {
@@ -84,7 +37,7 @@ h2 {
 .incident {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 20px;
 }
 .card {
   padding: 4px 20px;
@@ -132,6 +85,7 @@ h2 {
   padding: 0;
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .part {
@@ -165,6 +119,7 @@ h2 {
   color: var(--danger);
 }
 .bars {
+  overflow: hidden;
   display: flex;
   gap: 2px;
   margin-top: 12px;
@@ -205,13 +160,17 @@ h2 {
 .incident.open {
   border-color: var(--danger);
 }
-footer {
+.page-foot {
   margin-top: 32px;
   font-size: 14px;
 }
 /* Help center */
 .small {
   font-size: 14px;
+}
+.search {
+  border-radius: 999px;
+  padding: 12px 18px;
 }
 .search,
 .contact input,
@@ -231,7 +190,7 @@ footer {
 .faq {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   margin-bottom: 8px;
 }
 .faq summary {
@@ -265,7 +224,7 @@ footer {
   font: inherit;
   font-weight: 600;
   color: #fff;
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
   border: 0;
   border-radius: 999px;
   padding: 12px 20px;
@@ -273,4 +232,9 @@ footer {
 }
 .contact button:disabled {
   opacity: 0.6;
+}
+@media (prefers-color-scheme: dark) {
+  .contact button {
+    color: #0b1020;
+  }
 }

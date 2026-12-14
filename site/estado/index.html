@@ -8,15 +8,31 @@
       name="description"
       content="Estado en vivo de los servicios de Presence e historial de incidentes."
     />
+    <link rel="stylesheet" href="../presence.css" />
     <link rel="stylesheet" href="../site.css" />
   </head>
   <body>
-    <main class="wrap">
-      <header class="top">
-        <a class="brand" href="../">Presence</a>
-        <span class="muted">Estado del servicio</span>
-      </header>
+    <header class="site-header">
+      <div class="in">
+        <a class="logo" href="../">
+          <picture>
+            <source srcset="../img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
+            <img src="../img/logo.webp" alt="" width="32" height="32" />
+          </picture>
+          Presence
+        </a>
+        <nav aria-label="Principal">
+          <a href="../#como-funciona">Cómo funciona</a>
+          <a href="../#privacidad">Privacidad</a>
+          <a href="../instalar/">Instalar</a>
+          <a href="../ayuda/">Ayuda</a>
+          <a href="../estado/">Estado</a>
+        </nav>
+        <a class="btn primary sm" href="../instalar/">Descargar</a>
+      </div>
+    </header>
 
+    <main class="wrap">
       <section id="overall" class="banner loading" aria-live="polite">
         <span class="dot" aria-hidden="true"></span>
         <div>
@@ -58,13 +74,52 @@
         </p>
       </section>
 
-      <footer class="muted">
+      <footer class="page-foot muted">
         <span id="updated">—</span> ·
         <a href="https://github.com/Melvin-Ortiz/presence/issues?q=label%3Aincidente"
           >Historial completo</a
         >
       </footer>
     </main>
+
+    <footer class="site-footer">
+      <div class="in">
+        <div class="brand-col">
+          <a class="logo" href="../">
+            <picture>
+              <source srcset="../img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img src="../img/logo.webp" alt="" width="28" height="28" />
+            </picture>
+            Presence
+          </a>
+          <p class="small muted">Tu círculo, en el mapa. Gratis y sin anuncios.</p>
+        </div>
+        <div>
+          <h2>Producto</h2>
+          <ul>
+            <li><a href="../#como-funciona">Cómo funciona</a></li>
+            <li><a href="../#privacidad">Privacidad</a></li>
+            <li><a href="../instalar/">Instalar</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Soporte</h2>
+          <ul>
+            <li><a href="../ayuda/">Centro de ayuda</a></li>
+            <li><a href="../estado/">Estado del servicio</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Descargas</h2>
+          <ul>
+            <li>
+              <a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a>
+            </li>
+          </ul>
+        </div>
+        <p class="legal small muted">© 2026 Quisoft One. Todos los derechos reservados.</p>
+      </div>
+    </footer>
     <script src="status.js"></script>
   </body>
 </html>

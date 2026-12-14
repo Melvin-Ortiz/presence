@@ -15,189 +15,319 @@
       content="Ve dónde está tu gente en tiempo real y chatea con ella. Gratis y sin anuncios."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_LA" />
     <link rel="icon" href="img/logo.webp" type="image/webp" />
+    <link rel="stylesheet" href="presence.css" />
     <link rel="stylesheet" href="landing.css" />
   </head>
   <body>
-    <header class="nav">
-      <a class="logo" href="./">
-        <picture>
-          <source srcset="img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
-          <img src="img/logo.webp" alt="" width="32" height="32" />
-        </picture>
-        Presence
-      </a>
-      <nav aria-label="Principal">
-        <a href="#como-funciona">Cómo funciona</a>
-        <a href="#privacidad">Privacidad</a>
-        <a href="#instalar">Instalar</a>
-        <a href="ayuda/">Ayuda</a>
-      </nav>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="in">
+        <a class="logo" href="./">
+          <picture>
+            <source srcset="img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
+            <img src="img/logo.webp" alt="" width="32" height="32" />
+          </picture>
+          Presence
+        </a>
+        <nav aria-label="Principal">
+          <a href="./#como-funciona">Cómo funciona</a>
+          <a href="./#privacidad">Privacidad</a>
+          <a href="instalar/">Instalar</a>
+          <a href="ayuda/">Ayuda</a>
+          <a href="estado/">Estado</a>
+        </nav>
+        <a class="btn primary sm" href="instalar/">Descargar</a>
+      </div>
     </header>
 
-    <main>
+    <main id="contenido">
       <section class="hero">
-        <div class="hero-text">
-          <h1>Tu círculo, en el mapa.</h1>
-          <p class="lead">
-            Ve dónde está tu gente en tiempo real y chatea con ella. Tú decides con quién compartes
-            y puedes pausar cuando quieras.
-          </p>
-          <div class="cta">
-            <a
-              class="btn primary"
-              id="apk"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-            >
-              Descargar para Android
-            </a>
-            <a class="btn" href="#iphone">Instalar en iPhone</a>
+        <div class="wrap hero-grid">
+          <div class="hero-text">
+            <p class="chip">Gratis · Sin anuncios · Sin venta de datos</p>
+            <h1>Tu círculo, <span class="grad">en el mapa.</span></h1>
+            <p class="lead">
+              Ve dónde está tu gente en tiempo real y chatea con ella. Tú decides con quién
+              compartes y puedes pausar cuando quieras.
+            </p>
+            <div class="cta">
+              <a
+                class="btn primary"
+                data-dl="apk"
+                href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+              >
+                Descargar para Android
+              </a>
+              <a class="btn" href="instalar/#iphone">Instalar en iPhone</a>
+            </div>
+            <p class="small muted note">
+              <span data-version>Última versión</span> · En iPhone se instala a mano con SideStore y
+              la app todavía se está afinando.
+            </p>
           </div>
-          <p class="small muted" id="version">Gratis. Sin anuncios.</p>
-        </div>
-        <picture class="hero-art">
-          <source srcset="img/onboarding-1-dark.webp" media="(prefers-color-scheme: dark)" />
-          <img
-            src="img/onboarding-1.webp"
-            alt="Un mapa con varias personas ubicadas en sus lugares"
-            width="900"
-            height="753"
-          />
-        </picture>
-      </section>
-
-      <section id="como-funciona" class="band">
-        <h2>Todo lo que necesitan, nada de más</h2>
-        <div class="features">
-          <article class="feature">
+          <div class="hero-art" aria-hidden="false">
+            <div class="glow" aria-hidden="true"></div>
             <picture>
-              <source srcset="img/header-circles-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="img/header-circles.webp" alt="" width="720" height="480" loading="lazy" />
+              <source srcset="img/onboarding-1-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img
+                class="float"
+                src="img/onboarding-1.webp"
+                alt="Un mapa con cuatro personas ubicadas en sus lugares"
+                width="900"
+                height="753"
+                fetchpriority="high"
+              />
             </picture>
-            <h3>Círculos</h3>
-            <p>
-              Crea un círculo para tu familia, tu pareja o tus amigos e invítalos con un código.
-              Solo quienes están en el círculo se ven entre sí.
-            </p>
-          </article>
-          <article class="feature">
-            <picture>
-              <source srcset="img/onboarding-2-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="img/onboarding-2.webp" alt="" width="900" height="786" loading="lazy" />
-            </picture>
-            <h3>Mapa y chats</h3>
-            <p>
-              Mira dónde está cada quien, síguelo con la ruta en tiempo real y conversa en chats
-              individuales o de grupo, con notas de voz, fotos y stickers.
-            </p>
-          </article>
-          <article class="feature">
-            <picture>
-              <source srcset="img/pause-hero-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="img/pause-hero.webp" alt="" width="800" height="800" loading="lazy" />
-            </picture>
-            <h3>Pausa cuando quieras</h3>
-            <p>
-              Una hora, ocho horas o hasta mañana. Mientras estés en pausa, nadie te ve. Los chats
-              siguen activos.
-            </p>
-          </article>
+            <span class="tag t1">Círculo Familia</span>
+            <span class="tag t2">Pausa: 1 hora</span>
+          </div>
         </div>
       </section>
 
-      <section id="privacidad" class="privacy">
-        <picture>
-          <source srcset="img/onboarding-3-dark.webp" media="(prefers-color-scheme: dark)" />
-          <img src="img/onboarding-3.webp" alt="" width="900" height="825" loading="lazy" />
-        </picture>
-        <div>
-          <h2>Tu ubicación es tuya</h2>
-          <ul class="ticks">
-            <li>Nadie ve tu ubicación si no comparte un círculo contigo.</li>
-            <li>Sin anuncios y sin venta de datos.</li>
-            <li>El historial dura 7 días como máximo.</li>
-            <li>Puedes exportar o borrar tus datos desde la app.</li>
-            <li>Cada permiso se explica antes de pedirlo.</li>
-          </ul>
+      <section class="strip" aria-label="Lo esencial">
+        <div class="wrap strip-grid">
+          <p><strong>Gratis</strong><span>Sin tarjeta, sin planes de pago</span></p>
+          <p><strong>Sin anuncios</strong><span>Y sin venta de datos</span></p>
+          <p><strong>Solo tu círculo</strong><span>Nadie más ve tu ubicación</span></p>
+          <p><strong>7 días</strong><span>Es lo máximo que guarda el historial</span></p>
         </div>
       </section>
 
-      <section id="instalar" class="band">
-        <h2>Instalar Presence</h2>
-        <p class="muted center">
-          Presence no está en las tiendas de aplicaciones. Se instala desde aquí, sin costo.
-        </p>
-        <div class="install">
-          <article class="step-card">
-            <h3>Android</h3>
-            <ol>
-              <li>Descarga el archivo <strong>APK</strong> con el botón de abajo.</li>
-              <li>
-                Si el teléfono lo pide, permite «Instalar apps desconocidas» para el navegador.
-              </li>
-              <li>Ábrelo e instala. Las versiones nuevas se instalan encima de la anterior.</li>
-            </ol>
-            <a
-              class="btn primary"
-              id="apk2"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-            >
-              Descargar APK
-            </a>
-          </article>
-          <article class="step-card" id="iphone">
-            <h3>iPhone</h3>
-            <ol>
-              <li>
-                Instala <strong>SideStore</strong> en tu iPhone con tu Apple ID gratuito (no hace
-                falta una cuenta de pago).
-              </li>
-              <li>Descarga el archivo <strong>IPA</strong> con el botón de abajo.</li>
-              <li>Ábrelo con SideStore. La firma dura 7 días y SideStore la renueva.</li>
-            </ol>
-            <a
-              class="btn primary"
-              id="ipa"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-            >
-              Descargar IPA
-            </a>
-            <p class="small muted">
-              Es la forma gratuita que permite Apple sin cuenta de desarrollador. Más detalles en
-              <a href="ayuda/">la ayuda</a>.
+      <section id="como-funciona" class="section">
+        <div class="wrap">
+          <p class="eyebrow">Cómo funciona</p>
+          <h2>Todo lo que necesitan, nada de más</h2>
+          <div class="bento">
+            <article class="tile big">
+              <div>
+                <h3>Círculos</h3>
+                <p>
+                  Crea un círculo para tu familia, tu pareja o tus amigos e invítalos con un código
+                  que dura 48 horas. Solo quienes están en el círculo se ven entre sí.
+                </p>
+              </div>
+              <picture>
+                <source
+                  srcset="img/header-circles-dark.webp"
+                  media="(prefers-color-scheme: dark)"
+                />
+                <img src="img/header-circles.webp" alt="" width="720" height="480" loading="lazy" />
+              </picture>
+            </article>
+            <article class="tile big">
+              <div>
+                <h3>Mapa y chats</h3>
+                <p>
+                  Mira dónde está cada quien y conversa en chats individuales o de grupo, con notas
+                  de voz, fotos, videos y stickers.
+                </p>
+              </div>
+              <picture>
+                <source srcset="img/onboarding-2-dark.webp" media="(prefers-color-scheme: dark)" />
+                <img src="img/onboarding-2.webp" alt="" width="900" height="786" loading="lazy" />
+              </picture>
+            </article>
+            <article class="tile">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 17c4-1 4-9 9-9s3 8 9 7" />
+                <circle cx="3" cy="17" r="1.6" />
+                <circle cx="21" cy="15" r="1.6" />
+              </svg>
+              <h3>Seguimiento en vivo</h3>
+              <p>
+                Sigue a alguien con su ruta en tiempo real. Quien no quiera que lo sigan, lo
+                desactiva.
+              </p>
+            </article>
+            <article class="tile">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="3" />
+                <path d="M9 4v16M15 4v16" />
+              </svg>
+              <h3>Mapa a pantalla completa</h3>
+              <p>Un mapa limpio, con tus botones a mano y sin nada que estorbe.</p>
+            </article>
+            <article class="tile wide">
+              <picture class="mini">
+                <source srcset="img/pause-hero-dark.webp" media="(prefers-color-scheme: dark)" />
+                <img src="img/pause-hero.webp" alt="" width="800" height="800" loading="lazy" />
+              </picture>
+              <div>
+                <h3>Pausa cuando quieras</h3>
+                <p>
+                  Una hora, ocho horas, hasta mañana o sin límite. Mientras estés en pausa, nadie te
+                  ve. Los chats siguen activos.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section steps-section">
+        <div class="wrap">
+          <p class="eyebrow">Empieza en minutos</p>
+          <h2>Tres pasos y listo</h2>
+          <ol class="steps">
+            <li>
+              <span>1</span>
+              <h3>Instala Presence</h3>
+              <p>Descárgala gratis para tu teléfono.</p>
+            </li>
+            <li>
+              <span>2</span>
+              <h3>Crea tu círculo</h3>
+              <p>Ponle nombre y emblema, y comparte el código.</p>
+            </li>
+            <li>
+              <span>3</span>
+              <h3>Mira el mapa</h3>
+              <p>Cada quien aparece donde está, solo para el círculo.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="privacidad" class="section">
+        <div class="wrap">
+          <div class="panel">
+            <picture>
+              <source srcset="img/onboarding-3-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img src="img/onboarding-3.webp" alt="" width="900" height="825" loading="lazy" />
+            </picture>
+            <div>
+              <p class="eyebrow">Privacidad</p>
+              <h2>Tu ubicación es tuya</h2>
+              <ul class="ticks">
+                <li>Nadie ve tu ubicación si no comparte un círculo contigo.</li>
+                <li>Sin anuncios y sin venta de datos.</li>
+                <li>El historial dura 7 días como máximo.</li>
+                <li>Puedes exportar o borrar tus datos desde la app.</li>
+                <li>Cada permiso se explica antes de pedirlo.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <p class="eyebrow">Disponibilidad</p>
+          <h2>Para Android e iPhone</h2>
+          <div class="platforms">
+            <article class="tile">
+              <h3>Android</h3>
+              <p>
+                Instalación directa con el archivo APK. Las versiones nuevas se instalan encima de
+                la anterior.
+              </p>
+              <a
+                class="btn primary"
+                data-dl="apk"
+                href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+              >
+                Descargar APK
+              </a>
+            </article>
+            <article class="tile">
+              <h3>iPhone</h3>
+              <p>
+                Se instala a mano con SideStore y un Apple ID gratuito. En iPhone la app todavía
+                está en mejora: puede que algo falle.
+              </p>
+              <a class="btn" href="instalar/#iphone">Ver los pasos</a>
+            </article>
+          </div>
+          <p class="center small muted">
+            Presence no está en las tiendas de aplicaciones: publicar allí exige pagar una cuenta de
+            desarrollador y Presence se mantiene gratis.
+          </p>
+        </div>
+      </section>
+
+      <section class="section faq-section">
+        <div class="wrap narrow">
+          <p class="eyebrow">Preguntas frecuentes</p>
+          <h2>Lo que más nos preguntan</h2>
+          <details class="faq">
+            <summary>¿Cuesta algo?</summary>
+            <p>No. Presence es gratis, no tiene anuncios y no vende tus datos.</p>
+          </details>
+          <details class="faq">
+            <summary>¿Quién puede ver mi ubicación?</summary>
+            <p>
+              Solo las personas con las que compartes un círculo. Puedes pausar cuando quieras y
+              nadie te verá mientras dure la pausa.
             </p>
-          </article>
+          </details>
+          <details class="faq">
+            <summary>¿Por qué en iPhone hay que renovar cada 7 días?</summary>
+            <p>
+              Porque se instala con un Apple ID gratuito, y Apple solo firma esas apps por 7 días.
+              SideStore renueva la firma por ti.
+            </p>
+          </details>
+          <details class="faq">
+            <summary>¿Puedo borrar mis datos?</summary>
+            <p>Sí. Desde la app puedes exportar una copia de tus datos o borrar tu cuenta.</p>
+          </details>
+          <p class="center small muted">
+            ¿Más dudas? Visita el <a href="ayuda/">centro de ayuda</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap">
+          <h2>Tu gente, siempre a la vista.</h2>
+          <p class="lead">Descarga Presence gratis y crea tu primer círculo.</p>
+          <div class="cta center-cta">
+            <a class="btn primary" href="instalar/">Instalar Presence</a>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="foot">
-      <nav aria-label="Enlaces">
-        <a href="ayuda/">Ayuda</a>
-        <a href="estado/">Estado del servicio</a>
-        <a href="https://github.com/Melvin-Ortiz/presence/releases">Versiones</a>
-      </nav>
-      <p class="small muted">© 2026 Quisoft One. Todos los derechos reservados.</p>
+    <footer class="site-footer">
+      <div class="in">
+        <div class="brand-col">
+          <a class="logo" href="./">
+            <picture>
+              <source srcset="img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img src="img/logo.webp" alt="" width="28" height="28" />
+            </picture>
+            Presence
+          </a>
+          <p class="small muted">Tu círculo, en el mapa. Gratis y sin anuncios.</p>
+        </div>
+        <div>
+          <h2>Producto</h2>
+          <ul>
+            <li><a href="./#como-funciona">Cómo funciona</a></li>
+            <li><a href="./#privacidad">Privacidad</a></li>
+            <li><a href="instalar/">Instalar</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Soporte</h2>
+          <ul>
+            <li><a href="ayuda/">Centro de ayuda</a></li>
+            <li><a href="estado/">Estado del servicio</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Descargas</h2>
+          <ul>
+            <li>
+              <a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a>
+            </li>
+          </ul>
+        </div>
+        <p class="legal small muted">© 2026 Quisoft One. Todos los derechos reservados.</p>
+      </div>
     </footer>
-
-    <script>
-      // The download buttons point to the latest published release; without JavaScript or with
-      // the API unavailable they open the releases page.
-      fetch('https://api.github.com/repos/Melvin-Ortiz/presence/releases/latest')
-        .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((rel) => {
-          const find = (ext) => (rel.assets || []).find((a) => a.name.endsWith(ext));
-          const apk = find('.apk');
-          const ipa = find('.ipa');
-          if (apk)
-            for (const id of ['apk', 'apk2'])
-              document.getElementById(id).href = apk.browser_download_url;
-          if (ipa) document.getElementById('ipa').href = ipa.browser_download_url;
-          const v = (rel.tag_name || '').replace(/^v/, '');
-          if (v)
-            document.getElementById('version').textContent = `Versión ${v} · Gratis y sin anuncios`;
-        })
-        .catch(() => {});
-    </script>
+    <script src="releases.js"></script>
   </body>
 </html>
