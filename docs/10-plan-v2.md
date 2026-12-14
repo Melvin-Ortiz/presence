@@ -91,7 +91,7 @@ Arriba hay una barra de progreso animada que cubre todo el recorrido. Las transi
 | Velocidad | Insignia de bici por encima de ~9 km/h y de coche por encima de ~25 km/h (`movementIcon`) |
 | Hoja inferior deslizable | Plegada muestra los avatares. Al arrastrarla o tocar el asa muestra la lista con estado, distancia a ti ("a 1,2 km") y batería. Orden: tú primero, después por cercanía (`trayOrder`) |
 | Seguir a alguien | "Seguir" en la tarjeta mantiene a esa persona centrada mientras se mueve. Se desactiva al mover el mapa con el dedo o con la píldora "Siguiendo a…" |
-| Botones del mapa | "Centrar en mí" y "Ver a todos" flotan sobre la hoja. Hay brújula para volver al norte |
+| Botones del mapa | "Centrar en mí" y "Pantalla completa" flotan sobre la hoja. Hay brújula para volver al norte |
 | Selector de círculo | Menú animado desde la píldora superior |
 
 Toda la geometría (distancias, interpolación, orden) es pura y tiene pruebas en `src/features/map/geo.test.ts`. Gestos con `react-native-gesture-handler` 3 (`usePanGesture`) y animaciones con Reanimated 4, ya incluidos en Expo 58.
@@ -152,7 +152,7 @@ flota encima sin taparse entre sí.
 - **Controles laterales** (`MapControl`): Chats (con el contador de no leídos), Miembros (abre o
   cierra el panel) y Ajustes. Llevan icono y palabra, y el tamaño de letra tiene un máximo para que
   no se corten.
-- **Centrar en mí / Ver a todos** (`MapFab`): suben con el panel y desaparecen cuando el panel
+- **Centrar en mí / Pantalla completa** (`MapFab`): suben con el panel y desaparecen cuando el panel
   cubre el mapa.
 - **Panel de miembros** (`MemberSheet`): sustituye a la hoja anterior y a la tarjeta flotante.
   - Tiene tres alturas (recogido, media y completa), calculadas con `sheetSnaps` a partir de su
@@ -246,3 +246,5 @@ Tercera entrega. Combina lo mejor de los dos prototipos con los datos y las regl
 ## Costos
 
 Todo lo usado es gratuito y de código abierto: las fuentes con licencia OFL e iconos y librerías de Expo. Publicar en tiendas sí cuesta (Apple 99 USD al año, Google Play 25 USD una vez). Es decisión del dueño y no hace falta para la v2, que se sigue instalando como APK e instalación lateral (docs/06).
+
+**Pantalla completa del mapa.** El botón de las esquinas (`scan-outline`) ajusta la vista para ver a todos y oculta el resto: cabecera, botones, avisos y la hoja de miembros. Solo queda el botón de salir. Al tocar un miembro en el mapa vuelve a subir la hoja con su detalle; al cerrarlo, o al tocar el mapa, se oculta otra vez. Salir de pantalla completa deja todo como estaba.

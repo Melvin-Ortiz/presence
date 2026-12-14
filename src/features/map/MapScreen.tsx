@@ -17,7 +17,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
 import { useConversations } from '@/features/chat/hooks';
@@ -181,6 +181,9 @@ function LiveMap({
   const blockedFollow = new Set(unfollowable.data ?? []);
   const following = followPick && !blockedFollow.has(followPick) ? followPick : null;
   const [level, setLevel] = useState(0);
+  // Full screen: only the exit button stays; a tapped member brings the bottom sheet back.
+  const [immersive, setImmersive] = useState(false);
+  const insets = useSafeAreaInsets();
   const sheetHeight = useSharedValue(0);
   const fittedFor = useRef<string | null>(null);
   // Rotation of the map, to show a north button (the native compass hid behind the header).
@@ -290,6 +293,14 @@ function LiveMap({
     setLevel(2);
     flyTo(m, 15);
   };
+  const enterImmersive = () => {
+    haptics.tap();
+    setPicking(false);
+    setSelected(null);
+    setLevel(0);
+    setImmersive(true);
+    fitAll();
+  };
   const closeDetail = () => {
     haptics.tap();
     setSelected(null);
@@ -305,6 +316,11 @@ function LiveMap({
       opacity: h > 0 && h < screenH * 0.55 ? 1 : 0,
     };
   });
+
+  const sheetVisible = !immersive || !!selectedMember;
+  useEffect(() => {
+    if (!sheetVisible) sheetHeight.set(0);
+  }, [sheetVisible, sheetHeight]);
 
   return (
     <View style={[styles.container, { backgroundColor: t.colors.surfaceAlt }]}>
@@ -367,271 +383,300 @@ function LiveMap({
         )}
       </Map>
 
-      <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
-        <MapHeader
-          circleName={circleName}
-          paused={paused}
-          pickerOpen={picking}
-          onCircle={() => setPicking((v) => !v)}
-          onLive={() => router.push('/pause')}
-        />
-        {picking ? (
-          <CirclePicker
-            circles={circles}
-            current={circleId}
-            onPick={(id) => {
-              setPicking(false);
-              if (id === circleId) return;
-              fittedFor.current = null;
-              setSelected(null);
-              setFollowing(null);
-              onChooseCircle(id);
-            }}
-            onManage={() => {
-              setPicking(false);
-              router.push('/circles');
-            }}
+      {immersive ? null : (
+        <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
+          <MapHeader
+            circleName={circleName}
+            paused={paused}
+            pickerOpen={picking}
+            onCircle={() => setPicking((v) => !v)}
+            onLive={() => router.push('/pause')}
           />
-        ) : null}
-        <MapBanners pending={pending.data ?? 0} />
-        <PermissionBanner />
-        <ErrorText>{map.error ? toUserMessage(map.error) : null}</ErrorText>
-        <View style={styles.side} pointerEvents="box-none">
-          {followedName ? (
-            <Animated.View entering={FadeInUp.duration(200)} style={styles.followWrap}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Siguiendo a ${followedName}`}
-                accessibilityHint="Dejar de seguir"
-                onPress={() => {
-                  haptics.tap();
-                  setFollowing(null);
-                }}
-                style={[styles.follow, { backgroundColor: t.colors.primary }, t.shadows.md]}
-              >
-                <Icon name="navigate" size={16} color={t.colors.onPrimary} />
-                <Text
-                  variant="label"
-                  color={t.colors.onPrimary}
-                  numberOfLines={1}
-                  style={styles.shrink}
-                >
-                  {followGone
-                    ? `${followedName.split(' ')[0]} ya no comparte`
-                    : eta
-                      ? `${followedName.split(' ')[0]} · ${eta}`
-                      : `Siguiendo a ${followedName.split(' ')[0]}`}
-                </Text>
-                <Icon name="close" size={16} color={t.colors.onPrimary} />
-              </Pressable>
-            </Animated.View>
-          ) : (
-            <View style={styles.flex} />
-          )}
-          <View style={styles.controls} pointerEvents="box-none">
-            <MapControl
-              icon="chatbubbles-outline"
-              label="Chats"
-              a11yLabel={unread > 0 ? `Chats, ${unread} sin leer` : 'Chats'}
-              badge={unread}
-              onPress={() => router.push('/chats')}
+          {picking ? (
+            <CirclePicker
+              circles={circles}
+              current={circleId}
+              onPick={(id) => {
+                setPicking(false);
+                if (id === circleId) return;
+                fittedFor.current = null;
+                setSelected(null);
+                setFollowing(null);
+                onChooseCircle(id);
+              }}
+              onManage={() => {
+                setPicking(false);
+                router.push('/circles');
+              }}
             />
-            <MapControl
-              icon="heart-outline"
-              label="Amigos"
-              a11yLabel={socialPending > 0 ? `Amigos, ${socialPending} pendientes` : 'Amigos'}
-              badge={socialPending}
-              onPress={() =>
-                router.push(
-                  socialPending > 0
-                    ? { pathname: '/friends', params: { tab: 'requests' } }
-                    : '/friends',
-                )
-              }
-            />
-            <MapControl
-              icon="people-circle-outline"
-              label="Miembros"
-              active={level > 0}
-              a11yLabel={level > 0 ? 'Ocultar la lista de miembros' : 'Ver la lista de miembros'}
-              onPress={() => setLevel((l) => (l > 0 ? 0 : 1))}
-            />
-            <MapControl
-              icon="settings-outline"
-              label="Ajustes"
-              onPress={() => router.push('/settings')}
-            />
-          </View>
-        </View>
-      </SafeAreaView>
-
-      <Animated.View style={[styles.fabs, fabStyle]} pointerEvents="box-none">
-        {bearing !== 0 ? (
-          <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)}>
-            <MapFab
-              icon="compass-outline"
-              label="Orientar al norte"
-              iconRotation={-bearing}
-              onPress={() =>
-                camera.current?.easeTo({ center: viewCenter.current, bearing: 0, duration: 450 })
-              }
-            />
-          </Animated.View>
-        ) : null}
-        {me?.location ? (
-          <MapFab
-            icon="locate"
-            label="Centrar en mí"
-            onPress={() => {
-              setFollowing(null);
-              flyTo(me);
-            }}
-          />
-        ) : null}
-        {bounds ? <MapFab icon="scan-outline" label="Ver a todos" onPress={fitAll} /> : null}
-      </Animated.View>
-
-      <MemberSheet
-        level={level}
-        onLevel={setLevel}
-        height={sheetHeight}
-        peek={
-          selectedMember ? (
-            <Animated.View key={`head-${selectedMember.user_id}`} entering={FadeIn.duration(180)}>
-              <DetailHeader
-                member={selectedMember}
-                isMe={selectedMember.user_id === userId}
-                onClose={closeDetail}
-              />
-            </Animated.View>
-          ) : (
-            <View style={styles.peek}>
-              <View style={styles.peekHead}>
-                <View style={styles.flex}>
-                  <Text variant="subheading" accessibilityRole="header" numberOfLines={1}>
-                    {level > 0 ? 'Miembros del círculo' : membersLabel(members.length)}
-                  </Text>
-                  <Text variant="caption" tone="muted" numberOfLines={1}>
-                    {sharingLabel(members)}
-                  </Text>
-                </View>
+          ) : null}
+          <MapBanners pending={pending.data ?? 0} />
+          <PermissionBanner />
+          <ErrorText>{map.error ? toUserMessage(map.error) : null}</ErrorText>
+          <View style={styles.side} pointerEvents="box-none">
+            {followedName ? (
+              <Animated.View entering={FadeInUp.duration(200)} style={styles.followWrap}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={level > 0 ? 'Ocultar la lista' : 'Ver todos los miembros'}
-                  hitSlop={8}
+                  accessibilityLabel={`Siguiendo a ${followedName}`}
+                  accessibilityHint="Dejar de seguir"
                   onPress={() => {
                     haptics.tap();
-                    setLevel((l) => (l > 0 ? 0 : 1));
+                    setFollowing(null);
                   }}
-                  style={({ pressed }) => [
-                    styles.toggle,
-                    { backgroundColor: t.colors.primarySoft },
-                    pressed && { opacity: 0.8 },
-                  ]}
+                  style={[styles.follow, { backgroundColor: t.colors.primary }, t.shadows.md]}
                 >
-                  <Text variant="label" tone="primary">
-                    {level > 0 ? 'Ocultar' : 'Ver todos'}
+                  <Icon name="navigate" size={16} color={t.colors.onPrimary} />
+                  <Text
+                    variant="label"
+                    color={t.colors.onPrimary}
+                    numberOfLines={1}
+                    style={styles.shrink}
+                  >
+                    {followGone
+                      ? `${followedName.split(' ')[0]} ya no comparte`
+                      : eta
+                        ? `${followedName.split(' ')[0]} · ${eta}`
+                        : `Siguiendo a ${followedName.split(' ')[0]}`}
                   </Text>
-                  <Icon
-                    name={level > 0 ? 'chevron-down' : 'chevron-up'}
-                    size={16}
-                    color={t.colors.primary}
-                  />
+                  <Icon name="close" size={16} color={t.colors.onPrimary} />
                 </Pressable>
-              </View>
-              {level > 0 ? null : map.isPending ? (
-                <View style={styles.skeletonRow}>
-                  {[0, 1, 2, 3].map((i) => (
-                    <View key={i} style={styles.skeletonPerson}>
-                      <Skeleton width={56} height={56} rounded={28} />
-                      <Skeleton width={40} height={10} />
-                    </View>
-                  ))}
-                </View>
-              ) : (
-                <>
-                  {members.length > 1 ? (
-                    <AvatarRow
-                      members={members}
-                      myId={userId}
-                      selectedId={selected}
-                      onPick={pick}
-                    />
-                  ) : null}
-                  {!bounds ? (
-                    <View style={[styles.note, { backgroundColor: t.colors.surfaceAlt }]}>
-                      <Icon name="location-outline" size={18} color={t.colors.muted} />
-                      <Text variant="caption" tone="muted" style={styles.flex}>
-                        Aún nadie de este círculo comparte su ubicación. Aparecerán aquí en cuanto
-                        lo hagan.
-                      </Text>
-                    </View>
-                  ) : null}
-                </>
-              )}
-              {/* Pinned at every level; the list below leaves "me" out so it never shows twice,
-                  not even mid-drag while the level still says collapsed. */}
-              {me ? (
-                <View style={[styles.meCard, { backgroundColor: t.colors.surfaceAlt }]}>
-                  <FocusRow member={me} isMe onPress={() => pick(me)} />
-                </View>
-              ) : null}
+              </Animated.View>
+            ) : (
+              <View style={styles.flex} />
+            )}
+            <View style={styles.controls} pointerEvents="box-none">
+              <MapControl
+                icon="chatbubbles-outline"
+                label="Chats"
+                a11yLabel={unread > 0 ? `Chats, ${unread} sin leer` : 'Chats'}
+                badge={unread}
+                onPress={() => router.push('/chats')}
+              />
+              <MapControl
+                icon="heart-outline"
+                label="Amigos"
+                a11yLabel={socialPending > 0 ? `Amigos, ${socialPending} pendientes` : 'Amigos'}
+                badge={socialPending}
+                onPress={() =>
+                  router.push(
+                    socialPending > 0
+                      ? { pathname: '/friends', params: { tab: 'requests' } }
+                      : '/friends',
+                  )
+                }
+              />
+              <MapControl
+                icon="people-circle-outline"
+                label="Miembros"
+                active={level > 0}
+                a11yLabel={level > 0 ? 'Ocultar la lista de miembros' : 'Ver la lista de miembros'}
+                onPress={() => setLevel((l) => (l > 0 ? 0 : 1))}
+              />
+              <MapControl
+                icon="settings-outline"
+                label="Ajustes"
+                onPress={() => router.push('/settings')}
+              />
             </View>
-          )
-        }
-      >
-        {selectedMember ? (
-          <Animated.View key={`body-${selectedMember.user_id}`} entering={FadeIn.duration(220)}>
-            <MemberDetail
-              member={selectedMember}
-              isMe={selectedMember.user_id === userId}
-              from={me?.location ?? null}
-              following={following === selectedMember.user_id}
-              canFollow={!blockedFollow.has(selectedMember.user_id)}
-              onCenter={() => {
-                setFollowing(null);
-                flyTo(selectedMember);
-              }}
-              onFollow={() => {
-                const next = following === selectedMember.user_id ? null : selectedMember.user_id;
-                setFollowing(next);
-                if (next) flyTo(selectedMember);
-              }}
+          </View>
+        </SafeAreaView>
+      )}
+
+      {immersive ? (
+        selectedMember ? (
+          <Animated.View style={[styles.fabs, fabStyle]} pointerEvents="box-none">
+            <MapFab
+              icon="contract-outline"
+              label="Salir de pantalla completa"
+              onPress={() => setImmersive(false)}
             />
           </Animated.View>
         ) : (
-          <>
-            <MemberList members={members} myId={userId} onPick={pick} hideMe={!!me} />
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                haptics.tap();
-                router.push({ pathname: '/circles/[id]', params: { id: circleId } });
-              }}
-              style={({ pressed }) => [
-                styles.invite,
-                { borderColor: t.colors.border },
-                pressed && { backgroundColor: t.colors.surfaceAlt },
-              ]}
-            >
-              <GlyphIcon
-                name="person-add-outline"
-                size={20}
-                color={t.colors.primary}
-                bg={t.colors.primarySoft}
-                style={styles.inviteIcon}
+          <View
+            style={[styles.fabs, { bottom: insets.bottom + spacing.md }]}
+            pointerEvents="box-none"
+          >
+            <MapFab
+              icon="contract-outline"
+              label="Salir de pantalla completa"
+              onPress={() => setImmersive(false)}
+            />
+          </View>
+        )
+      ) : (
+        <Animated.View style={[styles.fabs, fabStyle]} pointerEvents="box-none">
+          {bearing !== 0 ? (
+            <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)}>
+              <MapFab
+                icon="compass-outline"
+                label="Orientar al norte"
+                iconRotation={-bearing}
+                onPress={() =>
+                  camera.current?.easeTo({ center: viewCenter.current, bearing: 0, duration: 450 })
+                }
               />
-              <View style={styles.flex}>
-                <Text variant="bodyStrong">Invitar a alguien</Text>
-                <Text variant="caption" tone="muted">
-                  Comparte un código de invitación de {circleName}
-                </Text>
+            </Animated.View>
+          ) : null}
+          {me?.location ? (
+            <MapFab
+              icon="locate"
+              label="Centrar en mí"
+              onPress={() => {
+                setFollowing(null);
+                flyTo(me);
+              }}
+            />
+          ) : null}
+          {bounds ? (
+            <MapFab icon="scan-outline" label="Pantalla completa" onPress={enterImmersive} />
+          ) : null}
+        </Animated.View>
+      )}
+
+      {sheetVisible ? (
+        <MemberSheet
+          level={level}
+          onLevel={setLevel}
+          height={sheetHeight}
+          peek={
+            selectedMember ? (
+              <Animated.View key={`head-${selectedMember.user_id}`} entering={FadeIn.duration(180)}>
+                <DetailHeader
+                  member={selectedMember}
+                  isMe={selectedMember.user_id === userId}
+                  onClose={closeDetail}
+                />
+              </Animated.View>
+            ) : (
+              <View style={styles.peek}>
+                <View style={styles.peekHead}>
+                  <View style={styles.flex}>
+                    <Text variant="subheading" accessibilityRole="header" numberOfLines={1}>
+                      {level > 0 ? 'Miembros del círculo' : membersLabel(members.length)}
+                    </Text>
+                    <Text variant="caption" tone="muted" numberOfLines={1}>
+                      {sharingLabel(members)}
+                    </Text>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={level > 0 ? 'Ocultar la lista' : 'Ver todos los miembros'}
+                    hitSlop={8}
+                    onPress={() => {
+                      haptics.tap();
+                      setLevel((l) => (l > 0 ? 0 : 1));
+                    }}
+                    style={({ pressed }) => [
+                      styles.toggle,
+                      { backgroundColor: t.colors.primarySoft },
+                      pressed && { opacity: 0.8 },
+                    ]}
+                  >
+                    <Text variant="label" tone="primary">
+                      {level > 0 ? 'Ocultar' : 'Ver todos'}
+                    </Text>
+                    <Icon
+                      name={level > 0 ? 'chevron-down' : 'chevron-up'}
+                      size={16}
+                      color={t.colors.primary}
+                    />
+                  </Pressable>
+                </View>
+                {level > 0 ? null : map.isPending ? (
+                  <View style={styles.skeletonRow}>
+                    {[0, 1, 2, 3].map((i) => (
+                      <View key={i} style={styles.skeletonPerson}>
+                        <Skeleton width={56} height={56} rounded={28} />
+                        <Skeleton width={40} height={10} />
+                      </View>
+                    ))}
+                  </View>
+                ) : (
+                  <>
+                    {members.length > 1 ? (
+                      <AvatarRow
+                        members={members}
+                        myId={userId}
+                        selectedId={selected}
+                        onPick={pick}
+                      />
+                    ) : null}
+                    {!bounds ? (
+                      <View style={[styles.note, { backgroundColor: t.colors.surfaceAlt }]}>
+                        <Icon name="location-outline" size={18} color={t.colors.muted} />
+                        <Text variant="caption" tone="muted" style={styles.flex}>
+                          Aún nadie de este círculo comparte su ubicación. Aparecerán aquí en cuanto
+                          lo hagan.
+                        </Text>
+                      </View>
+                    ) : null}
+                  </>
+                )}
+                {/* Pinned at every level; the list below leaves "me" out so it never shows twice,
+                  not even mid-drag while the level still says collapsed. */}
+                {me ? (
+                  <View style={[styles.meCard, { backgroundColor: t.colors.surfaceAlt }]}>
+                    <FocusRow member={me} isMe onPress={() => pick(me)} />
+                  </View>
+                ) : null}
               </View>
-              <Icon name="chevron-forward" size={18} color={t.colors.subtle} />
-            </Pressable>
-          </>
-        )}
-      </MemberSheet>
+            )
+          }
+        >
+          {selectedMember ? (
+            <Animated.View key={`body-${selectedMember.user_id}`} entering={FadeIn.duration(220)}>
+              <MemberDetail
+                member={selectedMember}
+                isMe={selectedMember.user_id === userId}
+                from={me?.location ?? null}
+                following={following === selectedMember.user_id}
+                canFollow={!blockedFollow.has(selectedMember.user_id)}
+                onCenter={() => {
+                  setFollowing(null);
+                  flyTo(selectedMember);
+                }}
+                onFollow={() => {
+                  const next = following === selectedMember.user_id ? null : selectedMember.user_id;
+                  setFollowing(next);
+                  if (next) flyTo(selectedMember);
+                }}
+              />
+            </Animated.View>
+          ) : (
+            <>
+              <MemberList members={members} myId={userId} onPick={pick} hideMe={!!me} />
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  haptics.tap();
+                  router.push({ pathname: '/circles/[id]', params: { id: circleId } });
+                }}
+                style={({ pressed }) => [
+                  styles.invite,
+                  { borderColor: t.colors.border },
+                  pressed && { backgroundColor: t.colors.surfaceAlt },
+                ]}
+              >
+                <GlyphIcon
+                  name="person-add-outline"
+                  size={20}
+                  color={t.colors.primary}
+                  bg={t.colors.primarySoft}
+                  style={styles.inviteIcon}
+                />
+                <View style={styles.flex}>
+                  <Text variant="bodyStrong">Invitar a alguien</Text>
+                  <Text variant="caption" tone="muted">
+                    Comparte un código de invitación de {circleName}
+                  </Text>
+                </View>
+                <Icon name="chevron-forward" size={18} color={t.colors.subtle} />
+              </Pressable>
+            </>
+          )}
+        </MemberSheet>
+      ) : null}
     </View>
   );
 }
