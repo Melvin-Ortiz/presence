@@ -3,21 +3,201 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Presence</title>
-    <meta name="description" content="Presence: comparte tu ubicación solo con tu círculo." />
-    <link rel="stylesheet" href="site.css" />
+    <title>Presence · Tu círculo, en el mapa</title>
+    <meta
+      name="description"
+      content="Presence: ve dónde está tu gente en tiempo real y chatea con ella. Tú decides con quién compartes. Gratis, sin anuncios."
+    />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta property="og:title" content="Presence · Tu círculo, en el mapa" />
+    <meta
+      property="og:description"
+      content="Ve dónde está tu gente en tiempo real y chatea con ella. Gratis y sin anuncios."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="img/logo.webp" type="image/webp" />
+    <link rel="stylesheet" href="landing.css" />
   </head>
   <body>
-    <main class="wrap">
-      <header class="top"><span class="brand">Presence</span></header>
-      <section class="card">
-        <h1>Comparte tu ubicación solo con tu círculo</h1>
-        <p class="muted">Sin anuncios, sin venta de datos y sin rastreo de terceros.</p>
-        <ul>
-          <li><a href="estado/">Estado del servicio</a></li>
-          <li><a href="https://github.com/Melvin-Ortiz/presence">Código fuente</a></li>
-        </ul>
+    <header class="nav">
+      <a class="logo" href="./">
+        <picture>
+          <source srcset="img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
+          <img src="img/logo.webp" alt="" width="32" height="32" />
+        </picture>
+        Presence
+      </a>
+      <nav aria-label="Principal">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#privacidad">Privacidad</a>
+        <a href="#instalar">Instalar</a>
+        <a href="ayuda/">Ayuda</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Tu círculo, en el mapa.</h1>
+          <p class="lead">
+            Ve dónde está tu gente en tiempo real y chatea con ella. Tú decides con quién compartes
+            y puedes pausar cuando quieras.
+          </p>
+          <div class="cta">
+            <a
+              class="btn primary"
+              id="apk"
+              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+            >
+              Descargar para Android
+            </a>
+            <a class="btn" href="#iphone">Instalar en iPhone</a>
+          </div>
+          <p class="small muted" id="version">Gratis. Sin anuncios.</p>
+        </div>
+        <picture class="hero-art">
+          <source srcset="img/onboarding-1-dark.webp" media="(prefers-color-scheme: dark)" />
+          <img
+            src="img/onboarding-1.webp"
+            alt="Un mapa con varias personas ubicadas en sus lugares"
+            width="900"
+            height="753"
+          />
+        </picture>
+      </section>
+
+      <section id="como-funciona" class="band">
+        <h2>Todo lo que necesitan, nada de más</h2>
+        <div class="features">
+          <article class="feature">
+            <picture>
+              <source srcset="img/header-circles-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img src="img/header-circles.webp" alt="" width="720" height="480" loading="lazy" />
+            </picture>
+            <h3>Círculos</h3>
+            <p>
+              Crea un círculo para tu familia, tu pareja o tus amigos e invítalos con un código.
+              Solo quienes están en el círculo se ven entre sí.
+            </p>
+          </article>
+          <article class="feature">
+            <picture>
+              <source srcset="img/onboarding-2-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img src="img/onboarding-2.webp" alt="" width="900" height="786" loading="lazy" />
+            </picture>
+            <h3>Mapa y chats</h3>
+            <p>
+              Mira dónde está cada quien, síguelo con la ruta en tiempo real y conversa en chats
+              individuales o de grupo, con notas de voz, fotos y stickers.
+            </p>
+          </article>
+          <article class="feature">
+            <picture>
+              <source srcset="img/pause-hero-dark.webp" media="(prefers-color-scheme: dark)" />
+              <img src="img/pause-hero.webp" alt="" width="800" height="800" loading="lazy" />
+            </picture>
+            <h3>Pausa cuando quieras</h3>
+            <p>
+              Una hora, ocho horas o hasta mañana. Mientras estés en pausa, nadie te ve. Los chats
+              siguen activos.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="privacidad" class="privacy">
+        <picture>
+          <source srcset="img/onboarding-3-dark.webp" media="(prefers-color-scheme: dark)" />
+          <img src="img/onboarding-3.webp" alt="" width="900" height="825" loading="lazy" />
+        </picture>
+        <div>
+          <h2>Tu ubicación es tuya</h2>
+          <ul class="ticks">
+            <li>Nadie ve tu ubicación si no comparte un círculo contigo.</li>
+            <li>Sin anuncios y sin venta de datos.</li>
+            <li>El historial dura 7 días como máximo.</li>
+            <li>Puedes exportar o borrar tus datos desde la app.</li>
+            <li>Cada permiso se explica antes de pedirlo.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="instalar" class="band">
+        <h2>Instalar Presence</h2>
+        <p class="muted center">
+          Presence no está en las tiendas de aplicaciones. Se instala desde aquí, sin costo.
+        </p>
+        <div class="install">
+          <article class="step-card">
+            <h3>Android</h3>
+            <ol>
+              <li>Descarga el archivo <strong>APK</strong> con el botón de abajo.</li>
+              <li>
+                Si el teléfono lo pide, permite «Instalar apps desconocidas» para el navegador.
+              </li>
+              <li>Ábrelo e instala. Las versiones nuevas se instalan encima de la anterior.</li>
+            </ol>
+            <a
+              class="btn primary"
+              id="apk2"
+              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+            >
+              Descargar APK
+            </a>
+          </article>
+          <article class="step-card" id="iphone">
+            <h3>iPhone</h3>
+            <ol>
+              <li>
+                Instala <strong>SideStore</strong> en tu iPhone con tu Apple ID gratuito (no hace
+                falta una cuenta de pago).
+              </li>
+              <li>Descarga el archivo <strong>IPA</strong> con el botón de abajo.</li>
+              <li>Ábrelo con SideStore. La firma dura 7 días y SideStore la renueva.</li>
+            </ol>
+            <a
+              class="btn primary"
+              id="ipa"
+              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+            >
+              Descargar IPA
+            </a>
+            <p class="small muted">
+              Es la forma gratuita que permite Apple sin cuenta de desarrollador. Más detalles en
+              <a href="ayuda/">la ayuda</a>.
+            </p>
+          </article>
+        </div>
       </section>
     </main>
+
+    <footer class="foot">
+      <nav aria-label="Enlaces">
+        <a href="ayuda/">Ayuda</a>
+        <a href="estado/">Estado del servicio</a>
+        <a href="https://github.com/Melvin-Ortiz/presence/releases">Versiones</a>
+      </nav>
+      <p class="small muted">© 2026 Quisoft One. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+      // The download buttons point to the latest published release; without JavaScript or with
+      // the API unavailable they open the releases page.
+      fetch('https://api.github.com/repos/Melvin-Ortiz/presence/releases/latest')
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((rel) => {
+          const find = (ext) => (rel.assets || []).find((a) => a.name.endsWith(ext));
+          const apk = find('.apk');
+          const ipa = find('.ipa');
+          if (apk)
+            for (const id of ['apk', 'apk2'])
+              document.getElementById(id).href = apk.browser_download_url;
+          if (ipa) document.getElementById('ipa').href = ipa.browser_download_url;
+          const v = (rel.tag_name || '').replace(/^v/, '');
+          if (v)
+            document.getElementById('version').textContent = `Versión ${v} · Gratis y sin anuncios`;
+        })
+        .catch(() => {});
+    </script>
   </body>
 </html>
