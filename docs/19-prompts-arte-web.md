@@ -185,8 +185,7 @@ in a loose cascade. The big bubble (primary gradient, white content) holds three
 bubble (white in the light theme, #2A3560 in the dark theme) holds an abstract sound-wave made of seven
 vertical rounded bars of different heights, for a voice note. The small bubble holds a tiny photo
 thumbnail made only of a sun disc and two rounded hills, no text. A small coral heart reaction badge
-and a small thumbs-up-free "smile" round sticker (a yellow-free #FDE68A disc with two dot eyes and a
-smile) overlap the corners of the bubbles. A small purple location pin tucks under the big bubble's
+and a small round smile sticker (a #FDE68A disc with two dot eyes and a smile) overlap the corners of the bubbles. A small purple location pin tucks under the big bubble's
 tail. Three tiny four-point sparkle stars.
 Composition: optical center at 50 percent of the width and 50 percent of the height, at least 14 percent
 empty margin on every side, nothing cropped, bubbles' tails pointing down-left.
