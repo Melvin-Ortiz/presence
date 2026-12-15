@@ -31,10 +31,15 @@ export function lerpPosition(from: LatLng, to: LatLng, t: number): LatLng {
   return { lat: from.lat + (to.lat - from.lat) * k, lng: from.lng + (to.lng - from.lng) * k };
 }
 
-/** Ease-out cubic, for marker glides. */
-export function easeOut(t: number): number {
-  const k = Math.max(0, Math.min(1, t));
-  return 1 - (1 - k) ** 3;
+/**
+ * How long a marker takes to reach a new fix: about the gap since the previous one, so it is
+ * still moving when the next fix arrives (no stop-and-go). Clamped: the first fix or a long
+ * silence gets a short glide, and a marker never lags more than a few seconds behind.
+ */
+export function glideDuration(gapMs: number | null): number {
+  if (gapMs == null || !Number.isFinite(gapMs) || gapMs <= 0) return 600;
+  if (gapMs > 5_000) return 600;
+  return Math.max(300, Math.min(gapMs * 1.05, 3_000));
 }
 
 /** Large jumps (new trip, bad fix) are not animated: the marker just moves. */

@@ -8,6 +8,7 @@ import { LOCATION_TASK, SERVICE_NOTIFICATION } from './config';
 import { chosenMode, effectiveMode, modeOptions, type AccuracyLevel } from './modes';
 
 const ACCURACY: Record<AccuracyLevel, Location.LocationAccuracy> = {
+  best: Location.Accuracy.BestForNavigation,
   high: Location.Accuracy.High,
   balanced: Location.Accuracy.Balanced,
   low: Location.Accuracy.Low,
@@ -35,12 +36,23 @@ function rememberForBoot(enabled: boolean) {
 }
 
 let mapOpen = false;
+let moving = false;
+let appActive = AppState.currentState === 'active';
 let applied: string | null = null;
 
 async function currentOptions(): Promise<Location.LocationTaskOptions> {
   const mode = effectiveMode(chosenMode(), await readBattery());
-  const o = modeOptions(mode, mapOpen, Platform.OS === 'ios' ? 'ios' : 'android');
+  const o = modeOptions(
+    mode,
+    appActive || mapOpen,
+    Platform.OS === 'ios' ? 'ios' : 'android',
+    moving,
+  );
   return { ...BASE, ...o, accuracy: ACCURACY[o.accuracy] };
+}
+
+function isForegroundServiceRefusal(e: unknown): boolean {
+  return /foreground service/i.test(String((e as Error)?.message ?? e));
 }
 
 /** (Re)applies options when they changed. On a running task this only updates its options. */
@@ -52,27 +64,50 @@ async function apply(force = false): Promise<void> {
   try {
     await Location.startLocationUpdatesAsync(LOCATION_TASK, options);
   } catch (e) {
-    // Android 12+ refuses to (re)start a foreground service while the app is in the background,
-    // e.g. when the map closes as the app goes away. The running task keeps its old options;
-    // the new ones are applied when the app is back in front.
-    if (/foreground service/i.test(String((e as Error)?.message ?? e))) {
-      applied = null;
-      deferred = true;
-      return;
-    }
     applied = null;
-    throw e;
+    if (!isForegroundServiceRefusal(e)) throw e;
+    // Android 12+ refuses to (re)start a foreground service while the app is in the background,
+    // e.g. when a trip starts with the phone in a pocket. The service that is already running
+    // stays up, so only the location request is changed: expo-location updates it in place and
+    // skips the foreground-service step while the app is in the background. The full options
+    // are applied again as soon as the app is back in front.
+    reapplyInFront = true;
+    if (Platform.OS !== 'android') return;
+    const { foregroundService: _service, ...requestOnly } = options;
+    try {
+      await Location.startLocationUpdatesAsync(LOCATION_TASK, requestOnly);
+      applied = key;
+    } catch {
+      // Keep the old pace until the app is in front again.
+    }
   }
 }
 
-let deferred = false;
+let reapplyInFront = false;
+// App open: instant pace on every screen; closed: back to the background pace (modes.ts).
 AppState.addEventListener('change', (state) => {
-  if (state !== 'active' || !deferred) return;
-  deferred = false;
-  void isSharingRunning().then((running) => (running ? apply() : undefined));
+  // iOS passes through 'inactive' for a moment (control center, a call banner): still open.
+  const active = state === 'active' || state === 'inactive';
+  if (active === appActive && !(active && reapplyInFront)) return;
+  appActive = active;
+  const force = active && reapplyInFront;
+  if (active) reapplyInFront = false;
+  void isSharingRunning()
+    .then((running) => (running ? apply(force) : undefined))
+    .catch(() => undefined);
 });
 
-/** High accuracy while the map is on screen (docs/02). */
+/**
+ * Called by the background task after each batch: on the move, a fix every second; still,
+ * the slower pace (modes.ts). Changes the task only when the state flips.
+ */
+export async function setMoving(next: boolean): Promise<void> {
+  if (next === moving) return;
+  moving = next;
+  if (await isSharingRunning()) await apply();
+}
+
+/** High accuracy, a fix every second, while the map is on screen (docs/02). */
 export async function setMapPrecision(open: boolean): Promise<void> {
   mapOpen = open;
   if (await isSharingRunning()) await apply();

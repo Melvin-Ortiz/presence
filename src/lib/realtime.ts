@@ -25,12 +25,15 @@ export function subscribeWithRecovery(
   channel: RealtimeChannel,
   onRecover: () => void,
   onJoin?: () => void,
+  onDrop?: () => void,
 ): RealtimeChannel {
   let joined = false;
   let downSince: number | null = null;
   const label = channelLabel(channel.topic);
   return channel.subscribe((status) => {
-    if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+    if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+      onDrop?.();
+      if (status === 'CLOSED') return;
       if (downSince === null) {
         downSince = Date.now();
         if (AppState.currentState === 'active')

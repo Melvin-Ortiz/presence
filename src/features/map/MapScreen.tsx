@@ -46,7 +46,7 @@ import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
-import { fetchUnfollowable, useCircleMap } from './api';
+import { fetchUnfollowable, useCircleMap, useLocalFix } from './api';
 import { trayOrder } from './geo';
 import { MapBanners } from './MapBanners';
 import { CONTROL_WIDTH, MapControl, MapFab } from './MapControls';
@@ -61,7 +61,7 @@ import { etaText, straightLine } from './route';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
 import { mapStyleUrl } from './style';
 import { useFollowRoute } from './useFollowRoute';
-import { useGlide } from './useGlide';
+import { glideForFixNow, useGlide } from './useGlide';
 import { useScreenLoad, useTrackOnce } from '@/lib/telemetry/perf';
 
 export function MapScreen() {
@@ -168,6 +168,8 @@ function LiveMap({
   const t = useTheme();
   const userId = useUserId();
   const map = useCircleMap(circleId);
+  // My own marker moves with every fix of this phone, without the round trip to the server.
+  useLocalFix(circleId, userId);
   const [picking, setPicking] = useState(false);
   const camera = useRef<CameraRef>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -214,9 +216,15 @@ function LiveMap({
   const followed = members.find((m) => m.user_id === following)?.location ?? null;
   const fLat = followed?.lat;
   const fLng = followed?.lng;
+  const followFixAt = useRef<number | null>(null);
   useEffect(() => {
     if (fLat == null || fLng == null) return;
-    camera.current?.easeTo({ center: [fLng, fLat], duration: 900 });
+    // Same constant-speed glide as the marker, so the person stays centered while moving.
+    camera.current?.easeTo({
+      center: [fLng, fLat],
+      duration: glideForFixNow(followFixAt),
+      easing: 'linear',
+    });
   }, [fLat, fLng]);
 
   const pending = useQuery({

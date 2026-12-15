@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 
 import { fetchProfile, updateProfile } from '@/features/profile/api';
 
+import { startForegroundWatch, stopForegroundWatch } from './foreground';
 import { pauseUntil, type PauseOption } from './pause';
 import { cancelPauseReminder, schedulePauseReminder } from './pause-reminder';
 import { clearQueue } from './queue';
@@ -48,8 +49,13 @@ async function syncOnce(userId: string) {
 export function useSharingLifecycle(userId: string) {
   useEffect(() => {
     void syncOnce(userId);
+    // App open: every fix goes out at once (foreground.ts). Closed: the background task alone.
+    if (AppState.currentState === 'active') startForegroundWatch();
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void syncOnce(userId);
+      if (state === 'active') {
+        startForegroundWatch();
+        void syncOnce(userId);
+      } else if (state === 'background') stopForegroundWatch();
     });
     let wasOnline = onlineManager.isOnline();
     const unsubscribe = onlineManager.subscribe((online) => {
@@ -59,6 +65,7 @@ export function useSharingLifecycle(userId: string) {
     return () => {
       sub.remove();
       unsubscribe();
+      stopForegroundWatch();
     };
   }, [userId]);
 }
@@ -98,6 +105,7 @@ export async function resumeSharing(userId: string): Promise<PauseResult> {
 
 /** Sign-out and account deletion: stop the task and forget queued points and the pause. */
 export async function stopSharingAndForget(): Promise<void> {
+  stopForegroundWatch();
   await stopSharing().catch(() => undefined);
   await cancelStaleAlarm();
   await cancelPauseReminder();
