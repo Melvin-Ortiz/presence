@@ -16,6 +16,12 @@ El tema fija el sufijo del archivo: claro = sin sufijo, oscuro = `-dark`. Así, 
 versión clara y `hero-backdrop-dark.png` la oscura. Cada prompt de pieza ya pide el formato, el tamaño y
 el nombre de archivo correctos.
 
+**Piezas con transparencia (capítulos y teléfono):** la herramienta no entrega transparencia real, así que
+se piden sobre un fondo liso del color exacto de la página (claro `#F7F7FB`, oscuro `#0B1020`). Súbeme la
+imagen tal como la genera la herramienta: yo le quito el fondo, la dejo como PNG con transparencia, con el
+nombre y el tamaño correctos, y la conecto en `site/art.json`. Los fondos del hero y del cierre sí van
+opacos y se usan tal cual.
+
 Si la herramienta no entrega el tamaño exacto, usa el más cercano con la misma proporción y anota el
 tamaño real: `width` y `height` de `site/art.json` deben coincidir con el archivo.
 
@@ -130,7 +136,7 @@ hero-backdrop-dark.png).
 
 ### 2. `chapter-1` · láminas de la historia, capítulo 1 (círculo)
 
-Tamaño 800 × 800 · PNG con transparencia · encima del número «01»; se ve a unos 190 px. Archivos:
+Tamaño 800 × 800 · PNG sobre fondo liso (se recorta después) · encima del número «01»; se ve a unos 190 px. Archivos:
 `chapter-1.png` y `chapter-1-dark.png`.
 
 ```text
@@ -143,17 +149,18 @@ circular platform (a flat disc with a slight thickness) that ties the group toge
 flat pulse rings around the central pin's base. Three tiny four-point sparkle stars.
 Composition: the group is centered, optical center at 50 percent of the width and 50 percent of the
 height, at least 14 percent empty margin on every side, nothing cropped.
-FORMAT: exactly 800 x 800 pixels, square, PNG-32 with an alpha channel (RGBA). Fully transparent
-background: alpha 0 in every pixel that is not part of the illustration, no background color, no white or
-black or grey fill, no checkerboard drawn into the pixels, no floor plane, no backdrop shape, no
-frame, no vignette. Soft shadows and glows are semi-transparent pixels that fade smoothly to alpha 0, so
-no halo or colored box remains on any flat color. File name: chapter-1 + the suffix of your theme +
+FORMAT: exactly 800 x 800 pixels, square, PNG. The background is ONE perfectly flat solid color,
+exactly the page background color given in the theme block (light #F7F7FB, dark #0B1020), painted edge to
+edge: no gradient, no vignette, no texture, no noise, no floor plane, no ground plane, no horizon, no
+backdrop shape, no frame, no checkerboard, because the background is removed afterwards. Soft shadows
+under objects are allowed but must fade smoothly into that exact flat color. Edges of every object are
+clean and crisp. File name: chapter-1 + the suffix of your theme +
 .png (light: chapter-1.png, dark: chapter-1-dark.png).
 ```
 
 ### 3. `chapter-2` · capítulo 2 (ruta en vivo)
 
-Tamaño 800 × 800 · PNG con transparencia · encima del número «02». Archivos: `chapter-2.png` y
+Tamaño 800 × 800 · PNG sobre fondo liso (se recorta después) · encima del número «02». Archivos: `chapter-2.png` y
 `chapter-2-dark.png`.
 
 ```text
@@ -166,16 +173,17 @@ rings behind it. A small round "destination" marker (a flat white disc with a pr
 center) sits at the end of the route. Three tiny four-point sparkle stars float above the tile.
 Composition: optical center at 50 percent of the width and 52 percent of the height, at least 12 percent
 empty margin on every side, nothing cropped.
-FORMAT: exactly 800 x 800 pixels, square, PNG-32 with an alpha channel (RGBA). Fully transparent
-background: alpha 0 in every pixel that is not part of the illustration, no background color, no white or
-black or grey fill, no checkerboard drawn into the pixels, no floor plane, no backdrop shape, no
-frame, no vignette. Soft shadows and glows are semi-transparent pixels that fade smoothly to alpha 0.
-File name: chapter-2 + the suffix of your theme + .png (light: chapter-2.png, dark: chapter-2-dark.png).
+FORMAT: exactly 800 x 800 pixels, square, PNG. The background is ONE perfectly flat solid color,
+exactly the page background color given in the theme block (light #F7F7FB, dark #0B1020), painted edge to
+edge: no gradient, no vignette, no texture, no noise, no floor plane, no ground plane, no horizon, no
+backdrop shape, no frame, no checkerboard, because the background is removed afterwards. Soft shadows
+under objects are allowed but must fade smoothly into that exact flat color. Edges of every object are
+clean and crisp. File name: chapter-2 + the suffix of your theme + .png (light: chapter-2.png, dark: chapter-2-dark.png).
 ```
 
 ### 4. `chapter-3` · capítulo 3 (chat)
 
-Tamaño 800 × 800 · PNG con transparencia · encima del número «03». Archivos: `chapter-3.png` y
+Tamaño 800 × 800 · PNG sobre fondo liso (se recorta después) · encima del número «03». Archivos: `chapter-3.png` y
 `chapter-3-dark.png`.
 
 ```text
@@ -189,16 +197,17 @@ and a small round smile sticker (a #FDE68A disc with two dot eyes and a smile) o
 tail. Three tiny four-point sparkle stars.
 Composition: optical center at 50 percent of the width and 50 percent of the height, at least 14 percent
 empty margin on every side, nothing cropped, bubbles' tails pointing down-left.
-FORMAT: exactly 800 x 800 pixels, square, PNG-32 with an alpha channel (RGBA). Fully transparent
-background: alpha 0 in every pixel that is not part of the illustration, no background color, no white or
-black or grey fill, no checkerboard drawn into the pixels, no floor plane, no backdrop shape, no
-frame, no vignette. Soft shadows are semi-transparent pixels that fade smoothly to alpha 0.
-File name: chapter-3 + the suffix of your theme + .png (light: chapter-3.png, dark: chapter-3-dark.png).
+FORMAT: exactly 800 x 800 pixels, square, PNG. The background is ONE perfectly flat solid color,
+exactly the page background color given in the theme block (light #F7F7FB, dark #0B1020), painted edge to
+edge: no gradient, no vignette, no texture, no noise, no floor plane, no ground plane, no horizon, no
+backdrop shape, no frame, no checkerboard, because the background is removed afterwards. Soft shadows
+under objects are allowed but must fade smoothly into that exact flat color. Edges of every object are
+clean and crisp. File name: chapter-3 + the suffix of your theme + .png (light: chapter-3.png, dark: chapter-3-dark.png).
 ```
 
 ### 5. `chapter-4` · capítulo 4 (pausa)
 
-Tamaño 800 × 800 · PNG con transparencia · encima del número «04». Archivos: `chapter-4.png` y
+Tamaño 800 × 800 · PNG sobre fondo liso (se recorta después) · encima del número «04». Archivos: `chapter-4.png` y
 `chapter-4-dark.png`.
 
 ```text
@@ -212,17 +221,17 @@ position (knob on the left, track in #A5B4FC) rests at the front right. Three ti
 stars.
 Composition: optical center at 50 percent of the width and 48 percent of the height, shield height about
 55 percent of the canvas, at least 14 percent empty margin on every side, nothing cropped.
-FORMAT: exactly 800 x 800 pixels, square, PNG-32 with an alpha channel (RGBA). Fully transparent
-background: alpha 0 in every pixel that is not part of the illustration, no background color, no white or
-black or grey fill other than the grey of the paused avatar itself, no checkerboard drawn into the
-pixels, no floor plane, no backdrop shape, no frame, no vignette. Soft shadows and glows are
-semi-transparent pixels that fade smoothly to alpha 0.
-File name: chapter-4 + the suffix of your theme + .png (light: chapter-4.png, dark: chapter-4-dark.png).
+FORMAT: exactly 800 x 800 pixels, square, PNG. The background is ONE perfectly flat solid color,
+exactly the page background color given in the theme block (light #F7F7FB, dark #0B1020), painted edge to
+edge: no gradient, no vignette, no texture, no noise, no floor plane, no ground plane, no horizon, no
+backdrop shape, no frame, no checkerboard, because the background is removed afterwards. Soft shadows
+under objects are allowed but must fade smoothly into that exact flat color. Edges of every object are
+clean and crisp. File name: chapter-4 + the suffix of your theme + .png (light: chapter-4.png, dark: chapter-4-dark.png).
 ```
 
 ### 6. `chapter-5` · capítulo 5 (siete días)
 
-Tamaño 800 × 800 · PNG con transparencia · encima del número «05». Archivos: `chapter-5.png` y
+Tamaño 800 × 800 · PNG sobre fondo liso (se recorta después) · encima del número «05». Archivos: `chapter-5.png` y
 `chapter-5-dark.png`.
 
 ```text
@@ -236,17 +245,18 @@ in #A5B4FC runs across the tiles like a thread and fades out together with them.
 sits on the nearest tile. Three tiny four-point sparkle stars.
 Composition: optical center at 50 percent of the width and 50 percent of the height, the row spans about
 80 percent of the width, at least 10 percent empty margin on every side, nothing cropped.
-FORMAT: exactly 800 x 800 pixels, square, PNG-32 with an alpha channel (RGBA). Fully transparent
-background: alpha 0 in every pixel that is not part of the illustration, no background color, no white or
-black or grey fill, no checkerboard drawn into the pixels, no floor plane, no backdrop shape, no
-frame, no vignette. Soft shadows and the fading particles are semi-transparent pixels that fade smoothly
-to alpha 0. File name: chapter-5 + the suffix of your theme + .png (light: chapter-5.png, dark:
+FORMAT: exactly 800 x 800 pixels, square, PNG. The background is ONE perfectly flat solid color,
+exactly the page background color given in the theme block (light #F7F7FB, dark #0B1020), painted edge to
+edge: no gradient, no vignette, no texture, no noise, no floor plane, no ground plane, no horizon, no
+backdrop shape, no frame, no checkerboard, because the background is removed afterwards. Soft shadows
+under objects are allowed but must fade smoothly into that exact flat color. Edges of every object are
+clean and crisp. File name: chapter-5 + the suffix of your theme + .png (light: chapter-5.png, dark:
 chapter-5-dark.png).
 ```
 
 ### 7. `install-device` · teléfono de la instalación
 
-Tamaño 1200 × 2400 (proporción 1:2) · PNG con transparencia · columna derecha de «Llévala en tu
+Tamaño 1200 × 2400 (proporción 1:2) · PNG sobre fondo liso (se recorta después) · columna derecha de «Llévala en tu
 teléfono», a unos 300 px de ancho. Archivos: `install-device.png` y `install-device-dark.png`.
 
 ```text
@@ -262,11 +272,12 @@ avatar pins (sky and coral) hover outside the phone at the upper right and lower
 four-point sparkle stars.
 Composition: the phone's optical center at 50 percent of the width and 50 percent of the height, phone
 height about 82 percent of the canvas, at least 8 percent empty margin on every side, nothing cropped.
-FORMAT: exactly 1200 x 2400 pixels, aspect ratio 1:2, portrait, PNG-32 with an alpha channel (RGBA).
-Fully transparent background: alpha 0 in every pixel that is not part of the phone, the pins and their
-glow, no background color, no white or black or grey fill, no checkerboard drawn into the pixels, no
-floor plane, no backdrop shape, no frame, no vignette. The aura and the shadow are semi-transparent
-pixels that fade smoothly to alpha 0. File name: install-device + the suffix of your theme + .png
+FORMAT: exactly 1200 x 2400 pixels, aspect ratio 1:2, portrait, PNG. The background is ONE perfectly flat solid color,
+exactly the page background color given in the theme block (light #F7F7FB, dark #0B1020), painted edge to
+edge: no gradient, no vignette, no texture, no noise, no floor plane, no ground plane, no horizon, no
+backdrop shape, no frame, no checkerboard, because the background is removed afterwards. Soft shadows
+under objects are allowed but must fade smoothly into that exact flat color. Edges of every object are
+clean and crisp. File name: install-device + the suffix of your theme + .png
 (light: install-device.png, dark: install-device-dark.png).
 ```
 
