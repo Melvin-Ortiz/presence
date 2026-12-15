@@ -145,11 +145,29 @@
   }
 
   // Promise tiles: a soft light follows the pointer inside each one
+  var glintHues = ['#a78bfa', '#ec4899', '#38bdf8', '#fbbf24'];
   all('[data-tile]').forEach(function (t) {
+    var last = 0;
     t.addEventListener('pointermove', function (e) {
       var r = t.getBoundingClientRect();
-      t.style.setProperty('--mx', e.clientX - r.left + 'px');
-      t.style.setProperty('--my', e.clientY - r.top + 'px');
+      var x = e.clientX - r.left;
+      var y = e.clientY - r.top;
+      t.style.setProperty('--mx', x + 'px');
+      t.style.setProperty('--my', y + 'px');
+      var now = performance.now();
+      if (still || e.pointerType !== 'mouse' || now - last < 70) return;
+      last = now;
+      var g = document.createElement('i');
+      g.className = 'glint';
+      g.style.left = x + 'px';
+      g.style.top = y + 'px';
+      g.style.setProperty('--c', glintHues[Math.floor(Math.random() * glintHues.length)]);
+      g.style.setProperty('--dx', (Math.random() * 30 - 15).toFixed(0) + 'px');
+      g.style.setProperty('--dy', (10 + Math.random() * 22).toFixed(0) + 'px');
+      t.appendChild(g);
+      setTimeout(function () {
+        g.remove();
+      }, 900);
     });
   });
 

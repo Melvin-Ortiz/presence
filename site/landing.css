@@ -593,16 +593,78 @@ h2 {
   opacity: 0;
   transition: opacity 0.4s ease;
   background: radial-gradient(
-    380px circle at var(--mx, 50%) var(--my, 0%),
-    var(--glow),
-    transparent 65%
+    70px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--primary) 26%, transparent),
+    transparent 100%
   );
 }
 .tile:hover::before {
   opacity: 1;
 }
+/* A thin bright arc on the border that chases the pointer */
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    150px circle at var(--mx, 50%) var(--my, 0%),
+    var(--primary),
+    #ec4899 45%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.tile:hover::after {
+  opacity: 1;
+}
+.glint {
+  position: absolute;
+  z-index: 5;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  pointer-events: none;
+  background: linear-gradient(135deg, #fff, var(--c, #a78bfa));
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 5px var(--c, #a78bfa));
+  animation: glint 0.9s ease-out forwards;
+}
+@keyframes glint {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.4) rotate(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 18px)) scale(1.1) rotate(90deg);
+  }
+}
+.tile-base {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.tile-base:empty {
+  display: none;
+}
 .tile > * {
   position: relative;
+}
+.tile > .glint,
+.tile > .tile-base {
+  position: absolute;
 }
 .tile-copy {
   flex: none;
@@ -2858,4 +2920,27 @@ html:not(.js) .os-panel + .os-panel {
   .dt.on {
     stroke-dashoffset: 0;
   }
+}
+
+/* When an approved chapter image exists for the current step it replaces the drawn map */
+.stage:has(.scart.has-art) {
+  overflow: visible;
+}
+.stage[data-scene='1']:has([data-art='chapter-1'].has-art),
+.stage[data-scene='2']:has([data-art='chapter-2'].has-art),
+.stage[data-scene='3']:has([data-art='chapter-3'].has-art),
+.stage[data-scene='4']:has([data-art='chapter-4'].has-art),
+.stage[data-scene='5']:has([data-art='chapter-5'].has-art) {
+  background: transparent;
+  box-shadow: none;
+}
+.stage[data-scene='1']:has([data-art='chapter-1'].has-art) > svg,
+.stage[data-scene='2']:has([data-art='chapter-2'].has-art) > svg,
+.stage[data-scene='3']:has([data-art='chapter-3'].has-art) > svg,
+.stage[data-scene='4']:has([data-art='chapter-4'].has-art) > svg,
+.stage[data-scene='5']:has([data-art='chapter-5'].has-art) > svg {
+  opacity: 0;
+}
+.scart {
+  background: transparent;
 }
