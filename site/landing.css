@@ -1806,7 +1806,7 @@ h2 {
 .sn-col span {
   display: block;
   height: 1em;
-  background: linear-gradient(120deg, var(--primary), #ec4899);
+  background: linear-gradient(120deg, var(--primary-2), #60a5fa);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1816,8 +1816,9 @@ h2 {
   min-height: clamp(230px, 40svh, 420px);
 }
 .pn {
+  position: relative;
   grid-area: 1 / 1;
-  align-self: start;
+  align-self: stretch;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -2829,6 +2830,12 @@ html:not(.js) .os-panel + .os-panel {
     border-radius: 12px;
     font-size: 0.62rem;
   }
+  .sdeco {
+    top: -6px;
+    bottom: auto;
+    right: 0;
+    width: 84px;
+  }
   .compass {
     left: 0;
     bottom: -4%;
@@ -2943,4 +2950,80 @@ html:not(.js) .os-panel + .os-panel {
 }
 .scart {
   background: transparent;
+}
+
+/* Approved art: one scene per step on the left and one accent on the right, moved by code */
+.sdeco {
+  position: absolute;
+  right: -2%;
+  bottom: -4%;
+  width: clamp(120px, 15vw, 270px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(40px) scale(0.85) rotate(-4deg);
+  transition:
+    opacity 0.6s ease,
+    transform 1s cubic-bezier(0.3, 1.4, 0.4, 1);
+}
+.sdeco img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: bob 6s ease-in-out infinite;
+}
+.pn.on .sdeco {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.5s;
+}
+.scart {
+  transform: translate3d(0, 24px, 0) scale(0.94);
+  transition:
+    opacity 0.8s ease,
+    transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.8s ease;
+}
+.scart img {
+  filter: drop-shadow(0 30px 40px rgba(79, 70, 229, 0.25));
+}
+.scart[data-art='chapter-2'] {
+  transform: translate3d(70px, 0, 0) scale(0.96);
+}
+.scart[data-art='chapter-3'] {
+  transform: scale(0.9);
+  filter: blur(10px);
+}
+.scart[data-art='chapter-4'] {
+  transform: perspective(900px) rotateY(-28deg) scale(0.94);
+}
+.scart[data-art='chapter-5'] {
+  transform: translate3d(-70px, 0, 0) scale(0.96);
+}
+.stage[data-scene='1'] [data-art='chapter-1'].has-art,
+.stage[data-scene='2'] [data-art='chapter-2'].has-art,
+.stage[data-scene='3'] [data-art='chapter-3'].has-art,
+.stage[data-scene='4'] [data-art='chapter-4'].has-art,
+.stage[data-scene='5'] [data-art='chapter-5'].has-art {
+  transform: none;
+  filter: none;
+}
+.story-stage[data-s='1']:has([data-art='chapter-1'].has-art)
+  :is(.o-cloud, .o-orb, .compass, .iso-side, .iso-shadow),
+.story-stage[data-s='2']:has([data-art='chapter-2'].has-art)
+  :is(.o-cloud, .o-orb, .compass, .iso-side, .iso-shadow),
+.story-stage[data-s='3']:has([data-art='chapter-3'].has-art)
+  :is(.o-cloud, .o-orb, .compass, .iso-side, .iso-shadow),
+.story-stage[data-s='4']:has([data-art='chapter-4'].has-art)
+  :is(.o-cloud, .o-orb, .compass, .iso-side, .iso-shadow),
+.story-stage[data-s='5']:has([data-art='chapter-5'].has-art)
+  :is(.o-cloud, .o-orb, .compass, .iso-side, .iso-shadow) {
+  display: none;
+}
+.story-stage[data-s='1']:has([data-art='chapter-1'].has-art),
+.story-stage[data-s='2']:has([data-art='chapter-2'].has-art),
+.story-stage[data-s='3']:has([data-art='chapter-3'].has-art),
+.story-stage[data-s='4']:has([data-art='chapter-4'].has-art),
+.story-stage[data-s='5']:has([data-art='chapter-5'].has-art) {
+  --rx: 4deg;
+  --ry: -4deg;
 }
