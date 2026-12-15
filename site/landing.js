@@ -73,45 +73,75 @@
     });
   }
 
-  // Story: the chapter nearest the middle of the screen decides the scene and the caption
-  var stage = document.querySelector('.stage');
-  var chapters = all('.chapter');
-  var dots = all('.stage .dots li');
-  var pill = document.querySelector('.cap-pill');
-  function setScene(n, cap) {
-    if (!stage || stage.getAttribute('data-scene') === String(n)) return;
-    stage.setAttribute('data-scene', n);
-    dots.forEach(function (d, i) {
-      d.classList.toggle('on', i === n - 1);
-    });
-    if (pill && cap) {
-      pill.classList.add('swap');
-      setTimeout(function () {
-        pill.firstElementChild.textContent = cap;
-        pill.classList.remove('swap');
-      }, 220);
-    }
-  }
-  if (stage && canObserve) {
-    var co = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
-          chapters.forEach(function (c) {
-            c.classList.toggle('on', c === e.target);
+  // Story: the scroll position inside the tall section picks the chapter; the section stays pinned
+  var run = document.querySelector('[data-story]');
+  if (run) {
+    var sStage = run.querySelector('.story-stage');
+    var scene = run.querySelector('.stage');
+    var panels = all('.pn', run);
+    var railBtns = all('.srail button', run);
+    var numCol = run.querySelector('.sn-col');
+    var pill = run.querySelector('.cap-pill');
+    var N = panels.length;
+    var cur = 0;
+    var pinned = document.documentElement.classList.contains('js');
+    var setStep = function (i) {
+      if (i === cur) return;
+      cur = i;
+      var n = i + 1;
+      sStage.setAttribute('data-s', n);
+      scene.setAttribute('data-scene', n);
+      run.style.setProperty('--si', i);
+      if (numCol) numCol.style.setProperty('--si', i);
+      panels.forEach(function (p, k) {
+        p.classList.toggle('on', k === i);
+      });
+      railBtns.forEach(function (b, k) {
+        b.classList.toggle('on', k === i);
+      });
+      if (pill) {
+        pill.classList.add('swap');
+        var cap = panels[i].getAttribute('data-cap');
+        setTimeout(function () {
+          pill.firstElementChild.textContent = cap;
+          pill.classList.remove('swap');
+        }, 220);
+      }
+    };
+    var ticking = false;
+    var update = function () {
+      ticking = false;
+      var r = run.getBoundingClientRect();
+      var total = Math.max(1, run.offsetHeight - window.innerHeight);
+      var p = Math.min(1, Math.max(0, -r.top / total));
+      run.style.setProperty('--sp', p.toFixed(4));
+      setStep(Math.min(N - 1, Math.floor(p * N * 0.999)));
+    };
+    cur = -1;
+    if (pinned) {
+      window.addEventListener(
+        'scroll',
+        function () {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(update);
+          }
+        },
+        { passive: true },
+      );
+      window.addEventListener('resize', update);
+      update();
+      railBtns.forEach(function (b, k) {
+        b.addEventListener('click', function () {
+          var total = run.offsetHeight - window.innerHeight;
+          var top = run.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({
+            top: top + ((k + 0.5) / N) * total,
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
           });
-          setScene(Number(e.target.getAttribute('data-scene')), e.target.getAttribute('data-cap'));
         });
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    chapters.forEach(function (c) {
-      co.observe(c);
-    });
-  } else {
-    chapters.forEach(function (c) {
-      c.classList.add('on');
-    });
+      });
+    }
   }
 
   // Promise tiles: a soft light follows the pointer inside each one

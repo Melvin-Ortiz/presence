@@ -1031,155 +1031,398 @@
             </article>
           </div>
         </div>
-        <div class="wrap story-grid">
-          <div class="stage" data-scene="1">
-            <svg
-              viewBox="0 0 800 600"
-              role="img"
-              aria-label="Un mapa que cambia con cada paso de la historia"
-            >
-              <use href="#map-base" />
-              <polygon class="ring-link" points="300,250 480,250 480,400 300,400" />
-              <g class="trail-set" fill="none" stroke-linecap="round" stroke-width="7">
-                <path class="old" d="M300 560V400H480V250" />
-                <path class="old o2" d="M480 90V250H300V400" />
-                <path class="old o3" d="M300 90H480V400" />
-              </g>
-              <path
-                class="trail"
-                d="M480 540V250H300V90"
-                fill="none"
-                stroke-linecap="round"
-                stroke-width="6"
-              />
-              <g
-                id="pA"
-                class="sp"
-                transform="translate(300 250)"
-                style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
-              >
-                <circle class="pulse" r="16" />
-                <use href="#pin" />
-              </g>
-              <g
-                id="pB"
-                class="sp sB"
-                transform="translate(480 250)"
-                style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
-              >
-                <circle class="pulse" r="16" />
-                <use href="#pin" />
-              </g>
-              <g
-                id="pC"
-                class="sp sC"
-                transform="translate(300 400)"
-                style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
-              >
-                <circle class="pulse" r="16" />
-                <use href="#pin" />
-              </g>
-              <g
-                id="pD"
-                class="sp"
-                transform="translate(480 400)"
-                style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
-              >
-                <circle class="pulse" r="16" />
-                <use href="#pin" />
-              </g>
-              <g
-                class="runner"
-                transform="translate(480 540)"
-                style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
-              >
-                <circle class="pulse" r="16" />
-                <use href="#pin" />
-              </g>
-              <g transform="translate(250 112)"><use class="bubble sb1" href="#bubble-dots" /></g>
-              <g transform="translate(506 330)"><use class="bubble sb2" href="#bubble-lines" /></g>
-              <g transform="translate(300 300)"><use class="pause-badge" href="#pause-badge" /></g>
-              <g class="name-badge" transform="translate(390 322)">
-                <rect x="-48" y="-17" width="96" height="34" rx="17" style="fill: var(--solid)" />
-                <text y="6" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">
-                  Familia
-                </text>
-              </g>
-              <g class="days" transform="translate(180 566)">
-                <rect
-                  x="-14"
-                  y="-12"
-                  width="468"
-                  height="34"
-                  rx="17"
-                  style="fill: var(--bubble)"
-                  opacity=".92"
-                />
-                <rect class="day" x="0" y="0" width="56" height="10" rx="5" />
-                <rect class="day" x="64" y="0" width="56" height="10" rx="5" />
-                <rect class="day" x="128" y="0" width="56" height="10" rx="5" />
-                <rect class="day" x="192" y="0" width="56" height="10" rx="5" />
-                <rect class="day" x="256" y="0" width="56" height="10" rx="5" />
-                <rect class="day" x="320" y="0" width="56" height="10" rx="5" />
-                <rect class="day" x="384" y="0" width="56" height="10" rx="5" />
-              </g>
-            </svg>
-            <p class="cap-pill" aria-live="polite"><span>Tu círculo · 4 personas</span></p>
-            <ol class="dots" aria-hidden="true">
-              <li class="on"></li>
-              <li></li>
-              <li></li>
-              <li></li>
-              <li></li>
-            </ol>
-          </div>
+        <div class="story-run" data-story>
+          <div class="story-pin">
+            <div class="story-stage">
+              <div class="iso">
+                <span class="iso-side" aria-hidden="true"></span>
+                <span class="iso-shadow" aria-hidden="true"></span>
+                <div class="stage" data-scene="1">
+                  <svg
+                    viewBox="0 0 800 600"
+                    role="img"
+                    aria-label="Un mapa que cambia con cada paso de la historia"
+                  >
+                    <use href="#map-base" />
+                    <polygon class="ring-link" points="300,250 480,250 480,400 300,400" />
+                    <g class="trail-set" fill="none" stroke-linecap="round" stroke-width="7">
+                      <path class="old" d="M300 560V400H480V250" />
+                      <path class="old o2" d="M480 90V250H300V400" />
+                      <path class="old o3" d="M300 90H480V400" />
+                    </g>
+                    <path
+                      class="trail"
+                      d="M480 540V250H300V90"
+                      fill="none"
+                      stroke-linecap="round"
+                      stroke-width="6"
+                    />
+                    <g
+                      id="pA"
+                      class="sp"
+                      transform="translate(300 250)"
+                      style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      id="pB"
+                      class="sp sB"
+                      transform="translate(480 250)"
+                      style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      id="pC"
+                      class="sp sC"
+                      transform="translate(300 400)"
+                      style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      id="pD"
+                      class="sp"
+                      transform="translate(480 400)"
+                      style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      class="runner"
+                      transform="translate(480 540)"
+                      style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g transform="translate(250 112)">
+                      <use class="bubble sb1" href="#bubble-dots" />
+                    </g>
+                    <g transform="translate(506 330)">
+                      <use class="bubble sb2" href="#bubble-lines" />
+                    </g>
+                    <g transform="translate(300 300)">
+                      <use class="pause-badge" href="#pause-badge" />
+                    </g>
+                    <g class="name-badge" transform="translate(390 322)">
+                      <rect
+                        x="-48"
+                        y="-17"
+                        width="96"
+                        height="34"
+                        rx="17"
+                        style="fill: var(--solid)"
+                      />
+                      <text y="6" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">
+                        Familia
+                      </text>
+                    </g>
+                    <g class="days" transform="translate(180 566)">
+                      <rect
+                        x="-14"
+                        y="-12"
+                        width="468"
+                        height="34"
+                        rx="17"
+                        style="fill: var(--bubble)"
+                        opacity=".92"
+                      />
+                      <rect class="day" x="0" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="64" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="128" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="192" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="256" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="320" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="384" y="0" width="56" height="10" rx="5" />
+                    </g>
+                  </svg>
+                  <div class="scart art-slot" data-art="chapter-1"></div>
+                  <div class="scart art-slot" data-art="chapter-2"></div>
+                  <div class="scart art-slot" data-art="chapter-3"></div>
+                  <div class="scart art-slot" data-art="chapter-4"></div>
+                  <div class="scart art-slot" data-art="chapter-5"></div>
+                  <p class="cap-pill" aria-live="polite"><span>Tu círculo · 4 personas</span></p>
+                </div>
+                <span class="o-cloud" aria-hidden="true"></span>
+                <span class="o-orb o1" aria-hidden="true"></span>
+                <span class="o-orb o2" aria-hidden="true"></span>
+                <span class="o-orb o3" aria-hidden="true"></span>
+                <div class="compass" aria-hidden="true"><i></i></div>
 
-          <div class="chapters">
-            <article class="chapter" data-scene="1" data-cap="Tu círculo · 4 personas">
-              <div class="art-slot chapter-art" data-art="chapter-1"></div>
-              <p class="num">01</p>
-              <h2>Crea tu círculo.</h2>
-              <p>
-                Para tu familia, tu pareja o tus amigos. Ponle nombre y emblema e invítalos con un
-                código que dura 48 horas. Solo quienes están dentro se ven entre sí.
+                <div class="ov ov1" aria-hidden="true">
+                  <div class="fc c-circle">
+                    <span class="faces"
+                      ><i style="--c: #f97316"></i><i style="--c: #14b8a6"></i
+                      ><i style="--c: #6d5dfc"></i><i style="--c: #ec4899"></i></span
+                    ><b>Círculo Familia</b><small>4 personas</small>
+                  </div>
+                  <div class="fc c-code">
+                    <svg class="ring" viewBox="0 0 40 40">
+                      <circle cx="20" cy="20" r="16" />
+                      <circle class="go" cx="20" cy="20" r="16" pathLength="100" />
+                    </svg>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="8" cy="15" r="4" />
+                      <path d="M11 12l9-9M16 7l3 3" /></svg
+                    ><b>Código</b><small>dura 48 h</small>
+                  </div>
+                </div>
+                <div class="ov ov2" aria-hidden="true">
+                  <div class="fc c-live">
+                    <span class="ping"></span><b>En tiempo real</b
+                    ><small>Todos siempre conectados</small>
+                  </div>
+                  <div class="fc c-eta">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11z" />
+                      <circle cx="12" cy="10" r="2.5" /></svg
+                    ><b>Ana</b><small>llega en 4 min</small>
+                  </div>
+                </div>
+                <div class="ov ov3" aria-hidden="true">
+                  <div class="fc c-voice">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="12" rx="3" />
+                      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg
+                    ><span class="wave"
+                      ><i style="--h: 35%; --d: 0s"></i><i style="--h: 70%; --d: 0.12s"></i
+                      ><i style="--h: 45%; --d: 0.24s"></i><i style="--h: 90%; --d: 0.36s"></i
+                      ><i style="--h: 60%; --d: 0.48s"></i><i style="--h: 80%; --d: 0.6s"></i
+                      ><i style="--h: 40%; --d: 0.72s"></i><i style="--h: 65%; --d: 0.84s"></i
+                      ><i style="--h: 50%; --d: 0.96s"></i
+                      ><i style="--h: 75%; --d: 1.08s"></i></span
+                    ><small>0:12</small>
+                  </div>
+                  <div class="fc c-photo">
+                    <span class="ph"
+                      ><svg viewBox="0 0 60 44">
+                        <circle cx="45" cy="12" r="6" />
+                        <path d="M0 44l20-22 14 14 10-8 16 16z" /></svg></span
+                    ><small>Foto</small>
+                  </div>
+                  <div class="fc c-sticker">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="ov ov4" aria-hidden="true">
+                  <div class="fc c-pause">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg
+                    ><b>En pausa</b><small>Nadie te ve</small>
+                  </div>
+                  <div class="fc c-eye">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M3 3l18 18" /></svg
+                    ><small>Chats activos</small>
+                  </div>
+                </div>
+                <div class="ov ov5" aria-hidden="true">
+                  <div class="fc c-days">
+                    <b>Últimos 7 días</b
+                    ><span class="dayrow"
+                      ><i style="--k: 0"></i><i style="--k: 1"></i><i style="--k: 2"></i
+                      ><i style="--k: 3"></i><i style="--k: 4"></i><i style="--k: 5"></i
+                      ><i style="--k: 6"></i
+                    ></span>
+                  </div>
+                  <div class="fc c-exp">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg
+                    ><small>Exportar</small>
+                  </div>
+                  <div class="fc c-del">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg
+                    ><small>Borrar</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="story-copy">
+              <p class="sn" aria-hidden="true">
+                <span class="sn-col"
+                  ><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span></span
+                >
               </p>
-            </article>
-            <article class="chapter" data-scene="2" data-cap="Siguiendo una ruta en vivo">
-              <div class="art-slot chapter-art" data-art="chapter-2"></div>
-              <p class="num">02</p>
-              <h2>Mira dónde está cada quien.</h2>
-              <p>
-                Sigue a alguien con su ruta en tiempo real, o abre el mapa a pantalla completa. Y
-                quien no quiera que lo sigan, lo desactiva.
-              </p>
-            </article>
-            <article class="chapter" data-scene="3" data-cap="Chat del círculo">
-              <div class="art-slot chapter-art" data-art="chapter-3"></div>
-              <p class="num">03</p>
-              <h2>Habla sin salir del mapa.</h2>
-              <p>
-                Chats individuales y de grupo, con notas de voz, fotos, videos, documentos y
-                stickers.
-              </p>
-            </article>
-            <article class="chapter" data-scene="4" data-cap="Una persona en pausa">
-              <div class="art-slot chapter-art" data-art="chapter-4"></div>
-              <p class="num">04</p>
-              <h2>Pausa cuando quieras.</h2>
-              <p>
-                Mientras estés en pausa, nadie te ve. Los chats siguen activos. Cuando vuelves, todo
-                sigue como estaba.
-              </p>
-            </article>
-            <article class="chapter" data-scene="5" data-cap="Historial: últimos 7 días">
-              <div class="art-slot chapter-art" data-art="chapter-5"></div>
-              <p class="num">05</p>
-              <h2>Siete días, ni uno más.</h2>
-              <p>
-                El historial dura 7 días como máximo. Y puedes exportar o borrar tus datos desde la
-                app cuando quieras.
-              </p>
-            </article>
+              <div class="pns">
+                <article class="pn" data-i="1" data-cap="Tu círculo · 4 personas">
+                  <h2>Crea tu círculo.</h2>
+                  <p class="pn-p">
+                    Para tu familia, tu pareja o tus amigos. Ponle nombre y emblema a tu círculo con
+                    un código que dura 48 horas. Solo quienes estén dentro se ven entre sí.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #7c3aed; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1" />
+                          <circle cx="9.5" cy="8" r="3.2" />
+                          <path
+                            d="M21 19v-1a4 4 0 0 0-3-3.8M15.5 4.9a3.2 3.2 0 0 1 0 6.2"
+                          /></svg></span
+                      >Grupos personalizados
+                    </li>
+                    <li style="--t: #16a34a; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v5l3 2" /></svg></span
+                      >Código temporal
+                    </li>
+                    <li style="--t: #2563eb; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                          <circle cx="12" cy="12" r="3" /></svg></span
+                      >Privacidad total
+                    </li>
+                  </ul>
+                </article>
+                <article class="pn" data-i="2" data-cap="Siguiendo una ruta en vivo">
+                  <h2>Mira dónde está cada quien.</h2>
+                  <p class="pn-p">
+                    Sigue a alguien con su ruta en tiempo real, o abre el mapa a pantalla completa.
+                    Y quien no quiera que lo sigan, lo desactiva.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #2563eb; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="6" cy="19" r="2.5" />
+                          <circle cx="18" cy="5" r="2.5" />
+                          <path
+                            d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"
+                          /></svg></span
+                      >Ruta en vivo
+                    </li>
+                    <li style="--t: #7c3aed; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></span
+                      >Mapa a pantalla completa
+                    </li>
+                    <li style="--t: #16a34a; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="2" y="7" width="20" height="10" rx="5" />
+                          <circle cx="16" cy="12" r="2.5" /></svg></span
+                      >Seguimiento opcional
+                    </li>
+                  </ul>
+                </article>
+                <article class="pn" data-i="3" data-cap="Chat del círculo">
+                  <h2>Habla sin salir del mapa.</h2>
+                  <p class="pn-p">
+                    Chats individuales y de grupo, con notas de voz, fotos, videos, documentos y
+                    stickers.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #7c3aed; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"
+                          /></svg></span
+                      >Chats y grupos
+                    </li>
+                    <li style="--t: #f97316; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="9" y="3" width="6" height="12" rx="3" />
+                          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></span
+                      >Voz, fotos y video
+                    </li>
+                    <li style="--t: #ec4899; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="4" width="18" height="16" rx="3" />
+                          <circle cx="9" cy="10" r="1.8" />
+                          <path d="M4 18l5-5 4 4 3-3 4 4" /></svg></span
+                      >Documentos y stickers
+                    </li>
+                  </ul>
+                </article>
+                <article class="pn" data-i="4" data-cap="Una persona en pausa">
+                  <h2>Pausa cuando quieras.</h2>
+                  <p class="pn-p">
+                    Mientras estés en pausa, nadie te ve. Los chats siguen activos. Cuando vuelves,
+                    todo sigue como estaba.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #7c3aed; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="6" y="5" width="4" height="14" rx="1.5" />
+                          <rect x="14" y="5" width="4" height="14" rx="1.5" /></svg></span
+                      >Nadie te ve
+                    </li>
+                    <li style="--t: #2563eb; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"
+                          /></svg></span
+                      >Los chats siguen
+                    </li>
+                    <li style="--t: #16a34a; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></svg></span
+                      >Todo sigue como estaba
+                    </li>
+                  </ul>
+                </article>
+                <article class="pn" data-i="5" data-cap="Historial: últimos 7 días">
+                  <h2>Siete días, ni uno más.</h2>
+                  <p class="pn-p">
+                    El historial dura 7 días como máximo. Y puedes exportar o borrar tus datos desde
+                    la app cuando quieras.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #7c3aed; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="16" rx="3" />
+                          <path d="M3 10h18M8 3v4M16 3v4" /></svg></span
+                      >Historial de 7 días
+                    </li>
+                    <li style="--t: #2563eb; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg></span
+                      >Exporta tus datos
+                    </li>
+                    <li style="--t: #ec4899; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></span
+                      >Bórralos cuando quieras
+                    </li>
+                  </ul>
+                </article>
+              </div>
+              <div class="srail" role="group" aria-label="Pasos">
+                <span class="srail-bar" aria-hidden="true"></span>
+                <button type="button" data-go="1" aria-label="Ir al paso 1"><b>01</b></button
+                ><button type="button" data-go="2" aria-label="Ir al paso 2"><b>02</b></button
+                ><button type="button" data-go="3" aria-label="Ir al paso 3"><b>03</b></button
+                ><button type="button" data-go="4" aria-label="Ir al paso 4"><b>04</b></button
+                ><button type="button" data-go="5" aria-label="Ir al paso 5"><b>05</b></button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
