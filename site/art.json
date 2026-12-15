@@ -1,5 +1,13 @@
 {
   "version": 1,
   "note": "Piezas de arte generadas. Vacío = la web usa sus dibujos SVG. Ver docs/19-prompts-arte-web.md.",
-  "slots": {}
+  "slots": {
+    "hero-main": {
+      "light": "img/art/hero-main.png",
+      "dark": "img/art/hero-main-dark.png",
+      "alt": "Mapa isométrico con pines de personas, burbujas de chat y un pin grande violeta",
+      "width": 1152,
+      "height": 864
+    }
+  }
 }
