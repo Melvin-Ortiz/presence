@@ -169,6 +169,7 @@ h2 {
 }
 .hero-backdrop img,
 .final-backdrop img {
+  width: 100%;
   height: 100%;
   object-fit: cover;
   mask-image: linear-gradient(#000 60%, transparent);
@@ -2719,6 +2720,40 @@ html:not(.js) .os-panel + .os-panel {
 .final .lead {
   margin-inline: auto;
 }
+@media (max-width: 900px) {
+  .hero-backdrop.has-art {
+    inset: 0 0 auto 0;
+    height: 420px;
+    opacity: 0.6;
+  }
+  .hero-backdrop.has-art img {
+    object-position: 78% 40%;
+  }
+}
+.final:has(.final-backdrop.has-art) {
+  padding: 72px 0 calc(25vw + 40px);
+}
+.final:has(.final-backdrop.has-art) .ripples {
+  display: none;
+}
+.final-backdrop.has-art {
+  inset: auto 0 0 0;
+  aspect-ratio: 1493 / 640;
+}
+.final-backdrop.has-art img {
+  object-position: 50% 100%;
+  mask-image: linear-gradient(transparent, #000 28%, #000 86%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 86%, transparent);
+}
+@media (max-width: 700px) {
+  .final:has(.final-backdrop.has-art) {
+    padding: 56px 0 calc(300px * 0.6 + 24px);
+  }
+  .final-backdrop.has-art {
+    aspect-ratio: auto;
+    height: 300px;
+  }
+}
 .ripples {
   width: min(320px, 70vw);
   margin: 0 auto -60px;
@@ -2824,10 +2859,7 @@ html:not(.js) .os-panel + .os-panel {
     font-size: 0.62rem;
   }
   .sdeco {
-    top: -6px;
-    bottom: auto;
-    right: 0;
-    width: 84px;
+    display: none;
   }
   .compass {
     left: 0;

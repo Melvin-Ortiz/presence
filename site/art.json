@@ -29,6 +29,97 @@
       "alt": "",
       "width": 1024,
       "height": 1024
+    },
+    "chapter-1": {
+      "light": "img/art/chapter-1.webp",
+      "dark": "img/art/chapter-1-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
+    },
+    "chapter-1-deco": {
+      "light": "img/art/chapter-1-deco.webp",
+      "dark": "img/art/chapter-1-deco-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
+    },
+    "chapter-2": {
+      "light": "img/art/chapter-2.webp",
+      "dark": "img/art/chapter-2-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
+    },
+    "chapter-2-deco": {
+      "light": "img/art/chapter-2-deco.webp",
+      "dark": "img/art/chapter-2-deco-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
+    },
+    "chapter-3": {
+      "light": "img/art/chapter-3.webp",
+      "dark": "img/art/chapter-3-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
+    },
+    "chapter-3-deco": {
+      "light": "img/art/chapter-3-deco.webp",
+      "dark": "img/art/chapter-3-deco-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
+    },
+    "chapter-4": {
+      "light": "img/art/chapter-4.webp",
+      "dark": "img/art/chapter-4-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
+    },
+    "chapter-4-deco": {
+      "light": "img/art/chapter-4-deco.webp",
+      "dark": "img/art/chapter-4-deco-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
+    },
+    "chapter-5": {
+      "light": "img/art/chapter-5.webp",
+      "dark": "img/art/chapter-5-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
+    },
+    "chapter-5-deco": {
+      "light": "img/art/chapter-5-deco.webp",
+      "dark": "img/art/chapter-5-deco-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
+    },
+    "hero-backdrop": {
+      "light": "img/art/hero-backdrop.webp",
+      "dark": "img/art/hero-backdrop-dark.webp",
+      "alt": "",
+      "width": 1344,
+      "height": 756
+    },
+    "final-backdrop": {
+      "light": "img/art/final-backdrop.webp",
+      "dark": "img/art/final-backdrop-dark.webp",
+      "alt": "",
+      "width": 1493,
+      "height": 640
+    },
+    "install-device": {
+      "light": "img/art/install-device.webp",
+      "dark": "img/art/install-device-dark.webp",
+      "alt": "Un iPhone con el mapa de Presence rodeado de pines, escudo, nota de voz y fotos",
+      "width": 756,
+      "height": 1344
     }
   }
 }
