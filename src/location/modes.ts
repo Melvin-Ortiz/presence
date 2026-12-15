@@ -2,7 +2,7 @@
 // Pure: returns plain numbers so it can be tested without native modules.
 
 export type SharingMode = 'normal' | 'saver';
-export type AccuracyLevel = 'high' | 'balanced' | 'low';
+export type AccuracyLevel = 'best' | 'high' | 'balanced' | 'low';
 
 export type ModeOptions = {
   accuracy: AccuracyLevel;
@@ -28,34 +28,46 @@ export function effectiveMode(
 export type Os = 'android' | 'ios';
 
 /**
- * Task options (docs/02, D24, D26 and D47). Real time while it matters, frugal otherwise:
- * - Moving (or my own map open): a precise fix every ~1 s, handed over at once.
- * - Still, in the background: a fix every ~10 s, handed over at once, so the start of a trip
+ * Task options (docs/02, D24, D26 and D31). Instant while the app is open, real time on the
+ * move, frugal otherwise:
+ * - App open (any screen): the best fix the phone can give, every ~1 s, handed over and sent at
+ *   once. Battery saver does not apply here: it only slows the background.
+ * - Moving with the app closed: a precise fix every ~1 s, handed over and sent at once.
+ * - Still with the app closed: a fix every ~10 s, handed over at once, so the start of a trip
  *   is noticed within seconds and the task switches to the moving pace by itself.
- * - Saver: every ~2 min, uploaded every ~5 min.
+ * - Saver with the app closed: every ~2 min, uploaded every ~5 min.
  * expo-location on Android only hands over a deferred batch once BOTH deferredUpdatesInterval
  * and deferredUpdatesDistance are reached, so the deferred distance is always 0 or standing
  * still would never report. Android paces by time (distanceInterval 0); iOS ignores
- * timeInterval: still, a small distance filter keeps it quiet; moving, no filter (~1 fix/s).
+ * timeInterval: still, a small distance filter keeps it quiet; live, no filter (~1 fix/s).
  */
 export function modeOptions(
   mode: SharingMode,
-  mapOpen: boolean,
+  appOpen: boolean,
   os: Os = 'android',
   moving = false,
 ): ModeOptions {
   const ios = os === 'ios';
+  if (appOpen) {
+    return {
+      accuracy: 'best',
+      distanceInterval: 0,
+      timeInterval: LIVE_INTERVAL_MS,
+      deferredUpdatesInterval: 0,
+      deferredUpdatesDistance: 0,
+    };
+  }
   if (mode === 'saver') {
     return {
       // Never 'low': on Android it means cell towers only, often a kilometer or more off.
       accuracy: 'balanced',
       distanceInterval: ios ? 50 : 0,
       timeInterval: 120_000,
-      deferredUpdatesInterval: mapOpen ? 0 : 300_000,
+      deferredUpdatesInterval: 300_000,
       deferredUpdatesDistance: 0,
     };
   }
-  if (mapOpen || moving) {
+  if (moving) {
     return {
       accuracy: 'high',
       distanceInterval: 0,
@@ -73,7 +85,7 @@ export function modeOptions(
   };
 }
 
-/** Pace of fixes while moving or with the map open. */
+/** Pace of fixes with the app open or on the move. */
 export const LIVE_INTERVAL_MS = 1_000;
 
 const MODE_KEY = 'presence.sharing_mode.v1';

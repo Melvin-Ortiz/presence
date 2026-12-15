@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
@@ -9,6 +10,12 @@ import { localLocation, mergeLocation, type LiveLocation, type MapMember } from 
 
 const LOCATION_COLUMNS =
   'user_id, lat, lng, accuracy_m, speed_mps, battery_level, is_charging, recorded_at';
+
+/** Refetch while Realtime is connected, in case an event is lost. */
+export const LIVE_SAFETY_NET_MS = 15_000;
+
+/** Refetch while Realtime is down, so the map keeps moving without it. */
+export const NO_REALTIME_POLL_MS = 2_000;
 
 export const mapKeys = {
   members: (circleId: string) => ['map-members', circleId] as const,
@@ -91,11 +98,14 @@ export function useCircleMap(circleId: string | null) {
     enabled: !!circleId,
   });
   const ids = members.data?.map((m) => m.user_id) ?? [];
+  // Realtime pushes every move. While its channel is down (weak signal, server hiccup) the
+  // map asks every few seconds instead, so it never freezes; joined, a slow safety net.
+  const [joined, setJoined] = useState(false);
   const locations = useQuery({
     queryKey: [...mapKeys.locations(circleId ?? ''), ids.join(',')],
     queryFn: () => fetchLocations(ids),
     enabled: !!circleId && members.isSuccess,
-    refetchInterval: 30_000, // safety net if a Realtime event is missed
+    refetchInterval: joined ? LIVE_SAFETY_NET_MS : NO_REALTIME_POLL_MS,
   });
 
   useEffect(() => {
@@ -127,9 +137,20 @@ export function useCircleMap(circleId: string | null) {
         onLocation,
       )
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, refresh);
-    subscribeWithRecovery(channel, refresh);
+    subscribeWithRecovery(
+      channel,
+      refresh,
+      () => setJoined(true),
+      () => setJoined(false),
+    );
+    // Back from the background: the socket may have died silently, so catch up at once.
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void queryClient.invalidateQueries({ queryKey: locationsKey });
+    });
     return () => {
       refresh.cancel();
+      appState.remove();
+      setJoined(false);
       void supabase.removeChannel(channel);
     };
   }, [circleId, queryClient]);

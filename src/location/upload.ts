@@ -1,10 +1,20 @@
 // Sends queued locations to Supabase. Used by the background task (no React here).
+import { AppState } from 'react-native';
+
 import { supabase } from '@/lib/supabase';
 
 import { readBattery } from './battery';
 import { pickBest, thinHistory, toHistoryRow, toLiveRow, type RawLocation } from './batch';
 import { emitLocalFix } from './local-fix';
-import { isMoving, readMotion, saveMotion, shouldUploadNow, STILL, updateMotion } from './motion';
+import {
+  dropGlitches,
+  isMoving,
+  readMotion,
+  saveMotion,
+  shouldUploadNow,
+  STILL,
+  updateMotion,
+} from './motion';
 import { isPaused } from './pause';
 import { enqueue, flush, pending, type KeyValue } from './queue';
 import { cancelStaleAlarm, rescheduleStaleAlarm } from './stale-alarm';
@@ -28,10 +38,43 @@ export function cachedPause(): string | null {
   return storage().getItem(PAUSE_KEY);
 }
 
+/**
+ * A live upload that hangs (weak signal, tunnel) would hold back every fix behind it, so it
+ * gives up sooner than the app-wide 20 s and the next fix tries again.
+ */
+export const LIVE_TIMEOUT_MS = 8_000;
+
+function deadline(ms: number): { signal: AbortSignal; done: () => void } {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, done: () => clearTimeout(timer) };
+}
+
+// The battery changes slowly: read it at most every 30 s instead of on every fix.
+let batteryCache: { at: number; value: Awaited<ReturnType<typeof readBattery>> } | null = null;
+async function battery() {
+  const now = Date.now();
+  if (!batteryCache || now - batteryCache.at > 30_000 || now < batteryCache.at)
+    batteryCache = { at: now, value: await readBattery() };
+  return batteryCache.value;
+}
+
 async function send(userId: string, locations: RawLocation[]): Promise<void> {
   const latest = pickBest(locations);
   if (!latest) return;
-  // History first: duplicates are ignored (unique user_id + recorded_at), so a retry is harmless.
+  // Live row first: it is what people are watching. The server trigger keeps the row if this
+  // one is older (docs/02, "Flujo de ubicación"), so a retry or a late duplicate is harmless.
+  const live = deadline(LIVE_TIMEOUT_MS);
+  try {
+    const res = await supabase
+      .from('live_locations')
+      .upsert(toLiveRow(userId, latest, await battery()), { onConflict: 'user_id' })
+      .abortSignal(live.signal);
+    if (res.error) throw res.error;
+  } finally {
+    live.done();
+  }
+  // History: duplicates are ignored (unique user_id + recorded_at), so a retry is harmless.
   const lastKept = Number(storage().getItem(HISTORY_KEY)) || null;
   const points = thinHistory(locations, lastKept);
   if (points.length > 0) {
@@ -42,11 +85,6 @@ async function send(userId: string, locations: RawLocation[]): Promise<void> {
     if (history.error) throw history.error;
     storage().setItem(HISTORY_KEY, String(points[points.length - 1].timestamp));
   }
-  // The server trigger keeps the row if this one is older (docs/02, "Flujo de ubicación").
-  const live = await supabase
-    .from('live_locations')
-    .upsert(toLiveRow(userId, latest, await readBattery()), { onConflict: 'user_id' });
-  if (live.error) throw live.error;
 }
 
 /** True while the phone is on the move (see motion.ts). */
@@ -63,6 +101,11 @@ async function flushNow(userId: string): Promise<'sent' | 'empty' | 'failed' | '
   flushing = true;
   try {
     const result = await flush(storage(), (batch) => send(userId, batch));
+    // Fixes that arrived during a slow upload go out right after it, not with the next fix.
+    for (let i = 0; i < 2 && result === 'sent' && pending(storage()).length > 0; i++) {
+      const again = await flush(storage(), (batch) => send(userId, batch));
+      if (again === 'failed') break;
+    }
     if (result === 'sent') {
       storage().setItem(UPLOAD_AT_KEY, String(Date.now()));
       await rescheduleStaleAlarm().catch(() => undefined);
@@ -74,8 +117,9 @@ async function flushNow(userId: string): Promise<'sent' | 'empty' | 'failed' | '
 }
 
 /**
- * Handles one batch from the OS: queue it, then send everything queued. Moving, it goes out at
- * once; still, at most every 30 s (motion.ts). `immediate` sends regardless (app just opened).
+ * Handles one batch from the OS: queue it, then send everything queued. With the app open or
+ * on the move it goes out at once; still with the app closed, at most every 30 s (motion.ts).
+ * `immediate` sends regardless (open-app watch, app just opened).
  */
 export async function handleBatch(
   locations: RawLocation[],
@@ -89,14 +133,22 @@ export async function handleBatch(
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id;
   if (!userId) return 'skipped';
-  const latest = pickBest(locations);
+  const before = readMotion(storage());
+  const { kept: good, dropped } = dropGlitches(before, locations);
+  if (good.length === 0) {
+    saveMotion(storage(), { ...before, dropped });
+    return 'held';
+  }
+  const latest = pickBest(good);
   if (latest) emitLocalFix(latest);
   const now = Date.now();
-  const motion = updateMotion(readMotion(storage()), locations);
+  const motion = updateMotion({ ...before, dropped }, good);
   saveMotion(storage(), motion);
-  enqueue(storage(), locations);
+  enqueue(storage(), good);
   const lastUpload = Number(storage().getItem(UPLOAD_AT_KEY)) || 0;
-  if (!immediate && !shouldUploadNow(isMoving(motion, now), lastUpload, now)) return 'held';
+  const open = AppState.currentState === 'active';
+  if (!immediate && !open && !shouldUploadNow(isMoving(motion, now), lastUpload, now))
+    return 'held';
   const result = await flushNow(userId);
   if (result === 'busy') return 'held';
   return result === 'failed' ? 'queued' : 'sent';

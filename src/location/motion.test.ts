@@ -1,5 +1,6 @@
 import type { RawLocation } from './batch';
 import {
+  dropGlitches,
   isMoving,
   readMotion,
   saveMotion,
@@ -66,5 +67,26 @@ describe('motion', () => {
     expect(readMotion(storage)).toEqual(s);
     m.set('presence.motion.v1', '{bad');
     expect(readMotion(storage)).toEqual(STILL);
+  });
+
+  it('drops a GPS jump that would need an impossible speed', () => {
+    const s = updateMotion(STILL, [fix(0, 18.4)]);
+    const jump = fix(2_000, 18.5); // ~11 km in 2 s
+    const next = fix(3_000, 18.4001);
+    expect(dropGlitches(s, [jump, next]).kept).toEqual([next]);
+  });
+
+  it('trusts a jump when the next fix agrees with it', () => {
+    const s = updateMotion(STILL, [fix(0, 18.4)]);
+    const first = dropGlitches(s, [fix(2_000, 18.5)]);
+    expect(first.kept).toEqual([]);
+    const again = fix(3_000, 18.5001);
+    expect(dropGlitches({ ...s, dropped: first.dropped }, [again]).kept).toEqual([again]);
+  });
+
+  it('accepts any position after a long gap', () => {
+    const s = updateMotion(STILL, [fix(0, 18.4)]);
+    const far = fix(3_600_000, 19.4);
+    expect(dropGlitches(s, [far]).kept).toEqual([far]);
   });
 });

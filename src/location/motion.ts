@@ -18,9 +18,11 @@ export type MotionState = {
   movingAt: number | null;
   /** Last precise fix seen, to measure movement when the phone gives no speed. */
   last: Fix | null;
+  /** A fix just dropped as a GPS jump (dropGlitches). */
+  dropped?: Fix | null;
 };
 
-export const STILL: MotionState = { movingAt: null, last: null };
+export const STILL: MotionState = { movingAt: null, last: null, dropped: null };
 
 function meters(a: Fix, b: Fix): number {
   const rad = Math.PI / 180;
@@ -30,6 +32,43 @@ function meters(a: Fix, b: Fix): number {
     Math.sin(dLat / 2) ** 2 +
     Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
   return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** Faster than any car or bus on the road (~290 km/h): a fix this far off is a GPS glitch. */
+export const MAX_PLAUSIBLE_MPS = 80;
+
+/**
+ * Drops a fix that would need an impossible speed from the last good one (a GPS jump to the
+ * wrong block or city), so the marker never leaps and comes back. Only one in a row: if the
+ * next fix agrees with the dropped one, the jump was real (or the last good fix was the bad
+ * one) and both count again. Only within a minute of the last fix: after longer gaps (a
+ * flight, phone off) any position is possible.
+ */
+export function dropGlitches<T extends RawLocation>(
+  state: MotionState,
+  locations: readonly T[],
+): { kept: T[]; dropped: Fix | null } {
+  let last = state.last;
+  let dropped = state.dropped ?? null;
+  const kept: T[] = [];
+  for (const l of [...locations].sort((a, b) => a.timestamp - b.timestamp)) {
+    const fix = { lat: l.coords.latitude, lng: l.coords.longitude, t: l.timestamp };
+    const fast = (from: Fix | null) =>
+      !!from &&
+      fix.t > from.t &&
+      fix.t - from.t < 60_000 &&
+      meters(from, fix) / ((fix.t - from.t) / 1000) > MAX_PLAUSIBLE_MPS;
+    if (isPrecise(l) && fast(last) && (!dropped || fast(dropped))) {
+      dropped = fix;
+      continue;
+    }
+    kept.push(l);
+    if (isPrecise(l)) {
+      last = fix;
+      dropped = null;
+    }
+  }
+  return { kept, dropped };
 }
 
 /** Folds a batch of fixes (any order) into the motion state. */
@@ -51,7 +90,7 @@ export function updateMotion(state: MotionState, locations: readonly RawLocation
     if (moving) movingAt = Math.max(movingAt ?? 0, fix.t);
     last = fix;
   }
-  return { movingAt, last };
+  return { ...state, movingAt, last };
 }
 
 /** Moving now: movement seen within STILL_AFTER_MS of `now`. */

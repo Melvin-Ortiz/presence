@@ -7,16 +7,17 @@ describe('sharing modes', () => {
     expect(bg.deferredUpdatesInterval).toBe(0);
   });
 
-  it('is real time with the map open: a fix every second, delivered at once', () => {
+  it('is instant with the app open: the best fix every second, delivered at once', () => {
     const live = {
-      accuracy: 'high',
+      accuracy: 'best',
       distanceInterval: 0,
       timeInterval: 1_000,
       deferredUpdatesInterval: 0,
       deferredUpdatesDistance: 0,
     };
-    expect(modeOptions('normal', true, 'android')).toEqual(live);
-    expect(modeOptions('normal', true, 'ios')).toEqual(live);
+    for (const mode of ['normal', 'saver'] as const)
+      for (const os of ['android', 'ios'] as const)
+        expect(modeOptions(mode, true, os)).toEqual(live);
   });
 
   it('is real time on the move, even with the app in the background', () => {
@@ -29,7 +30,7 @@ describe('sharing modes', () => {
       });
   });
 
-  it('saver mode wins over movement', () => {
+  it('saver mode wins over movement with the app closed', () => {
     expect(modeOptions('saver', false, 'android', true).timeInterval).toBe(120_000);
   });
 

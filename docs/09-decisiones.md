@@ -152,15 +152,23 @@ Prueba real de la dueña, en guagua de Santo Domingo a San Cristóbal: el marcad
 
 | Situación | Android | iPhone | Subida |
 |-----------|---------|--------|--------|
-| En movimiento o mapa abierto | cada ~1 s, precisión alta | cada ~1 s, precisión alta | al instante |
+| App abierta (cualquier pantalla) | cada ~1 s, la mejor precisión | cada ~1 s, la mejor precisión | al instante |
+| En movimiento, app cerrada | cada ~1 s, precisión alta | cada ~1 s, precisión alta | al instante |
 | Quieto en segundo plano | cada ~10 s | cada 10 m recorridos | fila en vivo cada 30 s |
-| Ahorro de batería | cada ~2 min | cada 50 m | lotes de 5 min |
+| Ahorro de batería, app cerrada | cada ~2 min | cada 50 m | lotes de 5 min |
 
+- Pedido de la dueña: con la app abierta todo instantáneo, sin importar la batería; con la app cerrada sí se ahorra. Por eso el ahorro de batería ya no frena la app abierta.
 - "En movimiento": la velocidad del GPS es de 1,5 m/s o más, o dos ubicaciones precisas están a más de 40 m a ese ritmo. Vuelve a "quieto" tras 2 min sin movimiento (semáforos, paradas). El estado vive en `localStorage` porque la tarea puede arrancar sin UI.
 - La tarea cambia su propio ritmo. Android no deja reiniciar el servicio en primer plano con la app en segundo plano, así que en ese caso solo se actualiza la petición de ubicación (sin la opción `foregroundService`); `expo-location@58.0.24` actualiza la petición y no toca el servicio que ya corre mientras la app no está al frente (leído en `LocationTaskConsumer.kt`). Al volver la app al frente se aplican las opciones completas otra vez.
 - Una subida a la vez: si la red tarda, las ubicaciones nuevas esperan en la cola y salen con la siguiente.
 - El marcador se desliza a velocidad constante durante el tiempo que pasó desde la ubicación anterior (entre 0,3 y 3 s), y la cámara de seguimiento igual. Mi propio marcador toma cada ubicación del teléfono al momento.
 - La pausa no cambia: mientras está activa no se guarda ni se envía nada y la tarea vuelve al ritmo de quieto.
-- Batería: el GPS de alta precisión solo corre en movimiento o con el mapa abierto. Quieto, la precisión es `Balanced` como antes.
+- Batería: el GPS de alta precisión solo corre con la app abierta o en movimiento. Quieto, la precisión es `Balanced` como antes.
 - Costo cero: el historial sigue con un punto cada 30 s como mucho. Realtime cuenta un mensaje por cada ubicación y por cada teléfono con el mapa abierto que la recibe: una persona en movimiento 2 h al día, vista por otra con el mapa abierto todo ese tiempo, son unos 216 000 mensajes al mes; el plan Free trae 2 millones. Con más personas habrá que vigilarlo en el panel de Supabase.
+- Fallas previstas y su remedio:
+  - Android entrega las ubicaciones de la tarea por el programador de trabajos, que puede retrasarlas: con la app abierta, `watchPositionAsync` las entrega directo (`src/location/foreground.ts`); si se queda 20 s sin datos se reinicia solo. Las dos fuentes van a la misma cola, que descarta duplicados y lo más viejo que lo ya enviado.
+  - Red lenta o túnel: la subida de la fila en vivo se corta a los 8 s (en vez de 20) y la siguiente ubicación lo intenta otra vez; lo que llega durante una subida lenta sale justo después. La fila en vivo va antes que el historial.
+  - Saltos del GPS (una ubicación a varios kilómetros por un segundo): se descartan si exigen más de 80 m/s desde la última buena en menos de un minuto. Solo una seguida: si la siguiente confirma el salto, se acepta.
+  - Canal de Realtime caído o muerto en silencio: el mapa consulta cada 2 s mientras no está conectado, cada 15 s conectado, y al instante al volver a primer plano.
+  - Eventos repetidos o fuera de orden: el mapa y el servidor se quedan con la ubicación más nueva.
 - No verificado en teléfono: el cambio de ritmo con la app en segundo plano en Android, y que Android no retrase los trabajos de la tarea con una ubicación por segundo.

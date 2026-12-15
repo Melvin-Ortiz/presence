@@ -8,6 +8,7 @@ import { LOCATION_TASK, SERVICE_NOTIFICATION } from './config';
 import { chosenMode, effectiveMode, modeOptions, type AccuracyLevel } from './modes';
 
 const ACCURACY: Record<AccuracyLevel, Location.LocationAccuracy> = {
+  best: Location.Accuracy.BestForNavigation,
   high: Location.Accuracy.High,
   balanced: Location.Accuracy.Balanced,
   low: Location.Accuracy.Low,
@@ -36,11 +37,17 @@ function rememberForBoot(enabled: boolean) {
 
 let mapOpen = false;
 let moving = false;
+let appActive = AppState.currentState === 'active';
 let applied: string | null = null;
 
 async function currentOptions(): Promise<Location.LocationTaskOptions> {
   const mode = effectiveMode(chosenMode(), await readBattery());
-  const o = modeOptions(mode, mapOpen, Platform.OS === 'ios' ? 'ios' : 'android', moving);
+  const o = modeOptions(
+    mode,
+    appActive || mapOpen,
+    Platform.OS === 'ios' ? 'ios' : 'android',
+    moving,
+  );
   return { ...BASE, ...o, accuracy: ACCURACY[o.accuracy] };
 }
 
@@ -77,10 +84,17 @@ async function apply(force = false): Promise<void> {
 }
 
 let reapplyInFront = false;
+// App open: instant pace on every screen; closed: back to the background pace (modes.ts).
 AppState.addEventListener('change', (state) => {
-  if (state !== 'active' || !reapplyInFront) return;
-  reapplyInFront = false;
-  void isSharingRunning().then((running) => (running ? apply(true) : undefined));
+  // iOS passes through 'inactive' for a moment (control center, a call banner): still open.
+  const active = state === 'active' || state === 'inactive';
+  if (active === appActive && !(active && reapplyInFront)) return;
+  appActive = active;
+  const force = active && reapplyInFront;
+  if (active) reapplyInFront = false;
+  void isSharingRunning()
+    .then((running) => (running ? apply(force) : undefined))
+    .catch(() => undefined);
 });
 
 /**
