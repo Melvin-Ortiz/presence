@@ -41,7 +41,8 @@
         if (
           !el.classList.contains('hero-backdrop') &&
           !el.classList.contains('hero-main') &&
-          !el.classList.contains('tile-base')
+          !el.classList.contains('tile-base') &&
+          !el.classList.contains('tile-over')
         )
           img.loading = 'lazy';
         img.addEventListener('load', function () {
