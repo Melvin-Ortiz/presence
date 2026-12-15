@@ -114,30 +114,14 @@
     });
   }
 
-  // Statement: the words fill in while you scroll through it
-  var statement = document.querySelector('[data-statement]');
-  var words = all('.sw');
-  ['tuyos', 'elijas.'].forEach(function (w) {
-    words.forEach(function (el) {
-      if (el.textContent === w) el.classList.add('pop');
+  // Promise tiles: a soft light follows the pointer inside each one
+  all('[data-tile]').forEach(function (t) {
+    t.addEventListener('pointermove', function (e) {
+      var r = t.getBoundingClientRect();
+      t.style.setProperty('--mx', e.clientX - r.left + 'px');
+      t.style.setProperty('--my', e.clientY - r.top + 'px');
     });
   });
-  function paintStatement() {
-    if (!statement) return;
-    if (still) {
-      words.forEach(function (w) {
-        w.classList.add('lit');
-      });
-      return;
-    }
-    var r = statement.getBoundingClientRect();
-    var span = r.height - window.innerHeight;
-    var p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1;
-    var n = Math.round(p * 1.12 * words.length);
-    words.forEach(function (w, i) {
-      w.classList.toggle('lit', i < n);
-    });
-  }
 
   // Pause deck: pause yourself and see what your circle sees
   var deck = document.querySelector('[data-deck]');
@@ -306,23 +290,4 @@
       });
     });
   }
-
-  // Statement, one frame per scroll
-  var ticking = false;
-  function frame() {
-    ticking = false;
-    paintStatement();
-  }
-  window.addEventListener(
-    'scroll',
-    function () {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(frame);
-      }
-    },
-    { passive: true },
-  );
-  window.addEventListener('resize', frame);
-  frame();
 })();

@@ -398,38 +398,343 @@
         <a class="scroll-cue" href="#como-funciona" aria-label="Seguir bajando"><span></span></a>
       </section>
 
-      <!-- 2. Story: a statement that fills in while you scroll, then a sticky map that changes -->
+      <!-- 2. Story: the three promises, then a sticky map that changes -->
       <section id="como-funciona" class="story">
-        <div class="statement" data-statement>
-          <div class="statement-in wrap">
-            <p class="eyebrow">Presence</p>
-            <p
-              class="big-text"
-              aria-label="Para saber que los tuyos llegaron bien. Sin anuncios, sin vender tus datos y solo con quienes tú elijas."
-            >
-              <span class="sw" aria-hidden="true">Para</span>
-              <span class="sw" aria-hidden="true">saber</span>
-              <span class="sw" aria-hidden="true">que</span>
-              <span class="sw" aria-hidden="true">los</span>
-              <span class="sw" aria-hidden="true">tuyos</span>
-              <span class="sw" aria-hidden="true">llegaron</span>
-              <span class="sw" aria-hidden="true">bien.</span>
-              <span class="sw" aria-hidden="true">Sin</span>
-              <span class="sw" aria-hidden="true">anuncios,</span>
-              <span class="sw" aria-hidden="true">sin</span>
-              <span class="sw" aria-hidden="true">vender</span>
-              <span class="sw" aria-hidden="true">tus</span>
-              <span class="sw" aria-hidden="true">datos</span>
-              <span class="sw" aria-hidden="true">y</span>
-              <span class="sw" aria-hidden="true">solo</span>
-              <span class="sw" aria-hidden="true">con</span>
-              <span class="sw" aria-hidden="true">quienes</span>
-              <span class="sw" aria-hidden="true">tú</span>
-              <span class="sw" aria-hidden="true">elijas.</span>
+        <div class="promise wrap">
+          <div class="promise-head">
+            <div>
+              <p class="eyebrow reveal">Nuestra promesa</p>
+              <h2 class="reveal">
+                Para saber que <span class="grad-text">los tuyos</span> llegaron bien.
+              </h2>
+            </div>
+            <p class="lead reveal" style="--d: 0.1s">
+              Presence te muestra dónde está tu gente y te deja chatear con ella. Y se compromete
+              con tres cosas.
             </p>
           </div>
-        </div>
 
+          <div class="tiles">
+            <article class="tile t-a reveal" data-tile>
+              <p class="tile-n">01</p>
+              <h3>Cero anuncios.</h3>
+              <p class="muted">Presence es gratis y no te muestra publicidad.</p>
+              <svg
+                class="tile-art"
+                viewBox="0 0 560 300"
+                role="img"
+                aria-label="Los anuncios chocan contra una barrera y no llegan al mapa"
+              >
+                <defs>
+                  <linearGradient id="adg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#fb923c" />
+                    <stop offset="1" stop-color="#ec4899" />
+                  </linearGradient>
+                  <linearGradient id="shg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#4f46e5" />
+                    <stop offset="1" stop-color="#9333ea" />
+                  </linearGradient>
+                  <clipPath id="clipA">
+                    <rect x="338" y="20" width="206" height="260" rx="26" />
+                  </clipPath>
+                </defs>
+                <g clip-path="url(#clipA)">
+                  <rect x="338" y="20" width="206" height="260" style="fill: var(--map-block)" />
+                  <path
+                    d="M338 110H544M338 200H544M430 20V280"
+                    fill="none"
+                    stroke-width="14"
+                    style="stroke: var(--map-road)"
+                  />
+                  <rect
+                    x="350"
+                    y="214"
+                    width="72"
+                    height="56"
+                    rx="10"
+                    style="fill: var(--map-park)"
+                  />
+                  <rect
+                    x="446"
+                    y="34"
+                    width="84"
+                    height="62"
+                    rx="10"
+                    style="fill: var(--map-water)"
+                  />
+                  <g
+                    transform="translate(385 128) scale(0.7)"
+                    style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    transform="translate(490 218) scale(0.7)"
+                    style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    transform="translate(470 150) scale(0.7)"
+                    style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                  >
+                    <use href="#pin" />
+                  </g>
+                </g>
+                <path
+                  d="M300 8V292"
+                  fill="none"
+                  stroke-width="3"
+                  stroke-dasharray="3 10"
+                  stroke-linecap="round"
+                  style="stroke: var(--primary)"
+                />
+                <g class="shield">
+                  <path
+                    d="M300 102l36 13v32c0 24-15 41-36 51-21-10-36-27-36-51v-32z"
+                    fill="url(#shg)"
+                  />
+                  <path
+                    d="M284 152l12 12 22-26"
+                    fill="none"
+                    stroke="#fff"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </g>
+                <g class="ad" style="--y: 28px; --d: 0s">
+                  <g>
+                    <rect
+                      width="124"
+                      height="86"
+                      rx="14"
+                      style="fill: var(--surface); stroke: var(--border-strong)"
+                      stroke-width="2"
+                    />
+                    <rect x="10" y="10" width="104" height="42" rx="9" fill="url(#adg)" />
+                    <rect x="10" y="60" width="72" height="8" rx="4" style="fill: var(--alt)" />
+                    <rect x="10" y="72" width="44" height="7" rx="3.5" style="fill: var(--alt)" />
+                  </g>
+                </g>
+                <g class="ad" style="--y: 108px; --d: -2s">
+                  <g>
+                    <rect
+                      width="124"
+                      height="86"
+                      rx="14"
+                      style="fill: var(--surface); stroke: var(--border-strong)"
+                      stroke-width="2"
+                    />
+                    <rect x="10" y="10" width="104" height="42" rx="9" fill="url(#adg)" />
+                    <rect x="10" y="60" width="72" height="8" rx="4" style="fill: var(--alt)" />
+                    <rect x="10" y="72" width="44" height="7" rx="3.5" style="fill: var(--alt)" />
+                  </g>
+                </g>
+                <g class="ad" style="--y: 188px; --d: -4s">
+                  <g>
+                    <rect
+                      width="124"
+                      height="86"
+                      rx="14"
+                      style="fill: var(--surface); stroke: var(--border-strong)"
+                      stroke-width="2"
+                    />
+                    <rect x="10" y="10" width="104" height="42" rx="9" fill="url(#adg)" />
+                    <rect x="10" y="60" width="72" height="8" rx="4" style="fill: var(--alt)" />
+                    <rect x="10" y="72" width="44" height="7" rx="3.5" style="fill: var(--alt)" />
+                  </g>
+                </g>
+              </svg>
+            </article>
+
+            <article class="tile t-b reveal" data-tile style="--d: 0.1s">
+              <p class="tile-n">02</p>
+              <h3>Tus datos no se venden.</h3>
+              <p class="muted">Tu ubicación y tus mensajes son tuyos. No los vendemos.</p>
+              <svg
+                class="tile-art"
+                viewBox="0 0 560 300"
+                role="img"
+                aria-label="Un candado protege tu ubicación y tus chats; quien intenta acercarse no pasa"
+              >
+                <defs>
+                  <radialGradient id="lkg">
+                    <stop offset="0" stop-color="#7c5cff" stop-opacity=".45" />
+                    <stop offset="1" stop-color="#7c5cff" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="280" cy="150" r="150" fill="url(#lkg)" />
+                <circle
+                  class="guard"
+                  cx="280"
+                  cy="150"
+                  r="135"
+                  fill="none"
+                  stroke-width="2.5"
+                  stroke-dasharray="4 10"
+                  stroke-linecap="round"
+                />
+                <circle class="pulse-ring" cx="280" cy="150" r="60" fill="none" stroke-width="3" />
+                <circle
+                  class="pulse-ring p2"
+                  cx="280"
+                  cy="150"
+                  r="60"
+                  fill="none"
+                  stroke-width="3"
+                />
+                <g class="orbit">
+                  <g transform="translate(385 150)">
+                    <g class="upright">
+                      <circle r="24" class="chip-bg" />
+                      <path
+                        d="M0 -11a8 8 0 0 1 8 8c0 6-8 14-8 14s-8-8-8-14a8 8 0 0 1 8-8z"
+                        class="chip-ic"
+                      />
+                      <circle cy="-3" r="2.6" class="chip-hole" />
+                    </g>
+                  </g>
+                  <g transform="translate(227.5 241)">
+                    <g class="upright">
+                      <circle r="24" class="chip-bg" />
+                      <path d="M-11 -9h22v14h-12l-6 6v-6h-4z" class="chip-ic" />
+                    </g>
+                  </g>
+                  <g transform="translate(227.5 59)">
+                    <g class="upright">
+                      <circle r="24" class="chip-bg" />
+                      <circle r="10" class="chip-line" fill="none" stroke-width="3" />
+                      <path
+                        d="M0 -5v5l4 3"
+                        class="chip-line"
+                        fill="none"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </g>
+                </g>
+                <g transform="rotate(25 280 150)">
+                  <g class="intruder" style="--d: 0s">
+                    <rect x="280" y="140" width="34" height="20" rx="10" />
+                    <ellipse cx="297" cy="150" rx="9" ry="5.5" class="eye-w" />
+                    <circle cx="297" cy="150" r="3.2" class="eye-p" />
+                  </g>
+                </g>
+                <g transform="rotate(155 280 150)">
+                  <g class="intruder" style="--d: -1.8s">
+                    <rect x="280" y="140" width="34" height="20" rx="10" />
+                    <ellipse cx="297" cy="150" rx="9" ry="5.5" class="eye-w" />
+                    <circle cx="297" cy="150" r="3.2" class="eye-p" />
+                  </g>
+                </g>
+                <g transform="rotate(255 280 150)">
+                  <g class="intruder" style="--d: -3.4s">
+                    <rect x="280" y="140" width="34" height="20" rx="10" />
+                    <ellipse cx="297" cy="150" rx="9" ry="5.5" class="eye-w" />
+                    <circle cx="297" cy="150" r="3.2" class="eye-p" />
+                  </g>
+                </g>
+                <circle cx="280" cy="150" r="50" fill="url(#shg)" />
+                <rect x="262" y="148" width="36" height="28" rx="7" fill="#fff" />
+                <path
+                  d="M269 148v-9a11 11 0 0 1 22 0v9"
+                  fill="none"
+                  stroke="#fff"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+                <circle cx="280" cy="160" r="4" fill="#6d5dfc" />
+                <rect x="278" y="160" width="4" height="9" rx="2" fill="#6d5dfc" />
+              </svg>
+            </article>
+
+            <article class="tile t-c reveal" data-tile style="--d: 0.15s">
+              <div class="t-c-copy">
+                <p class="tile-n">03</p>
+                <h3>Solo ven quienes tú elijas.</h3>
+                <p class="muted">
+                  Entras a un círculo con un código que dura 48 horas. Fuera de él, nadie te ve.
+                </p>
+              </div>
+              <svg
+                class="tile-art"
+                viewBox="0 0 700 300"
+                role="img"
+                aria-label="Cuatro personas dentro de un círculo; los desconocidos se quedan afuera"
+              >
+                <circle class="room" cx="350" cy="150" r="118" />
+                <circle
+                  class="room-ring"
+                  cx="350"
+                  cy="150"
+                  r="118"
+                  fill="none"
+                  stroke-width="3"
+                  stroke-dasharray="3 12"
+                  stroke-linecap="round"
+                />
+                <g
+                  transform="translate(300 176) scale(0.78)"
+                  style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                >
+                  <use href="#pin" />
+                </g>
+                <g
+                  transform="translate(398 172) scale(0.78)"
+                  style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                >
+                  <use href="#pin" />
+                </g>
+                <g
+                  transform="translate(350 130) scale(0.78)"
+                  style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                >
+                  <use href="#pin" />
+                </g>
+                <g
+                  transform="translate(350 222) scale(0.78)"
+                  style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                >
+                  <use href="#pin" />
+                </g>
+                <g transform="translate(88 196)">
+                  <g class="stranger sl" style="--d: 0s; --dx: 70px">
+                    <circle cy="-26" r="15" />
+                    <path d="M-24 14a24 24 0 0 1 48 0z" transform="translate(0 -4)" />
+                  </g>
+                </g>
+                <g transform="translate(190 96)">
+                  <g class="stranger sl" style="--d: -1.7s; --dx: 64px">
+                    <circle cy="-26" r="15" />
+                    <path d="M-24 14a24 24 0 0 1 48 0z" transform="translate(0 -4)" />
+                  </g>
+                </g>
+                <g transform="translate(612 196)">
+                  <g class="stranger sr" style="--d: -0.9s; --dx: -70px">
+                    <circle cy="-26" r="15" />
+                    <path d="M-24 14a24 24 0 0 1 48 0z" transform="translate(0 -4)" />
+                  </g>
+                </g>
+                <g transform="translate(520 90)">
+                  <g class="stranger sr" style="--d: -2.6s; --dx: -64px">
+                    <circle cy="-26" r="15" />
+                    <path d="M-24 14a24 24 0 0 1 48 0z" transform="translate(0 -4)" />
+                  </g>
+                </g>
+                <g class="deny" transform="translate(236 150)">
+                  <circle r="13" />
+                  <path d="M-5 -5l10 10M5 -5l-10 10" />
+                </g>
+                <g class="deny d2" transform="translate(464 150)">
+                  <circle r="13" />
+                  <path d="M-5 -5l10 10M5 -5l-10 10" />
+                </g>
+              </svg>
+            </article>
+          </div>
+        </div>
         <div class="wrap story-grid">
           <div class="stage" data-scene="1">
             <svg
