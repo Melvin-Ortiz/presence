@@ -3128,12 +3128,13 @@ html:not(.js) .os-panel + .os-panel {
 .fxad {
   opacity: 0;
   filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.25));
-  animation: fxfall 6s cubic-bezier(0.45, 0, 0.55, 1) infinite var(--d, 0s);
+  animation: fxfall 6s linear infinite var(--d, 0s);
 }
 @keyframes fxfall {
   0% {
     opacity: 0;
     transform: translate(0, -400px) rotate(calc(var(--rot) - 18deg));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
   }
   9% {
     opacity: 1;
@@ -3141,24 +3142,12 @@ html:not(.js) .os-panel + .os-panel {
   30% {
     opacity: 1;
     transform: translate(0, 0) rotate(var(--rot)) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
   }
-  33% {
-    opacity: 1;
-    transform: translate(0, 7px) rotate(var(--rot)) scale(1.1, 0.8);
-  }
-  39% {
-    opacity: 1;
-    transform: translate(calc(var(--bx) * 0.28), calc(var(--by) * 0.28))
-      rotate(calc(var(--rot) + var(--sp) * 0.25)) scale(0.96, 1.06);
-  }
-  54% {
-    opacity: 0.45;
-    transform: translate(var(--bx), var(--by)) rotate(calc(var(--rot) + var(--sp))) scale(0.9);
-  }
-  62%,
+  52%,
   100% {
     opacity: 0;
-    transform: translate(var(--bx), var(--by)) rotate(calc(var(--rot) + var(--sp))) scale(0.85);
+    transform: translate(var(--bx), var(--by)) rotate(calc(var(--rot) + var(--sp))) scale(0.9);
   }
 }
 .fxrip {
@@ -3313,12 +3302,13 @@ html:not(.js) .os-panel + .os-panel {
 }
 .fxthreat {
   opacity: 0;
-  animation: fxthreat 7.5s ease-in-out infinite var(--d, 0s);
+  animation: fxthreat 7.5s linear infinite var(--d, 0s);
 }
 @keyframes fxthreat {
   0% {
     opacity: 0;
     transform: translate(0, 0) scale(0.8);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
   }
   10% {
     opacity: 1;
@@ -3326,19 +3316,12 @@ html:not(.js) .os-panel + .os-panel {
   44% {
     opacity: 1;
     transform: translate(var(--dx), var(--dy)) scale(1);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
   }
-  50% {
-    opacity: 1;
-    transform: translate(calc(var(--dx) * 0.94), calc(var(--dy) * 0.94)) scale(1.15);
-  }
-  66% {
-    opacity: 0.5;
-    transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * 0.3)) rotate(25deg) scale(0.9);
-  }
-  74%,
+  64%,
   100% {
     opacity: 0;
-    transform: translate(0, 0);
+    transform: translate(calc(var(--dx) * 0.1), calc(var(--dy) * 0.1)) rotate(25deg) scale(0.9);
   }
 }
 .fxblock {
@@ -3508,14 +3491,10 @@ html:not(.js) .os-panel + .os-panel {
     opacity: 1;
     offset-distance: 79%;
   }
-  56.5% {
-    opacity: 1;
-    offset-distance: 100%;
-  }
-  57.5%,
+  53%,
   100% {
     opacity: 0;
-    offset-distance: 100%;
+    offset-distance: 79%;
   }
 }
 @keyframes fxstr {
@@ -3562,9 +3541,9 @@ html:not(.js) .os-panel + .os-panel {
   50% {
     scale: 0.9;
   }
-  56.5%,
+  53%,
   100% {
-    scale: 0.62;
+    scale: 0.78;
   }
 }
 @keyframes fxssc {
@@ -3638,20 +3617,27 @@ html:not(.js) .os-panel + .os-panel {
 .wq text {
   fill: #fff;
 }
+.fxdoor path {
+  fill: #22c55e;
+  stroke: #4ade80;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
 .fxdoor {
   opacity: 0;
-  animation: fxopen 12s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px #22c55e);
+  animation: fxdoorg 12s ease-in-out infinite;
 }
-@keyframes fxopen {
+@keyframes fxdoorg {
   0%,
-  45% {
+  47% {
     opacity: 0;
   }
   49%,
-  58% {
-    opacity: 0.96;
+  51% {
+    opacity: 0.8;
   }
-  62%,
+  56%,
   100% {
     opacity: 0;
   }
@@ -3704,10 +3690,13 @@ html:not(.js) .os-panel + .os-panel {
     opacity: 0;
   }
 }
-.fxdoorred {
-  fill: none;
+.fxdoorred path {
+  fill: rgba(239, 68, 68, 0.12);
   stroke: #ef4444;
-  stroke-width: 7;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.fxdoorred {
   opacity: 0;
   filter: drop-shadow(0 0 10px #ef4444);
   animation: fxred 12s ease-in-out infinite;
