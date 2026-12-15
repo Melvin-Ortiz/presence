@@ -38,7 +38,7 @@ h1 {
   line-height: 0.98;
 }
 h2 {
-  font-size: clamp(2rem, 4.2vw, 4.6rem);
+  font-size: clamp(1.8rem, 2.8vw, 3.2rem);
   line-height: 1.06;
 }
 .eyebrow {
@@ -534,38 +534,56 @@ h2 {
 .story {
   padding-bottom: 20px;
 }
-/* The three promises: a bento of live drawings. They move only once they are on screen. */
+/* The three promises: one screen, three live scenes. They move only once they are on screen. */
 .promise {
-  padding-block: clamp(80px, 9vw, 160px) clamp(40px, 5vw, 80px);
+  --pt: calc(var(--head-h) * 0.15);
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - var(--head-h) - 16px);
+  min-height: 560px;
+  padding-block: 8px clamp(16px, 2.2vw, 28px);
 }
 .promise-head {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 24px clamp(32px, 5vw, 112px);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 8px clamp(24px, 4vw, 96px);
   align-items: end;
-  margin-bottom: clamp(32px, 4vw, 64px);
+  margin-bottom: clamp(12px, 1.6vw, 22px);
 }
 .promise-head h2 {
-  font-size: clamp(2.2rem, 5vw, 6rem);
-  max-width: 14em;
+  font-size: clamp(1.7rem, 2.7vw, 3rem);
+  max-width: 20em;
+}
+.eyebrow-inline {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
 }
 .promise-head .lead {
   margin: 0;
+  font-size: clamp(0.95rem, 1.05vw, 1.15rem);
 }
 .tiles {
+  flex: 1;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(14px, 1.6vw, 28px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(12px, 1.4vw, 24px);
 }
 .tile {
   position: relative;
   overflow: hidden;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: clamp(24px, 2.8vw, 52px);
-  border-radius: 36px;
-  background: var(--surface);
+  padding: clamp(18px, 1.9vw, 34px) clamp(18px, 1.9vw, 34px) 0;
+  border-radius: 32px;
+  background: radial-gradient(120% 70% at 50% 100%, var(--glow), transparent 70%), var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
 }
@@ -577,7 +595,7 @@ h2 {
   opacity: 0;
   transition: opacity 0.4s ease;
   background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 0%),
+    380px circle at var(--mx, 50%) var(--my, 0%),
     var(--glow),
     transparent 65%
   );
@@ -588,39 +606,32 @@ h2 {
 .tile > * {
   position: relative;
 }
-.t-a,
-.t-b {
-  grid-column: span 6;
-}
-.t-c {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
-  align-items: center;
-  gap: clamp(16px, 3vw, 64px);
+.tile-copy {
+  flex: none;
 }
 .tile-n {
-  margin: 0;
-  font-size: 0.85rem;
+  margin: 0 0 4px;
+  font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   color: var(--primary);
 }
 .tile h3 {
-  font-size: clamp(1.7rem, 2.6vw, 3rem);
-  letter-spacing: -0.04em;
+  font-size: clamp(1.25rem, 1.7vw, 1.9rem);
+  letter-spacing: -0.035em;
 }
 .tile .muted {
-  margin: 0;
-  font-size: clamp(1rem, 1.1vw, 1.2rem);
-  max-width: 26em;
+  margin: 6px 0 0;
+  font-size: clamp(0.88rem, 0.95vw, 1.02rem);
+  line-height: 1.45;
 }
 .tile-art {
   display: block;
+  flex: 1 1 0;
+  min-height: 0;
   width: 100%;
-  height: auto;
-  margin-top: auto;
-  padding-top: 12px;
+  height: 100%;
+  margin-top: 6px;
 }
 .tile * {
   animation-play-state: paused;
@@ -628,52 +639,178 @@ h2 {
 .tile.in * {
   animation-play-state: running;
 }
+.sk {
+  fill: var(--alt);
+}
+.twinkle {
+  fill: #fff;
+  opacity: 0.3;
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+.twinkle.t2 {
+  animation-delay: -1s;
+}
+.twinkle.t3 {
+  animation-delay: -2s;
+}
+[data-theme='light'] .twinkle,
+:root:not([data-theme='dark']) .twinkle {
+  fill: var(--primary-2);
+}
+@keyframes twinkle {
+  50% {
+    opacity: 1;
+    transform: scale(1.8);
+  }
+}
+.twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
 
-/* 01 · ads bounce off the shield */
+/* 01 · ads fall onto an energy dome and bounce off; the phone below stays clean */
 .ad {
-  animation: adflow 6s linear infinite;
+  animation: adfall 6s ease-in infinite;
+  animation-delay: var(--d);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+.ad-card {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+@keyframes adfall {
+  0% {
+    transform: translate(var(--x), -110px) rotate(calc(var(--dir) * 9deg));
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  36% {
+    transform: translate(var(--x), var(--ty)) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  42% {
+    transform: translate(var(--x), calc(var(--ty) - 28px)) rotate(calc(var(--dir) * -8deg));
+  }
+  50% {
+    transform: translate(var(--x), calc(var(--ty) - 4px)) rotate(calc(var(--dir) * 3deg));
+  }
+  56% {
+    transform: translate(var(--x), calc(var(--ty) - 12px)) rotate(0deg);
+    opacity: 1;
+  }
+  84%,
+  100% {
+    transform: translate(calc(var(--x) + var(--dir) * 70px), calc(var(--ty) + 90px))
+      rotate(calc(var(--dir) * 30deg));
+    opacity: 0;
+  }
+}
+.rip {
+  fill: none;
+  stroke: #c084fc;
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rip 6s ease-out infinite;
   animation-delay: var(--d);
 }
-@keyframes adflow {
-  0% {
-    transform: translate(-150px, var(--y));
+.rip.r2 {
+  animation-name: rip2;
+}
+@keyframes rip {
+  0%,
+  34% {
+    transform: scale(0.2);
     opacity: 0;
   }
-  10% {
-    opacity: 1;
-  }
-  62% {
-    transform: translate(158px, var(--y));
-    opacity: 1;
-  }
-  70% {
-    transform: translate(166px, var(--y)) scale(0.92);
+  37% {
     opacity: 0.9;
   }
-  82%,
+  58%,
   100% {
-    transform: translate(150px, var(--y)) scale(0.5);
+    transform: scale(1.3);
     opacity: 0;
   }
 }
-.ad > g {
-  transform-box: fill-box;
-  transform-origin: center;
+@keyframes rip2 {
+  0%,
+  38% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  41% {
+    opacity: 0.6;
+  }
+  64%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.dome-fill {
+  fill: rgba(124, 92, 255, 0.12);
+}
+.dome {
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.65));
+  animation: domeglow 3s ease-in-out infinite;
+}
+@keyframes domeglow {
+  50% {
+    filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.85));
+  }
+}
+.dome-in {
+  stroke: var(--primary);
+  opacity: 0.6;
+  animation: dash 3s linear infinite;
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
 }
 .shield {
-  transform-box: fill-box;
-  transform-origin: center;
   animation: breathe 3s ease-in-out infinite;
-  filter: drop-shadow(0 10px 16px rgba(79, 70, 229, 0.45));
+  filter: drop-shadow(0 8px 14px rgba(79, 70, 229, 0.5));
 }
 @keyframes breathe {
   50% {
-    transform: scale(1.07);
+    transform: translate(240px, 190px) scale(1.08);
   }
 }
+.phone {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 3;
+}
+.notch {
+  fill: var(--border-strong);
+}
+.route-a {
+  stroke: var(--solid);
+  animation: dash 1.6s linear infinite;
+}
 
-/* 02 · a lock in the middle, things orbit inside, strangers stop at the edge */
+/* 02 · a lock with data orbiting inside; money and watchers stop at the edge */
+.ticks {
+  stroke: var(--border-strong);
+  transform-origin: 240px 200px;
+  animation: spin 90s linear infinite;
+}
 .guard {
+  stroke: var(--primary);
+  opacity: 0.55;
+  transform-origin: 240px 200px;
+  animation: spin 50s linear infinite reverse;
+}
+.orbit-line {
   stroke: var(--border-strong);
 }
 .pulse-ring {
@@ -688,22 +825,30 @@ h2 {
 }
 @keyframes lockpulse {
   0% {
-    transform: scale(0.9);
+    transform: scale(0.95);
     opacity: 0.6;
   }
   100% {
-    transform: scale(2.1);
+    transform: scale(2.4);
     opacity: 0;
   }
 }
 .orbit {
-  transform-origin: 280px 150px;
-  animation: spin 26s linear infinite;
+  transform-origin: 240px 200px;
+  animation: spin 28s linear infinite;
+}
+.orbit.rev {
+  animation-duration: 36s;
+  animation-direction: reverse;
 }
 .upright {
   transform-box: fill-box;
   transform-origin: center;
-  animation: spin 26s linear infinite reverse;
+  animation: spin 28s linear infinite reverse;
+}
+.orbit.rev .upright {
+  animation-duration: 36s;
+  animation-direction: normal;
 }
 @keyframes spin {
   to {
@@ -714,7 +859,7 @@ h2 {
   fill: var(--surface);
   stroke: var(--border-strong);
   stroke-width: 2;
-  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.18));
+  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.22));
 }
 .chip-ic {
   fill: var(--solid);
@@ -725,7 +870,78 @@ h2 {
 .chip-line {
   stroke: var(--solid);
 }
-.intruder rect {
+.lock-wrap {
+  filter: drop-shadow(0 10px 18px rgba(79, 70, 229, 0.55));
+}
+.shackle {
+  animation: latch 4.5s ease-in-out infinite;
+}
+@keyframes latch {
+  0%,
+  55% {
+    transform: translateY(0);
+  }
+  62%,
+  72% {
+    transform: translateY(-7px);
+  }
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+}
+.led {
+  fill: #22c55e;
+  animation: ledblink 2s ease-in-out infinite;
+}
+@keyframes ledblink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.intruder {
+  animation: intrude 6s ease-in infinite;
+  animation-delay: var(--d);
+  opacity: 0;
+}
+@keyframes intrude {
+  0% {
+    transform: translateX(70px);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateX(-52px);
+    opacity: 1;
+  }
+  64% {
+    transform: translateX(-34px);
+  }
+  72% {
+    transform: translateX(-48px);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translateX(34px);
+    opacity: 0;
+  }
+}
+.coin-c {
+  fill: #fbbf24;
+  stroke: #d97706;
+  stroke-width: 2;
+}
+.coin-r {
+  stroke: #d97706;
+  opacity: 0.6;
+}
+.coin-t {
+  fill: #92400e;
+}
+.eye-bg {
   fill: var(--dim);
   stroke: var(--border-strong);
   stroke-width: 2;
@@ -736,41 +952,174 @@ h2 {
 .eye-p {
   fill: #1e1b4b;
 }
-.intruder {
-  animation: intrude 5.2s ease-in infinite;
-  animation-delay: var(--d);
-}
-@keyframes intrude {
-  0% {
-    transform: translateX(180px);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  60% {
-    transform: translateX(-12px);
-    opacity: 1;
-  }
-  68% {
-    transform: translateX(0);
-    opacity: 1;
-  }
-  80%,
-  100% {
-    transform: translateX(26px);
-    opacity: 0;
-  }
-}
 
-/* 03 · four people inside the circle, strangers stay out */
+/* 03 · a circle of people; a friend gets in with the code, strangers stay out */
 .room {
-  fill: var(--glow);
+  fill: url(#roomg);
 }
 .room-ring {
   stroke: var(--primary);
-  transform-origin: 350px 150px;
+  transform-origin: 240px 190px;
   animation: spin 40s linear infinite;
+}
+.room-in {
+  stroke: var(--border-strong);
+  opacity: 0.6;
+}
+.links path {
+  stroke: var(--primary);
+  opacity: 0.5;
+  stroke-dasharray: 2 8;
+  animation: dash 1.8s linear infinite;
+}
+.gate-arch {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 3;
+}
+.door {
+  fill: var(--alt);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  animation: doors 8s ease-in-out infinite;
+}
+.door.r {
+  animation-name: doorsr;
+}
+@keyframes doors {
+  0%,
+  32% {
+    transform: translateX(0);
+  }
+  38%,
+  52% {
+    transform: translateX(-10px);
+  }
+  58%,
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes doorsr {
+  0%,
+  32% {
+    transform: translateX(0);
+  }
+  38%,
+  52% {
+    transform: translateX(10px);
+  }
+  58%,
+  100% {
+    transform: translateX(0);
+  }
+}
+.gate-lamp {
+  fill: #ef4444;
+  animation: lamp 8s ease-in-out infinite;
+}
+@keyframes lamp {
+  0%,
+  32% {
+    fill: #ef4444;
+  }
+  36%,
+  56% {
+    fill: #22c55e;
+  }
+  60%,
+  100% {
+    fill: #ef4444;
+  }
+}
+.join-h,
+.join-b {
+  fill: var(--dim);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+.joiner {
+  animation: join 8s ease-in-out infinite;
+}
+@keyframes join {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  32% {
+    transform: translateX(180px);
+    opacity: 1;
+  }
+  44% {
+    transform: translateX(180px) translateY(-24px) scale(0.7);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(180px);
+    opacity: 0;
+  }
+}
+.newpin {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: popin 8s cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+  opacity: 0;
+}
+@keyframes popin {
+  0%,
+  44% {
+    transform: scale(0) translateY(20px);
+    opacity: 0;
+  }
+  52%,
+  92% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.ticket {
+  animation: bobt 5s ease-in-out infinite;
+}
+@keyframes bobt {
+  50% {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+}
+.ticket-bg {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 8px 12px rgba(79, 70, 229, 0.3));
+}
+.ticket-cut {
+  stroke: var(--border-strong);
+}
+.ticket-code {
+  fill: var(--primary);
+  opacity: 0.7;
+}
+.ring-bg {
+  stroke: var(--alt);
+}
+.timer {
+  stroke: var(--primary);
+  stroke-dasharray: 69.1;
+  animation: countdown 8s linear infinite;
+}
+@keyframes countdown {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 69.1;
+  }
 }
 .stranger circle,
 .stranger path {
@@ -799,10 +1148,15 @@ h2 {
 }
 .deny {
   opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
   animation: deny 5.5s ease-in-out infinite;
 }
 .deny.d2 {
-  animation-delay: -0.9s;
+  animation-delay: -2s;
+}
+.deny.d3 {
+  animation-delay: -1s;
 }
 .deny circle {
   fill: #ef4444;
@@ -825,10 +1179,6 @@ h2 {
     opacity: 1;
     transform: scale(1);
   }
-}
-.deny {
-  transform-box: fill-box;
-  transform-origin: center;
 }
 .story {
   padding-bottom: 20px;
@@ -937,7 +1287,7 @@ h2 {
 }
 .chapter .num {
   margin: 0 0 10px;
-  font-size: clamp(3.4rem, 8vw, 6rem);
+  font-size: clamp(2.6rem, 4.4vw, 4.4rem);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1;
@@ -947,7 +1297,7 @@ h2 {
   color: transparent;
 }
 .chapter h2 {
-  font-size: clamp(2rem, 3.6vw, 4rem);
+  font-size: clamp(1.7rem, 2.4vw, 2.8rem);
 }
 .chapter p:not(.num) {
   margin: 18px 0 0;
@@ -1372,7 +1722,7 @@ html:not(.js) .nojs-only {
 }
 .h-day {
   margin: 6px 0 18px;
-  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-size: clamp(1.7rem, 2.6vw, 2.4rem);
   font-weight: 800;
   letter-spacing: -0.04em;
 }
@@ -1683,7 +2033,7 @@ html:not(.js) .os-panel + .os-panel {
 
 /* 5. Final call */
 .final h2 {
-  font-size: clamp(2.4rem, 6vw, 7rem);
+  font-size: clamp(2rem, 3.6vw, 4rem);
 }
 .final {
   position: relative;
@@ -1763,13 +2113,22 @@ html:not(.js) .os-panel + .os-panel {
   .scroll-cue {
     display: none;
   }
-  .promise-head,
-  .t-c {
+  .promise {
+    height: auto;
+    min-height: 0;
+    padding-block: 56px 24px;
+  }
+  .promise-head {
     grid-template-columns: minmax(0, 1fr);
   }
-  .t-a,
-  .t-b {
-    grid-column: 1 / -1;
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+  .tile-art {
+    flex: none;
+    height: auto;
+    aspect-ratio: 480 / 520;
   }
   .story-grid {
     grid-template-columns: 1fr;
