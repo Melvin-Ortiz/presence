@@ -21,10 +21,15 @@
         });
       });
       var v = (rel.tag_name || '').replace(/^v/, '');
-      if (v)
-        document.querySelectorAll('[data-version]').forEach(function (el) {
-          el.textContent = 'Versión ' + v;
-        });
+      if (!v) return;
+      document.querySelectorAll('[data-version]').forEach(function (el) {
+        el.textContent = 'Versión ' + v;
+      });
+      document.querySelectorAll('[data-version-chip]').forEach(function (el) {
+        el.textContent = 'v' + v;
+        if (rel.html_url) el.href = rel.html_url;
+        el.hidden = false;
+      });
     })
     .catch(function () {});
 })();

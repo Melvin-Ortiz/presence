@@ -10,7 +10,19 @@
     return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
   }
 
-  // Art slots: pieces listed in art.json replace the drawings that stand in for them.
+  // Art slots: pieces listed in art.json replace the drawings that stand in for them. Each
+  // piece can have a dark version, swapped in when the page theme changes.
+  var artSlots = [];
+  function theme() {
+    return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function paintArt() {
+    artSlots.forEach(function (s) {
+      var want = theme() === 'dark' && s.art.dark ? s.art.dark : s.art.light;
+      if (s.img.getAttribute('src') !== want) s.img.setAttribute('src', want);
+    });
+  }
+  document.addEventListener('presence:theme', paintArt);
   fetch('art.json')
     .then(function (r) {
       return r.ok ? r.json() : Promise.reject();
@@ -20,26 +32,20 @@
       all('[data-art]').forEach(function (el) {
         var a = slots[el.getAttribute('data-art')];
         if (!a || !a.light) return;
-        var pic = document.createElement('picture');
-        if (a.dark) {
-          var src = document.createElement('source');
-          src.media = '(prefers-color-scheme: dark)';
-          src.srcset = a.dark;
-          pic.appendChild(src);
-        }
         var img = document.createElement('img');
-        img.src = a.light;
         img.alt = a.alt || '';
         if (a.width) img.width = a.width;
         if (a.height) img.height = a.height;
         img.decoding = 'async';
-        if (!el.classList.contains('hero-backdrop')) img.loading = 'lazy';
+        if (!el.classList.contains('hero-backdrop') && !el.classList.contains('hero-main'))
+          img.loading = 'lazy';
         img.addEventListener('load', function () {
           el.classList.add('has-art');
         });
-        pic.appendChild(img);
-        el.appendChild(pic);
+        artSlots.push({ img: img, art: a });
+        el.appendChild(img);
       });
+      paintArt();
     })
     .catch(function () {});
 
@@ -257,14 +263,10 @@
     });
   }
 
-  // Progress bar and statement, one frame per scroll
-  var bar = document.querySelector('.progress');
+  // Statement, one frame per scroll
   var ticking = false;
   function frame() {
     ticking = false;
-    var y = window.scrollY || window.pageYOffset;
-    var max = root.scrollHeight - window.innerHeight;
-    if (bar && max > 0) bar.style.setProperty('--p', Math.min(1, y / max).toFixed(4));
     paintStatement();
   }
   window.addEventListener(

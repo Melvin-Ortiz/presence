@@ -18,103 +18,170 @@
     <link rel="icon" href="../img/logo.webp" type="image/webp" />
     <link rel="stylesheet" href="../presence.css" />
     <link rel="stylesheet" href="instalar.css" />
+    <!-- theme-boot -->
+    <script>
+      (function (d) {
+        d.classList.add('js');
+        var t = null;
+        try {
+          t = localStorage.getItem('presence-theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark')
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.setAttribute('data-theme', t);
+      })(document.documentElement);
+    </script>
+    <!-- /theme-boot -->
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>
-    <header class="site-header">
+    <!-- site-header -->
+    <header class="site-header" data-header>
       <div class="in">
         <a class="logo" href="../">
-          <picture>
-            <source srcset="../img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img src="../img/logo.webp" alt="" width="32" height="32" />
-          </picture>
-          Presence
+          <img class="logo-light" src="../img/logo.webp" alt="" width="34" height="34" />
+          <img class="logo-dark" src="../img/logo-dark.webp" alt="" width="34" height="34" />
+          <span>Presence</span>
         </a>
-        <nav aria-label="Principal">
-          <a href="../#como-funciona">Cómo funciona</a>
-          <a href="../#privacidad">Privacidad</a>
+        <nav class="main-nav" id="menu" aria-label="Principal">
+          <a href="../#como-funciona" data-spy="como-funciona">Cómo funciona</a>
+          <a href="../#privacidad" data-spy="privacidad">Privacidad</a>
           <a href="../instalar/" aria-current="page">Instalar</a>
           <a href="../ayuda/">Ayuda</a>
           <a href="../estado/">Estado</a>
+          <span class="nav-ink" aria-hidden="true"></span>
+          <div class="menu-extra">
+            <a
+              class="btn primary"
+              data-dl="apk"
+              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+              >Descargar para Android</a
+            >
+            <a class="btn" href="../instalar/#iphone">Instalar en iPhone</a>
+          </div>
         </nav>
-        <a class="btn primary sm" href="../instalar/">Descargar</a>
+        <div class="head-actions">
+          <a
+            class="ver-chip"
+            href="https://github.com/Melvin-Ortiz/presence/releases"
+            data-version-chip
+            hidden
+          ></a>
+          <button
+            class="icon-btn theme-btn"
+            type="button"
+            data-theme-toggle
+            aria-label="Cambiar el tema"
+          >
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path
+                d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+              />
+            </svg>
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+            </svg>
+          </button>
+          <a class="btn primary sm head-cta" href="../instalar/"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
+            ><span>Descargar</span></a
+          >
+          <button
+            class="icon-btn menu-btn"
+            type="button"
+            aria-controls="menu"
+            aria-expanded="false"
+            aria-label="Abrir el menú"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="l1" d="M4 7h16" />
+              <path class="l2" d="M4 12h16" />
+              <path class="l3" d="M4 17h16" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
+    <!-- /site-header -->
 
     <main id="contenido" class="wrap">
       <header class="page-head">
         <p class="eyebrow">Instalar</p>
-        <h1>Instala Presence</h1>
+        <h1>Instala <span class="grad-text">Presence</span></h1>
         <p class="lead">
           Presence no está en las tiendas de aplicaciones. Se instala desde aquí, sin costo.
           <span class="muted small" data-version></span>
         </p>
       </header>
 
-      <section class="os" id="android" aria-labelledby="h-android">
-        <div class="os-head">
-          <h2 id="h-android">Android</h2>
-          <a
-            class="btn primary"
-            data-dl="apk"
-            href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-          >
-            Descargar APK
-          </a>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Descarga el archivo APK</h3>
-            <p>Usa el botón de arriba desde tu teléfono.</p>
-          </li>
-          <li>
-            <h3>Permite la instalación</h3>
-            <p>Si el teléfono lo pide, permite «Instalar apps desconocidas» para el navegador.</p>
-          </li>
-          <li>
-            <h3>Ábrelo e instala</h3>
-            <p>Las versiones nuevas se instalan encima de la anterior.</p>
-          </li>
-        </ol>
-      </section>
+      <div class="os-grid">
+        <section class="os" id="android" aria-labelledby="h-android">
+          <div class="os-head">
+            <h2 id="h-android">Android</h2>
+            <a
+              class="btn primary"
+              data-dl="apk"
+              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+            >
+              Descargar APK
+            </a>
+          </div>
+          <ol class="steps">
+            <li>
+              <h3>Descarga el archivo APK</h3>
+              <p>Usa el botón de arriba desde tu teléfono.</p>
+            </li>
+            <li>
+              <h3>Permite la instalación</h3>
+              <p>Si el teléfono lo pide, permite «Instalar apps desconocidas» para el navegador.</p>
+            </li>
+            <li>
+              <h3>Ábrelo e instala</h3>
+              <p>Las versiones nuevas se instalan encima de la anterior.</p>
+            </li>
+          </ol>
+        </section>
 
-      <section class="os" id="iphone" aria-labelledby="h-iphone">
-        <div class="os-head">
-          <h2 id="h-iphone">iPhone</h2>
-          <a
-            class="btn primary"
-            data-dl="ipa"
-            href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-          >
-            Descargar IPA
-          </a>
-        </div>
-        <p class="callout">
-          En iPhone la instalación es manual y la app todavía se está afinando: puede que algo
-          falle. En Android funciona completa.
-        </p>
-        <ol class="steps">
-          <li>
-            <h3>Instala SideStore</h3>
-            <p>
-              Hazlo con tu Apple ID gratuito. No hace falta una cuenta de pago de desarrollador.
-            </p>
-          </li>
-          <li>
-            <h3>Descarga el archivo IPA</h3>
-            <p>Usa el botón de arriba desde tu iPhone.</p>
-          </li>
-          <li>
-            <h3>Ábrelo con SideStore</h3>
-            <p>La firma gratuita dura 7 días y SideStore la renueva.</p>
-          </li>
-        </ol>
-        <p class="small muted">
-          Es la forma gratuita que permite Apple sin cuenta de desarrollador. Si la app dejó de
-          abrir, abre SideStore y renueva Presence. Más detalles en
-          <a href="../ayuda/#iphone-dejo-de-abrir">la ayuda</a>.
-        </p>
-      </section>
+        <section class="os" id="iphone" aria-labelledby="h-iphone">
+          <div class="os-head">
+            <h2 id="h-iphone">iPhone</h2>
+            <a
+              class="btn primary"
+              data-dl="ipa"
+              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+            >
+              Descargar IPA
+            </a>
+          </div>
+          <p class="callout">
+            En iPhone la instalación es manual y la app todavía se está afinando: puede que algo
+            falle. En Android funciona completa.
+          </p>
+          <ol class="steps">
+            <li>
+              <h3>Instala SideStore</h3>
+              <p>
+                Hazlo con tu Apple ID gratuito. No hace falta una cuenta de pago de desarrollador.
+              </p>
+            </li>
+            <li>
+              <h3>Descarga el archivo IPA</h3>
+              <p>Usa el botón de arriba desde tu iPhone.</p>
+            </li>
+            <li>
+              <h3>Ábrelo con SideStore</h3>
+              <p>La firma gratuita dura 7 días y SideStore la renueva.</p>
+            </li>
+          </ol>
+          <p class="small muted">
+            Es la forma gratuita que permite Apple sin cuenta de desarrollador. Si la app dejó de
+            abrir, abre SideStore y renueva Presence. Más detalles en
+            <a href="../ayuda/#iphone-dejo-de-abrir">la ayuda</a>.
+          </p>
+        </section>
+      </div>
 
       <section class="os more">
         <h2>¿Algo no sale?</h2>
@@ -125,44 +192,107 @@
       </section>
     </main>
 
+    <!-- site-footer -->
     <footer class="site-footer">
       <div class="in">
-        <div class="brand-col">
-          <a class="logo" href="../">
-            <picture>
-              <source srcset="../img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="../img/logo.webp" alt="" width="28" height="28" />
-            </picture>
-            Presence
-          </a>
-          <p class="small muted">Tu círculo, en el mapa. Gratis y sin anuncios.</p>
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a class="logo" href="../">
+              <img class="logo-light" src="../img/logo.webp" alt="" width="40" height="40" />
+              <img class="logo-dark" src="../img/logo-dark.webp" alt="" width="40" height="40" />
+              <span>Presence</span>
+            </a>
+            <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>
+            <div class="foot-dl">
+              <a
+                class="btn primary sm"
+                data-dl="apk"
+                href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                >Android</a
+              >
+              <a class="btn sm" href="../instalar/#iphone">iPhone</a>
+            </div>
+          </div>
+          <div class="foot-col">
+            <h2>Producto</h2>
+            <ul>
+              <li><a href="../#como-funciona">Cómo funciona</a></li>
+              <li><a href="../#privacidad">Privacidad</a></li>
+              <li><a href="../instalar/">Instalar</a></li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <h2>Soporte</h2>
+            <ul>
+              <li><a href="../ayuda/">Centro de ayuda</a></li>
+              <li><a href="../ayuda/#contacto">Escribir a soporte</a></li>
+              <li>
+                <a class="status-link" href="../estado/" data-status-link>
+                  <i class="status-dot" aria-hidden="true"></i><span>Estado del servicio</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <h2>Descargas</h2>
+            <ul>
+              <li>
+                <a data-dl="apk" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                  >Android (APK)</a
+                >
+              </li>
+              <li>
+                <a data-dl="ipa" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                  >iPhone (IPA)</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div>
-          <h2>Producto</h2>
-          <ul>
-            <li><a href="../#como-funciona">Cómo funciona</a></li>
-            <li><a href="../#privacidad">Privacidad</a></li>
-            <li><a href="../instalar/">Instalar</a></li>
-          </ul>
+        <div class="foot-bar">
+          <p class="legal">© 2026 Quisoft One. Todos los derechos reservados.</p>
+          <div class="theme-seg" role="radiogroup" aria-label="Tema" data-theme-seg>
+            <button type="button" role="radio" data-set-theme="system" aria-checked="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4.5" width="18" height="12" rx="2" />
+                <path d="M9 20h6M12 16.5V20" /></svg
+              ><span>Sistema</span>
+            </button>
+            <button type="button" role="radio" data-set-theme="light" aria-checked="false">
+              <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" />
+                <path
+                  d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+                /></svg
+              ><span>Claro</span>
+            </button>
+            <button type="button" role="radio" data-set-theme="dark" aria-checked="false">
+              <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg
+              ><span>Oscuro</span>
+            </button>
+          </div>
+          <a class="foot-top" href="#top"
+            >Volver arriba
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg
+          ></a>
         </div>
-        <div>
-          <h2>Soporte</h2>
-          <ul>
-            <li><a href="../ayuda/">Centro de ayuda</a></li>
-            <li><a href="../estado/">Estado del servicio</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>Descargas</h2>
-          <ul>
-            <li>
-              <a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a>
-            </li>
-          </ul>
-        </div>
-        <p class="legal small muted">© 2026 Quisoft One. Todos los derechos reservados.</p>
       </div>
+      <p class="wordmark" aria-hidden="true">Presence</p>
     </footer>
+    <a class="to-top" href="#top" aria-label="Volver arriba" data-to-top>
+      <svg class="ring" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" />
+        <circle class="ring-fill" cx="24" cy="24" r="22" />
+      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg>
+    </a>
+    <!-- /site-footer -->
     <script src="../releases.js"></script>
+    <script src="../presence.js"></script>
   </body>
 </html>

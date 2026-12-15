@@ -30,9 +30,20 @@
     />
     <link rel="stylesheet" href="presence.css" />
     <link rel="stylesheet" href="landing.css" />
+    <!-- theme-boot -->
     <script>
-      document.documentElement.classList.add('js');
+      (function (d) {
+        d.classList.add('js');
+        var t = null;
+        try {
+          t = localStorage.getItem('presence-theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark')
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.setAttribute('data-theme', t);
+      })(document.documentElement);
     </script>
+    <!-- /theme-boot -->
   </head>
   <body>
     <!-- Shared drawings: the map, the pins and the little signs used by every scene below. -->
@@ -158,7 +169,7 @@
           />
         </g>
         <g id="pause-badge">
-          <circle r="20" style="fill: var(--primary)" />
+          <circle r="20" style="fill: var(--solid)" />
           <rect x="-8" y="-9" width="5.5" height="18" rx="2.5" fill="#fff" />
           <rect x="2.5" y="-9" width="5.5" height="18" rx="2.5" fill="#fff" />
         </g>
@@ -166,26 +177,76 @@
     </svg>
 
     <a class="skip" href="#contenido">Saltar al contenido</a>
-    <div class="progress" aria-hidden="true"></div>
-    <header class="site-header">
+    <!-- site-header -->
+    <header class="site-header" data-header>
       <div class="in">
         <a class="logo" href="./">
-          <picture>
-            <source srcset="img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img src="img/logo.webp" alt="" width="32" height="32" />
-          </picture>
-          Presence
+          <img class="logo-light" src="img/logo.webp" alt="" width="34" height="34" />
+          <img class="logo-dark" src="img/logo-dark.webp" alt="" width="34" height="34" />
+          <span>Presence</span>
         </a>
-        <nav aria-label="Principal">
-          <a href="./#como-funciona">Cómo funciona</a>
-          <a href="./#privacidad">Privacidad</a>
+        <nav class="main-nav" id="menu" aria-label="Principal">
+          <a href="./#como-funciona" data-spy="como-funciona">Cómo funciona</a>
+          <a href="./#privacidad" data-spy="privacidad">Privacidad</a>
           <a href="instalar/">Instalar</a>
           <a href="ayuda/">Ayuda</a>
           <a href="estado/">Estado</a>
+          <span class="nav-ink" aria-hidden="true"></span>
+          <div class="menu-extra">
+            <a
+              class="btn primary"
+              data-dl="apk"
+              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+              >Descargar para Android</a
+            >
+            <a class="btn" href="instalar/#iphone">Instalar en iPhone</a>
+          </div>
         </nav>
-        <a class="btn primary sm" href="instalar/">Descargar</a>
+        <div class="head-actions">
+          <a
+            class="ver-chip"
+            href="https://github.com/Melvin-Ortiz/presence/releases"
+            data-version-chip
+            hidden
+          ></a>
+          <button
+            class="icon-btn theme-btn"
+            type="button"
+            data-theme-toggle
+            aria-label="Cambiar el tema"
+          >
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path
+                d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+              />
+            </svg>
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+            </svg>
+          </button>
+          <a class="btn primary sm head-cta" href="instalar/"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
+            ><span>Descargar</span></a
+          >
+          <button
+            class="icon-btn menu-btn"
+            type="button"
+            aria-controls="menu"
+            aria-expanded="false"
+            aria-label="Abrir el menú"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="l1" d="M4 7h16" />
+              <path class="l2" d="M4 12h16" />
+              <path class="l3" d="M4 17h16" />
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
+    <!-- /site-header -->
 
     <main id="contenido">
       <!-- 1. Hero -->
@@ -199,6 +260,7 @@
             <h1 aria-label="Tu círculo, en el mapa.">
               <span class="w" style="--i: 0" aria-hidden="true">Tu</span>
               <span class="w" style="--i: 1" aria-hidden="true">círculo,</span>
+              <br />
               <span class="w g1" style="--i: 2" aria-hidden="true">en</span>
               <span class="w g2" style="--i: 3" aria-hidden="true">el</span>
               <span class="w g3" style="--i: 4" aria-hidden="true">mapa.</span>
@@ -304,6 +366,38 @@
         <a class="scroll-cue" href="#como-funciona" aria-label="Seguir bajando"><span></span></a>
       </section>
 
+      <!-- Feature ribbon -->
+      <div class="ribbon">
+        <div class="ribbon-track">
+          <ul>
+            <li>Círculos privados</li>
+            <li>Mapa en tiempo real</li>
+            <li>Chats de grupo</li>
+            <li>Notas de voz</li>
+            <li>Fotos y videos</li>
+            <li>Stickers</li>
+            <li>Pausa cuando quieras</li>
+            <li>Historial de 7 días</li>
+            <li>Exporta tus datos</li>
+            <li>Sin anuncios</li>
+            <li>Gratis</li>
+          </ul>
+          <ul aria-hidden="true">
+            <li>Círculos privados</li>
+            <li>Mapa en tiempo real</li>
+            <li>Chats de grupo</li>
+            <li>Notas de voz</li>
+            <li>Fotos y videos</li>
+            <li>Stickers</li>
+            <li>Pausa cuando quieras</li>
+            <li>Historial de 7 días</li>
+            <li>Exporta tus datos</li>
+            <li>Sin anuncios</li>
+            <li>Gratis</li>
+          </ul>
+        </div>
+      </div>
+
       <!-- 2. Story: a statement that fills in while you scroll, then a sticky map that changes -->
       <section id="como-funciona" class="story">
         <div class="statement" data-statement>
@@ -405,7 +499,7 @@
               <g transform="translate(506 330)"><use class="bubble sb2" href="#bubble-lines" /></g>
               <g transform="translate(300 300)"><use class="pause-badge" href="#pause-badge" /></g>
               <g class="name-badge" transform="translate(390 322)">
-                <rect x="-48" y="-17" width="96" height="34" rx="17" style="fill: var(--primary)" />
+                <rect x="-48" y="-17" width="96" height="34" rx="17" style="fill: var(--solid)" />
                 <text y="6" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">
                   Familia
                 </text>
@@ -493,8 +587,10 @@
       <section id="privacidad" class="section control">
         <div class="wrap">
           <div class="control-head">
-            <p class="eyebrow reveal">Privacidad</p>
-            <h2 class="reveal">Tú tienes el control.</h2>
+            <div>
+              <p class="eyebrow reveal">Privacidad</p>
+              <h2 class="reveal">Tú tienes el control.</h2>
+            </div>
             <p class="lead reveal">
               Pruébalo aquí: pausa tu ubicación y mira lo que ve tu círculo. Después mueve el tiempo
               y comprueba hasta dónde llega el historial.
@@ -874,45 +970,108 @@
       </section>
     </main>
 
+    <!-- site-footer -->
     <footer class="site-footer">
       <div class="in">
-        <div class="brand-col">
-          <a class="logo" href="./">
-            <picture>
-              <source srcset="img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="img/logo.webp" alt="" width="28" height="28" />
-            </picture>
-            Presence
-          </a>
-          <p class="small muted">Tu círculo, en el mapa. Gratis y sin anuncios.</p>
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a class="logo" href="./">
+              <img class="logo-light" src="img/logo.webp" alt="" width="40" height="40" />
+              <img class="logo-dark" src="img/logo-dark.webp" alt="" width="40" height="40" />
+              <span>Presence</span>
+            </a>
+            <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>
+            <div class="foot-dl">
+              <a
+                class="btn primary sm"
+                data-dl="apk"
+                href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                >Android</a
+              >
+              <a class="btn sm" href="instalar/#iphone">iPhone</a>
+            </div>
+          </div>
+          <div class="foot-col">
+            <h2>Producto</h2>
+            <ul>
+              <li><a href="./#como-funciona">Cómo funciona</a></li>
+              <li><a href="./#privacidad">Privacidad</a></li>
+              <li><a href="instalar/">Instalar</a></li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <h2>Soporte</h2>
+            <ul>
+              <li><a href="ayuda/">Centro de ayuda</a></li>
+              <li><a href="ayuda/#contacto">Escribir a soporte</a></li>
+              <li>
+                <a class="status-link" href="estado/" data-status-link>
+                  <i class="status-dot" aria-hidden="true"></i><span>Estado del servicio</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <h2>Descargas</h2>
+            <ul>
+              <li>
+                <a data-dl="apk" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                  >Android (APK)</a
+                >
+              </li>
+              <li>
+                <a data-dl="ipa" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                  >iPhone (IPA)</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a>
+              </li>
+            </ul>
+          </div>
         </div>
-        <div>
-          <h2>Producto</h2>
-          <ul>
-            <li><a href="./#como-funciona">Cómo funciona</a></li>
-            <li><a href="./#privacidad">Privacidad</a></li>
-            <li><a href="instalar/">Instalar</a></li>
-          </ul>
+        <div class="foot-bar">
+          <p class="legal">© 2026 Quisoft One. Todos los derechos reservados.</p>
+          <div class="theme-seg" role="radiogroup" aria-label="Tema" data-theme-seg>
+            <button type="button" role="radio" data-set-theme="system" aria-checked="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4.5" width="18" height="12" rx="2" />
+                <path d="M9 20h6M12 16.5V20" /></svg
+              ><span>Sistema</span>
+            </button>
+            <button type="button" role="radio" data-set-theme="light" aria-checked="false">
+              <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" />
+                <path
+                  d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+                /></svg
+              ><span>Claro</span>
+            </button>
+            <button type="button" role="radio" data-set-theme="dark" aria-checked="false">
+              <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg
+              ><span>Oscuro</span>
+            </button>
+          </div>
+          <a class="foot-top" href="#top"
+            >Volver arriba
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg
+          ></a>
         </div>
-        <div>
-          <h2>Soporte</h2>
-          <ul>
-            <li><a href="ayuda/">Centro de ayuda</a></li>
-            <li><a href="estado/">Estado del servicio</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>Descargas</h2>
-          <ul>
-            <li>
-              <a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a>
-            </li>
-          </ul>
-        </div>
-        <p class="legal small muted">© 2026 Quisoft One. Todos los derechos reservados.</p>
       </div>
+      <p class="wordmark" aria-hidden="true">Presence</p>
     </footer>
+    <a class="to-top" href="#top" aria-label="Volver arriba" data-to-top>
+      <svg class="ring" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" />
+        <circle class="ring-fill" cx="24" cy="24" r="22" />
+      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg>
+    </a>
+    <!-- /site-footer -->
     <script src="releases.js"></script>
     <script src="landing.js"></script>
+    <script src="presence.js"></script>
   </body>
 </html>

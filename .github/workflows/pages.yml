@@ -10,6 +10,7 @@ on:
       - 'site/**'
       - 'src/features/help/articles.ts'
       - 'scripts/build-help.mjs'
+      - 'scripts/site-chrome.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 

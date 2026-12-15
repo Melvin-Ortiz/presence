@@ -10,6 +10,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { siteFooter, siteHeader, THEME_BOOT } from './site-chrome.mjs';
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CATEGORIES = [
@@ -54,64 +56,6 @@ export function renderArticle(a) {
   );
 }
 
-// Same header and footer as the other public pages (site/estado, site/instalar).
-const SITE_HEADER = `    <header class="site-header">
-      <div class="in">
-        <a class="logo" href="../">
-          <picture>
-            <source srcset="../img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
-            <img src="../img/logo.webp" alt="" width="32" height="32" />
-          </picture>
-          Presence
-        </a>
-        <nav aria-label="Principal">
-          <a href="../#como-funciona">Cómo funciona</a>
-          <a href="../#privacidad">Privacidad</a>
-          <a href="../instalar/">Instalar</a>
-          <a href="../ayuda/">Ayuda</a>
-          <a href="../estado/">Estado</a>
-        </nav>
-        <a class="btn primary sm" href="../instalar/">Descargar</a>
-      </div>
-    </header>`;
-
-const SITE_FOOTER = `    <footer class="site-footer">
-      <div class="in">
-        <div class="brand-col">
-          <a class="logo" href="../">
-            <picture>
-              <source srcset="../img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="../img/logo.webp" alt="" width="28" height="28" />
-            </picture>
-            Presence
-          </a>
-          <p class="small muted">Tu círculo, en el mapa. Gratis y sin anuncios.</p>
-        </div>
-        <div>
-          <h2>Producto</h2>
-          <ul>
-            <li><a href="../#como-funciona">Cómo funciona</a></li>
-            <li><a href="../#privacidad">Privacidad</a></li>
-            <li><a href="../instalar/">Instalar</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>Soporte</h2>
-          <ul>
-            <li><a href="../ayuda/">Centro de ayuda</a></li>
-            <li><a href="../estado/">Estado del servicio</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>Descargas</h2>
-          <ul>
-            <li><a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a></li>
-          </ul>
-        </div>
-        <p class="legal small muted">© 2026 Quisoft One. Todos los derechos reservados.</p>
-      </div>
-    </footer>`;
-
 export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey }) {
   const sections = topics
     .map((t) => {
@@ -123,7 +67,10 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
       );
     })
     .join('\n');
-  const nav = topics.map((t) => `<a href="#tema-${t.id}">${escapeHtml(t.label)}</a>`).join(' · ');
+  const nav = topics
+    .filter((t) => articles.some((a) => a.topic === t.id))
+    .map((t) => `<a href="#tema-${t.id}">${escapeHtml(t.label)}</a>`)
+    .join('');
   const options = CATEGORIES.map(
     ([id, label]) => `<option value="${id}">${escapeHtml(label)}</option>`,
   ).join('');
@@ -149,24 +96,35 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
     <meta name="description" content="Respuestas a las dudas más comunes de Presence y contacto con soporte." />
     <link rel="stylesheet" href="../presence.css" />
     <link rel="stylesheet" href="../site.css" />
+    ${THEME_BOOT}
   </head>
   <body>
-${SITE_HEADER}
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    ${siteHeader('../', 'ayuda')}
 
-    <main class="wrap">
-      <h1>¿En qué te ayudamos?</h1>
-      <input id="search" class="search" type="search" placeholder="Busca tu duda" aria-label="Buscar en la ayuda" />
-      <p class="muted small">${nav}</p>
-      <p id="no-results" class="card" hidden>Sin resultados. Prueba otras palabras o escríbenos abajo.</p>
+    <main id="contenido" class="wrap help-page">
+      <div class="help-grid">
+        <aside class="help-side">
+          <p class="eyebrow">Centro de ayuda</p>
+          <h1>¿En qué te ayudamos?</h1>
+          <input id="search" class="search" type="search" placeholder="Busca tu duda" aria-label="Buscar en la ayuda" />
+          <nav class="topic-nav" aria-label="Temas">${nav}</nav>
+        </aside>
+        <div class="help-main">
+          <p id="no-results" class="card" hidden>Sin resultados. Prueba otras palabras o escríbenos abajo.</p>
 ${sections}
-      <section class="card" id="contacto" aria-labelledby="h-contacto">
-        <h2 id="h-contacto">¿Sigues con dudas?</h2>
-        <p>${escapeHtml(promise)} Si algo no funciona, mira antes el <a href="../estado/">estado del servicio</a>.</p>
-        ${form}
-      </section>
+          <section class="card" id="contacto" aria-labelledby="h-contacto">
+            <h2 id="h-contacto">¿Sigues con dudas?</h2>
+            <p>${escapeHtml(promise)} Si algo no funciona, mira antes el <a href="../estado/">estado del servicio</a>.</p>
+            ${form}
+          </section>
+        </div>
+      </div>
     </main>
 
-${SITE_FOOTER}
+    ${siteFooter('../')}
+    <script src="../releases.js"></script>
+    <script src="../presence.js"></script>
     <script src="help.js"></script>
   </body>
 </html>

@@ -1,0 +1,229 @@
+// Shared by every public page: theme switch, header, menu, back-to-top and the service status
+// dot in the footer. No dependencies, no trackers. Without JavaScript the page stays usable.
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var KEY = 'presence-theme';
+  var dark = window.matchMedia('(prefers-color-scheme: dark)');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function all(sel, ctx) {
+    return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
+  }
+
+  // Theme: "system" follows the phone or computer; "light" and "dark" are remembered.
+  function saved() {
+    try {
+      var t = localStorage.getItem(KEY);
+      return t === 'light' || t === 'dark' ? t : 'system';
+    } catch (e) {
+      return 'system';
+    }
+  }
+  function apply(choice) {
+    var theme = choice === 'system' ? (dark.matches ? 'dark' : 'light') : choice;
+    root.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f1429' : '#f6f6fb');
+    all('[data-set-theme]').forEach(function (b) {
+      b.setAttribute(
+        'aria-checked',
+        b.getAttribute('data-set-theme') === choice ? 'true' : 'false',
+      );
+    });
+    all('[data-theme-toggle]').forEach(function (b) {
+      b.setAttribute(
+        'aria-label',
+        theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro',
+      );
+    });
+    document.dispatchEvent(new CustomEvent('presence:theme', { detail: theme }));
+  }
+  function choose(choice) {
+    try {
+      if (choice === 'system') localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, choice);
+    } catch (e) {}
+    root.classList.add('theming');
+    apply(choice);
+    setTimeout(function () {
+      root.classList.remove('theming');
+    }, 400);
+  }
+  all('[data-theme-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      choose(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  });
+  all('[data-set-theme]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      choose(b.getAttribute('data-set-theme'));
+    });
+  });
+  var onSystem = function () {
+    if (saved() === 'system') apply('system');
+  };
+  if (dark.addEventListener) dark.addEventListener('change', onSystem);
+  else if (dark.addListener) dark.addListener(onSystem);
+  apply(saved());
+
+  // Header: solid once you scroll; on small screens the links open as a full-screen menu.
+  var header = document.querySelector('[data-header]');
+  var menuBtn = header && header.querySelector('.menu-btn');
+  function setMenu(open) {
+    if (!header) return;
+    header.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? 'Cerrar el menú' : 'Abrir el menú');
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  if (menuBtn) {
+    menuBtn.addEventListener('click', function () {
+      setMenu(!header.classList.contains('open'));
+    });
+    all('.main-nav a', header).forEach(function (a) {
+      a.addEventListener('click', function () {
+        setMenu(false);
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && header.classList.contains('open')) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 900 && header.classList.contains('open')) setMenu(false);
+    });
+  }
+
+  // The pill under the nav: follows the pointer and rests on the current page or section.
+  var nav = header && header.querySelector('.main-nav');
+  var ink = nav && nav.querySelector('.nav-ink');
+  var links = nav ? all(':scope > a', nav) : [];
+  function inkTo(a) {
+    if (!ink) return;
+    if (!a || window.innerWidth <= 900) {
+      ink.style.opacity = '0';
+      return;
+    }
+    ink.style.width = a.offsetWidth + 'px';
+    ink.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    ink.style.opacity = '1';
+  }
+  function resting() {
+    return (
+      links.filter(function (a) {
+        return a.classList.contains('on');
+      })[0] ||
+      links.filter(function (a) {
+        return a.getAttribute('aria-current') === 'page';
+      })[0]
+    );
+  }
+  links.forEach(function (a) {
+    a.addEventListener('pointerenter', function () {
+      inkTo(a);
+    });
+  });
+  if (nav) {
+    nav.addEventListener('pointerleave', function () {
+      inkTo(resting());
+    });
+    window.addEventListener('resize', function () {
+      inkTo(resting());
+    });
+    if (document.fonts && document.fonts.ready)
+      document.fonts.ready.then(function () {
+        inkTo(resting());
+      });
+    inkTo(resting());
+  }
+
+  // On the home page, the link of the section you are reading lights up.
+  var spies = links
+    .map(function (a) {
+      var id = a.getAttribute('data-spy');
+      var target = id && document.getElementById(id);
+      return target ? { a: a, el: target } : null;
+    })
+    .filter(Boolean);
+  if (spies.length && 'IntersectionObserver' in window) {
+    var visible = {};
+    var spy = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (e) {
+          visible[e.target.id] = e.isIntersecting;
+        });
+        var current = null;
+        spies.forEach(function (s) {
+          if (visible[s.el.id]) current = s;
+        });
+        links.forEach(function (a) {
+          a.classList.toggle('on', !!current && a === current.a);
+        });
+        inkTo(resting());
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    spies.forEach(function (s) {
+      spy.observe(s.el);
+    });
+  }
+
+  // Back to top, with a ring that fills as you scroll.
+  var top = document.querySelector('[data-to-top]');
+  all('a[href="#top"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+      var skip = document.querySelector('.skip');
+      if (skip) skip.focus({ preventScroll: true });
+    });
+  });
+  var ticking = false;
+  function frame() {
+    ticking = false;
+    var y = window.scrollY || window.pageYOffset;
+    var max = root.scrollHeight - window.innerHeight;
+    if (header) header.classList.toggle('scrolled', y > 8);
+    if (top) {
+      top.classList.toggle('show', y > window.innerHeight * 0.8);
+      top.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+    }
+  }
+  window.addEventListener(
+    'scroll',
+    function () {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(frame);
+      }
+    },
+    { passive: true },
+  );
+  frame();
+
+  // Footer: the status dot shows what the status page shows (same data, same 30-minute rule).
+  var statusLink = document.querySelector('[data-status-link]');
+  if (statusLink && window.fetch) {
+    var TITLES = {
+      operational: 'Todo funciona',
+      degraded: 'Algunos servicios fallan',
+      outage: 'Presence no está disponible',
+    };
+    fetch(
+      'https://raw.githubusercontent.com/Melvin-Ortiz/presence/status-data/status.json?t=' +
+        Date.now(),
+    )
+      .then(function (r) {
+        return r.ok ? r.json() : Promise.reject();
+      })
+      .then(function (s) {
+        var fresh = s && Date.now() - Date.parse(s.updated_at) < 30 * 60000;
+        var state = fresh && TITLES[s.overall] ? s.overall : 'unknown';
+        statusLink.setAttribute('data-state', state);
+        if (TITLES[state]) statusLink.lastElementChild.textContent = TITLES[state];
+      })
+      .catch(function () {});
+  }
+})();
