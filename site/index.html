@@ -181,8 +181,8 @@
     <header class="site-header" data-header>
       <div class="in">
         <a class="logo" href="./">
-          <img class="logo-light" src="img/logo.webp" alt="" width="34" height="34" />
-          <img class="logo-dark" src="img/logo-dark.webp" alt="" width="34" height="34" />
+          <img class="logo-light" src="img/logo.webp" alt="" width="46" height="46" />
+          <img class="logo-dark" src="img/logo-dark.webp" alt="" width="46" height="46" />
           <span>Presence</span>
         </a>
         <nav class="main-nav" id="menu" aria-label="Principal">
@@ -321,59 +321,78 @@
             </p>
           </div>
 
-          <div class="hero-art" data-tilt>
-            <div class="map-card art-slot hero-main" data-art="hero-main">
-              <svg
-                class="map-art"
-                viewBox="0 0 800 600"
-                role="img"
-                aria-label="Un mapa con cuatro personas que se mueven por la ciudad"
-              >
-                <use href="#map-base" />
-                <g class="route" fill="none" stroke-linecap="round" stroke-width="5">
-                  <path d="M300 90V250H480V90Z" />
-                  <path d="M480 250V400H300V250Z" />
-                </g>
-                <g
-                  class="walker w1"
-                  transform="translate(300 90)"
-                  style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
-                >
-                  <circle class="pulse" r="16" />
-                  <use href="#pin" transform="scale(1.25)" />
-                </g>
-                <g
-                  class="walker w2"
-                  transform="translate(480 250)"
-                  style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
-                >
-                  <circle class="pulse" r="16" />
-                  <use href="#pin" transform="scale(1.25)" />
-                </g>
-                <g
-                  class="walker w3"
-                  transform="translate(300 540)"
-                  style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
-                >
-                  <circle class="pulse" r="16" />
-                  <use href="#pin" transform="scale(1.25)" />
-                </g>
-                <g
-                  transform="translate(300 400)"
-                  style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
-                >
-                  <circle class="pulse big" r="18" />
-                  <circle class="pulse big d" r="18" />
-                  <use href="#pin" transform="scale(1.4)" />
-                </g>
-                <g transform="translate(340 150)"><use class="bubble hb1" href="#bubble-dots" /></g>
-                <g transform="translate(520 310)">
-                  <use class="bubble hb2" href="#bubble-lines" />
-                </g>
-              </svg>
+          <div class="hero-stage" data-tilt>
+            <div class="hero-art">
+              <div class="scene">
+                <div class="map-card art-slot hero-main" data-art="hero-main">
+                  <svg
+                    class="map-art"
+                    viewBox="0 0 800 600"
+                    role="img"
+                    aria-label="Un mapa con cuatro personas que se mueven por la ciudad"
+                  >
+                    <use href="#map-base" />
+                    <g class="route" fill="none" stroke-linecap="round" stroke-width="5">
+                      <path d="M300 90V250H480V90Z" />
+                      <path d="M480 250V400H300V250Z" />
+                    </g>
+                    <g
+                      class="walker w1"
+                      transform="translate(300 90)"
+                      style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" transform="scale(1.25)" />
+                    </g>
+                    <g
+                      class="walker w2"
+                      transform="translate(480 250)"
+                      style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" transform="scale(1.25)" />
+                    </g>
+                    <g
+                      class="walker w3"
+                      transform="translate(300 540)"
+                      style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" transform="scale(1.25)" />
+                    </g>
+                    <g
+                      transform="translate(300 400)"
+                      style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                    >
+                      <circle class="pulse big" r="18" />
+                      <circle class="pulse big d" r="18" />
+                      <use href="#pin" transform="scale(1.4)" />
+                    </g>
+                    <g transform="translate(340 150)">
+                      <use class="bubble hb1" href="#bubble-dots" />
+                    </g>
+                    <g transform="translate(520 310)">
+                      <use class="bubble hb2" href="#bubble-lines" />
+                    </g>
+                  </svg>
+                </div>
+                <span class="badge b-circle">
+                  <span class="faces" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  Círculo Familia
+                </span>
+                <span class="badge b-live">
+                  <i class="live-dot" aria-hidden="true"></i>
+                  En vivo
+                </span>
+                <span class="badge b-pause">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="6.5" y="5" width="4" height="14" rx="1.5" />
+                    <rect x="13.5" y="5" width="4" height="14" rx="1.5" />
+                  </svg>
+                  Pausa: 1 hora
+                </span>
+              </div>
             </div>
-            <span class="tag t1" data-depth="1.6">Círculo Familia</span>
-            <span class="tag t2" data-depth="2.2">Pausa: 1 hora</span>
           </div>
         </div>
         <a class="scroll-cue" href="#como-funciona" aria-label="Seguir bajando"><span></span></a>
@@ -957,8 +976,8 @@
         <div class="foot-grid">
           <div class="foot-brand">
             <a class="logo" href="./">
-              <img class="logo-light" src="img/logo.webp" alt="" width="40" height="40" />
-              <img class="logo-dark" src="img/logo-dark.webp" alt="" width="40" height="40" />
+              <img class="logo-light" src="img/logo.webp" alt="" width="56" height="56" />
+              <img class="logo-dark" src="img/logo-dark.webp" alt="" width="56" height="56" />
               <span>Presence</span>
             </a>
             <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>

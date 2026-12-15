@@ -25,6 +25,7 @@
   --pink: #db2777;
   --grad: linear-gradient(135deg, #4f46e5, #7c5cff);
   --grad-text: linear-gradient(100deg, #4f46e5 10%, #9333ea 55%, #db2777 95%);
+  --brand-grad: linear-gradient(100deg, #2e2a8f 0%, #4f46e5 45%, #8b3fe0 100%);
   --on-primary: #ffffff;
   --glow: rgba(99, 102, 241, 0.2);
   --glass: rgba(255, 255, 255, 0.72);
@@ -55,6 +56,7 @@
   --pink: #f472b6;
   --grad: linear-gradient(135deg, #6457f6, #9333ea);
   --grad-text: linear-gradient(100deg, #a3a6ff 10%, #d0a6ff 55%, #f472b6 95%);
+  --brand-grad: linear-gradient(100deg, #ffffff 0%, #c7c9ff 50%, #d9b8ff 100%);
   --on-primary: #ffffff;
   --glow: rgba(124, 108, 255, 0.3);
   --glass: rgba(26, 33, 66, 0.7);
@@ -219,12 +221,31 @@ html:not(.js) .site-header .in {
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 1.25rem;
-  letter-spacing: -0.03em;
+  gap: 12px;
   color: var(--text);
   text-decoration: none;
+}
+.logo img {
+  filter: drop-shadow(0 6px 10px rgba(79, 70, 229, 0.3));
+  transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.logo:hover img {
+  transform: rotate(-8deg) scale(1.08);
+}
+/* The name: heavier, tighter and colored instead of flat black, with a soft glow underneath */
+.logo span {
+  font-size: 1.6rem;
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 8px rgba(99, 87, 246, 0.28));
+}
+.site-footer .logo span {
+  font-size: 1.9rem;
 }
 .main-nav {
   position: relative;

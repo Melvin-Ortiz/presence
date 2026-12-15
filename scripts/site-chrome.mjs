@@ -47,7 +47,7 @@ export function siteHeader(base, current = '') {
   return `<header class="site-header" data-header>
       <div class="in">
         <a class="logo" href="${home}">
-          ${logo(base, 34)}
+          ${logo(base, 46)}
           <span>Presence</span>
         </a>
         <nav class="main-nav" id="menu" aria-label="Principal">
@@ -85,7 +85,7 @@ export function siteFooter(base) {
         <div class="foot-grid">
           <div class="foot-brand">
             <a class="logo" href="${home}">
-              ${logo(base, 40)}
+              ${logo(base, 56)}
               <span>Presence</span>
             </a>
             <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>

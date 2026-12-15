@@ -20,6 +20,7 @@
     artSlots.forEach(function (s) {
       var want = theme() === 'dark' && s.art.dark ? s.art.dark : s.art.light;
       if (s.img.getAttribute('src') !== want) s.img.setAttribute('src', want);
+      s.el.style.setProperty('--art', 'url("' + want + '")');
     });
   }
   document.addEventListener('presence:theme', paintArt);
@@ -42,7 +43,7 @@
         img.addEventListener('load', function () {
           el.classList.add('has-art');
         });
-        artSlots.push({ img: img, art: a });
+        artSlots.push({ el: el, img: img, art: a });
         el.appendChild(img);
       });
       paintArt();
@@ -233,23 +234,66 @@
     });
   }
 
-  // Hero tilt and magnetic buttons (mouse only)
-  var tilt = document.querySelector('[data-tilt]');
-  if (fine && !still) {
-    if (tilt) {
-      var zone = tilt.closest('.hero');
-      zone.addEventListener('pointermove', function (e) {
-        var r = tilt.getBoundingClientRect();
-        var x = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
-        var y = (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2);
-        tilt.style.setProperty('--rx', Math.max(-1, Math.min(1, x)).toFixed(3));
-        tilt.style.setProperty('--ry', Math.max(-1, Math.min(1, y)).toFixed(3));
+  // Hero: the map turns toward the pointer, but only while it is over the map and the margin
+  // around it (the stage), never over the whole section. Without a pointer it sways slowly.
+  var stageEl = document.querySelector('[data-tilt]');
+  if (stageEl && !still) {
+    var tx = 0;
+    var ty = 0;
+    var cx = 0;
+    var cy = 0;
+    var over = false;
+    var running = false;
+    var visible = true;
+    var t0 = performance.now();
+    var tick = function (now) {
+      if (!running) return;
+      if (!over) {
+        var t = (now - t0) / 1000;
+        tx = Math.sin(t * 0.55) * 0.34;
+        ty = Math.cos(t * 0.42) * 0.22 - 0.04;
+      }
+      cx += (tx - cx) * 0.075;
+      cy += (ty - cy) * 0.075;
+      stageEl.style.setProperty('--rx', cx.toFixed(4));
+      stageEl.style.setProperty('--ry', cy.toFixed(4));
+      requestAnimationFrame(tick);
+    };
+    var go = function () {
+      if (!running && visible && !document.hidden) {
+        running = true;
+        requestAnimationFrame(tick);
+      }
+    };
+    var halt = function () {
+      running = false;
+    };
+    if (fine) {
+      stageEl.addEventListener('pointermove', function (e) {
+        var r = stageEl.getBoundingClientRect();
+        over = true;
+        tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+        ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
       });
-      zone.addEventListener('pointerleave', function () {
-        tilt.style.setProperty('--rx', 0);
-        tilt.style.setProperty('--ry', 0);
+      stageEl.addEventListener('pointerleave', function () {
+        over = false;
+        t0 = performance.now() - (Math.asin(Math.max(-1, Math.min(1, tx / 0.34))) * 1000) / 0.55;
       });
     }
+    if (canObserve) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) go();
+        else halt();
+      }).observe(stageEl);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) halt();
+      else go();
+    });
+    go();
+  }
+  if (fine && !still) {
     all('.mag').forEach(function (b) {
       b.addEventListener('pointermove', function (e) {
         var r = b.getBoundingClientRect();
