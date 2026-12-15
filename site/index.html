@@ -19,9 +19,127 @@
     <link rel="icon" href="img/logo.webp" type="image/webp" />
     <link rel="stylesheet" href="presence.css" />
     <link rel="stylesheet" href="landing.css" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
   </head>
   <body>
+    <!-- Shared drawings: the map, the pins and the little signs used by every scene below. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <g id="map-base">
+          <rect width="800" height="600" rx="44" style="fill: var(--map-road)" />
+          <rect x="40" y="40" width="247" height="197" rx="14" style="fill: var(--map-block)" />
+          <rect x="313" y="40" width="154" height="197" rx="14" style="fill: var(--map-block)" />
+          <rect x="493" y="40" width="267" height="197" rx="14" style="fill: var(--map-park)" />
+          <rect x="40" y="263" width="247" height="124" rx="14" style="fill: var(--map-block)" />
+          <rect x="313" y="263" width="154" height="124" rx="14" style="fill: var(--map-block)" />
+          <rect x="493" y="263" width="267" height="124" rx="14" style="fill: var(--map-block)" />
+          <rect x="40" y="413" width="247" height="147" rx="14" style="fill: var(--map-park)" />
+          <rect x="313" y="413" width="154" height="147" rx="14" style="fill: var(--map-block)" />
+          <rect x="493" y="413" width="267" height="147" rx="14" style="fill: var(--map-water)" />
+          <g style="fill: var(--map-building)">
+            <rect x="64" y="64" width="84" height="56" rx="8" />
+            <rect x="164" y="64" width="100" height="56" rx="8" />
+            <rect x="64" y="140" width="130" height="72" rx="8" />
+            <rect x="210" y="140" width="54" height="72" rx="8" />
+            <rect x="337" y="64" width="106" height="64" rx="8" />
+            <rect x="337" y="146" width="50" height="66" rx="8" />
+            <rect x="400" y="146" width="43" height="66" rx="8" />
+            <rect x="64" y="287" width="100" height="76" rx="8" />
+            <rect x="180" y="287" width="84" height="76" rx="8" />
+            <rect x="337" y="287" width="106" height="76" rx="8" />
+            <rect x="517" y="287" width="110" height="76" rx="8" />
+            <rect x="643" y="287" width="93" height="76" rx="8" />
+            <rect x="337" y="437" width="50" height="100" rx="8" />
+            <rect x="400" y="437" width="43" height="100" rx="8" />
+          </g>
+          <g style="fill: var(--map-tree)">
+            <circle cx="530" cy="82" r="11" />
+            <circle cx="580" cy="130" r="14" />
+            <circle cx="640" cy="90" r="10" />
+            <circle cx="700" cy="150" r="13" />
+            <circle cx="680" cy="70" r="9" />
+            <circle cx="90" cy="450" r="12" />
+            <circle cx="150" cy="510" r="15" />
+            <circle cx="220" cy="455" r="10" />
+            <circle cx="250" cy="520" r="12" />
+          </g>
+          <g fill="none" stroke-linecap="round" stroke-width="3" style="stroke: var(--map-wave)">
+            <path d="M530 470q18-12 36 0t36 0 36 0" />
+            <path d="M600 520q18-12 36 0t36 0 36 0" />
+          </g>
+          <path
+            d="M300 40V560M480 40V560M40 250H760M40 400H760"
+            fill="none"
+            stroke-width="2.5"
+            stroke-dasharray="10 12"
+            style="stroke: var(--map-dash)"
+          />
+        </g>
+        <g id="pin">
+          <ellipse cx="0" cy="2" rx="12" ry="4" fill="#0f172a" opacity=".22" />
+          <path d="M-10 -28 L0 0 L10 -28Z" style="fill: var(--c)" />
+          <circle cx="0" cy="-46" r="25" style="fill: var(--c)" />
+          <circle cx="0" cy="-46" r="20" fill="#fff" />
+          <circle cx="0" cy="-46" r="13" style="fill: var(--skin)" />
+          <path d="M-13 -48a13 13 0 0 1 26 0q-13-9-26 0Z" style="fill: var(--hair)" />
+          <circle cx="-4.5" cy="-45" r="1.5" fill="#1e1b4b" opacity=".75" />
+          <circle cx="4.5" cy="-45" r="1.5" fill="#1e1b4b" opacity=".75" />
+          <path
+            d="M-4 -39q4 3.5 8 0"
+            fill="none"
+            stroke="#1e1b4b"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            opacity=".7"
+          />
+        </g>
+        <g id="bubble-dots">
+          <path
+            d="M0 0h92a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16H34l-14 14v-14H16A16 16 0 0 1 0 30V16A16 16 0 0 1 0 0Z"
+            style="fill: var(--bubble)"
+            transform="translate(-6 0)"
+          />
+          <circle cx="32" cy="23" r="5" style="fill: var(--primary)" />
+          <circle cx="54" cy="23" r="5" style="fill: var(--primary)" opacity=".65" />
+          <circle cx="76" cy="23" r="5" style="fill: var(--primary)" opacity=".35" />
+        </g>
+        <g id="bubble-lines">
+          <path
+            d="M0 0h104a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16H34l-14 14v-14H16A16 16 0 0 1 0 30V16A16 16 0 0 1 0 0Z"
+            style="fill: var(--bubble)"
+            transform="translate(-6 0)"
+          />
+          <rect
+            x="14"
+            y="14"
+            width="86"
+            height="7"
+            rx="3.5"
+            style="fill: var(--primary)"
+            opacity=".55"
+          />
+          <rect
+            x="14"
+            y="27"
+            width="52"
+            height="7"
+            rx="3.5"
+            style="fill: var(--primary)"
+            opacity=".3"
+          />
+        </g>
+        <g id="pause-badge">
+          <circle r="20" style="fill: var(--primary)" />
+          <rect x="-8" y="-9" width="5.5" height="18" rx="2.5" fill="#fff" />
+          <rect x="2.5" y="-9" width="5.5" height="18" rx="2.5" fill="#fff" />
+        </g>
+      </defs>
+    </svg>
+
     <a class="skip" href="#contenido">Saltar al contenido</a>
+    <div class="progress" aria-hidden="true"></div>
     <header class="site-header">
       <div class="in">
         <a class="logo" href="./">
@@ -43,16 +161,25 @@
     </header>
 
     <main id="contenido">
+      <!-- 1. Hero -->
       <section class="hero">
+        <div class="blob b1" aria-hidden="true"></div>
+        <div class="blob b2" aria-hidden="true"></div>
         <div class="wrap hero-grid">
           <div class="hero-text">
-            <p class="chip">Gratis · Sin anuncios · Sin venta de datos</p>
-            <h1>Tu círculo, <span class="grad">en el mapa.</span></h1>
-            <p class="lead">
+            <p class="chip reveal">Gratis · Sin anuncios · Sin venta de datos</p>
+            <h1 aria-label="Tu círculo, en el mapa.">
+              <span class="w" style="--i: 0" aria-hidden="true">Tu</span>
+              <span class="w" style="--i: 1" aria-hidden="true">círculo,</span>
+              <span class="w g1" style="--i: 2" aria-hidden="true">en</span>
+              <span class="w g2" style="--i: 3" aria-hidden="true">el</span>
+              <span class="w g3" style="--i: 4" aria-hidden="true">mapa.</span>
+            </h1>
+            <p class="lead reveal" style="--d: 0.5s">
               Ve dónde está tu gente en tiempo real y chatea con ella. Tú decides con quién
               compartes y puedes pausar cuando quieras.
             </p>
-            <div class="cta">
+            <div class="cta reveal" style="--d: 0.65s">
               <a
                 class="btn primary"
                 data-dl="apk"
@@ -62,163 +189,395 @@
               </a>
               <a class="btn" href="instalar/#iphone">Instalar en iPhone</a>
             </div>
-            <p class="small muted note">
+            <p class="small muted note reveal" style="--d: 0.8s">
               <span data-version>Última versión</span> · En iPhone se instala a mano con SideStore y
               la app todavía se está afinando.
             </p>
           </div>
-          <div class="hero-art" aria-hidden="false">
-            <div class="glow" aria-hidden="true"></div>
-            <picture>
-              <source srcset="img/onboarding-1-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img
-                class="float"
-                src="img/onboarding-1.webp"
-                alt="Un mapa con cuatro personas ubicadas en sus lugares"
-                width="900"
-                height="753"
-                fetchpriority="high"
-              />
-            </picture>
+
+          <div class="hero-art" data-parallax="0.06">
+            <svg
+              class="map-art"
+              viewBox="0 0 800 600"
+              role="img"
+              aria-label="Un mapa con cuatro personas que se mueven por la ciudad"
+            >
+              <use href="#map-base" />
+              <g class="route" fill="none" stroke-linecap="round" stroke-width="5">
+                <path d="M300 90V250H480V90Z" />
+                <path d="M480 250V400H300V250Z" />
+              </g>
+              <g
+                class="walker w1"
+                transform="translate(300 90)"
+                style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+              >
+                <circle class="pulse" r="16" />
+                <use href="#pin" />
+              </g>
+              <g
+                class="walker w2"
+                transform="translate(480 250)"
+                style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+              >
+                <circle class="pulse" r="16" />
+                <use href="#pin" />
+              </g>
+              <g
+                class="walker w3"
+                transform="translate(300 540)"
+                style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+              >
+                <circle class="pulse" r="16" />
+                <use href="#pin" />
+              </g>
+              <g
+                transform="translate(300 400)"
+                style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+              >
+                <circle class="pulse big" r="18" />
+                <circle class="pulse big d" r="18" />
+                <use href="#pin" />
+              </g>
+              <g transform="translate(330 150)"><use class="bubble hb1" href="#bubble-dots" /></g>
+              <g transform="translate(510 300)"><use class="bubble hb2" href="#bubble-lines" /></g>
+            </svg>
             <span class="tag t1">Círculo Familia</span>
             <span class="tag t2">Pausa: 1 hora</span>
           </div>
         </div>
+        <a class="scroll-cue" href="#historia" aria-label="Seguir bajando"><span></span></a>
       </section>
 
-      <section class="strip" aria-label="Lo esencial">
-        <div class="wrap strip-grid">
-          <p><strong>Gratis</strong><span>Sin tarjeta, sin planes de pago</span></p>
-          <p><strong>Sin anuncios</strong><span>Y sin venta de datos</span></p>
-          <p><strong>Solo tu círculo</strong><span>Nadie más ve tu ubicación</span></p>
-          <p><strong>7 días</strong><span>Es lo máximo que guarda el historial</span></p>
+      <!-- 2. Facts marquee -->
+      <div class="marquee" aria-label="Lo esencial de Presence">
+        <div class="track">
+          <ul>
+            <li>Gratis</li>
+            <li>Sin anuncios</li>
+            <li>Sin venta de datos</li>
+            <li>Solo tu círculo</li>
+            <li>Pausa cuando quieras</li>
+            <li>Historial de 7 días</li>
+          </ul>
+          <ul aria-hidden="true">
+            <li>Gratis</li>
+            <li>Sin anuncios</li>
+            <li>Sin venta de datos</li>
+            <li>Solo tu círculo</li>
+            <li>Pausa cuando quieras</li>
+            <li>Historial de 7 días</li>
+          </ul>
         </div>
-      </section>
+      </div>
 
-      <section id="como-funciona" class="section">
-        <div class="wrap">
-          <p class="eyebrow">Cómo funciona</p>
-          <h2>Todo lo que necesitan, nada de más</h2>
-          <div class="bento">
-            <article class="tile big">
-              <div>
-                <h3>Círculos</h3>
-                <p>
-                  Crea un círculo para tu familia, tu pareja o tus amigos e invítalos con un código
-                  que dura 48 horas. Solo quienes están en el círculo se ven entre sí.
-                </p>
-              </div>
-              <picture>
-                <source
-                  srcset="img/header-circles-dark.webp"
-                  media="(prefers-color-scheme: dark)"
+      <!-- 3. Story: a sticky map that changes while the chapters scroll -->
+      <section id="historia" class="story">
+        <div class="wrap story-grid">
+          <div class="stage" data-scene="1">
+            <svg
+              viewBox="0 0 800 600"
+              role="img"
+              aria-label="Un mapa que cambia con cada paso de la historia"
+            >
+              <use href="#map-base" />
+              <polygon class="ring-link" points="300,250 480,250 480,400 300,400" />
+              <g class="trail-set" fill="none" stroke-linecap="round" stroke-width="7">
+                <path class="old" d="M300 560V400H480V250" />
+                <path class="old o2" d="M480 90V250H300V400" />
+                <path class="old o3" d="M300 90H480V400" />
+              </g>
+              <path
+                class="trail"
+                d="M480 540V250H300V90"
+                fill="none"
+                stroke-linecap="round"
+                stroke-width="6"
+              />
+              <g
+                id="pA"
+                class="sp"
+                transform="translate(300 250)"
+                style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+              >
+                <circle class="pulse" r="16" />
+                <use href="#pin" />
+              </g>
+              <g
+                id="pB"
+                class="sp sB"
+                transform="translate(480 250)"
+                style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+              >
+                <circle class="pulse" r="16" />
+                <use href="#pin" />
+              </g>
+              <g
+                id="pC"
+                class="sp sC"
+                transform="translate(300 400)"
+                style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+              >
+                <circle class="pulse" r="16" />
+                <use href="#pin" />
+              </g>
+              <g
+                id="pD"
+                class="sp"
+                transform="translate(480 400)"
+                style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+              >
+                <circle class="pulse" r="16" />
+                <use href="#pin" />
+              </g>
+              <g
+                class="runner"
+                transform="translate(480 540)"
+                style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+              >
+                <circle class="pulse" r="16" />
+                <use href="#pin" />
+              </g>
+              <g transform="translate(250 112)"><use class="bubble sb1" href="#bubble-dots" /></g>
+              <g transform="translate(506 330)"><use class="bubble sb2" href="#bubble-lines" /></g>
+              <g transform="translate(300 300)"><use class="pause-badge" href="#pause-badge" /></g>
+              <g class="name-badge" transform="translate(390 322)">
+                <rect x="-48" y="-17" width="96" height="34" rx="17" style="fill: var(--primary)" />
+                <text y="6" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">
+                  Familia
+                </text>
+              </g>
+              <g class="days" transform="translate(180 566)">
+                <rect
+                  x="-14"
+                  y="-12"
+                  width="468"
+                  height="34"
+                  rx="17"
+                  style="fill: var(--bubble)"
+                  opacity=".92"
                 />
-                <img src="img/header-circles.webp" alt="" width="720" height="480" loading="lazy" />
-              </picture>
-            </article>
-            <article class="tile big">
-              <div>
-                <h3>Mapa y chats</h3>
-                <p>
-                  Mira dónde está cada quien y conversa en chats individuales o de grupo, con notas
-                  de voz, fotos, videos y stickers.
-                </p>
-              </div>
-              <picture>
-                <source srcset="img/onboarding-2-dark.webp" media="(prefers-color-scheme: dark)" />
-                <img src="img/onboarding-2.webp" alt="" width="900" height="786" loading="lazy" />
-              </picture>
-            </article>
-            <article class="tile">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 17c4-1 4-9 9-9s3 8 9 7" />
-                <circle cx="3" cy="17" r="1.6" />
-                <circle cx="21" cy="15" r="1.6" />
-              </svg>
-              <h3>Seguimiento en vivo</h3>
+                <rect class="day" x="0" y="0" width="56" height="10" rx="5" />
+                <rect class="day" x="64" y="0" width="56" height="10" rx="5" />
+                <rect class="day" x="128" y="0" width="56" height="10" rx="5" />
+                <rect class="day" x="192" y="0" width="56" height="10" rx="5" />
+                <rect class="day" x="256" y="0" width="56" height="10" rx="5" />
+                <rect class="day" x="320" y="0" width="56" height="10" rx="5" />
+                <rect class="day" x="384" y="0" width="56" height="10" rx="5" />
+              </g>
+            </svg>
+            <ol class="dots" aria-hidden="true">
+              <li class="on"></li>
+              <li></li>
+              <li></li>
+              <li></li>
+              <li></li>
+            </ol>
+          </div>
+
+          <div class="chapters">
+            <article class="chapter" data-scene="1">
+              <p class="num">01</p>
+              <h2>Crea tu círculo.</h2>
               <p>
-                Sigue a alguien con su ruta en tiempo real. Quien no quiera que lo sigan, lo
-                desactiva.
+                Para tu familia, tu pareja o tus amigos. Ponle nombre y emblema e invítalos con un
+                código que dura 48 horas. Solo quienes están dentro se ven entre sí.
               </p>
             </article>
-            <article class="tile">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="4" width="16" height="16" rx="3" />
-                <path d="M9 4v16M15 4v16" />
-              </svg>
-              <h3>Mapa a pantalla completa</h3>
-              <p>Un mapa limpio, con tus botones a mano y sin nada que estorbe.</p>
+            <article class="chapter" data-scene="2">
+              <p class="num">02</p>
+              <h2>Mira dónde está cada quien.</h2>
+              <p>
+                Sigue a alguien con su ruta en tiempo real, o abre el mapa a pantalla completa. Y
+                quien no quiera que lo sigan, lo desactiva.
+              </p>
             </article>
-            <article class="tile wide">
-              <picture class="mini">
-                <source srcset="img/pause-hero-dark.webp" media="(prefers-color-scheme: dark)" />
-                <img src="img/pause-hero.webp" alt="" width="800" height="800" loading="lazy" />
-              </picture>
-              <div>
-                <h3>Pausa cuando quieras</h3>
-                <p>
-                  Una hora, ocho horas, hasta mañana o sin límite. Mientras estés en pausa, nadie te
-                  ve. Los chats siguen activos.
-                </p>
-              </div>
+            <article class="chapter" data-scene="3">
+              <p class="num">03</p>
+              <h2>Habla sin salir del mapa.</h2>
+              <p>
+                Chats individuales y de grupo, con notas de voz, fotos, videos, documentos y
+                stickers.
+              </p>
+            </article>
+            <article class="chapter" data-scene="4">
+              <p class="num">04</p>
+              <h2>Pausa cuando quieras.</h2>
+              <p>
+                Mientras estés en pausa, nadie te ve. Los chats siguen activos. Cuando vuelves, todo
+                sigue como estaba.
+              </p>
+            </article>
+            <article class="chapter" data-scene="5">
+              <p class="num">05</p>
+              <h2>Siete días, ni uno más.</h2>
+              <p>
+                El historial dura 7 días como máximo. Y puedes exportar o borrar tus datos desde la
+                app cuando quieras.
+              </p>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="section steps-section">
-        <div class="wrap">
-          <p class="eyebrow">Empieza en minutos</p>
-          <h2>Tres pasos y listo</h2>
-          <ol class="steps">
-            <li>
-              <span>1</span>
-              <h3>Instala Presence</h3>
-              <p>Descárgala gratis para tu teléfono.</p>
-            </li>
-            <li>
-              <span>2</span>
-              <h3>Crea tu círculo</h3>
-              <p>Ponle nombre y emblema, y comparte el código.</p>
-            </li>
-            <li>
-              <span>3</span>
-              <h3>Mira el mapa</h3>
-              <p>Cada quien aparece donde está, solo para el círculo.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section id="privacidad" class="section">
-        <div class="wrap">
-          <div class="panel">
-            <picture>
-              <source srcset="img/onboarding-3-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="img/onboarding-3.webp" alt="" width="900" height="825" loading="lazy" />
-            </picture>
-            <div>
-              <p class="eyebrow">Privacidad</p>
-              <h2>Tu ubicación es tuya</h2>
-              <ul class="ticks">
-                <li>Nadie ve tu ubicación si no comparte un círculo contigo.</li>
-                <li>Sin anuncios y sin venta de datos.</li>
-                <li>El historial dura 7 días como máximo.</li>
-                <li>Puedes exportar o borrar tus datos desde la app.</li>
-                <li>Cada permiso se explica antes de pedirlo.</li>
-              </ul>
+      <!-- 4. Pause dial -->
+      <section id="pausa" class="section pause">
+        <div class="wrap pause-grid">
+          <div class="reveal">
+            <p class="eyebrow">Pausa</p>
+            <h2>Tú decides cuánto dura.</h2>
+            <p class="lead">
+              Una hora, ocho horas, hasta mañana o sin límite. Mientras dure, nadie ve tu ubicación.
+            </p>
+            <div class="opts" role="group" aria-label="Duración de la pausa">
+              <button type="button" data-v="0.06" data-t="1 hora">1 hora</button>
+              <button type="button" data-v="0.33" data-t="8 horas" class="on" aria-pressed="true">
+                8 horas
+              </button>
+              <button type="button" data-v="0.72" data-t="Hasta mañana">Hasta mañana</button>
+              <button type="button" data-v="1" data-t="Sin límite">Sin límite</button>
             </div>
+            <p class="small muted nojs-only">Una hora, ocho horas, hasta mañana o sin límite.</p>
+          </div>
+          <div class="dial reveal" style="--d: 0.15s">
+            <svg
+              viewBox="0 0 320 320"
+              role="img"
+              aria-label="Un reloj que muestra cuánto dura la pausa"
+            >
+              <defs>
+                <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#4f46e5" />
+                  <stop offset="1" stop-color="#ec4899" />
+                </linearGradient>
+              </defs>
+              <circle cx="160" cy="160" r="128" fill="none" stroke-width="22" class="track" />
+              <circle
+                cx="160"
+                cy="160"
+                r="128"
+                fill="none"
+                stroke-width="22"
+                stroke-linecap="round"
+                stroke="url(#dg)"
+                class="arc"
+                transform="rotate(-90 160 160)"
+              />
+              <g class="ticks" style="stroke: var(--muted)" stroke-width="2" stroke-linecap="round">
+                <path d="M160 14v10M306 160h-10M160 306v-10M14 160h10" />
+              </g>
+              <g transform="translate(160 118)"><use href="#pause-badge" /></g>
+            </svg>
+            <p class="dial-text" aria-live="polite">
+              <strong>8 horas</strong><span>sin que nadie te vea</span>
+            </p>
           </div>
         </div>
       </section>
 
-      <section class="section">
+      <!-- 5. Privacy rings -->
+      <section id="privacidad" class="section privacy">
+        <div class="wrap privacy-grid">
+          <div class="rings reveal" aria-hidden="false">
+            <svg
+              viewBox="0 0 600 600"
+              role="img"
+              aria-label="Tú en el centro, tu círculo alrededor y nadie más afuera"
+            >
+              <circle class="ringA" cx="300" cy="300" r="120" />
+              <circle class="ringB" cx="300" cy="300" r="225" />
+              <g class="orbit">
+                <g
+                  transform="translate(300 180) scale(.7)"
+                  style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                >
+                  <use href="#pin" />
+                </g>
+                <g
+                  transform="translate(404 360) scale(.7)"
+                  style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                >
+                  <use href="#pin" />
+                </g>
+                <g
+                  transform="translate(196 360) scale(.7)"
+                  style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                >
+                  <use href="#pin" />
+                </g>
+              </g>
+              <g
+                transform="translate(300 330)"
+                style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+              >
+                <circle class="pulse big" r="18" />
+                <use href="#pin" />
+              </g>
+              <g
+                class="eyes"
+                fill="none"
+                stroke-width="3.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <g transform="translate(300 62)">
+                  <path d="M-18 0q18-20 36 0q-18 20-36 0Z" />
+                  <circle r="4.5" />
+                  <path d="M-22 18L22 -18" />
+                </g>
+                <g transform="translate(520 380)">
+                  <path d="M-18 0q18-20 36 0q-18 20-36 0Z" />
+                  <circle r="4.5" />
+                  <path d="M-22 18L22 -18" />
+                </g>
+                <g transform="translate(80 380)">
+                  <path d="M-18 0q18-20 36 0q-18 20-36 0Z" />
+                  <circle r="4.5" />
+                  <path d="M-22 18L22 -18" />
+                </g>
+              </g>
+              <text x="300" y="574" text-anchor="middle" class="cap">Nadie más</text>
+              <text x="300" y="456" text-anchor="middle" class="cap in">Tu círculo</text>
+            </svg>
+          </div>
+          <div>
+            <p class="eyebrow reveal">Privacidad</p>
+            <h2 class="reveal">Tu ubicación es tuya.</h2>
+            <ul class="facts">
+              <li class="reveal" style="--d: 0.05s">
+                <span>01</span>
+                <p>Nadie ve tu ubicación si no comparte un círculo contigo.</p>
+              </li>
+              <li class="reveal" style="--d: 0.1s">
+                <span>02</span>
+                <p>Sin anuncios y sin venta de datos.</p>
+              </li>
+              <li class="reveal" style="--d: 0.15s">
+                <span>03</span>
+                <p>El historial dura 7 días como máximo.</p>
+              </li>
+              <li class="reveal" style="--d: 0.2s">
+                <span>04</span>
+                <p>Puedes exportar o borrar tus datos desde la app.</p>
+              </li>
+              <li class="reveal" style="--d: 0.25s">
+                <span>05</span>
+                <p>Cada permiso se explica antes de pedirlo.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Install -->
+      <section id="instalar" class="section install">
         <div class="wrap">
-          <p class="eyebrow">Disponibilidad</p>
-          <h2>Para Android e iPhone</h2>
-          <div class="platforms">
-            <article class="tile">
-              <h3>Android</h3>
+          <p class="eyebrow reveal">Disponibilidad</p>
+          <h2 class="reveal">Llévala en tu teléfono.</h2>
+          <div class="os-split">
+            <div class="os reveal">
+              <p class="big-word">Android</p>
+              <p class="status">Disponible</p>
               <p>
                 Instalación directa con el archivo APK. Las versiones nuevas se instalan encima de
                 la anterior.
@@ -230,46 +589,48 @@
               >
                 Descargar APK
               </a>
-            </article>
-            <article class="tile">
-              <h3>iPhone</h3>
+            </div>
+            <div class="os reveal" style="--d: 0.12s">
+              <p class="big-word">iPhone</p>
+              <p class="status soft">En mejora</p>
               <p>
-                Se instala a mano con SideStore y un Apple ID gratuito. En iPhone la app todavía
-                está en mejora: puede que algo falle.
+                Se instala a mano con SideStore y un Apple ID gratuito. La app todavía se está
+                afinando en iPhone: puede que algo falle.
               </p>
               <a class="btn" href="instalar/#iphone">Ver los pasos</a>
-            </article>
+            </div>
           </div>
-          <p class="center small muted">
+          <p class="center small muted reveal">
             Presence no está en las tiendas de aplicaciones: publicar allí exige pagar una cuenta de
             desarrollador y Presence se mantiene gratis.
           </p>
         </div>
       </section>
 
+      <!-- 7. FAQ -->
       <section class="section faq-section">
         <div class="wrap narrow">
-          <p class="eyebrow">Preguntas frecuentes</p>
-          <h2>Lo que más nos preguntan</h2>
-          <details class="faq">
+          <p class="eyebrow reveal">Preguntas frecuentes</p>
+          <h2 class="reveal">Lo que más nos preguntan.</h2>
+          <details class="faq reveal">
             <summary>¿Cuesta algo?</summary>
             <p>No. Presence es gratis, no tiene anuncios y no vende tus datos.</p>
           </details>
-          <details class="faq">
+          <details class="faq reveal">
             <summary>¿Quién puede ver mi ubicación?</summary>
             <p>
               Solo las personas con las que compartes un círculo. Puedes pausar cuando quieras y
               nadie te verá mientras dure la pausa.
             </p>
           </details>
-          <details class="faq">
+          <details class="faq reveal">
             <summary>¿Por qué en iPhone hay que renovar cada 7 días?</summary>
             <p>
               Porque se instala con un Apple ID gratuito, y Apple solo firma esas apps por 7 días.
               SideStore renueva la firma por ti.
             </p>
           </details>
-          <details class="faq">
+          <details class="faq reveal">
             <summary>¿Puedo borrar mis datos?</summary>
             <p>Sí. Desde la app puedes exportar una copia de tus datos o borrar tu cuenta.</p>
           </details>
@@ -279,11 +640,25 @@
         </div>
       </section>
 
+      <!-- 8. Final call -->
       <section class="final">
+        <div class="ripples" aria-hidden="true">
+          <svg viewBox="0 0 400 400">
+            <circle class="rp" cx="200" cy="240" r="30" />
+            <circle class="rp r2" cx="200" cy="240" r="30" />
+            <circle class="rp r3" cx="200" cy="240" r="30" />
+            <g
+              transform="translate(200 240) scale(1.5)"
+              style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+            >
+              <use href="#pin" />
+            </g>
+          </svg>
+        </div>
         <div class="wrap">
-          <h2>Tu gente, siempre a la vista.</h2>
-          <p class="lead">Descarga Presence gratis y crea tu primer círculo.</p>
-          <div class="cta center-cta">
+          <h2 class="reveal">Tu gente, siempre a la vista.</h2>
+          <p class="lead reveal">Descarga Presence gratis y crea tu primer círculo.</p>
+          <div class="cta center-cta reveal">
             <a class="btn primary" href="instalar/">Instalar Presence</a>
           </div>
         </div>
@@ -329,5 +704,6 @@
       </div>
     </footer>
     <script src="releases.js"></script>
+    <script src="landing.js"></script>
   </body>
 </html>
