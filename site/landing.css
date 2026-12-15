@@ -2298,7 +2298,9 @@ html:not(.js) .nojs-only {
   -webkit-appearance: none;
   height: 8px;
   border-radius: 4px;
-  background: linear-gradient(90deg, var(--primary) 0 70%, var(--border) 70% 100%);
+  background:
+    linear-gradient(90deg, var(--primary) 0 72%, transparent 72%),
+    repeating-linear-gradient(135deg, var(--border) 0 3px, transparent 3px 7px);
   outline-offset: 6px;
 }
 .h-range input::-webkit-slider-thumb {
@@ -2319,23 +2321,6 @@ html:not(.js) .nojs-only {
   background: var(--primary);
   box-shadow: 0 4px 12px rgba(79, 70, 229, 0.5);
   cursor: grab;
-}
-.h-ticks {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 6px;
-  margin: 14px 0 12px;
-  padding: 0;
-}
-.h-ticks li {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--primary);
-}
-.h-ticks li.gone {
-  background: repeating-linear-gradient(135deg, var(--border) 0 3px, transparent 3px 6px);
-  outline: 1px dashed var(--border);
 }
 .h-note {
   margin: 0;
@@ -4288,4 +4273,21 @@ html:not(.js) .os-panel + .os-panel {
 }
 .tile-copy {
   z-index: 3;
+}
+
+.h-marks {
+  position: relative;
+  height: 1.4em;
+  margin: 12px 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.h-marks span {
+  position: absolute;
+  top: 0;
+}
+.h-marks .m7 {
+  left: 72%;
+  translate: -50% 0;
 }
