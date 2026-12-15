@@ -3027,3 +3027,6 @@ html:not(.js) .os-panel + .os-panel {
   --rx: 4deg;
   --ry: -4deg;
 }
+.story-stage[data-s='3']:has([data-art='chapter-3'].has-art) .ov3 {
+  display: none;
+}
