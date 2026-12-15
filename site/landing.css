@@ -414,55 +414,6 @@ h2 {
   }
 }
 
-/* Feature ribbon under the hero */
-.ribbon {
-  position: relative;
-  overflow: hidden;
-  padding: 22px 0;
-  border-block: 1px solid var(--border);
-  background: var(--bg-2);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.ribbon-track {
-  display: flex;
-  width: max-content;
-  animation: slide 48s linear infinite;
-}
-.ribbon:hover .ribbon-track {
-  animation-play-state: paused;
-}
-.ribbon ul {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ribbon li {
-  display: inline-flex;
-  align-items: center;
-  gap: 18px;
-  padding-right: 18px;
-  font-size: clamp(1.1rem, 1.6vw, 1.6rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-.ribbon li::after {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--grad);
-}
-@keyframes slide {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 /* 2. Story */
 .story {
   padding-bottom: 20px;
