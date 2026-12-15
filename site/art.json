@@ -134,6 +134,20 @@
       "alt": "",
       "width": 1024,
       "height": 1024
+    },
+    "privacy-map-me": {
+      "light": "img/art/privacy-map-me.webp",
+      "dark": "img/art/privacy-map-me-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
+    },
+    "privacy-map-circle": {
+      "light": "img/art/privacy-map-circle.webp",
+      "dark": "img/art/privacy-map-circle-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
     }
   }
 }
