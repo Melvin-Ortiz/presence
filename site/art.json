@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "note": "Piezas de arte generadas. Vacío = la web usa sus dibujos SVG. Ver docs/19-prompts-arte-web.md.",
+  "slots": {}
+}

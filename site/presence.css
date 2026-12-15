@@ -1,4 +1,12 @@
 /* Shared by every public page: tokens, header, footer, buttons. Colors from src/ui/theme.ts. */
+/* Inter (variable, latin), served from this site: no external font host. License: fonts/OFL.txt */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+}
 :root {
   --bg: #f7f7fb;
   --surface: #ffffff;

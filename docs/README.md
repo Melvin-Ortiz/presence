@@ -47,4 +47,4 @@ Todo en español. Los números indican el orden de lectura recomendado.
 
 ## Prompts de arte
 
-Textos para generar ilustraciones: [11](11-prompts-de-imagen.md), [12](12-prompts-rediseno.md), [13](13-prompts-estados-vacios.md), [14](14-prompts-pantallas-nuevas.md) y [15](15-prompts-circulos-chat.md).
+Textos para generar ilustraciones: [11](11-prompts-de-imagen.md), [12](12-prompts-rediseno.md), [13](13-prompts-estados-vacios.md), [14](14-prompts-pantallas-nuevas.md), [15](15-prompts-circulos-chat.md) y, para la web pública, [19](19-prompts-arte-web.md).

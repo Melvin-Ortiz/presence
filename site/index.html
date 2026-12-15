@@ -16,7 +16,18 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_LA" />
+    <meta property="og:image" content="https://melvin-ortiz.github.io/presence/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="img/logo.webp" type="image/webp" />
+    <link
+      rel="preload"
+      href="fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="presence.css" />
     <link rel="stylesheet" href="landing.css" />
     <script>
@@ -27,6 +38,27 @@
     <!-- Shared drawings: the map, the pins and the little signs used by every scene below. -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
       <defs>
+        <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".28" />
+          <stop offset=".5" stop-color="#fff" stop-opacity="0" />
+          <stop offset="1" stop-color="#4f46e5" stop-opacity=".12" />
+        </linearGradient>
+        <g id="bld">
+          <rect x="64" y="64" width="84" height="56" rx="8" />
+          <rect x="164" y="64" width="100" height="56" rx="8" />
+          <rect x="64" y="140" width="130" height="72" rx="8" />
+          <rect x="210" y="140" width="54" height="72" rx="8" />
+          <rect x="337" y="64" width="106" height="64" rx="8" />
+          <rect x="337" y="146" width="50" height="66" rx="8" />
+          <rect x="400" y="146" width="43" height="66" rx="8" />
+          <rect x="64" y="287" width="100" height="76" rx="8" />
+          <rect x="180" y="287" width="84" height="76" rx="8" />
+          <rect x="337" y="287" width="106" height="76" rx="8" />
+          <rect x="517" y="287" width="110" height="76" rx="8" />
+          <rect x="643" y="287" width="93" height="76" rx="8" />
+          <rect x="337" y="437" width="50" height="100" rx="8" />
+          <rect x="400" y="437" width="43" height="100" rx="8" />
+        </g>
         <g id="map-base">
           <rect width="800" height="600" rx="44" style="fill: var(--map-road)" />
           <rect x="40" y="40" width="247" height="197" rx="14" style="fill: var(--map-block)" />
@@ -38,22 +70,8 @@
           <rect x="40" y="413" width="247" height="147" rx="14" style="fill: var(--map-park)" />
           <rect x="313" y="413" width="154" height="147" rx="14" style="fill: var(--map-block)" />
           <rect x="493" y="413" width="267" height="147" rx="14" style="fill: var(--map-water)" />
-          <g style="fill: var(--map-building)">
-            <rect x="64" y="64" width="84" height="56" rx="8" />
-            <rect x="164" y="64" width="100" height="56" rx="8" />
-            <rect x="64" y="140" width="130" height="72" rx="8" />
-            <rect x="210" y="140" width="54" height="72" rx="8" />
-            <rect x="337" y="64" width="106" height="64" rx="8" />
-            <rect x="337" y="146" width="50" height="66" rx="8" />
-            <rect x="400" y="146" width="43" height="66" rx="8" />
-            <rect x="64" y="287" width="100" height="76" rx="8" />
-            <rect x="180" y="287" width="84" height="76" rx="8" />
-            <rect x="337" y="287" width="106" height="76" rx="8" />
-            <rect x="517" y="287" width="110" height="76" rx="8" />
-            <rect x="643" y="287" width="93" height="76" rx="8" />
-            <rect x="337" y="437" width="50" height="100" rx="8" />
-            <rect x="400" y="437" width="43" height="100" rx="8" />
-          </g>
+          <use href="#bld" transform="translate(4 6)" style="fill: var(--map-shade)" />
+          <use href="#bld" style="fill: var(--map-building)" />
           <g style="fill: var(--map-tree)">
             <circle cx="530" cy="82" r="11" />
             <circle cx="580" cy="130" r="14" />
@@ -76,9 +94,10 @@
             stroke-dasharray="10 12"
             style="stroke: var(--map-dash)"
           />
+          <rect width="800" height="600" rx="44" fill="url(#sheen)" />
         </g>
         <g id="pin">
-          <ellipse cx="0" cy="2" rx="12" ry="4" fill="#0f172a" opacity=".22" />
+          <ellipse cx="0" cy="2" rx="13" ry="4.5" fill="#0f172a" opacity=".25" />
           <path d="M-10 -28 L0 0 L10 -28Z" style="fill: var(--c)" />
           <circle cx="0" cy="-46" r="25" style="fill: var(--c)" />
           <circle cx="0" cy="-46" r="20" fill="#fff" />
@@ -93,6 +112,14 @@
             stroke-width="1.6"
             stroke-linecap="round"
             opacity=".7"
+          />
+          <path
+            d="M-17 -56a20 20 0 0 1 12-9"
+            fill="none"
+            stroke="#fff"
+            stroke-width="3"
+            stroke-linecap="round"
+            opacity=".55"
           />
         </g>
         <g id="bubble-dots">
@@ -163,6 +190,7 @@
     <main id="contenido">
       <!-- 1. Hero -->
       <section class="hero">
+        <div class="art-slot hero-backdrop" data-art="hero-backdrop"></div>
         <div class="blob b1" aria-hidden="true"></div>
         <div class="blob b2" aria-hidden="true"></div>
         <div class="wrap hero-grid">
@@ -181,98 +209,133 @@
             </p>
             <div class="cta reveal" style="--d: 0.65s">
               <a
-                class="btn primary"
+                class="btn primary mag"
                 data-dl="apk"
                 href="https://github.com/Melvin-Ortiz/presence/releases/latest"
               >
                 Descargar para Android
               </a>
-              <a class="btn" href="instalar/#iphone">Instalar en iPhone</a>
+              <a class="btn mag" href="instalar/#iphone">Instalar en iPhone</a>
             </div>
-            <p class="small muted note reveal" style="--d: 0.8s">
+            <ul class="proof reveal" style="--d: 0.8s">
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12l9-9h8v8l-9 9z" />
+                  <circle cx="15.5" cy="8.5" r="1.4" />
+                </svg>
+                Gratis
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M5.6 5.6l12.8 12.8" />
+                </svg>
+                Sin anuncios
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3.5 2" />
+                </svg>
+                Historial de 7 días
+              </li>
+            </ul>
+            <p class="small muted note reveal" style="--d: 0.9s">
               <span data-version>Última versión</span> · En iPhone se instala a mano con SideStore y
               la app todavía se está afinando.
             </p>
           </div>
 
-          <div class="hero-art" data-parallax="0.06">
-            <svg
-              class="map-art"
-              viewBox="0 0 800 600"
-              role="img"
-              aria-label="Un mapa con cuatro personas que se mueven por la ciudad"
-            >
-              <use href="#map-base" />
-              <g class="route" fill="none" stroke-linecap="round" stroke-width="5">
-                <path d="M300 90V250H480V90Z" />
-                <path d="M480 250V400H300V250Z" />
-              </g>
-              <g
-                class="walker w1"
-                transform="translate(300 90)"
-                style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+          <div class="hero-art" data-tilt>
+            <div class="map-card">
+              <svg
+                class="map-art"
+                viewBox="0 0 800 600"
+                role="img"
+                aria-label="Un mapa con cuatro personas que se mueven por la ciudad"
               >
-                <circle class="pulse" r="16" />
-                <use href="#pin" />
-              </g>
-              <g
-                class="walker w2"
-                transform="translate(480 250)"
-                style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
-              >
-                <circle class="pulse" r="16" />
-                <use href="#pin" />
-              </g>
-              <g
-                class="walker w3"
-                transform="translate(300 540)"
-                style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
-              >
-                <circle class="pulse" r="16" />
-                <use href="#pin" />
-              </g>
-              <g
-                transform="translate(300 400)"
-                style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
-              >
-                <circle class="pulse big" r="18" />
-                <circle class="pulse big d" r="18" />
-                <use href="#pin" />
-              </g>
-              <g transform="translate(330 150)"><use class="bubble hb1" href="#bubble-dots" /></g>
-              <g transform="translate(510 300)"><use class="bubble hb2" href="#bubble-lines" /></g>
-            </svg>
-            <span class="tag t1">Círculo Familia</span>
-            <span class="tag t2">Pausa: 1 hora</span>
+                <use href="#map-base" />
+                <g class="route" fill="none" stroke-linecap="round" stroke-width="5">
+                  <path d="M300 90V250H480V90Z" />
+                  <path d="M480 250V400H300V250Z" />
+                </g>
+                <g
+                  class="walker w1"
+                  transform="translate(300 90)"
+                  style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                >
+                  <circle class="pulse" r="16" />
+                  <use href="#pin" transform="scale(1.25)" />
+                </g>
+                <g
+                  class="walker w2"
+                  transform="translate(480 250)"
+                  style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                >
+                  <circle class="pulse" r="16" />
+                  <use href="#pin" transform="scale(1.25)" />
+                </g>
+                <g
+                  class="walker w3"
+                  transform="translate(300 540)"
+                  style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                >
+                  <circle class="pulse" r="16" />
+                  <use href="#pin" transform="scale(1.25)" />
+                </g>
+                <g
+                  transform="translate(300 400)"
+                  style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                >
+                  <circle class="pulse big" r="18" />
+                  <circle class="pulse big d" r="18" />
+                  <use href="#pin" transform="scale(1.4)" />
+                </g>
+                <g transform="translate(340 150)"><use class="bubble hb1" href="#bubble-dots" /></g>
+                <g transform="translate(520 310)">
+                  <use class="bubble hb2" href="#bubble-lines" />
+                </g>
+              </svg>
+            </div>
+            <span class="tag t1" data-depth="1.6">Círculo Familia</span>
+            <span class="tag t2" data-depth="2.2">Pausa: 1 hora</span>
           </div>
         </div>
-        <a class="scroll-cue" href="#historia" aria-label="Seguir bajando"><span></span></a>
+        <a class="scroll-cue" href="#como-funciona" aria-label="Seguir bajando"><span></span></a>
       </section>
 
-      <!-- 2. Facts marquee -->
-      <div class="marquee" aria-label="Lo esencial de Presence">
-        <div class="track">
-          <ul>
-            <li>Gratis</li>
-            <li>Sin anuncios</li>
-            <li>Sin venta de datos</li>
-            <li>Solo tu círculo</li>
-            <li>Pausa cuando quieras</li>
-            <li>Historial de 7 días</li>
-          </ul>
-          <ul aria-hidden="true">
-            <li>Gratis</li>
-            <li>Sin anuncios</li>
-            <li>Sin venta de datos</li>
-            <li>Solo tu círculo</li>
-            <li>Pausa cuando quieras</li>
-            <li>Historial de 7 días</li>
-          </ul>
+      <!-- 2. Story: a statement that fills in while you scroll, then a sticky map that changes -->
+      <section id="como-funciona" class="story">
+        <div class="statement" data-statement>
+          <div class="statement-in wrap">
+            <p class="eyebrow">Presence</p>
+            <p
+              class="big-text"
+              aria-label="Para saber que los tuyos llegaron bien. Sin anuncios, sin vender tus datos y solo con quienes tú elijas."
+            >
+              <span class="sw" aria-hidden="true">Para</span>
+              <span class="sw" aria-hidden="true">saber</span>
+              <span class="sw" aria-hidden="true">que</span>
+              <span class="sw" aria-hidden="true">los</span>
+              <span class="sw" aria-hidden="true">tuyos</span>
+              <span class="sw" aria-hidden="true">llegaron</span>
+              <span class="sw" aria-hidden="true">bien.</span>
+              <span class="sw" aria-hidden="true">Sin</span>
+              <span class="sw" aria-hidden="true">anuncios,</span>
+              <span class="sw" aria-hidden="true">sin</span>
+              <span class="sw" aria-hidden="true">vender</span>
+              <span class="sw" aria-hidden="true">tus</span>
+              <span class="sw" aria-hidden="true">datos</span>
+              <span class="sw" aria-hidden="true">y</span>
+              <span class="sw" aria-hidden="true">solo</span>
+              <span class="sw" aria-hidden="true">con</span>
+              <span class="sw" aria-hidden="true">quienes</span>
+              <span class="sw" aria-hidden="true">tú</span>
+              <span class="sw" aria-hidden="true">elijas.</span>
+            </p>
+          </div>
         </div>
-      </div>
 
-      <!-- 3. Story: a sticky map that changes while the chapters scroll -->
-      <section id="historia" class="story">
         <div class="wrap story-grid">
           <div class="stage" data-scene="1">
             <svg
@@ -366,6 +429,7 @@
                 <rect class="day" x="384" y="0" width="56" height="10" rx="5" />
               </g>
             </svg>
+            <p class="cap-pill" aria-live="polite"><span>Tu círculo · 4 personas</span></p>
             <ol class="dots" aria-hidden="true">
               <li class="on"></li>
               <li></li>
@@ -376,7 +440,8 @@
           </div>
 
           <div class="chapters">
-            <article class="chapter" data-scene="1">
+            <article class="chapter" data-scene="1" data-cap="Tu círculo · 4 personas">
+              <div class="art-slot chapter-art" data-art="chapter-1"></div>
               <p class="num">01</p>
               <h2>Crea tu círculo.</h2>
               <p>
@@ -384,7 +449,8 @@
                 código que dura 48 horas. Solo quienes están dentro se ven entre sí.
               </p>
             </article>
-            <article class="chapter" data-scene="2">
+            <article class="chapter" data-scene="2" data-cap="Siguiendo una ruta en vivo">
+              <div class="art-slot chapter-art" data-art="chapter-2"></div>
               <p class="num">02</p>
               <h2>Mira dónde está cada quien.</h2>
               <p>
@@ -392,7 +458,8 @@
                 quien no quiera que lo sigan, lo desactiva.
               </p>
             </article>
-            <article class="chapter" data-scene="3">
+            <article class="chapter" data-scene="3" data-cap="Chat del círculo">
+              <div class="art-slot chapter-art" data-art="chapter-3"></div>
               <p class="num">03</p>
               <h2>Habla sin salir del mapa.</h2>
               <p>
@@ -400,7 +467,8 @@
                 stickers.
               </p>
             </article>
-            <article class="chapter" data-scene="4">
+            <article class="chapter" data-scene="4" data-cap="Una persona en pausa">
+              <div class="art-slot chapter-art" data-art="chapter-4"></div>
               <p class="num">04</p>
               <h2>Pausa cuando quieras.</h2>
               <p>
@@ -408,7 +476,8 @@
                 sigue como estaba.
               </p>
             </article>
-            <article class="chapter" data-scene="5">
+            <article class="chapter" data-scene="5" data-cap="Historial: últimos 7 días">
+              <div class="art-slot chapter-art" data-art="chapter-5"></div>
               <p class="num">05</p>
               <h2>Siete días, ni uno más.</h2>
               <p>
@@ -420,228 +489,368 @@
         </div>
       </section>
 
-      <!-- 4. Pause dial -->
-      <section id="pausa" class="section pause">
-        <div class="wrap pause-grid">
-          <div class="reveal">
-            <p class="eyebrow">Pausa</p>
-            <h2>Tú decides cuánto dura.</h2>
-            <p class="lead">
-              Una hora, ocho horas, hasta mañana o sin límite. Mientras dure, nadie ve tu ubicación.
-            </p>
-            <div class="opts" role="group" aria-label="Duración de la pausa">
-              <button type="button" data-v="0.06" data-t="1 hora">1 hora</button>
-              <button type="button" data-v="0.33" data-t="8 horas" class="on" aria-pressed="true">
-                8 horas
-              </button>
-              <button type="button" data-v="0.72" data-t="Hasta mañana">Hasta mañana</button>
-              <button type="button" data-v="1" data-t="Sin límite">Sin límite</button>
-            </div>
-            <p class="small muted nojs-only">Una hora, ocho horas, hasta mañana o sin límite.</p>
-          </div>
-          <div class="dial reveal" style="--d: 0.15s">
-            <svg
-              viewBox="0 0 320 320"
-              role="img"
-              aria-label="Un reloj que muestra cuánto dura la pausa"
-            >
-              <defs>
-                <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stop-color="#4f46e5" />
-                  <stop offset="1" stop-color="#ec4899" />
-                </linearGradient>
-              </defs>
-              <circle cx="160" cy="160" r="128" fill="none" stroke-width="22" class="track" />
-              <circle
-                cx="160"
-                cy="160"
-                r="128"
-                fill="none"
-                stroke-width="22"
-                stroke-linecap="round"
-                stroke="url(#dg)"
-                class="arc"
-                transform="rotate(-90 160 160)"
-              />
-              <g class="ticks" style="stroke: var(--muted)" stroke-width="2" stroke-linecap="round">
-                <path d="M160 14v10M306 160h-10M160 306v-10M14 160h10" />
-              </g>
-              <g transform="translate(160 118)"><use href="#pause-badge" /></g>
-            </svg>
-            <p class="dial-text" aria-live="polite">
-              <strong>8 horas</strong><span>sin que nadie te vea</span>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. Privacy rings -->
-      <section id="privacidad" class="section privacy">
-        <div class="wrap privacy-grid">
-          <div class="rings reveal" aria-hidden="false">
-            <svg
-              viewBox="0 0 600 600"
-              role="img"
-              aria-label="Tú en el centro, tu círculo alrededor y nadie más afuera"
-            >
-              <circle class="ringA" cx="300" cy="300" r="120" />
-              <circle class="ringB" cx="300" cy="300" r="225" />
-              <g class="orbit">
-                <g
-                  transform="translate(300 180) scale(.7)"
-                  style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
-                >
-                  <use href="#pin" />
-                </g>
-                <g
-                  transform="translate(404 360) scale(.7)"
-                  style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
-                >
-                  <use href="#pin" />
-                </g>
-                <g
-                  transform="translate(196 360) scale(.7)"
-                  style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
-                >
-                  <use href="#pin" />
-                </g>
-              </g>
-              <g
-                transform="translate(300 330)"
-                style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
-              >
-                <circle class="pulse big" r="18" />
-                <use href="#pin" />
-              </g>
-              <g
-                class="eyes"
-                fill="none"
-                stroke-width="3.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <g transform="translate(300 62)">
-                  <path d="M-18 0q18-20 36 0q-18 20-36 0Z" />
-                  <circle r="4.5" />
-                  <path d="M-22 18L22 -18" />
-                </g>
-                <g transform="translate(520 380)">
-                  <path d="M-18 0q18-20 36 0q-18 20-36 0Z" />
-                  <circle r="4.5" />
-                  <path d="M-22 18L22 -18" />
-                </g>
-                <g transform="translate(80 380)">
-                  <path d="M-18 0q18-20 36 0q-18 20-36 0Z" />
-                  <circle r="4.5" />
-                  <path d="M-22 18L22 -18" />
-                </g>
-              </g>
-              <text x="300" y="574" text-anchor="middle" class="cap">Nadie más</text>
-              <text x="300" y="456" text-anchor="middle" class="cap in">Tu círculo</text>
-            </svg>
-          </div>
-          <div>
+      <!-- 3. Control: pause and history, both playable -->
+      <section id="privacidad" class="section control">
+        <div class="wrap">
+          <div class="control-head">
             <p class="eyebrow reveal">Privacidad</p>
-            <h2 class="reveal">Tu ubicación es tuya.</h2>
-            <ul class="facts">
-              <li class="reveal" style="--d: 0.05s">
-                <span>01</span>
-                <p>Nadie ve tu ubicación si no comparte un círculo contigo.</p>
-              </li>
-              <li class="reveal" style="--d: 0.1s">
-                <span>02</span>
-                <p>Sin anuncios y sin venta de datos.</p>
-              </li>
-              <li class="reveal" style="--d: 0.15s">
-                <span>03</span>
-                <p>El historial dura 7 días como máximo.</p>
-              </li>
-              <li class="reveal" style="--d: 0.2s">
-                <span>04</span>
-                <p>Puedes exportar o borrar tus datos desde la app.</p>
-              </li>
-              <li class="reveal" style="--d: 0.25s">
-                <span>05</span>
-                <p>Cada permiso se explica antes de pedirlo.</p>
-              </li>
-            </ul>
+            <h2 class="reveal">Tú tienes el control.</h2>
+            <p class="lead reveal">
+              Pruébalo aquí: pausa tu ubicación y mira lo que ve tu círculo. Después mueve el tiempo
+              y comprueba hasta dónde llega el historial.
+            </p>
+          </div>
+
+          <div class="deck reveal" data-deck>
+            <div class="pausa">
+              <div class="dial">
+                <svg viewBox="0 0 320 320" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#4f46e5" />
+                      <stop offset="1" stop-color="#ec4899" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="160" cy="160" r="128" fill="none" stroke-width="22" class="track" />
+                  <circle
+                    cx="160"
+                    cy="160"
+                    r="128"
+                    fill="none"
+                    stroke-width="22"
+                    stroke-linecap="round"
+                    stroke="url(#dg)"
+                    class="arc"
+                    transform="rotate(-90 160 160)"
+                  />
+                  <g style="stroke: var(--muted)" stroke-width="2" stroke-linecap="round">
+                    <path d="M160 14v10M306 160h-10M160 306v-10M14 160h10" />
+                  </g>
+                </svg>
+                <button
+                  type="button"
+                  class="switch"
+                  role="switch"
+                  aria-checked="false"
+                  aria-label="Pausar mi ubicación"
+                >
+                  <span class="ico" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="i-pause">
+                      <rect x="6" y="5" width="4.2" height="14" rx="1.6" />
+                      <rect x="13.8" y="5" width="4.2" height="14" rx="1.6" />
+                    </svg>
+                    <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l11-6.5z" /></svg>
+                  </span>
+                  <span class="lab">Pausar</span>
+                </button>
+              </div>
+              <div class="opts" role="group" aria-label="Duración de la pausa">
+                <button type="button" data-h="1" data-v="0.06" aria-pressed="false">1 hora</button>
+                <button type="button" data-h="8" data-v="0.33" aria-pressed="true" class="on">
+                  8 horas
+                </button>
+                <button type="button" data-h="m" data-v="0.72" aria-pressed="false">
+                  Hasta mañana
+                </button>
+                <button type="button" data-h="x" data-v="1" aria-pressed="false">Sin límite</button>
+              </div>
+              <p class="deck-note" aria-live="polite">Tu círculo te ve en tiempo real.</p>
+              <p class="small muted nojs-only">Una hora, ocho horas, hasta mañana o sin límite.</p>
+            </div>
+
+            <div class="views">
+              <figure class="view">
+                <figcaption>Lo que ves tú</figcaption>
+                <svg viewBox="200 130 380 310" role="img" aria-label="Tu mapa">
+                  <use href="#map-base" />
+                  <g
+                    transform="translate(300 250)"
+                    style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    transform="translate(480 250)"
+                    style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    transform="translate(480 400)"
+                    style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    class="me"
+                    transform="translate(300 400)"
+                    style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                  >
+                    <circle class="pulse big" r="18" />
+                    <use href="#pin" />
+                  </g>
+                  <g transform="translate(300 330)"><use class="pbadge" href="#pause-badge" /></g>
+                </svg>
+              </figure>
+              <figure class="view">
+                <figcaption>Lo que ve tu círculo</figcaption>
+                <svg viewBox="200 130 380 310" role="img" aria-label="Lo que ve tu círculo">
+                  <use href="#map-base" />
+                  <g
+                    transform="translate(300 250)"
+                    style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    transform="translate(480 250)"
+                    style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    transform="translate(480 400)"
+                    style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    class="seen"
+                    transform="translate(300 400)"
+                    style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                  >
+                    <circle class="pulse big" r="18" />
+                    <use href="#pin" />
+                  </g>
+                  <circle class="ghost" cx="300" cy="400" r="24" />
+                </svg>
+                <p class="seen-note" aria-live="polite">Te ven</p>
+              </figure>
+            </div>
+
+            <div class="history">
+              <div class="h-copy">
+                <p class="h-title">Historial</p>
+                <p class="h-day" aria-live="polite">Hoy</p>
+                <label class="h-range">
+                  <span class="sr">Mover en el tiempo</span>
+                  <input type="range" min="0" max="9" value="0" step="1" />
+                </label>
+                <ol class="h-ticks" aria-hidden="true">
+                  <li></li>
+                  <li></li>
+                  <li></li>
+                  <li></li>
+                  <li></li>
+                  <li></li>
+                  <li></li>
+                  <li class="gone"></li>
+                  <li class="gone"></li>
+                  <li class="gone"></li>
+                </ol>
+                <p class="small muted h-note">
+                  Presence guarda el historial 7 días como máximo. Lo anterior ya no existe.
+                </p>
+              </div>
+              <div class="h-map">
+                <svg viewBox="0 0 800 600" role="img" aria-label="Ruta de un día del historial">
+                  <use href="#map-base" />
+                  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+                    <path class="dt" data-d="0" d="M300 560V400H480V250" />
+                    <path class="dt" data-d="1" d="M480 560V400H300V250" />
+                    <path class="dt" data-d="2" d="M300 90V250H480V400" />
+                    <path class="dt" data-d="3" d="M480 90V250H300V400" />
+                    <path class="dt" data-d="4" d="M300 400H480V90" />
+                    <path class="dt" data-d="5" d="M300 560V250H480V90" />
+                    <path class="dt" data-d="6" d="M480 560V250H300V90" />
+                  </g>
+                </svg>
+                <p class="h-empty">Sin datos: ese día ya no se guarda.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 6. Install -->
+      <!-- 4. Install -->
       <section id="instalar" class="section install">
         <div class="wrap">
           <p class="eyebrow reveal">Disponibilidad</p>
           <h2 class="reveal">Llévala en tu teléfono.</h2>
-          <div class="os-split">
-            <div class="os reveal">
-              <p class="big-word">Android</p>
-              <p class="status">Disponible</p>
-              <p>
-                Instalación directa con el archivo APK. Las versiones nuevas se instalan encima de
-                la anterior.
-              </p>
-              <a
-                class="btn primary"
-                data-dl="apk"
-                href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-              >
-                Descargar APK
-              </a>
+          <div class="install-grid">
+            <div class="install-copy reveal" data-os="android">
+              <div class="seg" role="tablist" aria-label="Sistema">
+                <button type="button" role="tab" data-os="android" aria-selected="true">
+                  Android
+                </button>
+                <button type="button" role="tab" data-os="ios" aria-selected="false">iPhone</button>
+              </div>
+
+              <div class="os-panel" data-panel="android">
+                <p class="status">Disponible</p>
+                <p class="os-lead">
+                  Instalación directa con el archivo APK. Las versiones nuevas se instalan encima de
+                  la anterior.
+                </p>
+                <ol class="stepper">
+                  <li>
+                    <b>Descarga el APK</b>
+                    <span>Desde tu teléfono, con el botón de abajo.</span>
+                  </li>
+                  <li>
+                    <b>Permite la instalación</b>
+                    <span>Si lo pide, activa «Instalar apps desconocidas» para tu navegador.</span>
+                  </li>
+                  <li>
+                    <b>Ábrelo e instala</b>
+                    <span>Listo: abre Presence y crea tu círculo.</span>
+                  </li>
+                </ol>
+                <a
+                  class="btn primary mag"
+                  data-dl="apk"
+                  href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                >
+                  Descargar APK
+                </a>
+              </div>
+
+              <div class="os-panel" data-panel="ios">
+                <p class="status soft">En mejora</p>
+                <p class="os-lead">
+                  Se instala a mano con SideStore y un Apple ID gratuito. En iPhone la app todavía
+                  se está afinando: puede que algo falle.
+                </p>
+                <ol class="stepper">
+                  <li>
+                    <b>Instala SideStore</b>
+                    <span>Con tu Apple ID gratuito. No hace falta cuenta de pago.</span>
+                  </li>
+                  <li>
+                    <b>Descarga el IPA</b>
+                    <span>Desde tu iPhone, con el botón de abajo.</span>
+                  </li>
+                  <li>
+                    <b>Ábrelo con SideStore</b>
+                    <span>La firma gratuita dura 7 días y SideStore la renueva.</span>
+                  </li>
+                </ol>
+                <a
+                  class="btn primary mag"
+                  data-dl="ipa"
+                  href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                >
+                  Descargar IPA
+                </a>
+                <a class="btn mag" href="instalar/#iphone">Más detalles</a>
+              </div>
             </div>
-            <div class="os reveal" style="--d: 0.12s">
-              <p class="big-word">iPhone</p>
-              <p class="status soft">En mejora</p>
-              <p>
-                Se instala a mano con SideStore y un Apple ID gratuito. La app todavía se está
-                afinando en iPhone: puede que algo falle.
-              </p>
-              <a class="btn" href="instalar/#iphone">Ver los pasos</a>
+
+            <div class="device-wrap reveal" style="--d: 0.12s">
+              <div class="art-slot device-art" data-art="install-device">
+                <svg
+                  class="device os-android"
+                  viewBox="0 0 300 600"
+                  role="img"
+                  aria-label="Un teléfono con el mapa de Presence"
+                >
+                  <defs>
+                    <clipPath id="screen">
+                      <rect x="14" y="14" width="272" height="572" rx="40" />
+                    </clipPath>
+                  </defs>
+                  <rect width="300" height="600" rx="52" fill="#0f172a" />
+                  <rect
+                    x="4"
+                    y="4"
+                    width="292"
+                    height="592"
+                    rx="48"
+                    fill="none"
+                    stroke="#475569"
+                    stroke-width="2"
+                  />
+                  <g clip-path="url(#screen)">
+                    <g transform="translate(150 300) scale(.95) translate(-400 -300)">
+                      <use href="#map-base" />
+                      <g
+                        transform="translate(300 250)"
+                        style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                      >
+                        <use href="#pin" />
+                      </g>
+                      <g
+                        transform="translate(480 250)"
+                        style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                      >
+                        <use href="#pin" />
+                      </g>
+                      <g
+                        transform="translate(480 400)"
+                        style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                      >
+                        <use href="#pin" />
+                      </g>
+                      <g
+                        transform="translate(300 400)"
+                        style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                      >
+                        <circle class="pulse big" r="18" />
+                        <use href="#pin" />
+                      </g>
+                    </g>
+                  </g>
+                  <circle class="cam" cx="150" cy="34" r="8" fill="#0f172a" />
+                  <rect class="isl" x="106" y="26" width="88" height="26" rx="13" fill="#0f172a" />
+                </svg>
+              </div>
             </div>
           </div>
-          <p class="center small muted reveal">
+
+          <p class="center small muted stores reveal">
             Presence no está en las tiendas de aplicaciones: publicar allí exige pagar una cuenta de
             desarrollador y Presence se mantiene gratis.
           </p>
+
+          <div class="faq-grid">
+            <div>
+              <p class="eyebrow reveal">Preguntas frecuentes</p>
+              <h3 class="reveal">Lo que más nos preguntan.</h3>
+              <p class="muted reveal">
+                ¿Más dudas? Visita el <a href="ayuda/">centro de ayuda</a>.
+              </p>
+            </div>
+            <div>
+              <details class="faq reveal">
+                <summary>¿Cuesta algo?</summary>
+                <p>No. Presence es gratis, no tiene anuncios y no vende tus datos.</p>
+              </details>
+              <details class="faq reveal">
+                <summary>¿Quién puede ver mi ubicación?</summary>
+                <p>
+                  Solo las personas con las que compartes un círculo. Puedes pausar cuando quieras y
+                  nadie te verá mientras dure la pausa.
+                </p>
+              </details>
+              <details class="faq reveal">
+                <summary>¿Por qué en iPhone hay que renovar cada 7 días?</summary>
+                <p>
+                  Porque se instala con un Apple ID gratuito, y Apple solo firma esas apps por 7
+                  días. SideStore renueva la firma por ti.
+                </p>
+              </details>
+              <details class="faq reveal">
+                <summary>¿Puedo borrar mis datos?</summary>
+                <p>Sí. Desde la app puedes exportar una copia de tus datos o borrar tu cuenta.</p>
+              </details>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- 7. FAQ -->
-      <section class="section faq-section">
-        <div class="wrap narrow">
-          <p class="eyebrow reveal">Preguntas frecuentes</p>
-          <h2 class="reveal">Lo que más nos preguntan.</h2>
-          <details class="faq reveal">
-            <summary>¿Cuesta algo?</summary>
-            <p>No. Presence es gratis, no tiene anuncios y no vende tus datos.</p>
-          </details>
-          <details class="faq reveal">
-            <summary>¿Quién puede ver mi ubicación?</summary>
-            <p>
-              Solo las personas con las que compartes un círculo. Puedes pausar cuando quieras y
-              nadie te verá mientras dure la pausa.
-            </p>
-          </details>
-          <details class="faq reveal">
-            <summary>¿Por qué en iPhone hay que renovar cada 7 días?</summary>
-            <p>
-              Porque se instala con un Apple ID gratuito, y Apple solo firma esas apps por 7 días.
-              SideStore renueva la firma por ti.
-            </p>
-          </details>
-          <details class="faq reveal">
-            <summary>¿Puedo borrar mis datos?</summary>
-            <p>Sí. Desde la app puedes exportar una copia de tus datos o borrar tu cuenta.</p>
-          </details>
-          <p class="center small muted">
-            ¿Más dudas? Visita el <a href="ayuda/">centro de ayuda</a>.
-          </p>
-        </div>
-      </section>
-
-      <!-- 8. Final call -->
+      <!-- 5. Final call -->
       <section class="final">
+        <div class="art-slot final-backdrop" data-art="final-backdrop"></div>
         <div class="ripples" aria-hidden="true">
           <svg viewBox="0 0 400 400">
             <circle class="rp" cx="200" cy="240" r="30" />
@@ -659,7 +868,7 @@
           <h2 class="reveal">Tu gente, siempre a la vista.</h2>
           <p class="lead reveal">Descarga Presence gratis y crea tu primer círculo.</p>
           <div class="cta center-cta reveal">
-            <a class="btn primary" href="instalar/">Instalar Presence</a>
+            <a class="btn primary mag" href="instalar/">Instalar Presence</a>
           </div>
         </div>
       </section>

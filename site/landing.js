@@ -1,14 +1,50 @@
-// Landing page behaviour: reveal on scroll, the sticky story map, the pause dial, the progress bar
-// and a light parallax. No dependencies, no trackers. Everything is optional: without JavaScript
-// the page shows its content and the first scene of the story.
+// Landing page behaviour. No dependencies, no trackers. Everything is optional: without
+// JavaScript the page shows its content, the first scene of the story and the drawings.
 (function () {
   'use strict';
   var root = document.documentElement;
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var canObserve = 'IntersectionObserver' in window;
+  function all(sel, ctx) {
+    return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
+  }
+
+  // Art slots: pieces listed in art.json replace the drawings that stand in for them.
+  fetch('art.json')
+    .then(function (r) {
+      return r.ok ? r.json() : Promise.reject();
+    })
+    .then(function (manifest) {
+      var slots = (manifest && manifest.slots) || {};
+      all('[data-art]').forEach(function (el) {
+        var a = slots[el.getAttribute('data-art')];
+        if (!a || !a.light) return;
+        var pic = document.createElement('picture');
+        if (a.dark) {
+          var src = document.createElement('source');
+          src.media = '(prefers-color-scheme: dark)';
+          src.srcset = a.dark;
+          pic.appendChild(src);
+        }
+        var img = document.createElement('img');
+        img.src = a.light;
+        img.alt = a.alt || '';
+        if (a.width) img.width = a.width;
+        if (a.height) img.height = a.height;
+        img.decoding = 'async';
+        if (!el.classList.contains('hero-backdrop')) img.loading = 'lazy';
+        img.addEventListener('load', function () {
+          el.classList.add('has-art');
+        });
+        pic.appendChild(img);
+        el.appendChild(pic);
+      });
+    })
+    .catch(function () {});
 
   // Reveal on scroll
-  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var reveals = all('.reveal');
   if (canObserve && !still) {
     var io = new IntersectionObserver(
       function (entries) {
@@ -30,16 +66,24 @@
     });
   }
 
-  // Story: the chapter nearest the middle of the screen decides the scene
+  // Story: the chapter nearest the middle of the screen decides the scene and the caption
   var stage = document.querySelector('.stage');
-  var chapters = Array.prototype.slice.call(document.querySelectorAll('.chapter'));
-  var dots = Array.prototype.slice.call(document.querySelectorAll('.stage .dots li'));
-  function setScene(n) {
+  var chapters = all('.chapter');
+  var dots = all('.stage .dots li');
+  var pill = document.querySelector('.cap-pill');
+  function setScene(n, cap) {
     if (!stage || stage.getAttribute('data-scene') === String(n)) return;
     stage.setAttribute('data-scene', n);
     dots.forEach(function (d, i) {
       d.classList.toggle('on', i === n - 1);
     });
+    if (pill && cap) {
+      pill.classList.add('swap');
+      setTimeout(function () {
+        pill.firstElementChild.textContent = cap;
+        pill.classList.remove('swap');
+      }, 220);
+    }
   }
   if (stage && canObserve) {
     var co = new IntersectionObserver(
@@ -49,7 +93,7 @@
           chapters.forEach(function (c) {
             c.classList.toggle('on', c === e.target);
           });
-          setScene(Number(e.target.getAttribute('data-scene')));
+          setScene(Number(e.target.getAttribute('data-scene')), e.target.getAttribute('data-cap'));
         });
       },
       { rootMargin: '-45% 0px -45% 0px' },
@@ -63,44 +107,165 @@
     });
   }
 
-  // Pause dial
-  var dial = document.querySelector('.dial');
-  var opts = document.querySelectorAll('.opts button');
-  if (dial && opts.length) {
-    var big = dial.querySelector('.dial-text strong');
-    var small = dial.querySelector('.dial-text span');
-    var arc = dial.querySelector('.arc');
-    arc.style.setProperty('--v', '0.33');
-    Array.prototype.forEach.call(opts, function (b) {
+  // Statement: the words fill in while you scroll through it
+  var statement = document.querySelector('[data-statement]');
+  var words = all('.sw');
+  ['tuyos', 'elijas.'].forEach(function (w) {
+    words.forEach(function (el) {
+      if (el.textContent === w) el.classList.add('pop');
+    });
+  });
+  function paintStatement() {
+    if (!statement) return;
+    if (still) {
+      words.forEach(function (w) {
+        w.classList.add('lit');
+      });
+      return;
+    }
+    var r = statement.getBoundingClientRect();
+    var span = r.height - window.innerHeight;
+    var p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 1;
+    var n = Math.round(p * 1.12 * words.length);
+    words.forEach(function (w, i) {
+      w.classList.toggle('lit', i < n);
+    });
+  }
+
+  // Pause deck: pause yourself and see what your circle sees
+  var deck = document.querySelector('[data-deck]');
+  if (deck) {
+    var sw = deck.querySelector('.switch');
+    var lab = deck.querySelector('.switch .lab');
+    var opts = all('.opts button', deck);
+    var note = deck.querySelector('.deck-note');
+    var seen = deck.querySelector('.seen-note');
+    var cur = opts.filter(function (o) {
+      return o.classList.contains('on');
+    })[0];
+    var paintDeck = function () {
+      var on = sw.getAttribute('aria-checked') === 'true';
+      deck.setAttribute('data-paused', on ? 'true' : 'false');
+      lab.textContent = on ? 'Reanudar' : 'Pausar';
+      deck.style.setProperty('--v', cur.getAttribute('data-v'));
+      seen.textContent = on ? 'Ya no te ven' : 'Te ven';
+      if (!on) {
+        note.textContent = 'Tu círculo te ve en tiempo real.';
+        return;
+      }
+      var h = cur.getAttribute('data-h');
+      if (h === 'm') note.textContent = 'Nadie te ve hasta mañana. Los chats siguen activos.';
+      else if (h === 'x')
+        note.textContent = 'Nadie te ve hasta que la quites. Los chats siguen activos.';
+      else {
+        var t = new Date(Date.now() + Number(h) * 3600000).toLocaleTimeString('es', {
+          hour: 'numeric',
+          minute: '2-digit',
+        });
+        note.textContent = 'Vuelves a aparecer a las ' + t + '. Los chats siguen activos.';
+      }
+    };
+    sw.addEventListener('click', function () {
+      sw.setAttribute(
+        'aria-checked',
+        sw.getAttribute('aria-checked') === 'true' ? 'false' : 'true',
+      );
+      paintDeck();
+    });
+    opts.forEach(function (b) {
       b.addEventListener('click', function () {
-        Array.prototype.forEach.call(opts, function (o) {
+        opts.forEach(function (o) {
           o.classList.remove('on');
           o.setAttribute('aria-pressed', 'false');
         });
         b.classList.add('on');
         b.setAttribute('aria-pressed', 'true');
-        arc.style.setProperty('--v', b.getAttribute('data-v'));
-        big.textContent = b.getAttribute('data-t');
-        small.textContent = 'sin que nadie te vea';
+        cur = b;
+        sw.setAttribute('aria-checked', 'true');
+        paintDeck();
+      });
+    });
+    paintDeck();
+
+    // History scrubber: only the last 7 days exist
+    var range = deck.querySelector('.h-range input');
+    var dayEl = deck.querySelector('.h-day');
+    var trails = all('.dt', deck);
+    var hmap = deck.querySelector('.h-map');
+    var paintDay = function () {
+      var d = Number(range.value);
+      dayEl.textContent = d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : 'Hace ' + d + ' días';
+      var gone = d > 6;
+      hmap.setAttribute('data-empty', gone ? 'true' : 'false');
+      trails.forEach(function (t) {
+        t.classList.toggle('on', !gone && Number(t.getAttribute('data-d')) === d);
+      });
+    };
+    range.addEventListener('input', paintDay);
+    paintDay();
+  }
+
+  // Install: Android / iPhone
+  var inst = document.querySelector('.install-copy');
+  if (inst) {
+    var tabs = all('.seg button', inst);
+    var device = document.querySelector('.device');
+    var pick = function (os) {
+      inst.setAttribute('data-os', os);
+      tabs.forEach(function (t) {
+        t.setAttribute('aria-selected', t.getAttribute('data-os') === os ? 'true' : 'false');
+      });
+      if (device) {
+        device.classList.toggle('os-ios', os === 'ios');
+        device.classList.toggle('os-android', os !== 'ios');
+      }
+    };
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        pick(t.getAttribute('data-os'));
       });
     });
   }
 
-  // Progress bar and parallax
+  // Hero tilt and magnetic buttons (mouse only)
+  var tilt = document.querySelector('[data-tilt]');
+  if (fine && !still) {
+    if (tilt) {
+      var zone = tilt.closest('.hero');
+      zone.addEventListener('pointermove', function (e) {
+        var r = tilt.getBoundingClientRect();
+        var x = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2);
+        var y = (e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2);
+        tilt.style.setProperty('--rx', Math.max(-1, Math.min(1, x)).toFixed(3));
+        tilt.style.setProperty('--ry', Math.max(-1, Math.min(1, y)).toFixed(3));
+      });
+      zone.addEventListener('pointerleave', function () {
+        tilt.style.setProperty('--rx', 0);
+        tilt.style.setProperty('--ry', 0);
+      });
+    }
+    all('.mag').forEach(function (b) {
+      b.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect();
+        var x = (e.clientX - (r.left + r.width / 2)) * 0.18;
+        var y = (e.clientY - (r.top + r.height / 2)) * 0.28;
+        b.style.translate = x.toFixed(1) + 'px ' + y.toFixed(1) + 'px';
+      });
+      b.addEventListener('pointerleave', function () {
+        b.style.translate = '';
+      });
+    });
+  }
+
+  // Progress bar and statement, one frame per scroll
   var bar = document.querySelector('.progress');
-  var layers = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
   var ticking = false;
   function frame() {
     ticking = false;
     var y = window.scrollY || window.pageYOffset;
     var max = root.scrollHeight - window.innerHeight;
     if (bar && max > 0) bar.style.setProperty('--p', Math.min(1, y / max).toFixed(4));
-    if (!still && y < window.innerHeight * 1.5) {
-      layers.forEach(function (el) {
-        var k = Number(el.getAttribute('data-parallax')) || 0;
-        el.style.transform = 'translate3d(0,' + (y * k).toFixed(1) + 'px,0)';
-      });
-    }
+    paintStatement();
   }
   window.addEventListener(
     'scroll',
@@ -112,5 +277,6 @@
     },
     { passive: true },
   );
+  window.addEventListener('resize', frame);
   frame();
 })();
