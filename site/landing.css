@@ -650,20 +650,13 @@ h2 {
     transform: translate(var(--dx, 0), var(--dy, 18px)) scale(1.1) rotate(90deg);
   }
 }
-.tile-base {
-  position: absolute;
-  inset: auto 0 0 0;
-  z-index: 0;
-  pointer-events: none;
-}
 .tile-base:empty {
   display: none;
 }
 .tile > * {
   position: relative;
 }
-.tile > .glint,
-.tile > .tile-base {
+.tile > .glint {
   position: absolute;
 }
 .tile-copy {
@@ -3029,4 +3022,642 @@ html:not(.js) .os-panel + .os-panel {
 }
 .story-stage[data-s='3']:has([data-art='chapter-3'].has-art) .ov3 {
   display: none;
+}
+
+/* Promise cards with an approved base image: the base goes under, the motion is drawn over it */
+.tile-stage {
+  display: none;
+  position: relative;
+  flex: none;
+  width: min(100%, calc(100svh - var(--head-h) - 330px));
+  aspect-ratio: 1;
+  margin: 6px auto 0;
+  scale: 1.12;
+  transform-origin: 50% 100%;
+}
+.tile:has(.tile-base.has-art) .tile-stage {
+  display: block;
+}
+.tile:has(.tile-base.has-art) .tile-art {
+  display: none;
+}
+.tile-base {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.tile-base img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tile-fx {
+  overflow: hidden;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tile-fx * {
+  animation-play-state: paused;
+}
+.tile.in .tile-fx * {
+  animation-play-state: running;
+}
+.fxtw {
+  fill: var(--primary-2);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxtw 3.2s ease-in-out infinite var(--d, 0s);
+}
+@keyframes fxtw {
+  50% {
+    opacity: 0.95;
+    scale: 1.5;
+  }
+}
+.fxpulse {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fxpulse 2.8s ease-out infinite var(--d, 0s);
+}
+@keyframes fxpulse {
+  0% {
+    opacity: 0.85;
+    scale: 0.4;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+.fxsweep {
+  fill: none;
+  stroke: url(#fxSw);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 14 120;
+  animation: fxsweep 5s linear infinite;
+}
+@keyframes fxsweep {
+  from {
+    stroke-dashoffset: 14;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+/* 1. ads fall onto the dome and burst */
+.adbg {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+.adln {
+  fill: var(--border-strong);
+}
+.fxad {
+  opacity: 0;
+  filter: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.25));
+  animation: fxfall 6s cubic-bezier(0.45, 0, 0.55, 1) infinite var(--d, 0s);
+}
+@keyframes fxfall {
+  0% {
+    opacity: 0;
+    transform: translate(0, -460px) rotate(-16deg);
+  }
+  6% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+    transform: translate(0, -6px) rotate(var(--r));
+  }
+  34% {
+    opacity: 1;
+    transform: translate(0, -30px) rotate(var(--r)) scale(1.05);
+  }
+  50% {
+    opacity: 0.4;
+    transform: translate(var(--bx), -130px) rotate(calc(var(--r) * 4)) scale(0.9);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--bx), -190px) rotate(calc(var(--r) * 5)) scale(0.8);
+  }
+}
+.fxrip {
+  opacity: 0;
+  animation: fxrip 6s ease-out infinite var(--d, 0s);
+}
+.fxrip ellipse {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 5;
+}
+@keyframes fxrip {
+  0%,
+  29% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  31% {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  50%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+/* 2. coins and eyes try to get in and are turned away */
+.fxguard {
+  fill: none;
+  stroke: #7c5cff;
+  stroke-width: 6;
+  opacity: 0.2;
+  animation: fxglow 3.4s ease-in-out infinite;
+}
+@keyframes fxglow {
+  50% {
+    opacity: 0.55;
+  }
+}
+.fxguard2 {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 9 91;
+  animation: fxsweep2 7s linear infinite;
+  filter: drop-shadow(0 0 6px #a78bfa);
+}
+@keyframes fxsweep2 {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.fxled {
+  fill: #22c55e;
+  filter: drop-shadow(0 0 8px #22c55e);
+  animation: fxblink 1.8s ease-in-out infinite;
+}
+.fxled.b {
+  fill: #38bdf8;
+  filter: drop-shadow(0 0 6px #38bdf8);
+  animation-delay: -0.6s;
+}
+.fxled.c {
+  animation-delay: -1.2s;
+}
+@keyframes fxblink {
+  50% {
+    opacity: 0.3;
+  }
+}
+.fxkey {
+  fill: #c4b5fd;
+  filter: blur(8px);
+  opacity: 0;
+  animation: fxkey 3.6s ease-in-out infinite;
+}
+@keyframes fxkey {
+  50% {
+    opacity: 0.7;
+  }
+}
+.chipbg {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 3;
+  filter: drop-shadow(0 6px 8px rgba(79, 70, 229, 0.3));
+}
+.chipic {
+  fill: var(--c);
+}
+.chipic .ln {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.chipic .hole {
+  fill: var(--surface);
+}
+.chipic .ln.hole {
+  fill: none;
+  stroke: var(--surface);
+}
+.fxchip {
+  offset-path: path('M842 653 A330 190 0 1 1 182 653 A330 190 0 1 1 842 653');
+  offset-rotate: 0deg;
+  animation: fxorbit 18s linear infinite var(--d, 0s);
+}
+@keyframes fxorbit {
+  0% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  63% {
+    opacity: 1;
+  }
+  66%,
+  84% {
+    opacity: 0;
+  }
+  87% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+}
+@supports not (offset-path: path('M0 0')) {
+  .fxchip {
+    display: none;
+  }
+}
+.fxthreat {
+  opacity: 0;
+  animation: fxthreat 7.5s ease-in-out infinite var(--d, 0s);
+}
+@keyframes fxthreat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.8);
+  }
+  10% {
+    opacity: 1;
+  }
+  44% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.94), calc(var(--dy) * 0.94)) scale(1.15);
+  }
+  66% {
+    opacity: 0.5;
+    transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * 0.3)) rotate(25deg) scale(0.9);
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+.fxblock {
+  opacity: 0;
+  animation: fxblk 7.5s ease-out infinite var(--d, 0s);
+}
+.fxblock circle {
+  fill: #7c3aed;
+  filter: drop-shadow(0 0 12px #a78bfa);
+}
+@keyframes fxblk {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  46% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+/* 3. the circle fills up, the gate opens for a guest, strangers are turned away */
+.fxcore {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 6;
+  opacity: 0.2;
+  animation: fxglow 2.6s ease-in-out infinite;
+}
+.fxlinks path {
+  stroke: var(--primary);
+  stroke-width: 6;
+  stroke-dasharray: 3 16;
+}
+.fxlinks {
+  opacity: 0;
+  animation:
+    fxlinkop 12s ease-in-out infinite,
+    dashmove 1.4s linear infinite;
+}
+@keyframes fxlinkop {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  22%,
+  88% {
+    opacity: 0.85;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+.fxsock {
+  fill: rgba(34, 197, 94, 0.18);
+  stroke: #22c55e;
+  stroke-width: 6;
+  opacity: 0;
+  animation: fxsock 12s ease-out infinite both var(--d, 0s);
+}
+@keyframes fxsock {
+  0%,
+  6% {
+    opacity: 0;
+    scale: 0.7;
+  }
+  9% {
+    opacity: 1;
+    scale: 1.12;
+  }
+  14%,
+  86% {
+    opacity: 0.65;
+    scale: 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+.fxsock,
+.fxnewring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fxpin {
+  opacity: 0;
+  filter: drop-shadow(0 10px 8px rgba(79, 70, 229, 0.25));
+  animation: fxpin 12s ease-out infinite both var(--d, 0s);
+}
+@keyframes fxpin {
+  0% {
+    opacity: 0;
+    transform: translate(0, -180px);
+  }
+  5% {
+    opacity: 1;
+    transform: translate(0, 6px);
+  }
+  7% {
+    transform: translate(0, -9px);
+  }
+  9%,
+  86% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+.fxslit {
+  opacity: 0;
+  animation: fxslit 12s ease-in-out infinite;
+}
+@keyframes fxslit {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  50%,
+  70% {
+    opacity: 0.95;
+  }
+  77%,
+  100% {
+    opacity: 0;
+  }
+}
+.fxlamp {
+  fill: #22c55e;
+  filter: drop-shadow(0 0 10px #22c55e);
+  opacity: 0;
+  animation: fxslit 12s ease-in-out infinite;
+}
+.sil {
+  fill: var(--muted);
+  opacity: 0.9;
+}
+.fxjoin,
+.fxstr {
+  opacity: 0;
+}
+.fxjoin {
+  animation: fxjoin 12s ease-in-out infinite;
+}
+@keyframes fxjoin {
+  0%,
+  32% {
+    opacity: 0;
+    transform: translate(40px, 40px) scale(1.2);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(40px, 40px) scale(1.2);
+  }
+  46% {
+    opacity: 1;
+    transform: translate(-28px, -105px) scale(1);
+  }
+  52% {
+    opacity: 1;
+    transform: translate(-36px, -150px) scale(0.55);
+  }
+  55%,
+  100% {
+    opacity: 0;
+    transform: translate(-36px, -150px) scale(0.4);
+  }
+}
+.fxnew {
+  opacity: 0;
+  animation: fxnew 12s ease-out infinite;
+}
+@keyframes fxnew {
+  0%,
+  54% {
+    opacity: 0;
+    transform: translate(0, -150px);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(0, 6px);
+  }
+  60% {
+    transform: translate(0, -9px);
+  }
+  62%,
+  88% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+.fxnewring {
+  fill: none;
+  stroke: #16a34a;
+  stroke-width: 6;
+  opacity: 0;
+  animation: fxnr 12s ease-out infinite;
+}
+@keyframes fxnr {
+  0%,
+  57% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.9;
+  }
+  72%,
+  100% {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+.fxstr {
+  animation: fxstr 12s ease-in-out infinite;
+}
+@keyframes fxstr {
+  0%,
+  62% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  65% {
+    opacity: 0.9;
+    transform: translate(0, 0);
+  }
+  72% {
+    opacity: 0.9;
+    transform: translate(-118px, -92px);
+  }
+  75% {
+    opacity: 0.9;
+    transform: translate(-112px, -88px) scale(1.08);
+  }
+  82% {
+    opacity: 0.4;
+    transform: translate(-40px, -30px);
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+.fxdeny {
+  opacity: 0;
+  animation: fxdeny 12s ease-out infinite;
+}
+.fxdeny circle {
+  fill: #ef4444;
+  filter: drop-shadow(0 0 8px #ef4444);
+}
+.fxdeny path {
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+@keyframes fxdeny {
+  0%,
+  72% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  78%,
+  83% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+.fxticket {
+  animation: fxbob 5s ease-in-out infinite;
+  filter: drop-shadow(0 12px 14px rgba(79, 70, 229, 0.25));
+}
+@keyframes fxbob {
+  50% {
+    transform: translate(0, -10px);
+  }
+}
+.tkbg {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 3;
+}
+.tkslot {
+  fill: var(--alt);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+.tkln {
+  fill: var(--border-strong);
+}
+.tkring {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 6;
+}
+.tkgo {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  animation: fxcd 12s linear infinite;
+}
+@keyframes fxcd {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+.tkh {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+@media (max-width: 900px) {
+  .tile-stage {
+    width: 100%;
+  }
 }

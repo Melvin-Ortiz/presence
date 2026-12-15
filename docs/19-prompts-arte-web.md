@@ -4,7 +4,7 @@ Solo lo que **falta por generar**. Cada pieza tiene un hueco (`data-art`) en `si
 la imagen, la web usa sus dibujos en SVG; al subirla y listarla en `site/art.json`, la reemplaza sola, con
 variante clara y oscura.
 
-Ya hecho y puesto en la web: `hero-main` (claro y oscuro). No hace falta regenerarlo.
+Ya hecho y puesto en la web: `hero-main` y `promise-1` a `promise-3` (claro y oscuro). No hace falta regenerarlos.
 
 ## Cómo usarlos
 
@@ -31,161 +31,15 @@ Tema claro: página `#F6F6FB`. Tema oscuro: página `#0F1429`.
 
 | Pieza | Qué es | Proporción |
 | --- | --- | --- |
-| `promise-1`, `promise-2`, `promise-3` | Bases de las 3 tarjetas de «Nuestra promesa» | 1:1 |
 | `chapter-1` a `chapter-5` | Escena de cada paso de «Cómo funciona» (mapa, pines, nube, brújula, esferas) | 4:3 |
 | `chapter-1-deco` a `chapter-5-deco` | Adorno de cada paso, abajo a la derecha del texto | 1:1 |
 | `hero-backdrop` | Fondo del hero (opcional) | 16:9 |
 | `install-device` | Teléfono de la instalación | 9:16 |
 | `final-backdrop` | Fondo del cierre | 21:9 |
 
-Cada pieza lleva versión clara y oscura (`nombre.png` y `nombre-dark.png`): en total 2 × 21 = 42 archivos.
+Cada pieza lleva versión clara y oscura (`nombre.png` y `nombre-dark.png`): en total 2 × 13 = 26 archivos.
 
-## 1. `promise-1` · Tarjeta 1: cero anuncios
-
-Proporción 1:1 · PNG con transparencia · dónde: base de la tarjeta 1 de «Nuestra promesa». Una cúpula protectora sobre un teléfono limpio. Solo el objeto base; los anuncios, íconos, personas y demás animaciones las pone el código encima. Archivos: `promise-1.png` y `promise-1-dark.png`.
-
-**Claro**
-
-```text
-Scene: a floating round glass dome (a translucent hemisphere with a faint hexagonal pattern, a bright
-rim highlight and a soft violet glow) stands on a thick rounded platform that has a soft glowing ring at
-its base and small rivets around its edge. Inside the dome, centered, a rounded violet-gradient shield
-emblem with a white check mark floats above a glossy smartphone seen slightly from above; the phone
-screen shows a clean pastel isometric map with four tiny avatar pins with battery badges, a dotted
-route, a round fountain and a few buildings, with no ads and no text. Two tiny glossy avatar bubbles
-orbit lazily inside the dome. The empty sky above the dome (the top 40 percent of the image) stays
-completely free, because animated ad cards will fall toward the dome from code. Do NOT draw any ads,
-banners, coins or cards. Everything is centered with at least 8 percent empty margin on every side. Soft
-clay-like 3D illustration with rounded geometry, glossy and matte pastel materials and gentle global
-illumination, calm, premium and friendly. Main objects use an indigo-to-violet gradient (#4F46E5 to
-#7C3AED); surfaces are soft lavender (#EEF2FF and #A5B4FC); tiny accents of coral, emerald, sky blue and
-pink. Soft daylight from the top-left, soft indigo-tinted shadows. The image has no text, letters,
-numbers or logos. Output: a PNG with a real transparent background (alpha channel): only the
-illustration, nothing behind it, no checkerboard, no floor, no backdrop, no big colored shape behind it,
-soft shadows and glows fading to fully transparent. It will sit on a page colored #F6F6FB. Aspect ratio
-1:1, 2K. Name the file promise-1.png.
-```
-
-**Oscuro**
-
-```text
-Scene: a floating round glass dome (a translucent hemisphere with a faint hexagonal pattern, a bright
-rim highlight and a soft violet glow) stands on a thick rounded platform that has a soft glowing ring at
-its base and small rivets around its edge. Inside the dome, centered, a rounded violet-gradient shield
-emblem with a white check mark floats above a glossy smartphone seen slightly from above; the phone
-screen shows a clean pastel isometric map with four tiny avatar pins with battery badges, a dotted
-route, a round fountain and a few buildings, with no ads and no text. Two tiny glossy avatar bubbles
-orbit lazily inside the dome. The empty sky above the dome (the top 40 percent of the image) stays
-completely free, because animated ad cards will fall toward the dome from code. Do NOT draw any ads,
-banners, coins or cards. Everything is centered with at least 8 percent empty margin on every side. Same
-soft clay-like 3D illustration, but a calm night version: deep navy mood (#0F1429), surfaces in #20284E
-and #3A4785, a brighter violet gradient (#8B93FF to #A78BFA) on the main objects, tiny lit windows in
-warm yellow where there are buildings, cool moonlight from the top-left, a soft indigo rim light on the
-edges and gentle glows from pins, routes and lamps. Shadows are deep navy. The image has no text,
-letters, numbers or logos. Output: a PNG with a real transparent background (alpha channel): only the
-illustration, nothing behind it, no checkerboard, no floor, no backdrop, no big colored shape behind it,
-soft shadows and glows fading to fully transparent. It will sit on a page colored #0F1429. Aspect ratio
-1:1, 2K. Name the file promise-1-dark.png.
-```
-
-## 2. `promise-2` · Tarjeta 2: tus datos no se venden
-
-Proporción 1:1 · PNG con transparencia · dónde: base de la tarjeta 2 de «Nuestra promesa». Una cámara acorazada con un candado. Solo el objeto base; los anuncios, íconos, personas y demás animaciones las pone el código encima. Archivos: `promise-2.png` y `promise-2-dark.png`.
-
-**Claro**
-
-```text
-Scene: a vault for private data. At the center, one big glossy rounded padlock (violet gradient body
-with subtle brushed highlights, silver-lavender shackle, a keyhole with a soft inner glow, a small green
-indicator light) rests on a thick round pedestal engraved with a fine circuit-like pattern, with tiny
-hexagonal bolts and two small status lights. Under the padlock, a round glass window in the pedestal
-shows a glowing violet core. Around it, three concentric thin flat translucent orbit tracks seen in
-perspective, with tiny tick marks and small anchor nodes, completely empty (small icon bubbles for
-location, chat, voice, photos and time will travel on them by code), and outside them one thicker
-translucent guard ring like a glass barrier with a faint glow and small shield-shaped markers on it. Do
-NOT draw icons, coins, eyes, chips or people. Everything is centered with at least 8 percent empty
-margin on every side. Soft clay-like 3D illustration with rounded geometry, glossy and matte pastel
-materials and gentle global illumination, calm, premium and friendly. Main objects use an indigo-to-
-violet gradient (#4F46E5 to #7C3AED); surfaces are soft lavender (#EEF2FF and #A5B4FC); tiny accents of
-coral, emerald, sky blue and pink. Soft daylight from the top-left, soft indigo-tinted shadows. The
-image has no text, letters, numbers or logos. Output: a PNG with a real transparent background (alpha
-channel): only the illustration, nothing behind it, no checkerboard, no floor, no backdrop, no big
-colored shape behind it, soft shadows and glows fading to fully transparent. It will sit on a page
-colored #F6F6FB. Aspect ratio 1:1, 2K. Name the file promise-2.png.
-```
-
-**Oscuro**
-
-```text
-Scene: a vault for private data. At the center, one big glossy rounded padlock (violet gradient body
-with subtle brushed highlights, silver-lavender shackle, a keyhole with a soft inner glow, a small green
-indicator light) rests on a thick round pedestal engraved with a fine circuit-like pattern, with tiny
-hexagonal bolts and two small status lights. Under the padlock, a round glass window in the pedestal
-shows a glowing violet core. Around it, three concentric thin flat translucent orbit tracks seen in
-perspective, with tiny tick marks and small anchor nodes, completely empty (small icon bubbles for
-location, chat, voice, photos and time will travel on them by code), and outside them one thicker
-translucent guard ring like a glass barrier with a faint glow and small shield-shaped markers on it. Do
-NOT draw icons, coins, eyes, chips or people. Everything is centered with at least 8 percent empty
-margin on every side. Same soft clay-like 3D illustration, but a calm night version: deep navy mood
-(#0F1429), surfaces in #20284E and #3A4785, a brighter violet gradient (#8B93FF to #A78BFA) on the main
-objects, tiny lit windows in warm yellow where there are buildings, cool moonlight from the top-left, a
-soft indigo rim light on the edges and gentle glows from pins, routes and lamps. Shadows are deep navy.
-The image has no text, letters, numbers or logos. Output: a PNG with a real transparent background
-(alpha channel): only the illustration, nothing behind it, no checkerboard, no floor, no backdrop, no
-big colored shape behind it, soft shadows and glows fading to fully transparent. It will sit on a page
-colored #0F1429. Aspect ratio 1:1, 2K. Name the file promise-2-dark.png.
-```
-
-## 3. `promise-3` · Tarjeta 3: solo ven quienes tú elijas
-
-Proporción 1:1 · PNG con transparencia · dónde: base de la tarjeta 3 de «Nuestra promesa». Un círculo privado con una puerta. Solo el objeto base; los anuncios, íconos, personas y demás animaciones las pone el código encima. Archivos: `promise-3.png` y `promise-3-dark.png`.
-
-**Claro**
-
-```text
-Scene: a private circle with a door. A round glowing platform in the center, seen from above at a 35
-degree angle, with a subtle violet light dome over it, a small round fountain and tiny park details (two
-round trees and a bench), one larger central ring plus four empty rounded circular sockets (thin glowing
-rings) around it where avatar pins will be placed by code. A low translucent glass wall, shaped as a
-circle, with small lamp posts, surrounds the platform, with a rounded gate built into the front: two
-closed sliding door panels in violet gradient, a small unlit round lamp above them, a card-reader slot
-beside the door with six empty small slots, and a round clock dial on the arch (48 hours, ticks only, no
-numbers). Outside the wall the ground is empty, with a soft path leading to the gate. Do NOT draw
-people, pins or tickets. Everything is centered with at least 8 percent empty margin on every side. Soft
-clay-like 3D illustration with rounded geometry, glossy and matte pastel materials and gentle global
-illumination, calm, premium and friendly. Main objects use an indigo-to-violet gradient (#4F46E5 to
-#7C3AED); surfaces are soft lavender (#EEF2FF and #A5B4FC); tiny accents of coral, emerald, sky blue and
-pink. Soft daylight from the top-left, soft indigo-tinted shadows. The image has no text, letters,
-numbers or logos. Output: a PNG with a real transparent background (alpha channel): only the
-illustration, nothing behind it, no checkerboard, no floor, no backdrop, no big colored shape behind it,
-soft shadows and glows fading to fully transparent. It will sit on a page colored #F6F6FB. Aspect ratio
-1:1, 2K. Name the file promise-3.png.
-```
-
-**Oscuro**
-
-```text
-Scene: a private circle with a door. A round glowing platform in the center, seen from above at a 35
-degree angle, with a subtle violet light dome over it, a small round fountain and tiny park details (two
-round trees and a bench), one larger central ring plus four empty rounded circular sockets (thin glowing
-rings) around it where avatar pins will be placed by code. A low translucent glass wall, shaped as a
-circle, with small lamp posts, surrounds the platform, with a rounded gate built into the front: two
-closed sliding door panels in violet gradient, a small unlit round lamp above them, a card-reader slot
-beside the door with six empty small slots, and a round clock dial on the arch (48 hours, ticks only, no
-numbers). Outside the wall the ground is empty, with a soft path leading to the gate. Do NOT draw
-people, pins or tickets. Everything is centered with at least 8 percent empty margin on every side. Same
-soft clay-like 3D illustration, but a calm night version: deep navy mood (#0F1429), surfaces in #20284E
-and #3A4785, a brighter violet gradient (#8B93FF to #A78BFA) on the main objects, tiny lit windows in
-warm yellow where there are buildings, cool moonlight from the top-left, a soft indigo rim light on the
-edges and gentle glows from pins, routes and lamps. Shadows are deep navy. The image has no text,
-letters, numbers or logos. Output: a PNG with a real transparent background (alpha channel): only the
-illustration, nothing behind it, no checkerboard, no floor, no backdrop, no big colored shape behind it,
-soft shadows and glows fading to fully transparent. It will sit on a page colored #0F1429. Aspect ratio
-1:1, 2K. Name the file promise-3-dark.png.
-```
-
-
-## 4. `chapter-1` y `chapter-1-deco` · Paso 1: crea tu círculo
+## 1. `chapter-1` y `chapter-1-deco` · Paso 1: crea tu círculo
 
 Dos piezas para este paso de «Cómo funciona».
 
@@ -318,7 +172,7 @@ soft shadows and glows fading to fully transparent. It will sit on a page colore
 1:1, 2K. Name the file chapter-1-deco-dark.png.
 ```
 
-## 5. `chapter-2` y `chapter-2-deco` · Paso 2: mira dónde está cada quien
+## 2. `chapter-2` y `chapter-2-deco` · Paso 2: mira dónde está cada quien
 
 Dos piezas para este paso de «Cómo funciona».
 
@@ -451,7 +305,7 @@ backdrop, no big colored shape behind it, soft shadows and glows fading to fully
 sit on a page colored #0F1429. Aspect ratio 1:1, 2K. Name the file chapter-2-deco-dark.png.
 ```
 
-## 6. `chapter-3` y `chapter-3-deco` · Paso 3: habla sin salir del mapa
+## 3. `chapter-3` y `chapter-3-deco` · Paso 3: habla sin salir del mapa
 
 Dos piezas para este paso de «Cómo funciona».
 
@@ -588,7 +442,7 @@ soft shadows and glows fading to fully transparent. It will sit on a page colore
 1:1, 2K. Name the file chapter-3-deco-dark.png.
 ```
 
-## 7. `chapter-4` y `chapter-4-deco` · Paso 4: pausa cuando quieras
+## 4. `chapter-4` y `chapter-4-deco` · Paso 4: pausa cuando quieras
 
 Dos piezas para este paso de «Cómo funciona».
 
@@ -724,7 +578,7 @@ it, soft shadows and glows fading to fully transparent. It will sit on a page co
 ratio 1:1, 2K. Name the file chapter-4-deco-dark.png.
 ```
 
-## 8. `chapter-5` y `chapter-5-deco` · Paso 5: siete días, ni uno más
+## 5. `chapter-5` y `chapter-5-deco` · Paso 5: siete días, ni uno más
 
 Dos piezas para este paso de «Cómo funciona».
 
@@ -886,236 +740,7 @@ soft shadows and glows fading to fully transparent. It will sit on a page colore
 1:1, 2K. Name the file chapter-3-deco-dark.png.
 ```
 
-## 7. `chapter-4` y `chapter-4-deco` · Paso 4: pausa cuando quieras
-
-Dos piezas para este paso de «Cómo funciona».
-
-- `chapter-4`: la escena completa del lado izquierdo (mapa inclinado con sus pines, nube, brújula y esferas), proporción 4:3, PNG con transparencia. Archivos: `chapter-4.png` y `chapter-4-dark.png`.
-- `chapter-4-deco`: el objeto de adorno que aparece abajo a la derecha, junto al texto, proporción 1:1, PNG con transparencia. Archivos: `chapter-4-deco.png` y `chapter-4-deco-dark.png`.
-
-Las tarjetas con texto («En tiempo real», «Código», etc.) y los destellos los pone el código encima; por eso la escena deja libre esa zona.
-
-**Escena · claro**
-
-```text
-One rounded isometric map tile fills about 78 percent of the width and is seen from above at a 35 degree
-angle, turned slightly so its front-left corner is nearest. The tile is a thick glossy slab: a bright
-white-lavender top surface, a thick translucent lavender-to-violet side with a bright rim highlight, and
-a soft violet glow spreading under it. On top, a stylized city: rounded flat blocks in pale grey-
-lavender (#E4E7FA) separated by cream-white roads with a faint dashed center line, two green parks
-(#BDE8C6) with several round glossy trees of different sizes, one blue pond (#8EC5FF) with two light
-wave lines, and small low rounded buildings with tiny windows. Around the slab: one soft white cloud at
-the top-left, one glossy round compass (thick violet rim, white face, blue-violet needle) at the bottom-
-left corner overlapping the slab edge, and three glossy spheres: a large violet one at the upper right,
-a blue one at the left and a small violet one at the lower right. Scene: three avatar pins (orange, blue
-and pink) stand normally with glossy rims and glows. A fourth avatar pin in the middle of the tile is
-covered by a frosted translucent glass dome (a smooth hemisphere with a bright rim highlight and a soft
-lavender haze inside), so its colors look muted and its ring is dim and has no pulse rings. The dotted
-violet routes of the other pins stop short of the dome. A small crescent moon and two tiny stars float
-above the dome. Avatar pins are large glossy teardrop location pins, each a thick colored rim around a
-friendly illustrated portrait of a different person (varied skin tones and hairstyles, one with round
-glasses), with a small tail pointing down and a soft colored glow on the ground. Keep the top-center-
-right of the slab (about 30 percent of the width, over the map surface) low and uncluttered with no tall
-objects, and keep the lower-right of the slab uncluttered too, because floating info cards are added
-there by code. Do NOT draw any card, label, banner or text. Everything is centered with at least 6
-percent empty margin on every side. Soft clay-like 3D illustration with rounded geometry, glossy and
-matte pastel materials and gentle global illumination, calm, premium and friendly. Main objects use an
-indigo-to-violet gradient (#4F46E5 to #7C3AED); surfaces are soft lavender (#EEF2FF and #A5B4FC); tiny
-accents of coral, emerald, sky blue and pink. Soft daylight from the top-left, soft indigo-tinted
-shadows. The image has no text, letters, numbers or logos. Output: a PNG with a real transparent
-background (alpha channel): only the illustration, nothing behind it, no checkerboard, no floor, no
-backdrop, no big colored shape behind it, soft shadows and glows fading to fully transparent. It will
-sit on a page colored #F6F6FB. Aspect ratio 4:3, 2K. Name the file chapter-4.png.
-```
-
-**Escena · oscuro**
-
-```text
-One rounded isometric map tile fills about 78 percent of the width and is seen from above at a 35 degree
-angle, turned slightly so its front-left corner is nearest. The tile is a thick glossy slab: a deep
-navy-lavender top surface (#262F63), a thick luminous indigo-to-violet side with a bright rim highlight,
-and a soft violet glow spreading under it. On top, a stylized night city: rounded flat blocks in deep
-navy (#20284E) separated by softly glowing blue-grey roads (#3A4785) with a faint dashed center line,
-two deep teal parks (#1F6F5C) with several round glossy trees of different sizes, one deep blue pond
-(#2A5FA8) with two lighter wave lines, and small low rounded buildings with tiny warm yellow lit
-windows. Around the slab: one soft glowing blue-grey cloud at the top-left, one glossy round compass
-(thick violet rim, dark navy face, bright blue-violet needle) at the bottom-left corner overlapping the
-slab edge, and three glossy spheres: a large violet one at the upper right, a blue one at the left and a
-small violet one at the lower right. Scene: three avatar pins (orange, blue and pink) stand normally
-with glossy rims and glows. A fourth avatar pin in the middle of the tile is covered by a frosted
-translucent glass dome (a smooth hemisphere with a bright rim highlight and a soft lavender haze
-inside), so its colors look muted and its ring is dim and has no pulse rings. The dotted violet routes
-of the other pins stop short of the dome. A small crescent moon and two tiny stars float above the dome.
-Avatar pins are large glossy teardrop location pins, each a thick colored rim around a friendly
-illustrated portrait of a different person (varied skin tones and hairstyles, one with round glasses),
-with a small tail pointing down and a soft colored glow on the ground. Keep the top-center-right of the
-slab (about 30 percent of the width, over the map surface) low and uncluttered with no tall objects, and
-keep the lower-right of the slab uncluttered too, because floating info cards are added there by code.
-Do NOT draw any card, label, banner or text. Everything is centered with at least 6 percent empty margin
-on every side. Same soft clay-like 3D illustration, but a calm night version: deep navy mood (#0F1429),
-surfaces in #20284E and #3A4785, a brighter violet gradient (#8B93FF to #A78BFA) on the main objects,
-tiny lit windows in warm yellow where there are buildings, cool moonlight from the top-left, a soft
-indigo rim light on the edges and gentle glows from pins, routes and lamps. Shadows are deep navy. The
-image has no text, letters, numbers or logos. Output: a PNG with a real transparent background (alpha
-channel): only the illustration, nothing behind it, no checkerboard, no floor, no backdrop, no big
-colored shape behind it, soft shadows and glows fading to fully transparent. It will sit on a page
-colored #0F1429. Aspect ratio 4:3, 2K. Name the file chapter-4-dark.png.
-```
-
-**Adorno · claro**
-
-```text
-A single small decorative object, centered and floating slightly above the ground, in the same
-illustration style as a premium app landing page. Accent object: a round pale-lavender podium with a
-large glossy frosted-glass disc standing on it showing two rounded violet pause bars, a small crescent
-moon and two stars beside it, and two green leaf sprigs at the sides. The podium is a thick rounded disc
-in pale lavender with a bright rim highlight. The object fills about 80 percent of the width. Everything
-is centered with at least 8 percent empty margin on every side. Soft clay-like 3D illustration with
-rounded geometry, glossy and matte pastel materials and gentle global illumination, calm, premium and
-friendly. Main objects use an indigo-to-violet gradient (#4F46E5 to #7C3AED); surfaces are soft lavender
-(#EEF2FF and #A5B4FC); tiny accents of coral, emerald, sky blue and pink. Soft daylight from the top-
-left, soft indigo-tinted shadows. The image has no text, letters, numbers or logos. Output: a PNG with a
-real transparent background (alpha channel): only the illustration, nothing behind it, no checkerboard,
-no floor, no backdrop, no big colored shape behind it, soft shadows and glows fading to fully
-transparent. It will sit on a page colored #F6F6FB. Aspect ratio 1:1, 2K. Name the file
-chapter-4-deco.png.
-```
-
-**Adorno · oscuro**
-
-```text
-A single small decorative object, centered and floating slightly above the ground, in the same
-illustration style as a premium app landing page. Accent object: a round pale-lavender podium with a
-large glossy frosted-glass disc standing on it showing two rounded violet pause bars, a small crescent
-moon and two stars beside it, and two green leaf sprigs at the sides. The podium is a thick rounded disc
-in deep indigo (#2B3560) with a luminous rim. The object fills about 80 percent of the width. Everything
-is centered with at least 8 percent empty margin on every side. Same soft clay-like 3D illustration, but
-a calm night version: deep navy mood (#0F1429), surfaces in #20284E and #3A4785, a brighter violet
-gradient (#8B93FF to #A78BFA) on the main objects, tiny lit windows in warm yellow where there are
-buildings, cool moonlight from the top-left, a soft indigo rim light on the edges and gentle glows from
-pins, routes and lamps. Shadows are deep navy. The image has no text, letters, numbers or logos. Output:
-a PNG with a real transparent background (alpha channel): only the illustration, nothing behind it, no
-checkerboard, no floor, no backdrop, no big colored shape behind it, soft shadows and glows fading to
-fully transparent. It will sit on a page colored #0F1429. Aspect ratio 1:1, 2K. Name the file
-chapter-4-deco-dark.png.
-```
-
-## 8. `chapter-5` y `chapter-5-deco` · Paso 5: siete días, ni uno más
-
-Dos piezas para este paso de «Cómo funciona».
-
-- `chapter-5`: la escena completa del lado izquierdo (mapa inclinado con sus pines, nube, brújula y esferas), proporción 4:3, PNG con transparencia. Archivos: `chapter-5.png` y `chapter-5-dark.png`.
-- `chapter-5-deco`: el objeto de adorno que aparece abajo a la derecha, junto al texto, proporción 1:1, PNG con transparencia. Archivos: `chapter-5-deco.png` y `chapter-5-deco-dark.png`.
-
-Las tarjetas con texto («En tiempo real», «Código», etc.) y los destellos los pone el código encima; por eso la escena deja libre esa zona.
-
-**Escena · claro**
-
-```text
-One rounded isometric map tile fills about 78 percent of the width and is seen from above at a 35 degree
-angle, turned slightly so its front-left corner is nearest. The tile is a thick glossy slab: a bright
-white-lavender top surface, a thick translucent lavender-to-violet side with a bright rim highlight, and
-a soft violet glow spreading under it. On top, a stylized city: rounded flat blocks in pale grey-
-lavender (#E4E7FA) separated by cream-white roads with a faint dashed center line, two green parks
-(#BDE8C6) with several round glossy trees of different sizes, one blue pond (#8EC5FF) with two light
-wave lines, and small low rounded buildings with tiny windows. Around the slab: one soft white cloud at
-the top-left, one glossy round compass (thick violet rim, white face, blue-violet needle) at the bottom-
-left corner overlapping the slab edge, and three glossy spheres: a large violet one at the upper right,
-a blue one at the left and a small violet one at the lower right. Scene: seven thin dotted violet routes
-cross the map from the same house to different places, drawn with decreasing opacity (the newest is
-bright and clearly visible, the oldest almost transparent), like trails fading with time. Two avatar
-pins (orange and blue) stand at the ends of the brightest routes, and a small glossy translucent
-hourglass of rounded glass with violet sand stands near the lower-right of the tile. Avatar pins are
-large glossy teardrop location pins, each a thick colored rim around a friendly illustrated portrait of
-a different person (varied skin tones and hairstyles, one with round glasses), with a small tail
-pointing down and a soft colored glow on the ground. Keep the top-center-right of the slab (about 30
-percent of the width, over the map surface) low and uncluttered with no tall objects, and keep the
-lower-right of the slab uncluttered too, because floating info cards are added there by code. Do NOT
-draw any card, label, banner or text. Everything is centered with at least 6 percent empty margin on
-every side. Soft clay-like 3D illustration with rounded geometry, glossy and matte pastel materials and
-gentle global illumination, calm, premium and friendly. Main objects use an indigo-to-violet gradient
-(#4F46E5 to #7C3AED); surfaces are soft lavender (#EEF2FF and #A5B4FC); tiny accents of coral, emerald,
-sky blue and pink. Soft daylight from the top-left, soft indigo-tinted shadows. The image has no text,
-letters, numbers or logos. Output: a PNG with a real transparent background (alpha channel): only the
-illustration, nothing behind it, no checkerboard, no floor, no backdrop, no big colored shape behind it,
-soft shadows and glows fading to fully transparent. It will sit on a page colored #F6F6FB. Aspect ratio
-4:3, 2K. Name the file chapter-5.png.
-```
-
-**Escena · oscuro**
-
-```text
-One rounded isometric map tile fills about 78 percent of the width and is seen from above at a 35 degree
-angle, turned slightly so its front-left corner is nearest. The tile is a thick glossy slab: a deep
-navy-lavender top surface (#262F63), a thick luminous indigo-to-violet side with a bright rim highlight,
-and a soft violet glow spreading under it. On top, a stylized night city: rounded flat blocks in deep
-navy (#20284E) separated by softly glowing blue-grey roads (#3A4785) with a faint dashed center line,
-two deep teal parks (#1F6F5C) with several round glossy trees of different sizes, one deep blue pond
-(#2A5FA8) with two lighter wave lines, and small low rounded buildings with tiny warm yellow lit
-windows. Around the slab: one soft glowing blue-grey cloud at the top-left, one glossy round compass
-(thick violet rim, dark navy face, bright blue-violet needle) at the bottom-left corner overlapping the
-slab edge, and three glossy spheres: a large violet one at the upper right, a blue one at the left and a
-small violet one at the lower right. Scene: seven thin dotted violet routes cross the map from the same
-house to different places, drawn with decreasing opacity (the newest is bright and clearly visible, the
-oldest almost transparent), like trails fading with time. Two avatar pins (orange and blue) stand at the
-ends of the brightest routes, and a small glossy translucent hourglass of rounded glass with violet sand
-stands near the lower-right of the tile. Avatar pins are large glossy teardrop location pins, each a
-thick colored rim around a friendly illustrated portrait of a different person (varied skin tones and
-hairstyles, one with round glasses), with a small tail pointing down and a soft colored glow on the
-ground. Keep the top-center-right of the slab (about 30 percent of the width, over the map surface) low
-and uncluttered with no tall objects, and keep the lower-right of the slab uncluttered too, because
-floating info cards are added there by code. Do NOT draw any card, label, banner or text. Everything is
-centered with at least 6 percent empty margin on every side. Same soft clay-like 3D illustration, but a
-calm night version: deep navy mood (#0F1429), surfaces in #20284E and #3A4785, a brighter violet
-gradient (#8B93FF to #A78BFA) on the main objects, tiny lit windows in warm yellow where there are
-buildings, cool moonlight from the top-left, a soft indigo rim light on the edges and gentle glows from
-pins, routes and lamps. Shadows are deep navy. The image has no text, letters, numbers or logos. Output:
-a PNG with a real transparent background (alpha channel): only the illustration, nothing behind it, no
-checkerboard, no floor, no backdrop, no big colored shape behind it, soft shadows and glows fading to
-fully transparent. It will sit on a page colored #0F1429. Aspect ratio 4:3, 2K. Name the file
-chapter-5-dark.png.
-```
-
-**Adorno · claro**
-
-```text
-A single small decorative object, centered and floating slightly above the ground, in the same
-illustration style as a premium app landing page. Accent object: a round pale-lavender podium with a
-glossy white calendar block standing on it (violet header, seven small rounded day tiles in a row, the
-first one faded and almost transparent), a small hourglass beside it, a small glossy violet download-
-arrow badge, and two green leaf sprigs at the sides. The podium is a thick rounded disc in pale lavender
-with a bright rim highlight. The object fills about 80 percent of the width. Everything is centered with
-at least 8 percent empty margin on every side. Soft clay-like 3D illustration with rounded geometry,
-glossy and matte pastel materials and gentle global illumination, calm, premium and friendly. Main
-objects use an indigo-to-violet gradient (#4F46E5 to #7C3AED); surfaces are soft lavender (#EEF2FF and
-#A5B4FC); tiny accents of coral, emerald, sky blue and pink. Soft daylight from the top-left, soft
-indigo-tinted shadows. The image has no text, letters, numbers or logos. Output: a PNG with a real
-transparent background (alpha channel): only the illustration, nothing behind it, no checkerboard, no
-floor, no backdrop, no big colored shape behind it, soft shadows and glows fading to fully transparent.
-It will sit on a page colored #F6F6FB. Aspect ratio 1:1, 2K. Name the file chapter-5-deco.png.
-```
-
-**Adorno · oscuro**
-
-```text
-A single small decorative object, centered and floating slightly above the ground, in the same
-illustration style as a premium app landing page. Accent object: a round pale-lavender podium with a
-glossy white calendar block standing on it (violet header, seven small rounded day tiles in a row, the
-first one faded and almost transparent), a small hourglass beside it, a small glossy violet download-
-arrow badge, and two green leaf sprigs at the sides. The podium is a thick rounded disc in deep indigo
-(#2B3560) with a luminous rim. The object fills about 80 percent of the width. Everything is centered
-with at least 8 percent empty margin on every side. Same soft clay-like 3D illustration, but a calm
-night version: deep navy mood (#0F1429), surfaces in #20284E and #3A4785, a brighter violet gradient
-(#8B93FF to #A78BFA) on the main objects, tiny lit windows in warm yellow where there are buildings,
-cool moonlight from the top-left, a soft indigo rim light on the edges and gentle glows from pins,
-routes and lamps. Shadows are deep navy. The image has no text, letters, numbers or logos. Output: a PNG
-with a real transparent background (alpha channel): only the illustration, nothing behind it, no
-checkerboard, no floor, no backdrop, no big colored shape behind it, soft shadows and glows fading to
-fully transparent. It will sit on a page colored #0F1429. Aspect ratio 1:1, 2K. Name the file
-chapter-5-deco-dark.png.
-```
-
-## 9. `hero-backdrop` · Fondo del hero (opcional)
+## 6. `hero-backdrop` · Fondo del hero (opcional)
 
 Proporción 16:9 · PNG opaco · dónde: detrás de todo el hero, a pantalla completa; el borde inferior se desvanece por código. Archivos: `hero-backdrop.png` y `hero-backdrop-dark.png`.
 
@@ -1152,7 +777,7 @@ glows from the pins and routes. Shadows are deep navy. The image has no text, le
 Output: a PNG, fully opaque, edge to edge. Aspect ratio 16:9, 2K. Name the file hero-backdrop-dark.png.
 ```
 
-## 10. `install-device` · Teléfono de la instalación
+## 7. `install-device` · Teléfono de la instalación
 
 Proporción 9:16 · PNG con transparencia · dónde: columna derecha de «Llévala en tu teléfono», a unos 300 px de ancho. Archivos: `install-device.png` y `install-device-dark.png`.
 
@@ -1202,7 +827,7 @@ backdrop, soft shadows and glows fading to fully transparent. It will sit on a p
 Aspect ratio 9:16, 2K. Name the file install-device-dark.png.
 ```
 
-## 11. `final-backdrop` · Fondo del cierre
+## 8. `final-backdrop` · Fondo del cierre
 
 Proporción 21:9 · PNG opaco · dónde: detrás del cierre «Tu gente, siempre a la vista», a todo el ancho; el borde inferior se desvanece por código. Archivos: `final-backdrop.png` y `final-backdrop-dark.png`.
 

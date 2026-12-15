@@ -38,7 +38,11 @@
         if (a.width) img.width = a.width;
         if (a.height) img.height = a.height;
         img.decoding = 'async';
-        if (!el.classList.contains('hero-backdrop') && !el.classList.contains('hero-main'))
+        if (
+          !el.classList.contains('hero-backdrop') &&
+          !el.classList.contains('hero-main') &&
+          !el.classList.contains('tile-base')
+        )
           img.loading = 'lazy';
         img.addEventListener('load', function () {
           el.classList.add('has-art');

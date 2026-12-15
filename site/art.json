@@ -8,6 +8,27 @@
       "alt": "Mapa isométrico con pines de personas, burbujas de chat y un pin grande violeta",
       "width": 1152,
       "height": 864
+    },
+    "promise-1": {
+      "light": "img/art/promise-1.webp",
+      "dark": "img/art/promise-1-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
+    },
+    "promise-2": {
+      "light": "img/art/promise-2.webp",
+      "dark": "img/art/promise-2-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
+    },
+    "promise-3": {
+      "light": "img/art/promise-3.webp",
+      "dark": "img/art/promise-3-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
     }
   }
 }
