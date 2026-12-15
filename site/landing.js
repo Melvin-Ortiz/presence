@@ -264,11 +264,11 @@
       if (!running) return;
       if (!over) {
         var t = (now - t0) / 1000;
-        tx = Math.sin(t * 0.55) * 0.34;
-        ty = Math.cos(t * 0.42) * 0.22 - 0.04;
+        tx = Math.sin(t * 0.3) * 0.34;
+        ty = Math.cos(t * 0.23) * 0.22 - 0.04;
       }
-      cx += (tx - cx) * 0.075;
-      cy += (ty - cy) * 0.075;
+      cx += (tx - cx) * 0.04;
+      cy += (ty - cy) * 0.04;
       stageEl.style.setProperty('--rx', cx.toFixed(4));
       stageEl.style.setProperty('--ry', cy.toFixed(4));
       requestAnimationFrame(tick);
@@ -291,7 +291,7 @@
       });
       stageEl.addEventListener('pointerleave', function () {
         over = false;
-        t0 = performance.now() - (Math.asin(Math.max(-1, Math.min(1, tx / 0.34))) * 1000) / 0.55;
+        t0 = performance.now() - (Math.asin(Math.max(-1, Math.min(1, tx / 0.34))) * 1000) / 0.3;
       });
     }
     if (canObserve) {

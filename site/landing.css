@@ -308,17 +308,17 @@ h2 {
   background: var(--art) center / contain no-repeat;
 }
 .hero-main.has-art::before {
-  filter: brightness(0) blur(28px);
-  opacity: 0.3;
-  transform: translate3d(calc(var(--rx, 0) * -34px), 46px, -90px) scale(0.94);
+  filter: brightness(0) blur(18px);
+  opacity: 0.2;
+  transform: translate3d(calc(var(--rx, 0) * -22px), 22px, -70px) scale(0.9);
 }
 [data-theme='dark'] .hero-main.has-art::before {
-  filter: brightness(0) blur(28px);
-  opacity: 0.55;
+  filter: brightness(0) blur(18px);
+  opacity: 0.4;
 }
 .hero-main.has-art::after {
   filter: brightness(0.7) saturate(1.4);
-  transform: translateZ(-14px) translate(calc(var(--rx, 0) * 4px), 6px);
+  transform: translateZ(-10px) translate(calc(var(--rx, 0) * 3px), 3px);
 }
 
 /* Badges: three, one per corner of the map, each at its own depth */
@@ -531,6 +531,654 @@ h2 {
 }
 
 /* 2. Story */
+.story {
+  padding-bottom: 20px;
+}
+/* The three promises: one screen, three live scenes. They move only once they are on screen. */
+.promise {
+  --pt: calc(var(--head-h) * 0.15);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - var(--head-h) - 16px);
+  padding-block: 8px clamp(16px, 2.2vw, 28px);
+}
+.promise-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 8px clamp(24px, 4vw, 96px);
+  align-items: end;
+  margin-bottom: clamp(12px, 1.6vw, 22px);
+}
+.promise-head h2 {
+  font-size: clamp(1.7rem, 2.7vw, 3rem);
+  max-width: 20em;
+}
+.eyebrow-inline {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.promise-head .lead {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.05vw, 1.15rem);
+}
+.tiles {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 24px);
+}
+.tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 1.9vw, 34px) clamp(18px, 1.9vw, 34px) 0;
+  border-radius: 32px;
+  background: radial-gradient(120% 70% at 50% 100%, var(--glow), transparent 70%), var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 0%),
+    var(--glow),
+    transparent 65%
+  );
+}
+.tile:hover::before {
+  opacity: 1;
+}
+.tile > * {
+  position: relative;
+}
+.tile-copy {
+  flex: none;
+}
+.tile-n {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--primary);
+}
+.tile h3 {
+  font-size: clamp(1.25rem, 1.7vw, 1.9rem);
+  letter-spacing: -0.035em;
+}
+.tile .muted {
+  margin: 6px 0 0;
+  font-size: clamp(0.88rem, 0.95vw, 1.02rem);
+  line-height: 1.45;
+}
+.tile-art {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 520;
+  max-height: calc(100svh - var(--head-h) - 330px);
+  margin: 6px auto 0;
+}
+.tile * {
+  animation-play-state: paused;
+}
+.tile.in * {
+  animation-play-state: running;
+}
+.sk {
+  fill: var(--alt);
+}
+.twinkle {
+  fill: #fff;
+  opacity: 0.3;
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+.twinkle.t2 {
+  animation-delay: -1s;
+}
+.twinkle.t3 {
+  animation-delay: -2s;
+}
+[data-theme='light'] .twinkle,
+:root:not([data-theme='dark']) .twinkle {
+  fill: var(--primary-2);
+}
+@keyframes twinkle {
+  50% {
+    opacity: 1;
+    transform: scale(1.8);
+  }
+}
+.twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 01 · ads fall onto an energy dome and bounce off; the phone below stays clean */
+.ad {
+  animation: adfall 6s ease-in infinite;
+  animation-delay: var(--d);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+.ad-card {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+@keyframes adfall {
+  0% {
+    transform: translate(var(--x), -110px) rotate(calc(var(--dir) * 9deg));
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  36% {
+    transform: translate(var(--x), var(--ty)) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  42% {
+    transform: translate(var(--x), calc(var(--ty) - 28px)) rotate(calc(var(--dir) * -8deg));
+  }
+  50% {
+    transform: translate(var(--x), calc(var(--ty) - 4px)) rotate(calc(var(--dir) * 3deg));
+  }
+  56% {
+    transform: translate(var(--x), calc(var(--ty) - 12px)) rotate(0deg);
+    opacity: 1;
+  }
+  84%,
+  100% {
+    transform: translate(calc(var(--x) + var(--dir) * 70px), calc(var(--ty) + 90px))
+      rotate(calc(var(--dir) * 30deg));
+    opacity: 0;
+  }
+}
+.rip {
+  fill: none;
+  stroke: #c084fc;
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rip 6s ease-out infinite;
+  animation-delay: var(--d);
+}
+.rip.r2 {
+  animation-name: rip2;
+}
+@keyframes rip {
+  0%,
+  34% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  37% {
+    opacity: 0.9;
+  }
+  58%,
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+@keyframes rip2 {
+  0%,
+  38% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  41% {
+    opacity: 0.6;
+  }
+  64%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.dome-fill {
+  fill: rgba(124, 92, 255, 0.12);
+}
+.dome {
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.65));
+  animation: domeglow 3s ease-in-out infinite;
+}
+@keyframes domeglow {
+  50% {
+    filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.85));
+  }
+}
+.dome-in {
+  stroke: var(--primary);
+  opacity: 0.6;
+  animation: dash 3s linear infinite;
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.shield {
+  animation: breathe 3s ease-in-out infinite;
+  filter: drop-shadow(0 8px 14px rgba(79, 70, 229, 0.5));
+}
+@keyframes breathe {
+  50% {
+    transform: translate(240px, 190px) scale(1.08);
+  }
+}
+.phone {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 3;
+}
+.notch {
+  fill: var(--border-strong);
+}
+.route-a {
+  stroke: var(--solid);
+  animation: dash 1.6s linear infinite;
+}
+
+/* 02 · a lock with data orbiting inside; money and watchers stop at the edge */
+.ticks {
+  stroke: var(--border-strong);
+  transform-origin: 240px 200px;
+  animation: spin 90s linear infinite;
+}
+.guard {
+  stroke: var(--primary);
+  opacity: 0.55;
+  transform-origin: 240px 200px;
+  animation: spin 50s linear infinite reverse;
+}
+.orbit-line {
+  stroke: var(--border-strong);
+}
+.pulse-ring {
+  stroke: var(--primary);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lockpulse 3s ease-out infinite;
+}
+.pulse-ring.p2 {
+  animation-delay: 1.5s;
+}
+@keyframes lockpulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.orbit {
+  transform-origin: 240px 200px;
+  animation: spin 28s linear infinite;
+}
+.orbit.rev {
+  animation-duration: 36s;
+  animation-direction: reverse;
+}
+.upright {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 28s linear infinite reverse;
+}
+.orbit.rev .upright {
+  animation-duration: 36s;
+  animation-direction: normal;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.chip-bg {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.22));
+}
+.chip-ic {
+  fill: var(--solid);
+}
+.chip-hole {
+  fill: var(--surface);
+}
+.chip-line {
+  stroke: var(--solid);
+}
+.lock-wrap {
+  filter: drop-shadow(0 10px 18px rgba(79, 70, 229, 0.55));
+}
+.shackle {
+  animation: latch 4.5s ease-in-out infinite;
+}
+@keyframes latch {
+  0%,
+  55% {
+    transform: translateY(0);
+  }
+  62%,
+  72% {
+    transform: translateY(-7px);
+  }
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+}
+.led {
+  fill: #22c55e;
+  animation: ledblink 2s ease-in-out infinite;
+}
+@keyframes ledblink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.intruder {
+  animation: intrude 6s ease-in infinite;
+  animation-delay: var(--d);
+  opacity: 0;
+}
+@keyframes intrude {
+  0% {
+    transform: translateX(70px);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateX(-52px);
+    opacity: 1;
+  }
+  64% {
+    transform: translateX(-34px);
+  }
+  72% {
+    transform: translateX(-48px);
+    opacity: 1;
+  }
+  90%,
+  100% {
+    transform: translateX(34px);
+    opacity: 0;
+  }
+}
+.coin-c {
+  fill: #fbbf24;
+  stroke: #d97706;
+  stroke-width: 2;
+}
+.coin-r {
+  stroke: #d97706;
+  opacity: 0.6;
+}
+.coin-t {
+  fill: #92400e;
+}
+.eye-bg {
+  fill: var(--dim);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+.eye-w {
+  fill: #fff;
+}
+.eye-p {
+  fill: #1e1b4b;
+}
+
+/* 03 · a circle of people; a friend gets in with the code, strangers stay out */
+.room {
+  fill: url(#roomg);
+}
+.room-ring {
+  stroke: var(--primary);
+  transform-origin: 240px 190px;
+  animation: spin 40s linear infinite;
+}
+.room-in {
+  stroke: var(--border-strong);
+  opacity: 0.6;
+}
+.links path {
+  stroke: var(--primary);
+  opacity: 0.5;
+  stroke-dasharray: 2 8;
+  animation: dash 1.8s linear infinite;
+}
+.gate-arch {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 3;
+}
+.door {
+  fill: var(--alt);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  animation: doors 8s ease-in-out infinite;
+}
+.door.r {
+  animation-name: doorsr;
+}
+@keyframes doors {
+  0%,
+  32% {
+    transform: translateX(0);
+  }
+  38%,
+  52% {
+    transform: translateX(-10px);
+  }
+  58%,
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes doorsr {
+  0%,
+  32% {
+    transform: translateX(0);
+  }
+  38%,
+  52% {
+    transform: translateX(10px);
+  }
+  58%,
+  100% {
+    transform: translateX(0);
+  }
+}
+.gate-lamp {
+  fill: #ef4444;
+  animation: lamp 8s ease-in-out infinite;
+}
+@keyframes lamp {
+  0%,
+  32% {
+    fill: #ef4444;
+  }
+  36%,
+  56% {
+    fill: #22c55e;
+  }
+  60%,
+  100% {
+    fill: #ef4444;
+  }
+}
+.join-h,
+.join-b {
+  fill: var(--dim);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+.joiner {
+  animation: join 8s ease-in-out infinite;
+}
+@keyframes join {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  32% {
+    transform: translateX(180px);
+    opacity: 1;
+  }
+  44% {
+    transform: translateX(180px) translateY(-24px) scale(0.7);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(180px);
+    opacity: 0;
+  }
+}
+.newpin {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: popin 8s cubic-bezier(0.3, 1.5, 0.5, 1) infinite;
+  opacity: 0;
+}
+@keyframes popin {
+  0%,
+  44% {
+    transform: scale(0) translateY(20px);
+    opacity: 0;
+  }
+  52%,
+  92% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.ticket {
+  animation: bobt 5s ease-in-out infinite;
+}
+@keyframes bobt {
+  50% {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+}
+.ticket-bg {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 8px 12px rgba(79, 70, 229, 0.3));
+}
+.ticket-cut {
+  stroke: var(--border-strong);
+}
+.ticket-code {
+  fill: var(--primary);
+  opacity: 0.7;
+}
+.ring-bg {
+  stroke: var(--alt);
+}
+.timer {
+  stroke: var(--primary);
+  stroke-dasharray: 69.1;
+  animation: countdown 8s linear infinite;
+}
+@keyframes countdown {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 69.1;
+  }
+}
+.stranger circle,
+.stranger path {
+  fill: var(--dim);
+  stroke: var(--border-strong);
+  stroke-width: 2;
+}
+.stranger {
+  animation: approach 5.5s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes approach {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(var(--dx));
+  }
+  52% {
+    transform: translateX(calc(var(--dx) * 0.9));
+  }
+  70% {
+    transform: translateX(0);
+  }
+}
+.deny {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: deny 5.5s ease-in-out infinite;
+}
+.deny.d2 {
+  animation-delay: -2s;
+}
+.deny.d3 {
+  animation-delay: -1s;
+}
+.deny circle {
+  fill: #ef4444;
+}
+.deny path {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+@keyframes deny {
+  0%,
+  40%,
+  62%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  48%,
+  56% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 .story {
   padding-bottom: 0;
 }
@@ -2093,6 +2741,7 @@ html:not(.js) .os-panel + .os-panel {
   .tile-art {
     flex: none;
     height: auto;
+    max-height: none;
     aspect-ratio: 480 / 520;
   }
   .js .story-run {
