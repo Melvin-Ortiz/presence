@@ -146,3 +146,21 @@ El dueño creó la cuenta gratuita de Expo (`quisoft-one`). Solo se usa EAS Upda
 1. *Provisional (D15): ninguna ubicación.* **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
 2. **Texto en notificaciones:** ¿"Nuevo mensaje de Ana" (recomendado) o "Ana: texto del mensaje" pasando por ntfy.sh? *Implementado provisionalmente: "Nuevo mensaje de Ana" (fase 4).*
 3. **Repo público o privado:** público = builds de iOS ilimitados y gratis; privado ≈ 5-8 builds de iOS al mes.
+
+## D31. Tiempo real constante en movimiento (v2.7, mejora)
+Prueba real de la dueña, en guagua de Santo Domingo a San Cristóbal: el marcador avanzaba cada tantos segundos y no servía para seguir a alguien. Causas: con la app cerrada, Android tomaba una ubicación cada 15 s y la entregaba en lotes de 30 s (hasta ~45 s de retraso); con el mapa abierto, cada 5 s; y el marcador frenaba al final de cada salto (animación de 0,9 s con frenado). Ahora:
+
+| Situación | Android | iPhone | Subida |
+|-----------|---------|--------|--------|
+| En movimiento o mapa abierto | cada ~1 s, precisión alta | cada ~1 s, precisión alta | al instante |
+| Quieto en segundo plano | cada ~10 s | cada 10 m recorridos | fila en vivo cada 30 s |
+| Ahorro de batería | cada ~2 min | cada 50 m | lotes de 5 min |
+
+- "En movimiento": la velocidad del GPS es de 1,5 m/s o más, o dos ubicaciones precisas están a más de 40 m a ese ritmo. Vuelve a "quieto" tras 2 min sin movimiento (semáforos, paradas). El estado vive en `localStorage` porque la tarea puede arrancar sin UI.
+- La tarea cambia su propio ritmo. Android no deja reiniciar el servicio en primer plano con la app en segundo plano, así que en ese caso solo se actualiza la petición de ubicación (sin la opción `foregroundService`); `expo-location@58.0.24` actualiza la petición y no toca el servicio que ya corre mientras la app no está al frente (leído en `LocationTaskConsumer.kt`). Al volver la app al frente se aplican las opciones completas otra vez.
+- Una subida a la vez: si la red tarda, las ubicaciones nuevas esperan en la cola y salen con la siguiente.
+- El marcador se desliza a velocidad constante durante el tiempo que pasó desde la ubicación anterior (entre 0,3 y 3 s), y la cámara de seguimiento igual. Mi propio marcador toma cada ubicación del teléfono al momento.
+- La pausa no cambia: mientras está activa no se guarda ni se envía nada y la tarea vuelve al ritmo de quieto.
+- Batería: el GPS de alta precisión solo corre en movimiento o con el mapa abierto. Quieto, la precisión es `Balanced` como antes.
+- Costo cero: el historial sigue con un punto cada 30 s como mucho. Realtime cuenta un mensaje por cada ubicación y por cada teléfono con el mapa abierto que la recibe: una persona en movimiento 2 h al día, vista por otra con el mapa abierto todo ese tiempo, son unos 216 000 mensajes al mes; el plan Free trae 2 millones. Con más personas habrá que vigilarlo en el panel de Supabase.
+- No verificado en teléfono: el cambio de ritmo con la app en segundo plano en Android, y que Android no retrase los trabajos de la tarea con una ubicación por segundo.

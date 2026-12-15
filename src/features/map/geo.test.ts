@@ -1,6 +1,6 @@
 import {
   distanceMeters,
-  easeOut,
+  glideDuration,
   formatDistance,
   lerpPosition,
   movementIcon,
@@ -43,9 +43,14 @@ describe('glide helpers', () => {
       lng: 10,
     });
     expect(lerpPosition({ lat: 0, lng: 0 }, { lat: 10, lng: 20 }, 2)).toEqual({ lat: 10, lng: 20 });
-    expect(easeOut(0)).toBe(0);
-    expect(easeOut(1)).toBe(1);
-    expect(easeOut(0.5)).toBeGreaterThan(0.5);
+  });
+
+  it('glides for about the gap between fixes, so moving markers never stop', () => {
+    expect(glideDuration(1_000)).toBe(1_050);
+    expect(glideDuration(100)).toBe(300);
+    expect(glideDuration(4_000)).toBe(3_000);
+    expect(glideDuration(30_000)).toBe(600);
+    expect(glideDuration(null)).toBe(600);
   });
 
   it('only glides for real, moderate moves', () => {

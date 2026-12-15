@@ -100,6 +100,30 @@ export function mergeLocation(
   return [...current.filter((l) => l.user_id !== incoming.user_id), incoming];
 }
 
+type LocalFix = {
+  timestamp: number;
+  coords: { latitude: number; longitude: number; accuracy: number | null; speed: number | null };
+};
+
+/** A fix of this phone as a map row; battery comes from the last row the server sent. */
+export function localLocation(
+  userId: string,
+  fix: LocalFix,
+  previous: LiveLocation | null,
+): LiveLocation {
+  const positive = (n: number | null) => (n == null || !Number.isFinite(n) || n < 0 ? null : n);
+  return {
+    user_id: userId,
+    lat: fix.coords.latitude,
+    lng: fix.coords.longitude,
+    accuracy_m: positive(fix.coords.accuracy),
+    speed_mps: positive(fix.coords.speed),
+    battery_level: previous?.battery_level ?? null,
+    is_charging: previous?.is_charging ?? null,
+    recorded_at: new Date(fix.timestamp).toISOString(),
+  };
+}
+
 type Address = {
   name?: string | null;
   street?: string | null;

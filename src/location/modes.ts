@@ -28,16 +28,22 @@ export function effectiveMode(
 export type Os = 'android' | 'ios';
 
 /**
- * Task options, tuned to be as close to real time as the OS allows (docs/02, D24 and D26):
- * - Map open: a fix every ~5 s, handed over at once (no deferral).
- * - Background: a fix every ~15 s, uploaded in batches every ~30 s.
+ * Task options (docs/02, D24, D26 and D47). Real time while it matters, frugal otherwise:
+ * - Moving (or my own map open): a precise fix every ~1 s, handed over at once.
+ * - Still, in the background: a fix every ~10 s, handed over at once, so the start of a trip
+ *   is noticed within seconds and the task switches to the moving pace by itself.
  * - Saver: every ~2 min, uploaded every ~5 min.
  * expo-location on Android only hands over a deferred batch once BOTH deferredUpdatesInterval
  * and deferredUpdatesDistance are reached, so the deferred distance is always 0 or standing
  * still would never report. Android paces by time (distanceInterval 0); iOS ignores
- * timeInterval, so a small distance filter keeps it from firing every second.
+ * timeInterval: still, a small distance filter keeps it quiet; moving, no filter (~1 fix/s).
  */
-export function modeOptions(mode: SharingMode, mapOpen: boolean, os: Os = 'android'): ModeOptions {
+export function modeOptions(
+  mode: SharingMode,
+  mapOpen: boolean,
+  os: Os = 'android',
+  moving = false,
+): ModeOptions {
   const ios = os === 'ios';
   if (mode === 'saver') {
     return {
@@ -49,11 +55,11 @@ export function modeOptions(mode: SharingMode, mapOpen: boolean, os: Os = 'andro
       deferredUpdatesDistance: 0,
     };
   }
-  if (mapOpen) {
+  if (mapOpen || moving) {
     return {
       accuracy: 'high',
-      distanceInterval: ios ? 5 : 0,
-      timeInterval: 5_000,
+      distanceInterval: 0,
+      timeInterval: LIVE_INTERVAL_MS,
       deferredUpdatesInterval: 0,
       deferredUpdatesDistance: 0,
     };
@@ -61,11 +67,14 @@ export function modeOptions(mode: SharingMode, mapOpen: boolean, os: Os = 'andro
   return {
     accuracy: 'balanced',
     distanceInterval: ios ? 10 : 0,
-    timeInterval: 15_000,
-    deferredUpdatesInterval: 30_000,
+    timeInterval: 10_000,
+    deferredUpdatesInterval: 0,
     deferredUpdatesDistance: 0,
   };
 }
+
+/** Pace of fixes while moving or with the map open. */
+export const LIVE_INTERVAL_MS = 1_000;
 
 const MODE_KEY = 'presence.sharing_mode.v1';
 

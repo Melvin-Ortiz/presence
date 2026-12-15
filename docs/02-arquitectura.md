@@ -44,10 +44,11 @@
 
 1. La tarea `PRESENCE_LOCATION_TASK` se define en el nivel superior de un módulo (`src/location/task.ts`) que se importa desde el layout raíz, para que exista en cada arranque, incluso cuando el sistema despierta la app sin UI.
 2. Se inicia con `Location.startLocationUpdatesAsync` tras conceder permisos:
-   - `accuracy: Balanced` (cambia a `High` si la app está abierta en el mapa).
-   - Android: `distanceInterval: 0` y `timeInterval` de 5 s con el mapa abierto o 15 s en segundo plano. Va por tiempo para que llegue ubicación aunque la persona esté quieta.
-   - iOS: `distanceInterval` de 5 m con el mapa abierto o 10 m en segundo plano. iOS ignora `timeInterval`; sin filtro dispararía cada segundo.
-   - `deferredUpdatesInterval` de 0 con el mapa abierto o 30 s en segundo plano, con `deferredUpdatesDistance: 0`. Ver D24 y D26.
+   - Ritmo según movimiento (D31, `src/location/modes.ts` y `src/location/motion.ts`):
+     - **En movimiento** (velocidad de 1,5 m/s o más) **o con el mapa abierto**: `accuracy: High`, una ubicación cada ~1 s (`timeInterval: 1000`, `distanceInterval: 0`), entregada al instante y subida al instante.
+     - **Quieto en segundo plano**: `accuracy: Balanced`, Android cada ~10 s (`distanceInterval: 0`, va por tiempo para que llegue ubicación aunque la persona esté quieta) e iOS cada 10 m recorridos (iOS ignora `timeInterval`). Se entrega al instante para notar enseguida que empezó un viaje, pero la fila en vivo se sube como mucho cada 30 s.
+     - Pasa a "quieto" tras 2 min sin movimiento. La propia tarea cambia sus opciones al detectar el cambio, también con la app en segundo plano (en Android solo cambia la petición de ubicación; el servicio en primer plano sigue el mismo).
+   - `deferredUpdatesInterval: 0` salvo en ahorro de batería, con `deferredUpdatesDistance: 0`. Ver D24, D26 y D31.
    - El historial guarda como mucho un punto cada 30 s (`thinHistory`).
    - Al abrir la app o volver a primer plano se envía además una ubicación al momento (`reportCurrentPosition`), para aparecer en el mapa sin esperar al siguiente lote.
    - Si el interruptor de ubicación del teléfono está apagado, la app lo pide encender (docs/03, "Ubicación del teléfono apagada").
@@ -57,7 +58,7 @@
 4. Cada lote de ubicaciones recibido: se toma la más reciente y se hace **upsert** en `live_locations` (una fila por usuario) con lat, lng, precisión, velocidad, rumbo, batería y `recorded_at`. Se insertan todas en `location_history`. La regla "nunca reemplazar una ubicación más nueva por una más vieja" se aplica **también en el servidor** con un trigger `before update` en `live_locations` (si `new.recorded_at <= old.recorded_at`, se conserva la fila vieja), porque `upsert` de supabase-js no admite una condición `where`.
 5. Si no hay red, se guardan en una cola local (`localStorage` de `expo-sqlite`, máximo 500 puntos, se descartan los más viejos) y se envían al recuperar conexión o al volver a la app. No reenviar ubicaciones más viejas que la última ya subida. El historial se inserta con `on conflict do nothing` sobre (`user_id`, `recorded_at`), así un reintento no duplica puntos.
 6. **Pausa:** mientras `sharing_paused_until` está en el futuro, la tarea no guarda ni envía nada, ni siquiera en la cola local. La tarea lee una copia local del valor (no necesita red); la app la actualiza al pausar, al reanudar y al volver a primer plano.
-7. Los demás miembros reciben el cambio por Supabase Realtime (`postgres_changes` sobre `live_locations`, filtrado por RLS) y mueven el marcador.
+7. Los demás miembros reciben el cambio por Supabase Realtime (`postgres_changes` sobre `live_locations`, filtrado por RLS) y mueven el marcador. El marcador se desliza a velocidad constante durante el tiempo que pasó desde la ubicación anterior, así no se detiene entre una y otra; la cámara en modo seguimiento hace lo mismo. Mi propio marcador usa cada ubicación del teléfono al momento, sin esperar la vuelta por el servidor.
 
 La sesión de Supabase en la tarea de fondo se restaura desde `localStorage` de `expo-sqlite` (el mismo almacenamiento que usa la app); la tarea no depende de que haya UI montada. Al cerrar sesión o eliminar la cuenta se detiene la tarea y se borra la cola.
 

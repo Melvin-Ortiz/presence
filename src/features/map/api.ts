@@ -3,8 +3,9 @@ import { useEffect } from 'react';
 
 import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
+import { onLocalFix } from '@/location/local-fix';
 
-import { mergeLocation, type LiveLocation, type MapMember } from './model';
+import { localLocation, mergeLocation, type LiveLocation, type MapMember } from './model';
 
 const LOCATION_COLUMNS =
   'user_id, lat, lng, accuracy_m, speed_mps, battery_level, is_charging, recorded_at';
@@ -58,6 +59,27 @@ export async function fetchLocations(userIds: string[]): Promise<LiveLocation[]>
     .in('user_id', userIds);
   if (error) throw error;
   return data;
+}
+
+/**
+ * Puts each fix of this phone on my own marker as soon as the phone has it. The task only
+ * emits while sharing (never while paused), and the server copy replaces it on the next event.
+ */
+export function useLocalFix(circleId: string | null, userId: string) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!circleId) return;
+    return onLocalFix((fix) => {
+      queryClient.setQueriesData<LiveLocation[]>(
+        { queryKey: mapKeys.locations(circleId) },
+        (old) => {
+          if (!old) return old;
+          const mine = old.find((l) => l.user_id === userId) ?? null;
+          return mergeLocation(old, localLocation(userId, fix, mine));
+        },
+      );
+    });
+  }, [circleId, userId, queryClient]);
 }
 
 /** Members with their latest visible location, kept live with Supabase Realtime. */
