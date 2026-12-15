@@ -2440,9 +2440,9 @@ html:not(.js) .nojs-only {
   flex-wrap: wrap;
   justify-content: flex-start;
   gap: 6px;
-  margin-left: -44px;
-  padding: 14px 22px 14px 56px;
-  border-radius: 44px;
+  margin-left: 14px;
+  padding: 14px 18px;
+  border-radius: 40px;
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
@@ -2471,7 +2471,7 @@ html:not(.js) .nojs-only {
 
 .priv-stage {
   position: relative;
-  padding: clamp(90px, 14vw, 230px) 0 clamp(10px, 2vw, 28px);
+  padding: 17% 0 0;
 }
 .priv-copy .grad-text {
   display: block;
@@ -2480,9 +2480,9 @@ html:not(.js) .nojs-only {
 .shield-fx {
   position: absolute;
   z-index: 0;
-  right: -1%;
-  top: -2%;
-  width: clamp(190px, 34%, 430px);
+  right: 1%;
+  top: 0;
+  width: 26%;
   filter: drop-shadow(0 30px 40px rgba(79, 70, 229, 0.3));
   animation: bob 7s ease-in-out infinite;
   pointer-events: none;
@@ -2601,8 +2601,8 @@ html:not(.js) .nojs-only {
 .seen-note {
   position: absolute;
   z-index: 2;
-  right: 8%;
-  bottom: 6%;
+  right: 10%;
+  bottom: -16px;
   margin: 0;
   padding: 8px 16px;
   border-radius: 14px;
@@ -2633,7 +2633,7 @@ html:not(.js) .nojs-only {
 }
 .hist-stage {
   position: relative;
-  padding: clamp(24px, 4vw, 56px) 0 clamp(18px, 3vw, 40px);
+  padding: 7% 0 2%;
   perspective: 1800px;
 }
 .h-map {
@@ -3145,6 +3145,23 @@ html:not(.js) .os-panel + .os-panel {
   }
   .device-wrap {
     order: -1;
+  }
+}
+@media (min-width: 901px) {
+  .privacy,
+  .hist {
+    display: grid;
+    align-items: center;
+    min-height: calc(100svh - var(--head-h) - 8px);
+    padding-block: clamp(16px, 3svh, 40px);
+  }
+  .priv-stage {
+    width: min(100%, calc((100svh - var(--head-h) - 110px) / 0.66));
+    margin-left: auto;
+  }
+  .hist-stage {
+    width: min(100%, calc((100svh - var(--head-h) - 110px) / 0.86));
+    margin-left: auto;
   }
 }
 @media (max-width: 900px) {
