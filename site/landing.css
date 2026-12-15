@@ -2159,7 +2159,7 @@ html:not(.js) .srail {
 .dial::after {
   content: '';
   position: absolute;
-  inset: 24%;
+  inset: 19%;
   border-radius: 50%;
   background: var(--alt);
   box-shadow:
@@ -2188,16 +2188,22 @@ html:not(.js) .srail {
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  width: 48%;
+  width: 54%;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 0;
+  padding: 0 6%;
+  font-size: clamp(0.66rem, 0.5rem + 0.35vw, 0.82rem);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 4px;
-  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
   font-weight: 700;
   color: #fff;
   background: var(--grad);
@@ -2239,8 +2245,11 @@ html:not(.js) .srail {
   outline-offset: 5px;
 }
 .switch svg {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 2px 2px rgba(30, 20, 120, 0.4));
   fill: currentColor;
 }
 .switch .i-play,

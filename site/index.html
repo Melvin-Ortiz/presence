@@ -133,6 +133,32 @@
             opacity=".55"
           />
         </g>
+        <linearGradient id="pin-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".28" />
+          <stop offset="1" stop-color="#000" stop-opacity=".22" />
+        </linearGradient>
+        <g id="pin-glass">
+          <ellipse cx="0" cy="2" rx="12" ry="4" fill="#0f172a" opacity=".3" />
+          <path
+            d="M0 0C-4 -10 -24 -26 -24 -46a24 24 0 0 1 48 0C24 -26 4 -10 0 0Z"
+            style="fill: var(--c)"
+          />
+          <path
+            d="M0 0C-4 -10 -24 -26 -24 -46a24 24 0 0 1 48 0C24 -26 4 -10 0 0Z"
+            fill="url(#pin-shade)"
+          />
+          <circle cx="0" cy="-46" r="17" fill="#fff" opacity=".96" />
+          <circle cx="0" cy="-50" r="6.5" style="fill: var(--c)" />
+          <path d="M-11 -35a11 9 0 0 1 22 0Z" style="fill: var(--c)" />
+          <path
+            d="M-16 -62a22 22 0 0 1 14-8"
+            fill="none"
+            stroke="#fff"
+            stroke-width="3"
+            stroke-linecap="round"
+            opacity=".6"
+          />
+        </g>
         <g id="bubble-dots">
           <path
             d="M0 0h92a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16H34l-14 14v-14H16A16 16 0 0 1 0 30V16A16 16 0 0 1 0 0Z"
@@ -2180,40 +2206,23 @@
                   <div class="vmap">
                     <div class="vart art-slot" data-art="privacy-map-me"></div>
                     <svg viewBox="0 0 1152 864" role="img" aria-label="Tu mapa">
-                      <g class="mcar" style="--y: 228px; --c: #ef4444; --t: 17s; --d: 0s">
-                        <rect x="-19" y="-10" width="38" height="20" rx="7" class="cb" />
-                        <rect x="-5" y="-7" width="15" height="14" rx="4" class="cw" />
-                      </g>
-                      <g class="mcar rev" style="--y: 690px; --c: #3b82f6; --t: 21s; --d: -9s">
-                        <rect x="-19" y="-10" width="38" height="20" rx="7" class="cb" />
-                        <rect x="-5" y="-7" width="15" height="14" rx="4" class="cw" />
-                      </g>
-                      <ellipse class="mrip" cx="545" cy="575" rx="34" ry="16" style="--d: 0s" />
-                      <ellipse class="mrip" cx="545" cy="575" rx="34" ry="16" style="--d: 1.4s" />
-                      <ellipse class="mrip" cx="545" cy="575" rx="34" ry="16" style="--d: 2.8s" />
-                      <g class="mbird" style="--d: 0s; --y: 330px">
-                        <path d="M0 0q7-8 14 0q7-8 14 0" />
-                      </g>
-                      <g class="mbird" style="--d: -6s; --y: 470px">
-                        <path d="M0 0q7-8 14 0q7-8 14 0" />
-                      </g>
                       <g
                         transform="translate(215 435) scale(2.6)"
                         style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
                       >
-                        <use href="#pin" />
+                        <use href="#pin-glass" />
                       </g>
                       <g
                         transform="translate(935 215) scale(2.6)"
                         style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
                       >
-                        <use href="#pin" />
+                        <use href="#pin-glass" />
                       </g>
                       <g
                         transform="translate(590 665) scale(2.6)"
                         style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
                       >
-                        <use href="#pin" />
+                        <use href="#pin-glass" />
                       </g>
                       <g
                         class="me"
@@ -2221,7 +2230,7 @@
                         style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
                       >
                         <circle class="pulse big" r="18" />
-                        <use href="#pin" />
+                        <use href="#pin-glass" />
                       </g>
                       <g transform="translate(215 665) scale(2.6)">
                         <g transform="translate(0 -70)">
@@ -2238,38 +2247,23 @@
                   <div class="vmap">
                     <div class="vart art-slot" data-art="privacy-map-circle"></div>
                     <svg viewBox="0 0 1152 864" role="img" aria-label="Lo que ve tu círculo">
-                      <g class="mcar" style="--y: 232px; --c: #f59e0b; --t: 19s; --d: -4s">
-                        <rect x="-19" y="-10" width="38" height="20" rx="7" class="cb" />
-                        <rect x="-5" y="-7" width="15" height="14" rx="4" class="cw" />
-                      </g>
-                      <g class="mcar rev" style="--y: 690px; --c: #8b5cf6; --t: 23s; --d: -12s">
-                        <rect x="-19" y="-10" width="38" height="20" rx="7" class="cb" />
-                        <rect x="-5" y="-7" width="15" height="14" rx="4" class="cw" />
-                      </g>
-                      <ellipse class="mrip" cx="365" cy="545" rx="48" ry="24" style="--d: 0s" />
-                      <ellipse class="mrip" cx="365" cy="545" rx="48" ry="24" style="--d: 1.5s" />
-                      <ellipse class="mrip" cx="365" cy="545" rx="48" ry="24" style="--d: 3s" />
-                      <g class="mboat">
-                        <path d="M-26 0h46l10 -9l-10 -9h-46z" class="bb" />
-                        <path d="M-46 -2l24 -7v14z" class="bw" />
-                      </g>
                       <g
                         transform="translate(215 435) scale(2.6)"
                         style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
                       >
-                        <use href="#pin" />
+                        <use href="#pin-glass" />
                       </g>
                       <g
                         transform="translate(935 215) scale(2.6)"
                         style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
                       >
-                        <use href="#pin" />
+                        <use href="#pin-glass" />
                       </g>
                       <g
                         transform="translate(470 665) scale(2.6)"
                         style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
                       >
-                        <use href="#pin" />
+                        <use href="#pin-glass" />
                       </g>
                       <g
                         class="seen"
@@ -2277,7 +2271,7 @@
                         style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
                       >
                         <circle class="pulse big" r="18" />
-                        <use href="#pin" />
+                        <use href="#pin-glass" />
                       </g>
                       <circle class="ghost" cx="935" cy="615" r="62" />
                     </svg>
