@@ -4291,3 +4291,14 @@ html:not(.js) .os-panel + .os-panel {
   left: 72%;
   translate: -50% 0;
 }
+
+.shield.has-art {
+  right: -9%;
+  top: -24%;
+  width: 52%;
+}
+.hdeco.has-art {
+  right: -8%;
+  top: -12%;
+  width: 40%;
+}

@@ -120,6 +120,20 @@
       "alt": "Un iPhone con el mapa de Presence rodeado de pines, escudo, nota de voz y fotos",
       "width": 756,
       "height": 1344
+    },
+    "privacy-shield": {
+      "light": "img/art/privacy-shield.webp",
+      "dark": "img/art/privacy-shield-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
+    },
+    "history-deco": {
+      "light": "img/art/history-deco.webp",
+      "dark": "img/art/history-deco-dark.webp",
+      "alt": "",
+      "width": 1024,
+      "height": 1024
     }
   }
 }
