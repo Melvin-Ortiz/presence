@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.7.0.1",
+    "title": "Ubicación en vivo",
+    "date": "2026-12-15",
+    "changes": [
+      "La ubicación se actualiza cada segundo.",
+      "El marcador se mueve sin saltos.",
+      "Con la app abierta es instantáneo."
+    ]
+  },
+  {
     "id": "2.7.0",
     "title": "Íconos nuevos",
     "date": "2026-12-13",
