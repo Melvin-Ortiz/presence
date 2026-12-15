@@ -63,17 +63,42 @@ h2 {
   left: -999px;
 }
 .chip {
-  display: inline-block;
-  margin: 0 0 22px;
-  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 7px 16px 7px 12px;
   border-radius: 999px;
-  background: var(--glass);
-  border: 1px solid var(--border);
+  background:
+    linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box,
+    linear-gradient(100deg, #818cf8, #f472b6) border-box;
+  border: 1.5px solid transparent;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--muted);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+}
+.chip svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--primary);
+  stroke: var(--primary);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.b-ico {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.b-ico.fill {
+  fill: currentColor;
+  stroke: none;
 }
 .cta {
   display: flex;
@@ -226,8 +251,8 @@ h2 {
   width: 18px;
   height: 18px;
   fill: none;
-  stroke: var(--primary);
-  stroke-width: 2;
+  stroke: var(--ok);
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
