@@ -184,20 +184,20 @@
     var opts = all('.opts button', deck);
     var note = deck.querySelector('.deck-note');
     var seen = deck.querySelector('.seen-note');
-    var cur = opts.filter(function (o) {
+    var curOpt = opts.filter(function (o) {
       return o.classList.contains('on');
     })[0];
     var paintDeck = function () {
       var on = sw.getAttribute('aria-checked') === 'true';
       deck.setAttribute('data-paused', on ? 'true' : 'false');
       lab.textContent = on ? 'Reanudar' : 'Pausar';
-      deck.style.setProperty('--v', cur.getAttribute('data-v'));
+      deck.style.setProperty('--v', curOpt.getAttribute('data-v'));
       seen.textContent = on ? 'Ya no te ven' : 'Te ven';
       if (!on) {
         note.textContent = 'Tu círculo te ve en tiempo real.';
         return;
       }
-      var h = cur.getAttribute('data-h');
+      var h = curOpt.getAttribute('data-h');
       if (h === 'm') note.textContent = 'Nadie te ve hasta mañana. Los chats siguen activos.';
       else if (h === 'x')
         note.textContent = 'Nadie te ve hasta que la quites. Los chats siguen activos.';
@@ -224,25 +224,37 @@
         });
         b.classList.add('on');
         b.setAttribute('aria-pressed', 'true');
-        cur = b;
+        curOpt = b;
         sw.setAttribute('aria-checked', 'true');
         paintDeck();
       });
     });
     paintDeck();
+  }
 
-    // History scrubber: only the last 7 days exist
-    var range = deck.querySelector('.h-range input');
-    var dayEl = deck.querySelector('.h-day');
-    var trails = all('.dt', deck);
-    var hmap = deck.querySelector('.h-map');
+  // History scrubber: only the last 7 days exist
+  var hist = document.querySelector('[data-history]');
+  if (hist) {
+    var range = hist.querySelector('.h-range input');
+    var dayEls = all('.h-day', hist);
+    var trails = all('.dt', hist);
+    var hmap = hist.querySelector('.h-map');
+    var hpin = hist.querySelector('.hpin');
     var paintDay = function () {
       var d = Number(range.value);
-      dayEl.textContent = d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : 'Hace ' + d + ' días';
+      var label = d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : 'Hace ' + d + ' días';
+      dayEls.forEach(function (el) {
+        el.textContent = label;
+      });
       var gone = d > 6;
       hmap.setAttribute('data-empty', gone ? 'true' : 'false');
       trails.forEach(function (t) {
-        t.classList.toggle('on', !gone && Number(t.getAttribute('data-d')) === d);
+        var on = !gone && Number(t.getAttribute('data-d')) === d;
+        t.classList.toggle('on', on);
+        if (on) {
+          var e = t.getAttribute('data-end').split(',');
+          hpin.style.transform = 'translate(' + e[0] + 'px,' + e[1] + 'px)';
+        }
       });
     };
     range.addEventListener('input', paintDay);

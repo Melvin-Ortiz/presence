@@ -2043,151 +2043,231 @@
         </div>
       </section>
 
-      <!-- 3. Control: pause and history, both playable -->
-      <section id="privacidad" class="section control">
+      <!-- 3. Privacy: pause yourself and see what your circle sees -->
+      <section id="privacidad" class="section privacy">
         <div class="wrap">
-          <div class="control-head">
-            <div>
-              <p class="eyebrow reveal">Privacidad</p>
-              <h2 class="reveal">Tú tienes el control.</h2>
-            </div>
-            <p class="lead reveal">
-              Pruébalo aquí: pausa tu ubicación y mira lo que ve tu círculo. Después mueve el tiempo
-              y comprueba hasta dónde llega el historial.
-            </p>
-          </div>
-
-          <div class="deck reveal" data-deck>
-            <div class="pausa">
-              <div class="dial">
-                <svg viewBox="0 0 320 320" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stop-color="#4f46e5" />
-                      <stop offset="1" stop-color="#ec4899" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="160" cy="160" r="128" fill="none" stroke-width="22" class="track" />
-                  <circle
-                    cx="160"
-                    cy="160"
-                    r="128"
-                    fill="none"
-                    stroke-width="22"
-                    stroke-linecap="round"
-                    stroke="url(#dg)"
-                    class="arc"
-                    transform="rotate(-90 160 160)"
-                  />
-                  <g style="stroke: var(--muted)" stroke-width="2" stroke-linecap="round">
-                    <path d="M160 14v10M306 160h-10M160 306v-10M14 160h10" />
-                  </g>
-                </svg>
-                <button
-                  type="button"
-                  class="switch"
-                  role="switch"
-                  aria-checked="false"
-                  aria-label="Pausar mi ubicación"
-                >
-                  <span class="ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="i-pause">
-                      <rect x="6" y="5" width="4.2" height="14" rx="1.6" />
-                      <rect x="13.8" y="5" width="4.2" height="14" rx="1.6" />
+          <div class="priv-grid" data-deck>
+            <div class="priv-copy">
+              <p class="eyebrow ruled reveal">Privacidad</p>
+              <h2 class="reveal">Tú tienes <span class="grad-text">el control.</span></h2>
+              <p class="lead reveal">
+                Decide quién puede ver tu ubicación y por cuánto tiempo. Comparte lo que quieras,
+                cuando quieras.
+              </p>
+              <div class="pausa reveal">
+                <div class="pausa-row">
+                  <div class="dial">
+                    <svg viewBox="0 0 320 320" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0" stop-color="#4f46e5" />
+                          <stop offset="1" stop-color="#ec4899" />
+                        </linearGradient>
+                      </defs>
+                      <circle
+                        cx="160"
+                        cy="160"
+                        r="128"
+                        fill="none"
+                        stroke-width="22"
+                        class="track"
+                      />
+                      <circle
+                        cx="160"
+                        cy="160"
+                        r="128"
+                        fill="none"
+                        stroke-width="22"
+                        stroke-linecap="round"
+                        stroke="url(#dg)"
+                        class="arc"
+                        transform="rotate(-90 160 160)"
+                      />
+                      <g style="stroke: var(--muted)" stroke-width="2" stroke-linecap="round">
+                        <path d="M160 14v10M306 160h-10M160 306v-10M14 160h10" />
+                      </g>
                     </svg>
-                    <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l11-6.5z" /></svg>
-                  </span>
-                  <span class="lab">Pausar</span>
-                </button>
+                    <button
+                      type="button"
+                      class="switch"
+                      role="switch"
+                      aria-checked="false"
+                      aria-label="Pausar mi ubicación"
+                    >
+                      <span class="ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" class="i-pause">
+                          <rect x="6" y="5" width="4.2" height="14" rx="1.6" />
+                          <rect x="13.8" y="5" width="4.2" height="14" rx="1.6" />
+                        </svg>
+                        <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l11-6.5z" /></svg>
+                      </span>
+                      <span class="lab">Pausar</span>
+                    </button>
+                  </div>
+                  <div class="opts" role="group" aria-label="Duración de la pausa">
+                    <button type="button" data-h="1" data-v="0.06" aria-pressed="false">
+                      1 hora
+                    </button>
+                    <button type="button" data-h="8" data-v="0.33" aria-pressed="true" class="on">
+                      8 horas
+                    </button>
+                    <button type="button" data-h="m" data-v="0.72" aria-pressed="false">
+                      Hasta mañana
+                    </button>
+                    <button type="button" data-h="x" data-v="1" aria-pressed="false">
+                      Sin límite
+                    </button>
+                  </div>
+                </div>
+                <p class="deck-note" aria-live="polite">Tu círculo te ve en tiempo real.</p>
+                <p class="small muted nojs-only">
+                  Una hora, ocho horas, hasta mañana o sin límite.
+                </p>
               </div>
-              <div class="opts" role="group" aria-label="Duración de la pausa">
-                <button type="button" data-h="1" data-v="0.06" aria-pressed="false">1 hora</button>
-                <button type="button" data-h="8" data-v="0.33" aria-pressed="true" class="on">
-                  8 horas
-                </button>
-                <button type="button" data-h="m" data-v="0.72" aria-pressed="false">
-                  Hasta mañana
-                </button>
-                <button type="button" data-h="x" data-v="1" aria-pressed="false">Sin límite</button>
-              </div>
-              <p class="deck-note" aria-live="polite">Tu círculo te ve en tiempo real.</p>
-              <p class="small muted nojs-only">Una hora, ocho horas, hasta mañana o sin límite.</p>
             </div>
 
-            <div class="views">
-              <figure class="view">
-                <figcaption>Lo que ves tú</figcaption>
-                <svg viewBox="200 130 380 310" role="img" aria-label="Tu mapa">
-                  <use href="#map-base" />
-                  <g
-                    transform="translate(300 250)"
-                    style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
-                  >
-                    <use href="#pin" />
-                  </g>
-                  <g
-                    transform="translate(480 250)"
-                    style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
-                  >
-                    <use href="#pin" />
-                  </g>
-                  <g
-                    transform="translate(480 400)"
-                    style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
-                  >
-                    <use href="#pin" />
-                  </g>
-                  <g
-                    class="me"
-                    transform="translate(300 400)"
-                    style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
-                  >
-                    <circle class="pulse big" r="18" />
-                    <use href="#pin" />
-                  </g>
-                  <g transform="translate(300 330)"><use class="pbadge" href="#pause-badge" /></g>
-                </svg>
-              </figure>
-              <figure class="view">
-                <figcaption>Lo que ve tu círculo</figcaption>
-                <svg viewBox="200 130 380 310" role="img" aria-label="Lo que ve tu círculo">
-                  <use href="#map-base" />
-                  <g
-                    transform="translate(300 250)"
-                    style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
-                  >
-                    <use href="#pin" />
-                  </g>
-                  <g
-                    transform="translate(480 250)"
-                    style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
-                  >
-                    <use href="#pin" />
-                  </g>
-                  <g
-                    transform="translate(480 400)"
-                    style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
-                  >
-                    <use href="#pin" />
-                  </g>
-                  <g
-                    class="seen"
-                    transform="translate(300 400)"
-                    style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
-                  >
-                    <circle class="pulse big" r="18" />
-                    <use href="#pin" />
-                  </g>
-                  <circle class="ghost" cx="300" cy="400" r="24" />
-                </svg>
-                <p class="seen-note" aria-live="polite">Te ven</p>
-              </figure>
+            <div class="priv-stage reveal">
+              <div class="shield art-slot" data-art="privacy-shield"></div>
+              <svg class="shield-fx" viewBox="0 0 320 340" aria-hidden="true">
+                <defs>
+                  <linearGradient id="shG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#8b7dff" />
+                    <stop offset="1" stop-color="#4338ca" />
+                  </linearGradient>
+                  <linearGradient id="lfG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#86efac" />
+                    <stop offset="1" stop-color="#16a34a" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M250 250C300 230 330 160 312 96C262 110 232 170 250 250Z"
+                  fill="url(#lfG)"
+                />
+                <path
+                  d="M236 270C270 210 262 150 228 120C200 170 206 230 236 270Z"
+                  fill="url(#lfG)"
+                  opacity=".85"
+                />
+                <path
+                  d="M150 22 264 64V152C264 232 210 286 150 312 90 286 36 232 36 152V64Z"
+                  fill="url(#shG)"
+                />
+                <path d="M150 22 264 64V152C264 232 210 286 150 312Z" fill="#fff" opacity=".1" />
+                <path
+                  d="M150 40 246 76V152C246 218 202 266 150 290 98 266 54 218 54 152V76Z"
+                  fill="none"
+                  stroke="#fff"
+                  stroke-opacity=".35"
+                  stroke-width="3"
+                />
+                <path
+                  d="M124 152V130a26 26 0 0 1 52 0V152"
+                  fill="none"
+                  stroke="#fff"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                />
+                <rect x="100" y="148" width="100" height="82" rx="20" fill="#f3f1ff" />
+                <circle cx="150" cy="182" r="11" fill="#4f46e5" />
+                <rect x="145" y="186" width="10" height="26" rx="5" fill="#4f46e5" />
+              </svg>
+              <span class="orb o1" aria-hidden="true"></span>
+              <span class="orb o2" aria-hidden="true"></span>
+              <span class="orb o3" aria-hidden="true"></span>
+              <div class="views">
+                <figure class="view v-me">
+                  <figcaption><i class="fc-ico" aria-hidden="true"></i>Lo que ves tú</figcaption>
+                  <div class="vmap">
+                    <svg viewBox="200 130 380 310" role="img" aria-label="Tu mapa">
+                      <use href="#map-base" />
+                      <g
+                        transform="translate(300 250)"
+                        style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                      >
+                        <use href="#pin" />
+                      </g>
+                      <g
+                        transform="translate(480 250)"
+                        style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                      >
+                        <use href="#pin" />
+                      </g>
+                      <g
+                        transform="translate(480 400)"
+                        style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                      >
+                        <use href="#pin" />
+                      </g>
+                      <g
+                        class="me"
+                        transform="translate(300 400)"
+                        style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                      >
+                        <circle class="pulse big" r="18" />
+                        <use href="#pin" />
+                      </g>
+                      <g transform="translate(300 330)">
+                        <use class="pbadge" href="#pause-badge" />
+                      </g>
+                    </svg>
+                  </div>
+                </figure>
+                <figure class="view v-seen">
+                  <figcaption>
+                    <i class="fc-ico eye" aria-hidden="true"></i>Lo que ve tu círculo
+                  </figcaption>
+                  <div class="vmap">
+                    <svg viewBox="200 130 380 310" role="img" aria-label="Lo que ve tu círculo">
+                      <use href="#map-base" />
+                      <g
+                        transform="translate(300 250)"
+                        style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                      >
+                        <use href="#pin" />
+                      </g>
+                      <g
+                        transform="translate(480 250)"
+                        style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                      >
+                        <use href="#pin" />
+                      </g>
+                      <g
+                        transform="translate(480 400)"
+                        style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                      >
+                        <use href="#pin" />
+                      </g>
+                      <g
+                        class="seen"
+                        transform="translate(300 400)"
+                        style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                      >
+                        <circle class="pulse big" r="18" />
+                        <use href="#pin" />
+                      </g>
+                      <circle class="ghost" cx="300" cy="400" r="24" />
+                    </svg>
+                  </div>
+                  <p class="seen-note" aria-live="polite">Te ven</p>
+                </figure>
+              </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <div class="history">
-              <div class="h-copy">
-                <p class="h-title">Historial</p>
-                <p class="h-day" aria-live="polite">Hoy</p>
+      <!-- 3b. History: scrub the last seven days -->
+      <section id="historial" class="section hist">
+        <div class="wrap">
+          <div class="hist-grid" data-history>
+            <div class="hist-copy">
+              <p class="eyebrow ruled reveal">Historial</p>
+              <h2 class="reveal">
+                <span class="h-day" aria-live="polite">Hoy</span><br /><span class="grad-text"
+                  >en tu mapa.</span
+                >
+              </h2>
+              <div class="h-scrub reveal">
                 <label class="h-range">
                   <span class="sr">Mover en el tiempo</span>
                   <input type="range" min="0" max="9" value="0" step="1" />
@@ -2204,25 +2284,110 @@
                   <li class="gone"></li>
                   <li class="gone"></li>
                 </ol>
-                <p class="small muted h-note">
-                  Presence guarda el historial 7 días como máximo. Lo anterior ya no existe.
-                </p>
               </div>
+              <p class="lead reveal">
+                Revisa dónde estuvo tu círculo y por cuánto tiempo, con un historial claro y fácil
+                de entender.
+              </p>
+              <p class="small muted h-note reveal">
+                Presence guarda el historial 7 días como máximo. Lo anterior ya no existe.
+              </p>
+            </div>
+
+            <div class="hist-stage reveal">
+              <span class="orb o4" aria-hidden="true"></span>
+              <span class="orb o5" aria-hidden="true"></span>
               <div class="h-map">
                 <svg viewBox="0 0 800 600" role="img" aria-label="Ruta de un día del historial">
                   <use href="#map-base" />
-                  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
-                    <path class="dt" data-d="0" d="M300 560V400H480V250" />
-                    <path class="dt" data-d="1" d="M480 560V400H300V250" />
-                    <path class="dt" data-d="2" d="M300 90V250H480V400" />
-                    <path class="dt" data-d="3" d="M480 90V250H300V400" />
-                    <path class="dt" data-d="4" d="M300 400H480V90" />
-                    <path class="dt" data-d="5" d="M300 560V250H480V90" />
-                    <path class="dt" data-d="6" d="M480 560V250H300V90" />
+                  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
+                    <path class="dt" data-d="0" data-end="480,250" d="M300 560V400H480V250" />
+                    <path class="dt" data-d="1" data-end="300,250" d="M480 560V400H300V250" />
+                    <path class="dt" data-d="2" data-end="480,400" d="M300 90V250H480V400" />
+                    <path class="dt" data-d="3" data-end="300,400" d="M480 90V250H300V400" />
+                    <path class="dt" data-d="4" data-end="480,90" d="M300 400H480V90" />
+                    <path class="dt" data-d="5" data-end="480,90" d="M300 560V250H480V90" />
+                    <path class="dt" data-d="6" data-end="300,90" d="M480 560V250H300V90" />
+                  </g>
+                  <g class="hpin" style="--c: #6d5dfc; --skin: #ffdbac; --hair: #1f1a17">
+                    <circle class="pulse big" r="18" />
+                    <use href="#pin" />
                   </g>
                 </svg>
                 <p class="h-empty">Sin datos: ese día ya no se guarda.</p>
               </div>
+              <div class="h-card">
+                <svg class="cal-ico" viewBox="0 0 48 48" aria-hidden="true">
+                  <rect width="48" height="48" rx="14" fill="url(#clG)" />
+                  <rect x="11" y="14" width="26" height="22" rx="5" fill="#fff" />
+                  <path d="M11 19a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v3H11z" fill="#c7c1ff" />
+                  <g fill="#6d5dfc">
+                    <rect x="16" y="26" width="5" height="4" rx="1.2" />
+                    <rect x="23" y="26" width="5" height="4" rx="1.2" />
+                    <rect x="30" y="26" width="3" height="4" rx="1.2" />
+                  </g>
+                </svg>
+                <div><b class="h-day">Hoy</b><span>Ruta del día</span></div>
+              </div>
+              <div class="hdeco art-slot" data-art="history-deco"></div>
+              <svg class="hdeco-fx" viewBox="0 0 300 260" aria-hidden="true">
+                <defs>
+                  <linearGradient id="clG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#9a8cff" />
+                    <stop offset="1" stop-color="#4f46e5" />
+                  </linearGradient>
+                </defs>
+                <g transform="rotate(8 215 120)">
+                  <rect
+                    x="150"
+                    y="64"
+                    width="130"
+                    height="124"
+                    rx="16"
+                    fill="#fff"
+                    stroke="#dcd8ff"
+                    stroke-width="3"
+                  />
+                  <path
+                    d="M150 80a16 16 0 0 1 16-16h98a16 16 0 0 1 16 16v26H150Z"
+                    fill="url(#clG)"
+                  />
+                  <rect x="176" y="50" width="8" height="26" rx="4" fill="#6d5dfc" />
+                  <rect x="246" y="50" width="8" height="26" rx="4" fill="#6d5dfc" />
+                  <g fill="#e4e1ff">
+                    <rect x="166" y="120" width="18" height="14" rx="4" />
+                    <rect x="192" y="120" width="18" height="14" rx="4" />
+                    <rect x="218" y="120" width="18" height="14" rx="4" />
+                    <rect x="244" y="120" width="18" height="14" rx="4" />
+                    <rect x="166" y="142" width="18" height="14" rx="4" />
+                    <rect x="192" y="142" width="18" height="14" rx="4" />
+                    <rect x="218" y="142" width="18" height="14" rx="4" />
+                    <rect x="166" y="164" width="18" height="14" rx="4" />
+                    <rect x="192" y="164" width="18" height="14" rx="4" />
+                  </g>
+                  <rect x="244" y="142" width="18" height="14" rx="4" fill="#6d5dfc" />
+                </g>
+                <circle cx="108" cy="116" r="70" fill="#fff" stroke="#dcd8ff" stroke-width="3" />
+                <circle
+                  cx="108"
+                  cy="116"
+                  r="54"
+                  fill="none"
+                  stroke="url(#clG)"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                  stroke-dasharray="240 100"
+                  transform="rotate(-70 108 116)"
+                />
+                <path
+                  d="M108 88v30l20 12"
+                  fill="none"
+                  stroke="#4f46e5"
+                  stroke-width="9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
             </div>
           </div>
         </div>
