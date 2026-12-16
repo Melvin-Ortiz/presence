@@ -6,7 +6,13 @@ import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 import { onLocalFix } from '@/location/local-fix';
 
-import { localLocation, mergeLocation, type LiveLocation, type MapMember } from './model';
+import {
+  keepNewer,
+  localLocation,
+  mergeLocation,
+  type LiveLocation,
+  type MapMember,
+} from './model';
 
 const LOCATION_COLUMNS =
   'user_id, lat, lng, accuracy_m, speed_mps, battery_level, is_charging, recorded_at';
@@ -103,7 +109,8 @@ export function useCircleMap(circleId: string | null) {
   const [joined, setJoined] = useState(false);
   const locations = useQuery({
     queryKey: [...mapKeys.locations(circleId ?? ''), ids.join(',')],
-    queryFn: () => fetchLocations(ids),
+    queryFn: async ({ queryKey }) =>
+      keepNewer(await fetchLocations(ids), queryClient.getQueryData<LiveLocation[]>(queryKey)),
     enabled: !!circleId && members.isSuccess,
     refetchInterval: joined ? LIVE_SAFETY_NET_MS : NO_REALTIME_POLL_MS,
   });

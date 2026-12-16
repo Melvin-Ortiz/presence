@@ -11,7 +11,7 @@ import Animated, {
   ZoomOut,
 } from 'react-native-reanimated';
 
-import { withAlpha } from '@/ui/color';
+import { mix } from '@/ui/color';
 import { GlyphIcon, Icon, type IconName, Skeleton, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { Illustration } from '@/ui/Illustration';
@@ -104,7 +104,9 @@ function useSelection(selected: boolean, base?: string) {
   const idle = t.colors.border;
   const active = t.colors.primary;
   const bg = base ?? t.colors.surface;
-  const tint = withAlpha(t.colors.primary, t.scheme === 'dark' ? 0.16 : 0.07);
+  // Opaque on purpose: a see-through fill over a card with an Android shadow (elevation)
+  // shows the shadow through it as a gray box.
+  const tint = mix(bg, t.colors.primary, t.scheme === 'dark' ? 0.16 : 0.07);
   return useAnimatedStyle(() => ({
     borderColor: interpolateColor(progress.get(), [0, 1], [idle, active]),
     backgroundColor: interpolateColor(progress.get(), [0, 1], [bg, tint]),
@@ -303,7 +305,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   privacyText: { flex: 1, gap: spacing.sm + 2 },
   privacyArt: { width: 92, alignSelf: 'center' },
-  pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
+  // Scale only: lowering the opacity of a view that holds a shadowed card makes Android draw it
+  // through an offscreen layer, which leaves a light box inside the card while pressed.
+  pressed: { transform: [{ scale: 0.98 }] },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',

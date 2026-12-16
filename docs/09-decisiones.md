@@ -172,3 +172,11 @@ Prueba real de la dueña, en guagua de Santo Domingo a San Cristóbal: el marcad
   - Canal de Realtime caído o muerto en silencio: el mapa consulta cada 2 s mientras no está conectado, cada 15 s conectado, y al instante al volver a primer plano.
   - Eventos repetidos o fuera de orden: el mapa y el servidor se quedan con la ubicación más nueva.
 - No verificado en teléfono: el cambio de ritmo con la app en segundo plano en Android, y que Android no retrase los trabajos de la tarea con una ubicación por segundo.
+
+## D32. Ubicación suavizada antes de mostrarla y enviarla (v2.7, corrección)
+
+- Problema reportado por la dueña (15-dic-2026): quieta, su marcador se movía solo; en la Autopista 30 de Mayo aparecía fuera de la calle, sobre edificios. Una ubicación falsa hace perder la confianza en la app.
+- Causas encontradas en el código: cada ubicación de hasta ±150 m se mostraba tal cual, una por segundo, así que el vaivén del GPS y las ubicaciones por Wi-Fi o antenas movían el marcador; y la consulta de respaldo del mapa (cada 15 s) podía reemplazar mi posición local por la fila del servidor, más vieja, y hacerla saltar hacia atrás.
+- Remedio: un filtro de Kalman sencillo en metros (`src/location/smooth.ts`) antes de mostrar, enviar y guardar en el historial. Pesa cada ubicación por su precisión frente a la posición prevista; en movimiento proyecta con la velocidad y el rumbo del GPS para no quedarse atrás. Ignora ubicaciones de más de ±150 m si hay una reciente y descarta las más viejas que la última procesada. Se reinicia tras 1 min sin datos, con la pausa y al cerrar sesión. La consulta de respaldo conserva la fila más nueva que ya muestra el mapa (`keepNewer`).
+- Lo que no arregla: si el propio GPS del teléfono da una posición desviada con buena precisión declarada (edificios altos, centros comerciales), el filtro la sigue. Ajustar a la calle necesitaría un servicio de rutas, que no es gratis a esta escala.
+- No verificado en teléfono: solo pruebas unitarias con recorridos simulados (quieto con ±12 m de vaivén, Wi-Fi a 70 m, auto a 90 km/h, caminata sin velocidad).
