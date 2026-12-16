@@ -1,8 +1,8 @@
 # 19. Prompts de arte para la web
 
-Estado (16-dic-2026, segunda versión de los prompts, tras revisar la primera ciudad generada): quedan por generar las piezas del cierre comercial «Tu gente, siempre a la vista» (4 imágenes: la ciudad y el teléfono, cada una en versión clara y oscura). El resto del arte de la web ya está colocado, y sus prompts se quitaron de este documento (siguen en el historial de git). Mientras llega, el cierre usa el mapa plano anterior.
+Estado (16-dic-2026): no queda ninguna pieza de arte pendiente. El cierre comercial «Tu gente, siempre a la vista» ya usa las 4 piezas (`final-city`, `final-phone`, claras y oscuras). Los prompts de más abajo son los que las generaron.
 
-Al entregarlas, conviértelas a WebP (calidad cercana a 86), guárdalas en `site/img/art/`, regístralas en `site/art.json` y revisa claro, oscuro y móvil. No subas capturas al repositorio.
+Para cambiarlas, conviértelas a WebP (calidad cercana a 86), guárdalas en `site/img/art/`, regístralas en `site/art.json` y revisa claro, oscuro y móvil. No subas capturas al repositorio.
 
 Sección Instalar: la escena `install-device` y los elementos sueltos (`chip-android`, `chip-apple`, `chip-cloud`, `chip-done`) se colocan en código; los textos de las burbujas no van en el arte.
 
