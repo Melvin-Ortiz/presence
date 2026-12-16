@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { chatKeys } from '@/features/chat/api';
 import { mapKeys } from '@/features/map/api';
+import { circlePauseKey } from '@/features/pause/api';
 import type { MapMember } from '@/features/map/model';
 import { queryKeys } from '@/lib/query';
 import type { CircleMember, Profile } from '@/lib/types';
@@ -101,6 +102,10 @@ function seedAll(client: QueryClient) {
   client.setQueryData(queryKeys.circles, [
     { id: CIRCLE, name: 'Familia 🏡' },
     { id: 'c2', name: 'Trabajo' },
+  ]);
+  client.setQueryData(circlePauseKey(ME), [
+    { circle_id: CIRCLE, name: 'Familia 🏡', until: null },
+    { circle_id: 'c2', name: 'Trabajo', until: 'infinity' },
   ]);
   const members = people.map((p) => ({
     user_id: p.id,

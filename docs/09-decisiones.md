@@ -180,3 +180,12 @@ Prueba real de la dueña, en guagua de Santo Domingo a San Cristóbal: el marcad
 - Remedio: un filtro de Kalman sencillo en metros (`src/location/smooth.ts`) antes de mostrar, enviar y guardar en el historial. Pesa cada ubicación por su precisión frente a la posición prevista; en movimiento proyecta con la velocidad y el rumbo del GPS para no quedarse atrás. Ignora ubicaciones de más de ±150 m si hay una reciente y descarta las más viejas que la última procesada. Se reinicia tras 1 min sin datos, con la pausa y al cerrar sesión. La consulta de respaldo conserva la fila más nueva que ya muestra el mapa (`keepNewer`).
 - Lo que no arregla: si el propio GPS del teléfono da una posición desviada con buena precisión declarada (edificios altos, centros comerciales), el filtro la sigue. Ajustar a la calle necesitaría un servicio de rutas, que no es gratis a esta escala.
 - No verificado en teléfono: solo pruebas unitarias con recorridos simulados (quieto con ±12 m de vaivén, Wi-Fi a 70 m, auto a 90 km/h, caminata sin velocidad).
+## D33. Pausar la ubicación en un solo círculo (v2.7, mejora)
+
+- Pedido de la dueña (15-dic-2026): dejar de transmitir a un círculo y seguir en otro.
+- Datos: `circle_members.sharing_paused_until` (nulo = compartiendo, `infinity` = sin límite). Se cambia solo con la RPC `set_circle_pause(circle, until)`, que acepta tu propia membresía y un fin futuro (nulo reanuda). La pausa para todos (`profiles.sharing_paused_until`) sigue igual y gana sobre la del círculo.
+- Visibilidad: `live_locations` se ve a través de algún círculo compartido donde la persona no está en pausa (`private.my_live_circle_mates()`). Quien está en dos círculos con ella la sigue viendo por el que está en vivo; la confirmación lo dice.
+- La ubicación se sigue enviando mientras haya algún círculo en vivo; la regla de no guardar ni enviar nada aplica solo a la pausa para todos.
+- Los mapas abiertos se enteran porque la RPC toca la fila del perfil (evento UPDATE de `profiles`). No se agregó `circle_members` a Realtime: sus eventos DELETE no pasan por RLS y revelarían quién está en qué círculo.
+- Pantalla Pausa: sección "Pausar en" (todos o un círculo) cuando hay más de un círculo. Desde el mapa, si ese círculo es el que está en pausa, viene elegido. El recordatorio antes de reanudar es solo para la pausa para todos. Sin conexión no se puede pausar un solo círculo.
+- No verificado en teléfono. Pruebas SQL en `supabase/tests/9p_circle_pause_test.sql` y capturas de la vista previa web.

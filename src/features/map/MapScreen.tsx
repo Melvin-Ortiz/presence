@@ -458,7 +458,11 @@ function LiveMap({
               paused={paused}
               pickerOpen={picking}
               onCircle={() => setPicking((v) => !v)}
-              onLive={() => router.push('/pause')}
+              onLive={() =>
+                router.push(
+                  circleId ? { pathname: '/pause', params: { circle: circleId } } : '/pause',
+                )
+              }
             />
           </View>
           <View style={styles.side} pointerEvents="box-none">

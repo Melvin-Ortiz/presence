@@ -34,6 +34,21 @@ export function isPaused(until: string | null | undefined, now: Date = new Date(
   return Number.isFinite(t) && t > now.getTime();
 }
 
+/**
+ * The pause that applies in a circle: the one for everyone or the one for that circle,
+ * whichever is active and ends later. Null when sharing.
+ */
+export function effectivePause(
+  everyone: string | null | undefined,
+  circle: string | null | undefined,
+  now: Date = new Date(),
+): string | null {
+  const active = [everyone, circle].filter((u): u is string => isPaused(u, now));
+  if (active.length === 0) return null;
+  if (active.includes('infinity')) return 'infinity';
+  return active.reduce((a, b) => (new Date(a) >= new Date(b) ? a : b));
+}
+
 /** "En pausa hasta las 18:30" / "En pausa indefinida". */
 export function pauseLabel(
   until: string | null | undefined,

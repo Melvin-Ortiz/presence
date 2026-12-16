@@ -1,15 +1,17 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
+import { circlePauseKey, fetchCirclePauses, setCirclePause } from '@/features/pause/api';
 import { CustomPauseSheet } from '@/features/pause/CustomPauseSheet';
 import {
   PauseOptionCard,
   PauseScheduleRow,
+  PauseScopeRow,
   PauseSkeleton,
   PauseStatusCard,
   PrivacyNotice,
@@ -21,10 +23,12 @@ import { useOnline } from '@/lib/network';
 import { queryKeys } from '@/lib/query';
 import { pauseSharing, resumeSharing, type PauseResult } from '@/location/lifecycle';
 import {
+  effectivePause,
   formatPauseEnd,
   isPaused,
   PAUSE_OPTIONS,
   pauseEndHint,
+  pauseLabel,
   pauseUntil,
   remainingLabel,
   type PauseOption,
@@ -46,6 +50,8 @@ const ICONS: Record<PauseOption, IconName> = {
 
 type Choice = PauseOption | 'custom';
 type Pending = { kind: 'pause'; choice: Choice } | { kind: 'resume' };
+/** Where the pause applies: every circle, or one circle by id (D33). */
+type Scope = 'all' | string;
 
 /** Re-renders every 30 s so the countdown and the option subtitles stay current. */
 function useNow(): Date {
@@ -64,9 +70,15 @@ export default function PauseScreen() {
   const online = useOnline();
   const now = useNow();
   const queryClient = useQueryClient();
+  // Opened from the map: that circle, to resume it if it is the one paused.
+  const { circle: fromCircle } = useLocalSearchParams<{ circle?: string }>();
   const profile = useQuery({
     queryKey: queryKeys.profile(userId),
     queryFn: () => fetchProfile(userId),
+  });
+  const circles = useQuery({
+    queryKey: circlePauseKey(userId),
+    queryFn: () => fetchCirclePauses(userId),
   });
 
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -76,6 +88,7 @@ export default function PauseScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; retry: Pending } | null>(null);
   const [remind, setRemind] = useState(reminderEnabled);
+  const [scopeChoice, setScope] = useState<Scope | null>(null);
 
   if (profile.isPending) {
     return (
@@ -85,9 +98,18 @@ export default function PauseScreen() {
     );
   }
 
-  const until = profile.data?.sharing_paused_until ?? null;
+  const everyone = profile.data?.sharing_paused_until ?? null;
+  const myCircles = circles.data ?? [];
+  const opened = myCircles.find((c) => c.circle_id === fromCircle);
+  const scope: Scope =
+    scopeChoice ??
+    (opened && !isPaused(everyone, now) && isPaused(opened.until, now) ? opened.circle_id : 'all');
+  const circle = scope === 'all' ? null : (myCircles.find((c) => c.circle_id === scope) ?? null);
+  const until = circle ? effectivePause(everyone, circle.until, now) : everyone;
   const paused = isPaused(until, now);
   const countdown = remainingLabel(until, now);
+  // Paused for everyone while looking at one circle: resuming that circle would change nothing.
+  const coveredByEveryone = circle != null && isPaused(everyone, now);
 
   /** End of the pause the current selection would set, as stored ('infinity' or ISO). */
   const endFor = (c: Choice): string =>
@@ -100,6 +122,20 @@ export default function PauseScreen() {
     setError(null);
     try {
       let result: PauseResult;
+      if (circle) {
+        if (!online) throw new Error('offline_circle_pause');
+        const end = action.kind === 'resume' ? null : endFor(action.choice);
+        await setCirclePause(circle.circle_id, end);
+        await queryClient.invalidateQueries({ queryKey: circlePauseKey(userId) });
+        await queryClient.invalidateQueries({ queryKey: ['map-members'] });
+        haptics.success();
+        track(
+          action.kind === 'resume' ? 'location_sharing_started' : 'location_sharing_paused',
+          {},
+        );
+        router.back();
+        return;
+      }
       if (action.kind === 'resume') {
         result = await resumeSharing(userId);
       } else {
@@ -122,7 +158,11 @@ export default function PauseScreen() {
       router.back();
     } catch (e) {
       haptics.warning();
-      setError({ message: toUserMessage(e), retry: action });
+      const message =
+        (e as Error)?.message === 'offline_circle_pause'
+          ? 'Necesitas conexión para pausar o reanudar un solo círculo.'
+          : toUserMessage(e);
+      setError({ message, retry: action });
     } finally {
       setBusy(false);
     }
@@ -134,16 +174,28 @@ export default function PauseScreen() {
         icon: 'pause',
         action: { kind: 'pause', choice },
       }
-    : paused
-      ? { label: 'Reanudar ubicación', icon: 'play', action: { kind: 'resume' } }
+    : paused && !coveredByEveryone
+      ? {
+          label: circle ? `Reanudar en ${circle.name}` : 'Reanudar ubicación',
+          icon: 'play',
+          action: { kind: 'resume' },
+        }
       : { label: 'Activar pausa', icon: 'pause', action: null };
 
-  const statusTitle = paused ? 'Ubicación en pausa' : 'Compartiendo ubicación';
+  const who = circle && !coveredByEveryone ? circle.name : 'Tus círculos';
+  const verb = circle && !coveredByEveryone ? 'te ve' : 'te ven';
+  const statusTitle = paused
+    ? circle && !coveredByEveryone
+      ? `En pausa en ${circle.name}`
+      : 'Ubicación en pausa'
+    : 'Compartiendo ubicación';
   const statusBody = paused
     ? until === 'infinity'
-      ? 'Tus círculos te ven “En pausa” hasta que la reanudes.'
-      : `Tus círculos te ven “En pausa”. Se reanuda ${formatPauseEnd(until as string, now).toLowerCase()}.`
-    : 'Tus círculos te ven en el mapa.';
+      ? `${who} ${verb} “En pausa” hasta que la reanudes.`
+      : `${who} ${verb} “En pausa”. Se reanuda ${formatPauseEnd(until as string, now).toLowerCase()}.`
+    : circle
+      ? `${circle.name} te ve en el mapa.`
+      : 'Tus círculos te ven en el mapa.';
 
   return (
     <SafeAreaView style={s.root} edges={['bottom', 'left', 'right']}>
@@ -185,6 +237,31 @@ export default function PauseScreen() {
           </Animated.View>
         ) : null}
 
+        {myCircles.length > 1 ? (
+          <>
+            <SectionHeader icon="people-outline" title="Pausar en" />
+            <View style={styles.scopes} accessibilityRole="radiogroup">
+              <PauseScopeRow
+                title="Todos los círculos"
+                subtitle={pauseLabel(everyone, now) ?? 'Nadie te verá en el mapa'}
+                selected={scope === 'all'}
+                disabled={busy}
+                onPress={() => setScope('all')}
+              />
+              {myCircles.map((c) => (
+                <PauseScopeRow
+                  key={c.circle_id}
+                  title={c.name}
+                  subtitle={pauseLabel(c.until, now) ?? 'Solo este círculo'}
+                  selected={scope === c.circle_id}
+                  disabled={busy}
+                  onPress={() => setScope(c.circle_id)}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
+
         <SectionHeader
           icon="hourglass-outline"
           title={paused ? 'Cambiar la pausa' : 'Opciones de pausa'}
@@ -209,7 +286,7 @@ export default function PauseScreen() {
           onPress={() => setPicker(true)}
         />
 
-        {selectedEnd && selectedEnd !== 'infinity' ? (
+        {!circle && selectedEnd && selectedEnd !== 'infinity' ? (
           <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(180)}>
             <SwitchRow
               title="Avisarme antes de reanudar"
@@ -262,6 +339,7 @@ export default function PauseScreen() {
           confirm ? (
             <ConfirmHeader
               pending={confirm}
+              circleName={circle?.name ?? null}
               end={confirm.kind === 'pause' ? endFor(confirm.choice) : null}
             />
           ) : null
@@ -284,11 +362,28 @@ export default function PauseScreen() {
   );
 }
 
-function ConfirmHeader({ pending, end }: { pending: Pending; end: string | null }) {
+function ConfirmHeader({
+  pending,
+  end,
+  circleName,
+}: {
+  pending: Pending;
+  end: string | null;
+  circleName: string | null;
+}) {
   const s = useStyles();
   let title: string;
   let body: string;
-  if (pending.kind === 'resume') {
+  if (circleName && pending.kind === 'resume') {
+    title = `¿Reanudar en ${circleName}?`;
+    body = `${circleName} volverá a verte en el mapa en tiempo real.`;
+  } else if (circleName) {
+    title = `¿Pausar en ${circleName}?`;
+    body =
+      end === 'infinity'
+        ? `${circleName} te verá “En pausa” hasta que la reanudes. Quien también esté en otro de tus círculos te seguirá viendo.`
+        : `${circleName} te verá “En pausa” hasta ${formatPauseEnd(end ?? '').toLowerCase()}. Quien también esté en otro de tus círculos te seguirá viendo.`;
+  } else if (pending.kind === 'resume') {
     title = '¿Reanudar tu ubicación?';
     body = 'Tus círculos volverán a verte en el mapa en tiempo real.';
   } else if (end === 'infinity') {
@@ -312,6 +407,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: spacing.md, gap: 12, paddingBottom: spacing.lg },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  scopes: { gap: spacing.sm },
 });
 
 const useStyles = makeStyles((t) => ({

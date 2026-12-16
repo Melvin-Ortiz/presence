@@ -233,6 +233,52 @@ export function PauseScheduleRow({
   );
 }
 
+// ---------------------------------------------------------------- scope (all or one circle)
+
+/** One choice of "Pausar en": every circle, or a single one (D33). */
+export function PauseScopeRow({
+  title,
+  subtitle,
+  selected,
+  disabled,
+  onPress,
+}: {
+  title: string;
+  subtitle: string;
+  selected: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const s = useStyles();
+  const frame = useSelection(selected);
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={title}
+      accessibilityHint={subtitle}
+      accessibilityState={{ checked: selected, disabled }}
+      disabled={disabled}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
+      style={({ pressed }) => pressed && styles.pressed}
+    >
+      <Animated.View style={[s.scope, frame]}>
+        <View style={styles.flex}>
+          <Text variant="bodyStrong" numberOfLines={1}>
+            {title}
+          </Text>
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {subtitle}
+          </Text>
+        </View>
+        {selected ? <Check visible /> : <View style={[styles.check, s.ring]} />}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 // ---------------------------------------------------------------- privacy notice
 
 const PRIVACY: { icon: IconName; text: string }[] = [
@@ -373,6 +419,17 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     marginBottom: spacing.xs,
   },
+  scope: {
+    minHeight: 60,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+  },
+  ring: { borderWidth: 2, borderColor: t.colors.border },
   schedule: {
     minHeight: 76,
     flexDirection: 'row',

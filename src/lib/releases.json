@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.7.0.3",
+    "title": "Pausa por círculo",
+    "date": "2026-12-16",
+    "changes": [
+      "Pausa tu ubicación en un solo círculo.",
+      "Tus otros círculos te siguen viendo.",
+      "Elígelo en Pausa, en «Pausar en»."
+    ]
+  },
+  {
     "id": "2.7.0.2",
     "title": "Ubicación más precisa",
     "date": "2026-12-16",
