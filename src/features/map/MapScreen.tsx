@@ -47,7 +47,7 @@ import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
 import { fetchUnfollowable, useCircleMap, useLocalFix } from './api';
-import { trayOrder } from './geo';
+import { formatKm, startOfToday, trailMeters, trayOrder } from './geo';
 import { MapBanners } from './MapBanners';
 import { CONTROL_WIDTH, MapControl, MapFab } from './MapControls';
 import { CirclePicker, MapHeader } from './MapHeader';
@@ -60,6 +60,7 @@ import { boundsFor, type MapMember } from './model';
 import { etaText, straightLine } from './route';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
 import { mapStyleUrl } from './style';
+import { fetchTrail } from './trail';
 import { useFollowRoute } from './useFollowRoute';
 import { glideForFixNow, useGlide } from './useGlide';
 import { useScreenLoad, useTrackOnce } from '@/lib/telemetry/perf';
@@ -266,6 +267,32 @@ function LiveMap({
       },
     };
   }, [routeFrom, routeTo, live.route]);
+  // "Tu recorrido de hoy" (D35): my own history since midnight, only while I ask for it.
+  const [showTrail, setShowTrail] = useState(false);
+  const trail = useQuery({
+    queryKey: ['my-trail', userId],
+    queryFn: () => fetchTrail(userId, startOfToday()),
+    enabled: showTrail,
+    staleTime: 60_000,
+  });
+  const trailLine = useMemo(
+    () =>
+      showTrail && trail.data && trail.data.length > 1
+        ? {
+            type: 'Feature' as const,
+            properties: {},
+            geometry: { type: 'LineString' as const, coordinates: trail.data },
+          }
+        : null,
+    [showTrail, trail.data],
+  );
+  const trailText = !showTrail
+    ? null
+    : trail.isPending
+      ? 'Cargando tu recorrido de hoy…'
+      : trail.data && trail.data.length > 1
+        ? `Recorriste ${formatKm(trailMeters(trail.data))} hoy.`
+        : 'Hoy todavía no hay recorrido guardado.';
   const eta = routeLine && live.route ? etaText(live.route.duration, live.route.profile) : null;
 
   // Tell me once when the person I follow stops sharing live.
@@ -410,6 +437,16 @@ function LiveMap({
         accessibilityLabel="Mapa del círculo"
       >
         <Camera ref={camera} initialViewState={{ center: [-74.08, 4.6], zoom: 3 }} />
+        {trailLine ? (
+          <GeoJSONSource id="my-trail" data={trailLine}>
+            <Layer
+              type="line"
+              id="my-trail-line"
+              layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+              paint={{ 'line-color': t.colors.primary, 'line-width': 4, 'line-opacity': 0.55 }}
+            />
+          </GeoJSONSource>
+        ) : null}
         {routeLine ? (
           <GeoJSONSource id="follow-route" data={routeLine}>
             <Layer
@@ -679,6 +716,13 @@ function LiveMap({
                 from={me?.location ?? null}
                 following={following === selectedMember.user_id}
                 canFollow={!blockedFollow.has(selectedMember.user_id)}
+                circleId={circleId}
+                trail={trailText}
+                onTrail={() => {
+                  const next = !showTrail;
+                  setShowTrail(next);
+                  if (next) void trail.refetch();
+                }}
                 onCenter={() => {
                   setFollowing(null);
                   flyTo(selectedMember);

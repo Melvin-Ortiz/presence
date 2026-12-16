@@ -6,6 +6,7 @@ import { friendKeys } from '@/features/friends/api';
 import { mapKeys } from '@/features/map/api';
 import { hideKeys } from '@/features/hides/api';
 import { circlePauseKey } from '@/features/pause/api';
+import { placeKeys } from '@/features/places/api';
 import type { MapMember } from '@/features/map/model';
 import { queryKeys } from '@/lib/query';
 import type { CircleMember, Profile } from '@/lib/types';
@@ -120,6 +121,17 @@ function seedAll(client: QueryClient) {
     client.setQueryData(friendKeys.profile(p.id), null);
     client.setQueryData(friendKeys.person(p.id), card);
   }
+  client.setQueryData(placeKeys.mine, [
+    { id: 'p1', circle_id: CIRCLE, name: 'Casa', lat: 4.657, lng: -74.066, radius_m: 200 },
+    {
+      id: 'p2',
+      circle_id: CIRCLE,
+      name: 'Colegio de Sofía',
+      lat: 4.66,
+      lng: -74.07,
+      radius_m: 100,
+    },
+  ]);
   client.setQueryData(hideKeys.mine, [{ viewer_id: 'u4', until: 'infinity' }]);
   client.setQueryData(circlePauseKey(ME), [
     { circle_id: CIRCLE, name: 'Familia 🏡', until: null },

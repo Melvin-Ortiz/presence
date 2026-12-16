@@ -69,3 +69,27 @@ export function movementIcon(speedMps: number | null | undefined): 'bicycle' | '
   if (speedMps >= 2.5) return 'bicycle'; // > ~9 km/h
   return null;
 }
+
+/** Local midnight of `now`: "Tu recorrido de hoy" starts there. */
+export function startOfToday(now: Date = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/** Total length in meters of a trail of [lng, lat] points. */
+export function trailMeters(coords: readonly (readonly [number, number])[]): number {
+  let total = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const [lng1, lat1] = coords[i - 1];
+    const [lng2, lat2] = coords[i];
+    total += distanceMeters({ lat: lat1, lng: lng1 }, { lat: lat2, lng: lng2 });
+  }
+  return total;
+}
+
+/** "850 m", "3,2 km", "37 km" (Spanish decimal comma). */
+export function formatKm(meters: number): string {
+  if (!Number.isFinite(meters) || meters < 0) return '0 m';
+  if (meters < 1000) return `${Math.round(meters / 10) * 10} m`;
+  const km = meters / 1000;
+  return km < 10 ? `${km.toFixed(1).replace('.', ',')} km` : `${Math.round(km)} km`;
+}

@@ -31,6 +31,7 @@ export default function AppLayout() {
         <Stack.Screen name="index" options={{ title: 'Mapa', headerShown: false }} />
         <Stack.Screen name="circles/index" options={{ title: 'Mis círculos' }} />
         <Stack.Screen name="pause" options={{ title: 'Pausa', presentation: 'modal' }} />
+        <Stack.Screen name="places" options={{ title: 'Lugares' }} />
         <Stack.Screen name="circles/new" options={{ title: 'Nuevo círculo' }} />
         <Stack.Screen name="circles/join" options={{ title: 'Unirme a un círculo' }} />
         <Stack.Screen name="circles/[id]" options={{ title: 'Círculo' }} />

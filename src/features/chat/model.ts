@@ -41,6 +41,12 @@ export type Message = {
     mime?: string;
     /** Stickers: the id of one of the app's own stickers. */
     sticker?: string;
+    /** SOS, "Ya llegué", low battery and places (D35). */
+    event?: string;
+    place?: string;
+    battery?: number;
+    /** When an alert happened (ms), if it was sent later for lack of signal. */
+    at?: number;
   } | null;
   created_at: string;
   deleted_at: string | null;

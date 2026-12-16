@@ -1,4 +1,7 @@
 import {
+  formatKm,
+  startOfToday,
+  trailMeters,
   distanceMeters,
   glideDuration,
   formatDistance,
@@ -108,5 +111,31 @@ describe('movementIcon', () => {
     expect(movementIcon(1.2)).toBeNull();
     expect(movementIcon(4)).toBe('bicycle');
     expect(movementIcon(15)).toBe('car');
+  });
+});
+
+describe('trail helpers', () => {
+  it('starts today at local midnight', () => {
+    const d = startOfToday(new Date(2026, 11, 16, 15, 30));
+    expect([d.getHours(), d.getMinutes(), d.getDate()]).toEqual([0, 0, 16]);
+  });
+  it('adds up the length of a trail', () => {
+    // ~111 m per 0.001 degree of latitude.
+    expect(
+      trailMeters([
+        [-74, 4.6],
+        [-74, 4.601],
+        [-74, 4.602],
+      ]),
+    ).toBeCloseTo(222, -1);
+    expect(trailMeters([])).toBe(0);
+  });
+});
+
+describe('formatKm', () => {
+  it('writes meters and kilometers in Spanish', () => {
+    expect(formatKm(846)).toBe('850 m');
+    expect(formatKm(3240)).toBe('3,2 km');
+    expect(formatKm(37_400)).toBe('37 km');
   });
 });
