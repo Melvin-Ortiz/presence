@@ -50,7 +50,11 @@ export function LocationBubble({
     ? 'SOS · Necesito ayuda'
     : event === 'arrived'
       ? 'Ya llegué'
-      : 'Ubicación actual';
+      : event === 'meeting_point'
+        ? 'Punto de encuentro'
+        : event === 'still'
+          ? 'Llevo rato sin moverme'
+          : 'Ubicación actual';
   return (
     <View style={styles.wrap}>
       <Pressable

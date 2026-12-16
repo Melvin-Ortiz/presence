@@ -9,6 +9,7 @@ Presence sirve para que personas que se conocen y **quieren** compartir su ubica
 ## 2. Está prohibido
 
 - **Vigilar o seguir a alguien sin su consentimiento**, incluido instalar o configurar Presence en el teléfono de otra persona sin que lo sepa.
+- Usar el **Círculo familiar** con adultos, o con menores que no estén a tu cargo, o mentir sobre la edad para entrar como tutor o como menor.
 - Acosar, amenazar, intimidar, discriminar o incitar a la violencia.
 - Publicar contenido ilegal, sexual con menores, que promueva el odio o que infrinja derechos de autor, marcas o la privacidad de otros.
 - Compartir datos personales de terceros (ubicación, fotos, mensajes) sin su permiso.

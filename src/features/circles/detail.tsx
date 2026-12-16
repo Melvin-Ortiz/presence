@@ -261,9 +261,11 @@ export function CircleHero({
   onMap,
   onChat,
   chatBusy,
+  family = false,
 }: {
   id: string;
   name: string;
+  family?: boolean;
   emblem?: string | null;
   /** Admins: tapping the emblem opens its picker. */
   onEditEmblem?: () => void;
@@ -292,7 +294,7 @@ export function CircleHero({
         </Pressable>
         <View style={styles.flex}>
           <Text variant="overline" tone="primary">
-            Círculo privado
+            {family ? 'Círculo familiar' : 'Círculo privado'}
           </Text>
           <Text variant="title" numberOfLines={2} accessibilityRole="header">
             {name}
@@ -404,9 +406,12 @@ export function InviteCard({
   onCreate,
   onShare,
   onRevoke,
+  title = 'Código de invitación',
 }: {
   code: string | null;
   expiry: string | null;
+  /** Family circles: who the code is for. */
+  title?: string;
   busy: boolean;
   disabled: boolean;
   onCreate: () => void;
@@ -451,10 +456,10 @@ export function InviteCard({
         <View
           style={styles.flex}
           accessible
-          accessibilityLabel={`Código de invitación ${pretty.split('').join(' ')}. ${expiry}`}
+          accessibilityLabel={`${title} ${pretty.split('').join(' ')}. ${expiry}`}
         >
           <Text variant="caption" tone="muted">
-            Código de invitación
+            {title}
           </Text>
           <Text variant="display" style={styles.code} numberOfLines={1}>
             {pretty}
@@ -513,12 +518,15 @@ export function MemberItem({
   member,
   isMe,
   owner,
+  badge,
   onPress,
 }: {
   member: CircleMember;
   isMe: boolean;
   /** The circle's creator (or whoever inherited it). */
   owner?: boolean;
+  /** Family circles: "Tutor" or "Menor" in place of the admin badge. */
+  badge?: string | null;
   onPress?: () => void;
 }) {
   const t = useTheme();
@@ -541,7 +549,13 @@ export function MemberItem({
           {joinedLabel(member.joined_at)}
         </Text>
       </View>
-      {admin || owner ? (
+      {badge ? (
+        <View style={[styles.role, { backgroundColor: t.colors.primarySoft }]}>
+          <Text variant="caption" color={t.colors.primary} style={styles.roleText}>
+            {badge}
+          </Text>
+        </View>
+      ) : admin || owner ? (
         <View style={[styles.role, { backgroundColor: t.colors.primarySoft }]}>
           <Icon name={owner ? 'star' : 'ribbon'} size={12} color={t.colors.primary} />
           <Text variant="caption" color={t.colors.primary} style={styles.roleText}>
@@ -552,7 +566,11 @@ export function MemberItem({
       {onPress ? <Icon name="chevron-forward" size={18} color={t.colors.subtle} /> : null}
     </>
   );
-  const label = [name, isMe ? 'tú' : null, owner ? 'creador' : admin ? 'administrador' : 'miembro']
+  const label = [
+    name,
+    isMe ? 'tú' : null,
+    badge ? badge.toLowerCase() : owner ? 'creador' : admin ? 'administrador' : 'miembro',
+  ]
     .filter(Boolean)
     .join(', ');
   return onPress ? (

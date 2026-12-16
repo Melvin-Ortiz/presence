@@ -6,6 +6,29 @@ export function toUserMessage(error: unknown): string {
       : String(error ?? '');
   const message = raw.toLowerCase();
 
+  if (message.includes('family_guardian_must_be_adult'))
+    return 'Los tutores deben ser mayores de edad. Si no lo has hecho, agrega tu año de nacimiento en tu perfil.';
+  if (message.includes('family_child_must_be_minor'))
+    return 'Este código es para un menor de edad. Pide un código de tutor.';
+  if (message.includes('family_blocked'))
+    return 'No puedes unirte: hay un bloqueo entre tú y alguien de esta familia.';
+  if (message.includes('family_child_cannot_leave'))
+    return 'En un círculo familiar, tus tutores deciden. Puedes pedirles una pausa.';
+  if (message.includes('family_pause_locked'))
+    return 'Tus tutores deciden las pausas. Puedes pedirles una pausa.';
+  if (message.includes('family_hide_locked'))
+    return 'Tus tutores siempre ven tu ubicación. Puedes pedirles una pausa.';
+  if (message.includes('family_block_locked'))
+    return 'No se puede bloquear a alguien de tu círculo familiar.';
+  if (message.includes('family_roles_fixed'))
+    return 'En un círculo familiar los tutores son admins y los menores no.';
+  if (message.includes('use_family_invite'))
+    return 'En un círculo familiar se invita como tutor o como menor.';
+  if (message.includes('pause_request_pending'))
+    return 'Ya pediste una pausa. Espera la respuesta de tus tutores.';
+  if (message.includes('not_guardian')) return 'Solo los tutores pueden hacer esto.';
+  if (message.includes('not_family_child'))
+    return 'Esto es solo para menores de un círculo familiar.';
   if (message.includes('invalid_invite')) return 'El código no existe, ya se usó o caducó.';
   if (message.includes('too_many_attempts')) return 'Demasiados intentos. Espera 15 minutos.';
   if (message.includes('not_circle_admin'))

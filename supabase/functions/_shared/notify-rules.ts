@@ -39,9 +39,26 @@ export function isFresh(createdAt: string, now: Date): boolean {
 }
 
 /** Messages with a meaning of their own (D35): SOS and arrivals, low battery, places. */
-export type LocationEvent = 'sos' | 'arrived' | 'battery_low' | 'place_arrived' | 'place_left';
+export type LocationEvent =
+  | 'sos'
+  | 'arrived'
+  | 'battery_low'
+  | 'place_arrived'
+  | 'place_left'
+  | 'trip'
+  | 'meeting_point'
+  | 'still';
 
-const EVENTS: readonly string[] = ['sos', 'arrived', 'battery_low', 'place_arrived', 'place_left'];
+const EVENTS: readonly string[] = [
+  'sos',
+  'arrived',
+  'battery_low',
+  'place_arrived',
+  'place_left',
+  'trip',
+  'meeting_point',
+  'still',
+];
 
 /** The event of a location message's payload, if it is one the app knows. */
 export function locationEvent(payload: unknown): LocationEvent | null {
@@ -80,7 +97,13 @@ export function notificationFor(input: {
             ? `${name} tiene poca batería`
             : event === 'place_arrived'
               ? `${name} llegó a uno de sus lugares`
-              : `${name} salió de uno de sus lugares`;
+              : event === 'place_left'
+                ? `${name} salió de uno de sus lugares`
+                : event === 'trip'
+                  ? `${name} va en camino`
+                  : event === 'meeting_point'
+                    ? `${name} fijó un punto de encuentro`
+                    : `${name} lleva mucho tiempo sin moverse`;
     return {
       title: input.conversationTitle ? `Presence · ${input.conversationTitle}` : 'Presence',
       message,

@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { joinCircle } from '@/features/circles/api';
 import { StepsCard } from '@/features/circles/components';
+import { consentRole } from '@/features/family/rules';
 import {
   formatInviteCode,
   isValidInviteCode,
@@ -60,6 +61,15 @@ export default function JoinCircle() {
       await queryClient.invalidateQueries({ queryKey: queryKeys.circles });
       router.replace({ pathname: '/circles/[id]', params: { id } });
     } catch (e) {
+      // A family invite: show what it means first; that screen joins after "Entendido".
+      const role = consentRole(e);
+      if (role) {
+        router.push({
+          pathname: '/family/join',
+          params: { code: normalizeInviteCode(code), role },
+        });
+        return;
+      }
       setError(toUserMessage(e));
     } finally {
       setBusy(false);

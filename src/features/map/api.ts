@@ -142,6 +142,7 @@ export function useCircleMap(circleId: string | null) {
     const refresh = debounce(() => {
       void queryClient.invalidateQueries({ queryKey: mapKeys.members(circleId) });
       void queryClient.invalidateQueries({ queryKey: locationsKey });
+      void queryClient.invalidateQueries({ queryKey: ['map-extras', circleId] });
     }, 500);
     const channel = supabase
       .channel(`map:${circleId}`)

@@ -6,6 +6,7 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SessionContext } from '@/features/auth/session';
+import { FamilyGate } from '@/features/family/FamilyGate';
 import { useAppFonts } from '@/ui/fonts';
 import { useStackOptions } from '@/ui/navigation';
 import { saveThemePreference } from '@/ui/preferences';
@@ -65,6 +66,9 @@ function Screens() {
       <Stack.Screen name="legal/licencias" options={{ title: 'Licencias' }} />
       <Stack.Screen name="legal-gate" options={{ title: 'Ajustes' }} />
       <Stack.Screen name="crash" options={{ title: 'Error' }} />
+      <Stack.Screen name="family/join" options={{ title: 'Círculo familiar' }} />
+      <Stack.Screen name="family/info" options={{ title: 'Círculo familiar' }} />
+      <Stack.Screen name="family/requests" options={{ title: 'Solicitudes de pausa' }} />
     </Stack>
   );
 }
@@ -81,6 +85,7 @@ export default function PreviewLayout() {
           >
             <Screens />
             <WhatsNewSheet />
+            <FamilyGate />
           </SessionContext.Provider>
         </QueryClientProvider>
       </ThemeProvider>
