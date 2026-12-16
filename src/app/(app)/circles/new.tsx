@@ -9,13 +9,14 @@ import { validateCircleName } from '@/features/auth/validation';
 import { useUserId } from '@/features/auth/session';
 import { createCircle, setCircleEmblem, uploadCirclePhoto } from '@/features/circles/api';
 import { CircleEmblem, EmblemPicker } from '@/features/circles/detail';
+import { createFamilyCircle } from '@/features/family/api';
 import { createCircleWithFriends } from '@/features/friends/api';
 import { FriendPicker } from '@/features/friends/FriendPicker';
 import { useFriends } from '@/features/friends/hooks';
 import { StepsCard } from '@/features/circles/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { Button, ErrorText, Field, Screen, Text } from '@/ui/components';
+import { Button, ErrorText, Field, Screen, SwitchRow, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
@@ -34,6 +35,8 @@ export default function NewCircle() {
   const me = useUserId();
   const friends = useFriends();
   const [picked, setPicked] = useState<string[]>([]);
+  // Family circle (D37): guardians and minors; friends join it only with a family code.
+  const [family, setFamily] = useState(false);
   // The image: a gradient or color (saved as the emblem) or a photo uploaded once created.
   const [emblem, setEmblem] = useState<string | null>(null);
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
@@ -63,8 +66,9 @@ export default function NewCircle() {
     setBusy(true);
     setError(null);
     try {
-      const id =
-        picked.length > 0
+      const id = family
+        ? await createFamilyCircle(name.trim())
+        : picked.length > 0
           ? await createCircleWithFriends(name.trim(), me, picked)
           : await createCircle(name.trim());
       // The circle exists even if the image fails; it can be set again from the circle.
@@ -167,8 +171,18 @@ export default function NewCircle() {
         }}
         onPhoto={() => void pickPhoto()}
       />
+      <SwitchRow
+        title="Círculo familiar"
+        subtitle="Para tutores y menores. El menor sabe qué ven."
+        icon="home-outline"
+        value={family}
+        onValueChange={(v) => {
+          setFamily(v);
+          setError(null);
+        }}
+      />
       <ErrorText>{error}</ErrorText>
-      {friends.data && friends.data.length > 0 ? (
+      {!family && friends.data && friends.data.length > 0 ? (
         <FriendPicker
           friends={friends.data}
           picked={picked}
@@ -178,18 +192,32 @@ export default function NewCircle() {
         />
       ) : null}
       <Button
-        label={picked.length > 0 ? `Crear e invitar (${picked.length})` : 'Crear círculo'}
+        label={
+          family
+            ? 'Crear círculo familiar'
+            : picked.length > 0
+              ? `Crear e invitar (${picked.length})`
+              : 'Crear círculo'
+        }
         icon="add"
         onPress={onSubmit}
         loading={busy}
       />
       <StepsCard
         title="Qué pasa después"
-        steps={[
-          'Serás su creador: nombras a los admins.',
-          'Invitas con un código o a tus amigos.',
-          'Quien acepte te verá en el mapa.',
-        ]}
+        steps={
+          family
+            ? [
+                'Serás su primer tutor.',
+                'Invitas con un código de tutor o de menor.',
+                'El menor ve qué verán sus tutores antes de unirse.',
+              ]
+            : [
+                'Serás su creador: nombras a los admins.',
+                'Invitas con un código o a tus amigos.',
+                'Quien acepte te verá en el mapa.',
+              ]
+        }
       />
     </Screen>
   );

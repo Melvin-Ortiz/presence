@@ -15,7 +15,7 @@ export type OutboxItem = {
   target: Target;
   point: Point | null;
   text: string | null;
-  extra: { place?: string; battery?: number };
+  extra: { place?: string; battery?: number; crash?: boolean; since?: number };
   /** When it happened (ms). */
   at: number;
   /** Message id per chat, fixed before the first try so a retry never duplicates. */
@@ -30,6 +30,9 @@ export const MAX_AGE_MS: Record<LocationEvent, number> = {
   battery_low: 2 * 3_600_000,
   place_arrived: 6 * 3_600_000,
   place_left: 6 * 3_600_000,
+  trip: 3_600_000,
+  meeting_point: 3_600_000,
+  still: 6 * 3_600_000,
 };
 
 /** Sent this much later than it happened, the message says when it was. */

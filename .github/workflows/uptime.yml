@@ -33,7 +33,7 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: scripts
           path: main
@@ -50,7 +50,7 @@ jobs:
           gh label create incidente --repo "$GITHUB_REPOSITORY" --color B60205 \
             --description "Caída o degradación del servicio" 2> /dev/null || true
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 

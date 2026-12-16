@@ -4,6 +4,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { chatKeys } from '@/features/chat/api';
 import { friendKeys } from '@/features/friends/api';
 import { mapKeys } from '@/features/map/api';
+import { familyCircleKey, familyKey, pauseRequestsKey } from '@/features/family/api';
 import { hideKeys } from '@/features/hides/api';
 import { circlePauseKey } from '@/features/pause/api';
 import { placeKeys } from '@/features/places/api';
@@ -291,6 +292,56 @@ function seedAll(client: QueryClient) {
       },
     })) satisfies CircleMember[],
   );
+  // `?family=guardian` or `?family=child` previews family mode (D37) on the first circle.
+  const familyMode =
+    typeof window !== 'undefined' && /family=(\w+)/.exec(window.location.search)?.[1];
+  const child = familyMode === 'child';
+  client.setQueryData(
+    familyKey,
+    familyMode
+      ? [{ circle_id: CIRCLE, family_role: child ? 'child' : 'guardian', restricted: child }]
+      : [],
+  );
+  client.setQueryData(
+    familyCircleKey(CIRCLE),
+    familyMode
+      ? {
+          family: true,
+          roles: child
+            ? { [ME]: 'child', u2: 'guardian', u3: 'guardian', u4: 'child' }
+            : { [ME]: 'guardian', u2: 'guardian', u3: 'child', u4: 'child' },
+        }
+      : { family: false, roles: {} },
+  );
+  client.setQueryData(familyCircleKey('c2'), { family: false, roles: {} });
+  client.setQueryData(
+    pauseRequestsKey,
+    familyMode
+      ? [
+          {
+            id: 'r1',
+            circle_id: CIRCLE,
+            child_id: child ? ME : 'u3',
+            minutes: 60,
+            status: 'pending',
+            created_at: ago(4),
+            child: { display_name: child ? 'Carla Méndez' : 'Mateo Gómez' },
+          },
+          {
+            id: 'r2',
+            circle_id: CIRCLE,
+            child_id: child ? ME : 'u4',
+            minutes: 30,
+            status: 'approved',
+            created_at: ago(60 * 26),
+            child: { display_name: child ? 'Carla Méndez' : 'Lucía Fernández' },
+          },
+        ]
+      : [],
+  );
+  client.setQueryData(['family-guardians', `${CIRCLE}:${child}`], child ? ['u2', 'u3'] : []);
+  client.setQueryData(['invite-role', CIRCLE, 'K7QP2X'], familyMode ? 'child' : null);
+  // `?family=child&perm=mixed` shows the permissions wall.
   client.setQueryData(['circle-invite', CIRCLE], {
     code: 'K7QP2X',
     expires_at: new Date(Date.now() + 47 * 3600_000).toISOString(),

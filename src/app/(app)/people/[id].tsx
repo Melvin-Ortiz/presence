@@ -18,6 +18,7 @@ import {
   unblockUser,
 } from '@/features/friends/api';
 import { useFriends, useSocialInbox } from '@/features/friends/hooks';
+import { useMyGuardians } from '@/features/family/api';
 import { fetchMyHides, hideKeys, setLocationHide } from '@/features/hides/api';
 import { mutualLabel, presenceLabel, primaryAction, relationLabel } from '@/features/friends/model';
 import { ListCard } from '@/features/friends/ui';
@@ -83,6 +84,8 @@ export default function Person() {
   const [error, setError] = useState<string | null>(null);
   const [hiding, setHiding] = useState(false);
   const hides = useQuery({ queryKey: hideKeys.mine, queryFn: fetchMyHides });
+  // A restricted minor cannot hide from or block a guardian (family mode, D37).
+  const isMyGuardian = useMyGuardians().includes(id);
 
   if (id === me) return <Redirect href="/settings/profile" />;
 
@@ -337,7 +340,7 @@ export default function Person() {
               </ListCard>
             ) : null}
 
-            {mate ? (
+            {mate && !isMyGuardian ? (
               <SettingsSection title="Tu ubicación" icon="location-outline">
                 <SettingsCard>
                   {hidden ? (
@@ -371,7 +374,7 @@ export default function Person() {
                     <RowDivider />
                   </>
                 ) : null}
-                {state === 'blocked' ? (
+                {isMyGuardian ? null : state === 'blocked' ? (
                   <SettingsRow
                     icon="lock-open-outline"
                     title="Desbloquear"
@@ -387,7 +390,7 @@ export default function Person() {
                     onPress={onBlock}
                   />
                 )}
-                <RowDivider />
+                {isMyGuardian ? null : <RowDivider />}
                 <SettingsRow
                   icon="flag-outline"
                   title="Reportar"

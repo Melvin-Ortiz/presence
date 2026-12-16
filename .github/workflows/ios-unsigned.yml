@@ -35,8 +35,8 @@ jobs:
       EXPO_PUBLIC_RELEASE: ${{ github.sha }}
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -67,7 +67,7 @@ jobs:
           (cd "$RUNNER_TEMP/ipa" && zip -qry Presence.ipa Payload)
           ls -lh "$RUNNER_TEMP/ipa/Presence.ipa"
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: presence-ios-unsigned-${{ github.sha }}
           path: ${{ runner.temp }}/ipa/Presence.ipa

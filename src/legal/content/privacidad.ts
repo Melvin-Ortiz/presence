@@ -11,7 +11,7 @@ El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio 
 ## 2. Resumen
 
 - Solo recogemos lo necesario para que tu círculo te vea en el mapa y puedan chatear.
-- Tu ubicación la ven **solo** las personas de tus círculos, y puedes pausarla.
+- Tu ubicación la ven **solo** las personas de tus círculos y quien reciba un enlace en vivo que tú crees, y puedes pausarla. En un **Círculo familiar**, los tutores ven la de un menor, y el menor no puede pausarla: lo sabe desde antes de unirse (ver Círculo familiar).
 - No vendemos tus datos, no mostramos anuncios y no usamos rastreadores ni servicios de analítica de terceros. Nuestras propias estadísticas de uso no incluyen mensajes ni ubicaciones, y puedes apagarlas.
 - Puedes descargar tus datos y eliminar tu cuenta desde Ajustes.
 
@@ -26,9 +26,22 @@ El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio 
 ### Ubicación
 
 - **Ubicación actual**: latitud, longitud, precisión, velocidad, rumbo, nivel de batería, si el teléfono está cargando y la actividad detectada (quieto, caminando, en vehículo). Se guarda una sola fila por persona que se reemplaza con cada actualización. Se usa para mostrarte en el mapa de tu círculo.
-- **Historial de ubicación**: los puntos de los últimos **7 días**, visibles **solo para ti**. Se borran automáticamente después.
+- **Historial de ubicación**: los puntos de los últimos **7 días**, visibles **solo para ti**. Se borran automáticamente después. Excepción: el de un menor en un Círculo familiar se guarda **30 días** y lo ven sus tutores.
+- **Lugares** que guardas (nombre, punto y radio): visibles solo para ti. Tu teléfono vigila cuándo entras o sales y, si lo eliges, avisa en el chat de un círculo («llegó a uno de sus lugares», sin decir cuál).
+- **Viajes y punto de encuentro**: si usas «Voy en camino», tu círculo ve el destino y la hora estimada de llegada mientras dura el viaje (máximo 6 horas). Un punto de encuentro lo ve todo el círculo hasta 12 horas.
+- **Enlace en vivo**: si lo creas, cualquier persona que tenga el enlace ve tu nombre de pila, tu color y tu ubicación actual hasta que caduque (de 15 minutos a 24 horas) o lo canceles. No necesita cuenta.
+- **Avisos de seguridad**: SOS, «Llegué», batería baja, posible choque y quedarte quieto mucho tiempo se envían como mensajes al chat de tus círculos, con tu ubicación en el SOS y el «Llegué». Tu teléfono los detecta con tu ubicación (no usa el micrófono ni la cámara) y no son un servicio de emergencias.
 - **Pausa**: si pausas, tu círculo deja de ver tu ubicación.
 - **Estado de los permisos** del teléfono (por ejemplo, "ubicación limitada"), para que tu círculo sepa que tu ubicación puede estar desactualizada.
+
+### Círculo familiar
+
+- Un adulto crea un **Círculo familiar** e invita a otros adultos (**tutores**) y a menores de 18 años. Tu edad sale del año de nacimiento que declaras al registrarte; **no la verificamos**.
+- Antes de unirse, el menor ve una pantalla que dice qué ven sus tutores y debe aceptarla; guardamos la fecha de esa aceptación. La app le recuerda siempre que sus tutores ven su ubicación.
+- Mientras el menor tenga menos de 18 años y haya un tutor en el círculo, sus tutores ven su ubicación en tiempo real, su historial de 30 días y su batería, y reciben avisos si apaga la ubicación, quita un permiso, no envía ubicación por más de 30 minutos o pide una pausa.
+- El menor no puede pausar su ubicación, ocultarse de sus tutores, bloquearlos, borrar su historial ni salir del círculo; puede **pedir una pausa** de 30 minutos, 1 hora o 2 horas y un tutor la aprueba o la rechaza. Esto no afecta a sus otros círculos.
+- Los avisos a los tutores llevan solo el nombre de pila y el tipo de aviso, nunca una ubicación.
+- Al cumplir 18 años todo esto termina automáticamente.
 
 ### Círculos y chats
 
@@ -72,7 +85,9 @@ Tratamos tus datos para **ejecutar el contrato** que aceptas al registrarte (pre
 
 ## 5. Quién ve tus datos
 
-- **Las personas de tus círculos**: tu nombre, foto, color, estado, ubicación actual (si no estás en pausa) y el estado de tus permisos.
+- **Las personas de tus círculos**: tu nombre, foto, color, estado, ubicación actual (si no estás en pausa), tu viaje en curso, tus avisos de seguridad y el estado de tus permisos.
+- **Quien tenga tu enlace en vivo**, mientras esté activo.
+- **Los tutores de un Círculo familiar**: lo descrito arriba sobre los menores.
 - **Las personas de cada chat**: los mensajes de ese chat.
 - **Tus amigos**: tu nombre, foto, @usuario, bio y, si lo permites, cuándo estuviste en línea. **Nunca tu ubicación**, salvo que también estén en tu círculo.
 - **Otras personas**: solo lo que permiten tus ajustes. Si activas «Aparecer en búsquedas», te pueden encontrar por nombre o @usuario; con «Quién ve tu perfil» decides si ven tu foto y tu bio. Un perfil privado no aparece para nadie fuera de tus amigos y círculos.
@@ -91,6 +106,7 @@ Las fotos de perfil se sirven con una dirección pública pero impredecible. Las
 - **Expo (servicio de notificaciones) y Google (Firebase Cloud Messaging)**: entrega de avisos en Android, solo con el nombre de quien escribe y el del chat, nunca el texto. Estados Unidos.
 - **ntfy.sh**: envío de avisos de mensajes, sin el texto, y de alertas internas al equipo (totales y errores técnicos, sin datos de personas).
 - **OpenFreeMap y OpenStreetMap**: el mapa. Reciben tu dirección IP al descargar el mapa, no tu ubicación guardada.
+- **Servidor de rutas público de OpenStreetMap (routing.openstreetmap.de)**: cuando sigues a alguien con una ruta o usas «Voy en camino», recibe el punto de salida y el de llegada para calcular el camino y la hora. No recibe tu nombre ni tu cuenta.
 - **GitHub**: distribución de los instaladores de la app. Estados Unidos.
 
 Cada proveedor trata los datos según sus propias condiciones y solo para prestar su servicio.
@@ -103,7 +119,11 @@ Tus datos se guardan en **Estados Unidos**. Al usar Presence aceptas esa transfe
 
 ## 8. Cuánto tiempo los guardamos
 
-- **Historial de ubicación**: 7 días.
+- **Historial de ubicación**: 7 días (30 días el de un menor en un Círculo familiar).
+- **Viaje en curso**: hasta que llegas o lo terminas, y como máximo 6 horas. **Punto de encuentro**: 12 horas.
+- **Enlaces en vivo**: hasta que caducan o los cancelas.
+- **Solicitudes de pausa familiares**: 30 días.
+- **Lugares guardados**: hasta que los borras o eliminas tu cuenta.
 - **Ubicación actual**: hasta la siguiente actualización o hasta que elimines tu cuenta.
 - **Códigos de invitación**: hasta 1 día después de caducar.
 - **Intentos de unión fallidos**: 1 día.
@@ -135,7 +155,7 @@ Usamos conexiones cifradas (HTTPS), contraseñas cifradas, reglas de seguridad p
 
 ## 11. Menores
 
-Presence no está dirigido a menores de **{EDAD_MÍNIMA} años**. Los menores de 18 tienen protecciones adicionales: no aparecen en búsquedas, su perfil nunca es público y no reciben mensajes de desconocidos. Ver el Aviso de Menores.
+Presence no está dirigido a menores de **{EDAD_MÍNIMA} años**. Los menores de 18 tienen protecciones adicionales: no aparecen en búsquedas, su perfil nunca es público y no reciben mensajes de desconocidos. Si forman parte de un Círculo familiar, sus tutores ven su ubicación como se explica arriba. No verificamos la edad: depende del año que cada persona declara. Ver el Aviso de Menores.
 
 ## 12. Cambios
 

@@ -10,9 +10,18 @@ Si tienes menos de 18 años, usa Presence con el conocimiento de tu padre, madre
 
 Si la ley de tu país fija una edad mayor para dar consentimiento sobre tus datos, se aplica esa edad.
 
-## 2. Uso familiar
+## 2. Círculo familiar
 
-Si un padre, madre o tutor quiere usar Presence con un menor a su cargo que cumpla la edad mínima, debe hacerlo con su conocimiento y consentimiento, nunca para vigilarlo en secreto (ver la Política de Uso Aceptable). El adulto es responsable de supervisar ese uso.
+Un padre, madre o tutor puede crear un **Círculo familiar** con un menor a su cargo que cumpla la edad mínima. Es **transparente**: nunca se hace en secreto (ver la Política de Uso Aceptable).
+
+- Antes de unirse, el menor ve qué podrán ver sus tutores y debe aceptarlo: su ubicación en tiempo real, su historial de **30 días**, su batería, cuándo llega o sale de un lugar y si apaga la ubicación o quita un permiso.
+- La app le muestra siempre un aviso de que sus tutores ven su ubicación y puede abrir la lista de lo que ven.
+- Mientras tenga menos de 18 años, el menor no puede pausar su ubicación, ocultarse de sus tutores, bloquearlos, borrar su historial ni salir del círculo. Puede **pedir una pausa** y un tutor la aprueba o la rechaza. Sus otros círculos no cambian.
+- Debe activar los permisos que mantienen la ubicación funcionando.
+- Al cumplir 18 años se terminan todas estas restricciones y deja de existir la vista de sus tutores sobre su ubicación.
+- Los tutores deben ser adultos y tener la responsabilidad legal del menor. Si el último tutor sale, el círculo familiar se cierra.
+
+Como no verificamos la edad (depende del año que se declara al registrarse), los tutores son responsables de que su uso sea correcto.
 
 ## 3. Protecciones para menores de 18
 

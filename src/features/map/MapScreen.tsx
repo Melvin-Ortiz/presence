@@ -24,6 +24,7 @@ import { useConversations } from '@/features/chat/hooks';
 import { totalUnread } from '@/features/chat/model';
 import { fetchMyCircles } from '@/features/circles/api';
 import { useSocialInbox } from '@/features/friends/hooks';
+import { extrasKey, fetchCircleExtras } from '@/features/trips/api';
 import { PermissionBanner } from '@/features/permissions/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
@@ -267,6 +268,15 @@ function LiveMap({
       },
     };
   }, [routeFrom, routeTo, live.route]);
+  // Trips and the meeting point of this circle (D36). Refreshed with the members on any
+  // profile change (the server touches the profile row) and once a minute for the estimates.
+  const extras = useQuery({
+    queryKey: extrasKey(circleId),
+    queryFn: () => fetchCircleExtras(circleId),
+    staleTime: 15_000,
+    refetchInterval: 60_000,
+  });
+  const meeting = extras.data?.meeting ?? null;
   // "Tu recorrido de hoy" (D35): my own history since midnight, only while I ask for it.
   const [showTrail, setShowTrail] = useState(false);
   const trail = useQuery({
@@ -482,6 +492,23 @@ function LiveMap({
             />
           ) : null,
         )}
+        {meeting ? (
+          <Marker
+            id="meeting-point"
+            lngLat={[meeting.lng, meeting.lat]}
+            anchor="bottom"
+            accessibilityLabel={`Punto de encuentro: ${meeting.name}`}
+          >
+            <View
+              style={[
+                styles.meetingPin,
+                { backgroundColor: t.colors.surface, borderColor: t.colors.primary },
+              ]}
+            >
+              <Text style={styles.meetingFlag}>🚩</Text>
+            </View>
+          </Marker>
+        ) : null}
       </Map>
 
       {immersive ? null : (
@@ -717,6 +744,8 @@ function LiveMap({
                 following={following === selectedMember.user_id}
                 canFollow={!blockedFollow.has(selectedMember.user_id)}
                 circleId={circleId}
+                trip={extras.data?.trips.find((x) => x.user_id === selectedMember.user_id) ?? null}
+                meeting={meeting}
                 trail={trailText}
                 onTrail={() => {
                   const next = !showTrail;
@@ -775,6 +804,15 @@ function LiveMap({
 const FIT_PADDING = { top: 180, bottom: 280, left: 60, right: CONTROL_WIDTH + 48 };
 
 const styles = StyleSheet.create({
+  meetingPin: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  meetingFlag: { fontSize: 20, lineHeight: 24 },
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   gap: { height: 6 },

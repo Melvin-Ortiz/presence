@@ -129,6 +129,15 @@ describe('location events (D35)', () => {
     expect(notificationFor({ ...base, payload: { event: 'battery_low' } }).message).toBe(
       'Ana tiene poca batería',
     );
+    expect(notificationFor({ ...base, payload: { event: 'trip' } }).message).toBe(
+      'Ana va en camino',
+    );
+    expect(notificationFor({ ...base, payload: { event: 'meeting_point' } }).message).toBe(
+      'Ana fijó un punto de encuentro',
+    );
+    expect(notificationFor({ ...base, payload: { event: 'still' } }).message).toBe(
+      'Ana lleva mucho tiempo sin moverse',
+    );
     expect(notificationFor({ ...base, payload: { event: 'nope' } }).message).toBe(
       'Ana compartió su ubicación',
     );
