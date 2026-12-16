@@ -27,9 +27,9 @@ jobs:
       # Errors report this commit as their release (docs/PLAN-DE-EVENTOS.md).
       EXPO_PUBLIC_RELEASE: ${{ github.sha }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -58,7 +58,7 @@ jobs:
           cd ..
           find sourcemaps -name '*.map'
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: sourcemaps-${{ github.sha }}
           path: sourcemaps/
