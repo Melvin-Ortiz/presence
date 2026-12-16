@@ -15,189 +15,3356 @@
       content="Ve dónde está tu gente en tiempo real y chatea con ella. Gratis y sin anuncios."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_LA" />
+    <meta property="og:image" content="https://melvin-ortiz.github.io/presence/img/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="img/logo.webp" type="image/webp" />
+    <link
+      rel="preload"
+      href="fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="presence.css" />
     <link rel="stylesheet" href="landing.css" />
+    <!-- theme-boot -->
+    <script>
+      (function (d) {
+        d.classList.add('js');
+        var t = null;
+        try {
+          t = localStorage.getItem('presence-theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark')
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.setAttribute('data-theme', t);
+      })(document.documentElement);
+    </script>
+    <!-- /theme-boot -->
   </head>
   <body>
-    <header class="nav">
-      <a class="logo" href="./">
-        <picture>
-          <source srcset="img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
-          <img src="img/logo.webp" alt="" width="32" height="32" />
-        </picture>
-        Presence
-      </a>
-      <nav aria-label="Principal">
-        <a href="#como-funciona">Cómo funciona</a>
-        <a href="#privacidad">Privacidad</a>
-        <a href="#instalar">Instalar</a>
-        <a href="ayuda/">Ayuda</a>
-      </nav>
-    </header>
-
-    <main>
-      <section class="hero">
-        <div class="hero-text">
-          <h1>Tu círculo, en el mapa.</h1>
-          <p class="lead">
-            Ve dónde está tu gente en tiempo real y chatea con ella. Tú decides con quién compartes
-            y puedes pausar cuando quieras.
-          </p>
-          <div class="cta">
-            <a
-              class="btn primary"
-              id="apk"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-            >
-              Descargar para Android
-            </a>
-            <a class="btn" href="#iphone">Instalar en iPhone</a>
-          </div>
-          <p class="small muted" id="version">Gratis. Sin anuncios.</p>
-        </div>
-        <picture class="hero-art">
-          <source srcset="img/onboarding-1-dark.webp" media="(prefers-color-scheme: dark)" />
-          <img
-            src="img/onboarding-1.webp"
-            alt="Un mapa con varias personas ubicadas en sus lugares"
-            width="900"
-            height="753"
+    <!-- Shared drawings: the map, the pins and the little signs used by every scene below. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".28" />
+          <stop offset=".5" stop-color="#fff" stop-opacity="0" />
+          <stop offset="1" stop-color="#4f46e5" stop-opacity=".12" />
+        </linearGradient>
+        <g id="bld">
+          <rect x="64" y="64" width="84" height="56" rx="8" />
+          <rect x="164" y="64" width="100" height="56" rx="8" />
+          <rect x="64" y="140" width="130" height="72" rx="8" />
+          <rect x="210" y="140" width="54" height="72" rx="8" />
+          <rect x="337" y="64" width="106" height="64" rx="8" />
+          <rect x="337" y="146" width="50" height="66" rx="8" />
+          <rect x="400" y="146" width="43" height="66" rx="8" />
+          <rect x="64" y="287" width="100" height="76" rx="8" />
+          <rect x="180" y="287" width="84" height="76" rx="8" />
+          <rect x="337" y="287" width="106" height="76" rx="8" />
+          <rect x="517" y="287" width="110" height="76" rx="8" />
+          <rect x="643" y="287" width="93" height="76" rx="8" />
+          <rect x="337" y="437" width="50" height="100" rx="8" />
+          <rect x="400" y="437" width="43" height="100" rx="8" />
+        </g>
+        <g id="map-base">
+          <rect width="800" height="600" rx="44" style="fill: var(--map-road)" />
+          <rect x="40" y="40" width="247" height="197" rx="14" style="fill: var(--map-block)" />
+          <rect x="313" y="40" width="154" height="197" rx="14" style="fill: var(--map-block)" />
+          <rect x="493" y="40" width="267" height="197" rx="14" style="fill: var(--map-park)" />
+          <rect x="40" y="263" width="247" height="124" rx="14" style="fill: var(--map-block)" />
+          <rect x="313" y="263" width="154" height="124" rx="14" style="fill: var(--map-block)" />
+          <rect x="493" y="263" width="267" height="124" rx="14" style="fill: var(--map-block)" />
+          <rect x="40" y="413" width="247" height="147" rx="14" style="fill: var(--map-park)" />
+          <rect x="313" y="413" width="154" height="147" rx="14" style="fill: var(--map-block)" />
+          <rect x="493" y="413" width="267" height="147" rx="14" style="fill: var(--map-water)" />
+          <use href="#bld" transform="translate(4 6)" style="fill: var(--map-shade)" />
+          <use href="#bld" style="fill: var(--map-building)" />
+          <g style="fill: var(--map-tree)">
+            <circle cx="530" cy="82" r="11" />
+            <circle cx="580" cy="130" r="14" />
+            <circle cx="640" cy="90" r="10" />
+            <circle cx="700" cy="150" r="13" />
+            <circle cx="680" cy="70" r="9" />
+            <circle cx="90" cy="450" r="12" />
+            <circle cx="150" cy="510" r="15" />
+            <circle cx="220" cy="455" r="10" />
+            <circle cx="250" cy="520" r="12" />
+          </g>
+          <g fill="none" stroke-linecap="round" stroke-width="3" style="stroke: var(--map-wave)">
+            <path d="M530 470q18-12 36 0t36 0 36 0" />
+            <path d="M600 520q18-12 36 0t36 0 36 0" />
+          </g>
+          <path
+            d="M300 40V560M480 40V560M40 250H760M40 400H760"
+            fill="none"
+            stroke-width="2.5"
+            stroke-dasharray="10 12"
+            style="stroke: var(--map-dash)"
           />
-        </picture>
+          <rect width="800" height="600" rx="44" fill="url(#sheen)" />
+        </g>
+        <g id="pin">
+          <ellipse cx="0" cy="2" rx="13" ry="4.5" fill="#0f172a" opacity=".25" />
+          <path d="M-10 -28 L0 0 L10 -28Z" style="fill: var(--c)" />
+          <circle cx="0" cy="-46" r="25" style="fill: var(--c)" />
+          <circle cx="0" cy="-46" r="20" fill="#fff" />
+          <circle cx="0" cy="-46" r="13" style="fill: var(--skin)" />
+          <path d="M-13 -48a13 13 0 0 1 26 0q-13-9-26 0Z" style="fill: var(--hair)" />
+          <circle cx="-4.5" cy="-45" r="1.5" fill="#1e1b4b" opacity=".75" />
+          <circle cx="4.5" cy="-45" r="1.5" fill="#1e1b4b" opacity=".75" />
+          <path
+            d="M-4 -39q4 3.5 8 0"
+            fill="none"
+            stroke="#1e1b4b"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            opacity=".7"
+          />
+          <path
+            d="M-17 -56a20 20 0 0 1 12-9"
+            fill="none"
+            stroke="#fff"
+            stroke-width="3"
+            stroke-linecap="round"
+            opacity=".55"
+          />
+        </g>
+        <linearGradient id="pin-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".28" />
+          <stop offset="1" stop-color="#000" stop-opacity=".22" />
+        </linearGradient>
+        <g id="pin-glass">
+          <ellipse cx="0" cy="2" rx="12" ry="4" fill="#0f172a" opacity=".3" />
+          <path
+            d="M0 0C-4 -10 -24 -26 -24 -46a24 24 0 0 1 48 0C24 -26 4 -10 0 0Z"
+            style="fill: var(--c)"
+          />
+          <path
+            d="M0 0C-4 -10 -24 -26 -24 -46a24 24 0 0 1 48 0C24 -26 4 -10 0 0Z"
+            fill="url(#pin-shade)"
+          />
+          <circle cx="0" cy="-46" r="17" fill="#fff" opacity=".96" />
+          <circle cx="0" cy="-50" r="6.5" style="fill: var(--c)" />
+          <path d="M-11 -35a11 9 0 0 1 22 0Z" style="fill: var(--c)" />
+          <path
+            d="M-16 -62a22 22 0 0 1 14-8"
+            fill="none"
+            stroke="#fff"
+            stroke-width="3"
+            stroke-linecap="round"
+            opacity=".6"
+          />
+        </g>
+        <g id="bubble-dots">
+          <path
+            d="M0 0h92a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16H34l-14 14v-14H16A16 16 0 0 1 0 30V16A16 16 0 0 1 0 0Z"
+            style="fill: var(--bubble)"
+            transform="translate(-6 0)"
+          />
+          <circle cx="32" cy="23" r="5" style="fill: var(--primary)" />
+          <circle cx="54" cy="23" r="5" style="fill: var(--primary)" opacity=".65" />
+          <circle cx="76" cy="23" r="5" style="fill: var(--primary)" opacity=".35" />
+        </g>
+        <g id="bubble-lines">
+          <path
+            d="M0 0h104a16 16 0 0 1 16 16v14a16 16 0 0 1-16 16H34l-14 14v-14H16A16 16 0 0 1 0 30V16A16 16 0 0 1 0 0Z"
+            style="fill: var(--bubble)"
+            transform="translate(-6 0)"
+          />
+          <rect
+            x="14"
+            y="14"
+            width="86"
+            height="7"
+            rx="3.5"
+            style="fill: var(--primary)"
+            opacity=".55"
+          />
+          <rect
+            x="14"
+            y="27"
+            width="52"
+            height="7"
+            rx="3.5"
+            style="fill: var(--primary)"
+            opacity=".3"
+          />
+        </g>
+        <g id="pause-badge">
+          <circle r="20" style="fill: var(--solid)" />
+          <rect x="-8" y="-9" width="5.5" height="18" rx="2.5" fill="#fff" />
+          <rect x="2.5" y="-9" width="5.5" height="18" rx="2.5" fill="#fff" />
+        </g>
+      </defs>
+    </svg>
+
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <!-- site-header -->
+    <header class="site-header" data-header>
+      <div class="in">
+        <a class="logo" href="./">
+          <img class="logo-light" src="img/logo.webp" alt="" width="46" height="46" />
+          <img class="logo-dark" src="img/logo-dark.webp" alt="" width="46" height="46" />
+          <span>Presence</span>
+        </a>
+        <nav class="main-nav" id="menu" aria-label="Principal">
+          <a href="./#como-funciona" data-spy="como-funciona">Cómo funciona</a>
+          <a href="./#privacidad" data-spy="privacidad">Privacidad</a>
+          <a href="instalar/">Instalar</a>
+          <a href="ayuda/">Ayuda</a>
+          <a href="estado/">Estado</a>
+          <span class="nav-ink" aria-hidden="true"></span>
+          <div class="menu-extra">
+            <a
+              class="btn primary"
+              data-dl="apk"
+              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+              >Descargar para Android</a
+            >
+            <a class="btn" href="instalar/#iphone">Instalar en iPhone</a>
+          </div>
+        </nav>
+        <div class="head-actions">
+          <a
+            class="ver-chip"
+            href="https://github.com/Melvin-Ortiz/presence/releases"
+            data-version-chip
+            hidden
+          ></a>
+          <button
+            class="icon-btn theme-btn"
+            type="button"
+            data-theme-toggle
+            aria-label="Cambiar el tema"
+          >
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path
+                d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+              />
+            </svg>
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+            </svg>
+          </button>
+          <a class="btn primary sm head-cta" href="instalar/"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
+            ><span>Descargar</span></a
+          >
+          <button
+            class="icon-btn menu-btn"
+            type="button"
+            aria-controls="menu"
+            aria-expanded="false"
+            aria-label="Abrir el menú"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="l1" d="M4 7h16" />
+              <path class="l2" d="M4 12h16" />
+              <path class="l3" d="M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <!-- /site-header -->
+
+    <main id="contenido">
+      <!-- 1. Hero -->
+      <section class="hero">
+        <div class="art-slot hero-backdrop" data-art="hero-backdrop"></div>
+        <div class="blob b1" aria-hidden="true"></div>
+        <div class="blob b2" aria-hidden="true"></div>
+        <div class="wrap hero-grid">
+          <div class="hero-text">
+            <p class="chip reveal">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+                <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+              </svg>
+              Gratis · Sin anuncios · Sin venta de datos
+            </p>
+            <h1 aria-label="Tu círculo, en el mapa.">
+              <span class="w" style="--i: 0" aria-hidden="true">Tu</span>
+              <span class="w" style="--i: 1" aria-hidden="true">círculo,</span>
+              <br />
+              <span class="w g1" style="--i: 2" aria-hidden="true">en</span>
+              <span class="w g2" style="--i: 3" aria-hidden="true">el</span>
+              <span class="w g3" style="--i: 4" aria-hidden="true">mapa.</span>
+            </h1>
+            <p class="lead reveal" style="--d: 0.5s">
+              Ve dónde está tu gente en tiempo real y chatea con ella. Tú decides con quién
+              compartes y puedes pausar cuando quieras.
+            </p>
+            <div class="cta reveal" style="--d: 0.65s">
+              <a
+                class="btn primary mag"
+                data-dl="apk"
+                href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+              >
+                <svg class="b-ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />
+                </svg>
+                Descargar para Android
+              </a>
+              <a class="btn mag" href="instalar/#iphone">
+                <svg class="b-ico fill" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+                  />
+                </svg>
+                Instalar en iPhone
+              </a>
+            </div>
+            <ul class="proof reveal" style="--d: 0.8s">
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+                Gratis
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+                Sin anuncios
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+                Historial de 7 días
+              </li>
+            </ul>
+            <p class="small muted note reveal" style="--d: 0.9s">
+              <span data-version>Última versión</span> · En iPhone se instala con SideStore y
+              seguimos puliendo la experiencia.
+            </p>
+          </div>
+
+          <div class="hero-stage" data-tilt>
+            <div class="hero-art">
+              <div class="scene">
+                <div class="map-card art-slot hero-main" data-art="hero-main">
+                  <svg
+                    class="map-art"
+                    viewBox="0 0 800 600"
+                    role="img"
+                    aria-label="Un mapa con cuatro personas que se mueven por la ciudad"
+                  >
+                    <use href="#map-base" />
+                    <g class="route" fill="none" stroke-linecap="round" stroke-width="5">
+                      <path d="M300 90V250H480V90Z" />
+                      <path d="M480 250V400H300V250Z" />
+                    </g>
+                    <g
+                      class="walker w1"
+                      transform="translate(300 90)"
+                      style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" transform="scale(1.25)" />
+                    </g>
+                    <g
+                      class="walker w2"
+                      transform="translate(480 250)"
+                      style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" transform="scale(1.25)" />
+                    </g>
+                    <g
+                      class="walker w3"
+                      transform="translate(300 540)"
+                      style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" transform="scale(1.25)" />
+                    </g>
+                    <g
+                      transform="translate(300 400)"
+                      style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                    >
+                      <circle class="pulse big" r="18" />
+                      <circle class="pulse big d" r="18" />
+                      <use href="#pin" transform="scale(1.4)" />
+                    </g>
+                    <g transform="translate(340 150)">
+                      <use class="bubble hb1" href="#bubble-dots" />
+                    </g>
+                    <g transform="translate(520 310)">
+                      <use class="bubble hb2" href="#bubble-lines" />
+                    </g>
+                  </svg>
+                </div>
+                <span class="badge b-circle">
+                  <span class="faces" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  Círculo Familia
+                </span>
+                <span class="badge b-live">
+                  <i class="live-dot" aria-hidden="true"></i>
+                  En vivo
+                </span>
+                <span class="badge b-pause">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="6.5" y="5" width="4" height="14" rx="1.5" />
+                    <rect x="13.5" y="5" width="4" height="14" rx="1.5" />
+                  </svg>
+                  Pausa: 1 hora
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a class="scroll-cue" href="#como-funciona" aria-label="Seguir bajando"><span></span></a>
       </section>
 
-      <section id="como-funciona" class="band">
-        <h2>Todo lo que necesitan, nada de más</h2>
-        <div class="features">
-          <article class="feature">
-            <picture>
-              <source srcset="img/header-circles-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="img/header-circles.webp" alt="" width="720" height="480" loading="lazy" />
-            </picture>
-            <h3>Círculos</h3>
-            <p>
-              Crea un círculo para tu familia, tu pareja o tus amigos e invítalos con un código.
-              Solo quienes están en el círculo se ven entre sí.
+      <!-- 2. Story: the three promises, then a sticky map that changes -->
+      <section id="como-funciona" class="story">
+        <div class="promise wrap">
+          <div class="promise-head">
+            <h2 class="reveal">
+              <span class="eyebrow-inline">Nuestra promesa</span>Para saber que
+              <span class="grad-text">los tuyos</span> llegaron bien.
+            </h2>
+            <p class="lead reveal" style="--d: 0.1s">
+              Presence te muestra dónde está tu gente y te deja chatear con ella. Y se compromete
+              con tres cosas.
             </p>
-          </article>
-          <article class="feature">
-            <picture>
-              <source srcset="img/onboarding-2-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="img/onboarding-2.webp" alt="" width="900" height="786" loading="lazy" />
-            </picture>
-            <h3>Mapa y chats</h3>
-            <p>
-              Mira dónde está cada quien, síguelo con la ruta en tiempo real y conversa en chats
-              individuales o de grupo, con notas de voz, fotos y stickers.
-            </p>
-          </article>
-          <article class="feature">
-            <picture>
-              <source srcset="img/pause-hero-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img src="img/pause-hero.webp" alt="" width="800" height="800" loading="lazy" />
-            </picture>
-            <h3>Pausa cuando quieras</h3>
-            <p>
-              Una hora, ocho horas o hasta mañana. Mientras estés en pausa, nadie te ve. Los chats
-              siguen activos.
-            </p>
-          </article>
+          </div>
+          <div class="tiles">
+            <article class="tile t-a reveal" data-tile>
+              <div class="tile-copy">
+                <p class="tile-n">01</p>
+                <h3>Cero anuncios.</h3>
+                <p class="muted">Presence es gratis y no te muestra publicidad.</p>
+              </div>
+              <div class="tile-stage">
+                <div class="tile-base art-slot" data-art="promise-1"></div>
+                <svg class="tile-fx" viewBox="0 0 1024 1024" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="fxAd" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#fb923c" />
+                      <stop offset="1" stop-color="#ec4899" />
+                    </linearGradient>
+                    <linearGradient id="fxSw" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                      <stop offset=".5" stop-color="#fff" />
+                      <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path class="fxsweep" d="M205 600 A307 300 0 0 1 819 600" pathLength="100" />
+                  <ellipse class="fxpulse" style="--d: 0s" cx="512" cy="490" rx="60" ry="40" />
+                  <ellipse class="fxpulse" style="--d: 1.2s" cx="512" cy="490" rx="60" ry="40" />
+                  <ellipse class="fxpulse" style="--d: 0.4s" cx="453" cy="712" rx="34" ry="18" />
+                  <ellipse class="fxpulse" style="--d: 1.6s" cx="623" cy="628" rx="30" ry="16" />
+                  <ellipse class="fxpulse" style="--d: 0.8s" cx="379" cy="567" rx="42" ry="42" />
+                  <ellipse class="fxpulse" style="--d: 2s" cx="663" cy="506" rx="42" ry="42" />
+                  <g transform="translate(267 348)">
+                    <g
+                      class="fxad"
+                      style="--rot: -43deg; --bx: -190px; --by: -13px; --sp: -90deg; --d: 0s"
+                    >
+                      <rect x="-78" y="-50" width="156" height="100" rx="14" class="adbg" />
+                      <rect x="-66" y="-38" width="70" height="52" rx="8" fill="url(#fxAd)" />
+                      <circle cx="-42" cy="-18" r="8" fill="#fff" opacity=".8" />
+                      <path d="M-66 14l22-22 16 14 12-10 18 18z" fill="#fff" opacity=".55" />
+                      <rect x="14" y="-36" width="46" height="8" rx="4" class="adln" />
+                      <rect x="14" y="-20" width="36" height="8" rx="4" class="adln" />
+                      <rect x="14" y="-4" width="52" height="20" rx="10" fill="#f97316" />
+                      <rect x="-66" y="22" width="120" height="8" rx="4" class="adln" />
+                      <circle cx="64" cy="-36" r="9" fill="#ef4444" />
+                      <path
+                        d="M60 -40l8 8M68 -40l-8 8"
+                        stroke="#fff"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(300 383) rotate(-43)">
+                    <g class="fxrip" style="--d: 0s">
+                      <ellipse rx="86" ry="16" />
+                      <ellipse rx="52" ry="9" />
+                      <path class="dent" d="M-46 0Q0 26 46 0" />
+                    </g>
+                  </g>
+                  <g transform="translate(300 383)">
+                    <circle class="fxsp" style="--sx: -89px; --sy: 23px; --d: 0s" r="5" />
+                    <circle class="fxsp" style="--sx: -90px; --sy: -6px; --d: 0s" r="4" />
+                    <circle class="fxsp" style="--sx: -90px; --sy: -36px; --d: 0s" r="3" />
+                  </g>
+                  <g transform="translate(406 268)">
+                    <g
+                      class="fxad"
+                      style="--rot: -17deg; --bx: -107px; --by: -157px; --sp: 60deg; --d: -1.5s"
+                    >
+                      <rect x="-78" y="-50" width="156" height="100" rx="14" class="adbg" />
+                      <rect x="-66" y="-38" width="70" height="52" rx="8" fill="url(#fxAd)" />
+                      <circle cx="-42" cy="-18" r="8" fill="#fff" opacity=".8" />
+                      <path d="M-66 14l22-22 16 14 12-10 18 18z" fill="#fff" opacity=".55" />
+                      <rect x="14" y="-36" width="46" height="8" rx="4" class="adln" />
+                      <rect x="14" y="-20" width="36" height="8" rx="4" class="adln" />
+                      <rect x="14" y="-4" width="52" height="20" rx="10" fill="#f97316" />
+                      <rect x="-66" y="22" width="120" height="8" rx="4" class="adln" />
+                      <circle cx="64" cy="-36" r="9" fill="#ef4444" />
+                      <path
+                        d="M60 -40l8 8M68 -40l-8 8"
+                        stroke="#fff"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(420 314) rotate(-17)">
+                    <g class="fxrip" style="--d: -1.5s">
+                      <ellipse rx="86" ry="16" />
+                      <ellipse rx="52" ry="9" />
+                      <path class="dent" d="M-46 0Q0 26 46 0" />
+                    </g>
+                  </g>
+                  <g transform="translate(420 314)">
+                    <circle class="fxsp" style="--sx: -72px; --sy: -38px; --d: -1.5s" r="5" />
+                    <circle class="fxsp" style="--sx: -50px; --sy: -75px; --d: -1.5s" r="4" />
+                    <circle class="fxsp" style="--sx: -29px; --sy: -111px; --d: -1.5s" r="3" />
+                  </g>
+                  <g transform="translate(625 270)">
+                    <g
+                      class="fxad"
+                      style="--rot: 18deg; --bx: 113px; --by: -153px; --sp: -70deg; --d: -3s"
+                    >
+                      <rect x="-78" y="-50" width="156" height="100" rx="14" class="adbg" />
+                      <rect x="-66" y="-38" width="70" height="52" rx="8" fill="url(#fxAd)" />
+                      <circle cx="-42" cy="-18" r="8" fill="#fff" opacity=".8" />
+                      <path d="M-66 14l22-22 16 14 12-10 18 18z" fill="#fff" opacity=".55" />
+                      <rect x="14" y="-36" width="46" height="8" rx="4" class="adln" />
+                      <rect x="14" y="-20" width="36" height="8" rx="4" class="adln" />
+                      <rect x="14" y="-4" width="52" height="20" rx="10" fill="#f97316" />
+                      <rect x="-66" y="22" width="120" height="8" rx="4" class="adln" />
+                      <circle cx="64" cy="-36" r="9" fill="#ef4444" />
+                      <path
+                        d="M60 -40l8 8M68 -40l-8 8"
+                        stroke="#fff"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(610 316) rotate(18)">
+                    <g class="fxrip" style="--d: -3s">
+                      <ellipse rx="86" ry="16" />
+                      <ellipse rx="52" ry="9" />
+                      <path class="dent" d="M-46 0Q0 26 46 0" />
+                    </g>
+                  </g>
+                  <g transform="translate(610 316)">
+                    <circle class="fxsp" style="--sx: -2px; --sy: -61px; --d: -3s" r="5" />
+                    <circle class="fxsp" style="--sx: 53px; --sy: -72px; --d: -3s" r="4" />
+                    <circle class="fxsp" style="--sx: 109px; --sy: -84px; --d: -3s" r="3" />
+                  </g>
+                  <g transform="translate(752 344)">
+                    <g
+                      class="fxad"
+                      style="--rot: 42deg; --bx: 189px; --by: -20px; --sp: 100deg; --d: -4.5s"
+                    >
+                      <rect x="-78" y="-50" width="156" height="100" rx="14" class="adbg" />
+                      <rect x="-66" y="-38" width="70" height="52" rx="8" fill="url(#fxAd)" />
+                      <circle cx="-42" cy="-18" r="8" fill="#fff" opacity=".8" />
+                      <path d="M-66 14l22-22 16 14 12-10 18 18z" fill="#fff" opacity=".55" />
+                      <rect x="14" y="-36" width="46" height="8" rx="4" class="adln" />
+                      <rect x="14" y="-20" width="36" height="8" rx="4" class="adln" />
+                      <rect x="14" y="-4" width="52" height="20" rx="10" fill="#f97316" />
+                      <rect x="-66" y="22" width="120" height="8" rx="4" class="adln" />
+                      <circle cx="64" cy="-36" r="9" fill="#ef4444" />
+                      <path
+                        d="M60 -40l8 8M68 -40l-8 8"
+                        stroke="#fff"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(720 379) rotate(42)">
+                    <g class="fxrip" style="--d: -4.5s">
+                      <ellipse rx="86" ry="16" />
+                      <ellipse rx="52" ry="9" />
+                      <path class="dent" d="M-46 0Q0 26 46 0" />
+                    </g>
+                  </g>
+                  <g transform="translate(720 379)">
+                    <circle class="fxsp" style="--sx: 30px; --sy: -33px; --d: -4.5s" r="5" />
+                    <circle class="fxsp" style="--sx: 90px; --sy: -9px; --d: -4.5s" r="4" />
+                    <circle class="fxsp" style="--sx: 149px; --sy: 14px; --d: -4.5s" r="3" />
+                  </g>
+                  <path
+                    class="fxtw"
+                    style="--d: 0s"
+                    transform="translate(175 330) scale(1.2)"
+                    d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                  />
+                  <path
+                    class="fxtw"
+                    style="--d: -1s"
+                    transform="translate(860 300) scale(1)"
+                    d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                  />
+                  <path
+                    class="fxtw"
+                    style="--d: -2s"
+                    transform="translate(120 700) scale(0.9)"
+                    d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                  />
+                  <path
+                    class="fxtw"
+                    style="--d: -0.6s"
+                    transform="translate(905 650) scale(1.1)"
+                    d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                  />
+                  <path
+                    class="fxtw"
+                    style="--d: -1.6s"
+                    transform="translate(512 215) scale(0.9)"
+                    d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                  />
+                </svg>
+              </div>
+              <svg
+                class="tile-art"
+                viewBox="0 0 480 520"
+                preserveAspectRatio="xMidYMax meet"
+                role="img"
+                aria-label="Los anuncios chocan contra una barrera y no llegan a tu mapa"
+              >
+                <defs>
+                  <linearGradient id="adg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#fb923c" />
+                    <stop offset="1" stop-color="#ec4899" />
+                  </linearGradient>
+                  <linearGradient id="adg2" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#38bdf8" />
+                    <stop offset="1" stop-color="#6366f1" />
+                  </linearGradient>
+                  <linearGradient id="adg3" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#fde047" />
+                    <stop offset="1" stop-color="#fb923c" />
+                  </linearGradient>
+                  <linearGradient id="shg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#4f46e5" />
+                    <stop offset="1" stop-color="#9333ea" />
+                  </linearGradient>
+                  <linearGradient id="domeg" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#6366f1" />
+                    <stop offset=".5" stop-color="#c084fc" />
+                    <stop offset="1" stop-color="#f472b6" />
+                  </linearGradient>
+                  <radialGradient id="glowA" cx="50%" cy="60%" r="55%">
+                    <stop offset="0" stop-color="#7c5cff" stop-opacity=".4" />
+                    <stop offset="1" stop-color="#7c5cff" stop-opacity="0" />
+                  </radialGradient>
+                  <clipPath id="clipPhone">
+                    <rect x="122" y="246" width="236" height="170" rx="24" />
+                  </clipPath>
+                </defs>
+                <g transform="translate(0 78)">
+                  <ellipse cx="240" cy="250" rx="230" ry="190" fill="url(#glowA)" />
+                  <path class="dome-fill" d="M40 205Q240 70 440 205Z" />
+                  <path
+                    class="dome-in"
+                    d="M64 205Q240 94 416 205"
+                    fill="none"
+                    stroke-width="2"
+                    stroke-dasharray="3 9"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    class="dome"
+                    d="M40 205Q240 70 440 205"
+                    fill="none"
+                    stroke="url(#domeg)"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                  />
+                  <circle class="twinkle" cx="62" cy="168" r="3.5" />
+                  <circle class="twinkle t2" cx="418" cy="160" r="3" />
+                  <circle class="twinkle t3" cx="240" cy="92" r="3" />
+                  <rect x="110" y="232" width="260" height="190" rx="38" class="phone" />
+                  <g clip-path="url(#clipPhone)">
+                    <rect x="122" y="246" width="236" height="170" style="fill: var(--map-block)" />
+                    <path
+                      d="M122 300H358M122 360H358M200 246V416M290 246V416"
+                      fill="none"
+                      stroke-width="12"
+                      style="stroke: var(--map-road)"
+                    />
+                    <rect
+                      x="128"
+                      y="368"
+                      width="64"
+                      height="42"
+                      rx="8"
+                      style="fill: var(--map-park)"
+                    />
+                    <circle cx="146" cy="388" r="6" style="fill: var(--map-tree)" />
+                    <circle cx="168" cy="382" r="5" style="fill: var(--map-tree)" />
+                    <rect
+                      x="298"
+                      y="252"
+                      width="54"
+                      height="40"
+                      rx="8"
+                      style="fill: var(--map-water)"
+                    />
+                    <rect
+                      x="208"
+                      y="252"
+                      width="74"
+                      height="40"
+                      rx="6"
+                      style="fill: var(--map-building)"
+                    />
+                    <rect
+                      x="208"
+                      y="306"
+                      width="74"
+                      height="46"
+                      rx="6"
+                      style="fill: var(--map-building)"
+                    />
+                    <path
+                      class="route-a"
+                      d="M160 340Q200 300 245 330T330 318"
+                      fill="none"
+                      stroke-width="3.5"
+                      stroke-dasharray="3 9"
+                      stroke-linecap="round"
+                    />
+                    <g
+                      transform="translate(160 342) scale(0.5)"
+                      style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                    >
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      transform="translate(246 332) scale(0.5)"
+                      style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                    >
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      transform="translate(332 320) scale(0.5)"
+                      style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                    >
+                      <use href="#pin" />
+                    </g>
+                    <g transform="translate(262 270)">
+                      <use href="#bubble-dots" transform="scale(.5)" />
+                    </g>
+                  </g>
+                  <rect x="206" y="236" width="68" height="9" rx="4.5" class="notch" />
+                  <g transform="translate(100 171)">
+                    <ellipse class="rip" rx="46" ry="12" style="--d: 0s" />
+                    <ellipse class="rip r2" rx="46" ry="12" style="--d: 0s" />
+                  </g>
+                  <g transform="translate(190 142)">
+                    <ellipse class="rip" rx="46" ry="12" style="--d: -1.5s" />
+                    <ellipse class="rip r2" rx="46" ry="12" style="--d: -1.5s" />
+                  </g>
+                  <g transform="translate(290 142)">
+                    <ellipse class="rip" rx="46" ry="12" style="--d: -3s" />
+                    <ellipse class="rip r2" rx="46" ry="12" style="--d: -3s" />
+                  </g>
+                  <g transform="translate(380 171)">
+                    <ellipse class="rip" rx="46" ry="12" style="--d: -4.5s" />
+                    <ellipse class="rip r2" rx="46" ry="12" style="--d: -4.5s" />
+                  </g>
+                  <g class="shield" transform="translate(240 190)">
+                    <path
+                      d="M0 -26l24 9v21c0 16-10 27-24 34-14-7-24-18-24-34v-21z"
+                      fill="url(#shg)"
+                    />
+                    <path
+                      d="M-11 4l8 8 15-17"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </g>
+                  <g class="ad" style="--x: 40px; --ty: 94px; --dir: 1; --d: 0s">
+                    <rect width="120" height="76" rx="12" class="ad-card" />
+                    <rect x="8" y="8" width="104" height="34" rx="8" fill="url(#adg)" />
+                    <circle cx="92" cy="22" r="8" fill="#fde68a" />
+                    <path d="M8 42l24-18 22 14 18-10 40 14z" fill="#fff" opacity=".28" />
+                    <rect x="8" y="50" width="58" height="7" rx="3.5" class="sk" />
+                    <rect x="8" y="61" width="36" height="6" rx="3" class="sk" />
+                    <rect x="76" y="50" width="36" height="18" rx="9" fill="#f97316" />
+                  </g>
+                  <g class="ad" style="--x: 135px; --ty: 67px; --dir: -1; --d: -1.5s">
+                    <rect
+                      width="110"
+                      height="74"
+                      rx="12"
+                      fill="#1e1b4b"
+                      stroke="#4338ca"
+                      stroke-width="2"
+                    />
+                    <rect x="6" y="6" width="98" height="46" rx="8" fill="url(#adg2)" />
+                    <circle cx="55" cy="29" r="13" fill="#fff" opacity=".92" />
+                    <path d="M51 22l12 7-12 7z" fill="#4f46e5" />
+                    <rect x="8" y="60" width="94" height="5" rx="2.5" fill="#fff" opacity=".25" />
+                    <rect x="8" y="60" width="38" height="5" rx="2.5" fill="#f43f5e" />
+                  </g>
+                  <g class="ad" style="--x: 238px; --ty: 57px; --dir: 1; --d: -3s">
+                    <rect width="104" height="84" rx="12" class="ad-card" />
+                    <rect x="8" y="20" width="88" height="34" rx="8" fill="url(#adg3)" />
+                    <path d="M20 54l22-20 16 12 14-8 22 16z" fill="#fff" opacity=".35" />
+                    <rect x="8" y="60" width="50" height="7" rx="3.5" class="sk" />
+                    <rect x="8" y="70" width="88" height="10" rx="5" fill="#ec4899" />
+                    <circle cx="92" cy="12" r="8" fill="#ef4444" />
+                    <path
+                      d="M88.5 8.5l7 7M95.5 8.5l-7 7"
+                      stroke="#fff"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </g>
+                  <g class="ad" style="--x: 321px; --ty: 104px; --dir: -1; --d: -4.5s">
+                    <rect width="118" height="66" rx="12" class="ad-card" stroke-dasharray="6 4" />
+                    <circle cx="30" cy="33" r="17" fill="#f59e0b" />
+                    <circle cx="24" cy="27" r="3.4" fill="#fff" />
+                    <circle cx="36" cy="39" r="3.4" fill="#fff" />
+                    <path d="M38 24L22 42" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+                    <rect x="56" y="22" width="50" height="8" rx="4" class="sk" />
+                    <rect x="56" y="36" width="34" height="7" rx="3.5" class="sk" />
+                    <rect
+                      x="56"
+                      y="48"
+                      width="44"
+                      height="7"
+                      rx="3.5"
+                      fill="#f59e0b"
+                      opacity=".6"
+                    />
+                  </g>
+                </g>
+              </svg>
+            </article>
+            <article class="tile t-b reveal" data-tile style="--d: 0.08s">
+              <div class="tile-copy">
+                <p class="tile-n">02</p>
+                <h3>Tus datos no se venden.</h3>
+                <p class="muted">Tu ubicación y tus mensajes son tuyos. No los vendemos.</p>
+              </div>
+              <div class="tile-stage">
+                <div class="tile-base art-slot" data-art="promise-2"></div>
+                <svg class="tile-fx" viewBox="0 0 1024 1024" aria-hidden="true">
+                  <ellipse class="fxguard" cx="512" cy="653" rx="442" ry="256" pathLength="100" />
+                  <ellipse class="fxguard2" cx="512" cy="653" rx="442" ry="256" pathLength="100" />
+                  <g class="fxchip" style="--d: 0s">
+                    <circle r="36" class="chipbg" />
+                    <g class="chipic" style="--c: #7c3aed">
+                      <path d="M0 22s-14-12-14-24a14 14 0 0 1 28 0c0 12-14 24-14 24z" />
+                      <circle cy="-2" r="5" class="hole" />
+                    </g>
+                  </g>
+                  <g class="fxchip" style="--d: -3s">
+                    <circle r="36" class="chipbg" />
+                    <g class="chipic" style="--c: #2563eb">
+                      <path
+                        d="M-16 -14h32a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4h-18l-10 8v-8h-4a4 4 0 0 1-4-4v-18a4 4 0 0 1 4-4z"
+                      />
+                    </g>
+                  </g>
+                  <g class="fxchip" style="--d: -6s">
+                    <circle r="36" class="chipbg" />
+                    <g class="chipic" style="--c: #ec4899">
+                      <rect x="-7" y="-20" width="14" height="26" rx="7" />
+                      <path d="M-14 2a14 14 0 0 0 28 0M0 16v8" class="ln" />
+                    </g>
+                  </g>
+                  <g class="fxchip" style="--d: -9s">
+                    <circle r="36" class="chipbg" />
+                    <g class="chipic" style="--c: #f97316">
+                      <rect x="-18" y="-15" width="36" height="30" rx="5" />
+                      <circle cx="-6" cy="-5" r="4" class="hole" />
+                      <path d="M-16 12l10-10 8 8 6-6 10 10z" class="hole" />
+                    </g>
+                  </g>
+                  <g class="fxchip" style="--d: -12s">
+                    <circle r="36" class="chipbg" />
+                    <g class="chipic" style="--c: #0d9488">
+                      <circle r="18" />
+                      <path d="M0 -9v10l7 4" class="ln hole" />
+                    </g>
+                  </g>
+                  <g class="fxchip" style="--d: -15s">
+                    <circle r="36" class="chipbg" />
+                    <g class="chipic" style="--c: #ef4444">
+                      <path
+                        d="M0 17s-18-11-18-24a10 10 0 0 1 18-5 10 10 0 0 1 18 5c0 13-18 24-18 24z"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(40 250)">
+                    <g class="fxthreat" style="--dx: 100px; --dy: 265px; --d: 0s">
+                      <circle r="26" fill="#fbbf24" stroke="#f59e0b" stroke-width="4" />
+                      <text
+                        y="9"
+                        text-anchor="middle"
+                        font-size="28"
+                        font-weight="800"
+                        fill="#b45309"
+                      >
+                        $
+                      </text>
+                    </g>
+                  </g>
+                  <g transform="translate(140 515)">
+                    <g class="fxblock" style="--d: 0s">
+                      <circle r="34" />
+                      <path d="M0 -17l14 5v10c0 9-7 15-14 19-7-4-14-10-14-19v-10z" fill="#fff" />
+                      <path
+                        d="M-6 0l4 4 8-9"
+                        fill="none"
+                        stroke="#7c3aed"
+                        stroke-width="3.4"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(990 300)">
+                    <g class="fxthreat" style="--dx: -100px; --dy: 221px; --d: -2.5s">
+                      <rect x="-34" y="-20" width="68" height="40" rx="20" fill="#1e1b4b" />
+                      <path d="M-20 0q20 -18 40 0q-20 18 -40 0z" fill="#fff" />
+                      <circle r="7" fill="#ef4444" />
+                    </g>
+                  </g>
+                  <g transform="translate(890 521)">
+                    <g class="fxblock" style="--d: -2.5s">
+                      <circle r="34" />
+                      <path d="M0 -17l14 5v10c0 9-7 15-14 19-7-4-14-10-14-19v-10z" fill="#fff" />
+                      <path
+                        d="M-6 0l4 4 8-9"
+                        fill="none"
+                        stroke="#7c3aed"
+                        stroke-width="3.4"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(70 980)">
+                    <g class="fxthreat" style="--dx: 120px; --dy: -152px; --d: -5s">
+                      <circle r="26" fill="#fbbf24" stroke="#f59e0b" stroke-width="4" />
+                      <text
+                        y="9"
+                        text-anchor="middle"
+                        font-size="28"
+                        font-weight="800"
+                        fill="#b45309"
+                      >
+                        $
+                      </text>
+                    </g>
+                  </g>
+                  <g transform="translate(190 828)">
+                    <g class="fxblock" style="--d: -5s">
+                      <circle r="34" />
+                      <path d="M0 -17l14 5v10c0 9-7 15-14 19-7-4-14-10-14-19v-10z" fill="#fff" />
+                      <path
+                        d="M-6 0l4 4 8-9"
+                        fill="none"
+                        stroke="#7c3aed"
+                        stroke-width="3.4"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(950 990)">
+                    <g class="fxthreat" style="--dx: -110px; --dy: -165px; --d: -7.5s">
+                      <rect x="-34" y="-20" width="68" height="40" rx="20" fill="#1e1b4b" />
+                      <path d="M-20 0q20 -18 40 0q-20 18 -40 0z" fill="#fff" />
+                      <circle r="7" fill="#ef4444" />
+                    </g>
+                  </g>
+                  <g transform="translate(840 825)">
+                    <g class="fxblock" style="--d: -7.5s">
+                      <circle r="34" />
+                      <path d="M0 -17l14 5v10c0 9-7 15-14 19-7-4-14-10-14-19v-10z" fill="#fff" />
+                      <path
+                        d="M-6 0l4 4 8-9"
+                        fill="none"
+                        stroke="#7c3aed"
+                        stroke-width="3.4"
+                        stroke-linecap="round"
+                      />
+                    </g>
+                  </g>
+                  <path
+                    class="fxtw"
+                    style="--d: 0s"
+                    transform="translate(120 200) scale(1)"
+                    d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                  />
+                  <path
+                    class="fxtw"
+                    style="--d: -1s"
+                    transform="translate(905 215) scale(1.2)"
+                    d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                  />
+                </svg>
+                <div
+                  class="tile-over art-slot"
+                  data-art="promise-2"
+                  style="
+                    clip-path: polygon(
+                      40.2% 31.2%,
+                      40.2% 21.2%,
+                      43.1% 16.2%,
+                      50% 14.4%,
+                      56.9% 16.2%,
+                      59.8% 21.2%,
+                      59.8% 35.6%,
+                      64.4% 35.6%,
+                      64.4% 55%,
+                      58.8% 59.8%,
+                      49.4% 53.8%,
+                      37.5% 51.9%,
+                      35.6% 47.5%,
+                      35.6% 31.2%
+                    );
+                  "
+                ></div>
+                <svg class="tile-fx" viewBox="0 0 1024 1024" aria-hidden="true">
+                  <circle class="fxled" cx="554" cy="422" r="10" />
+                  <circle class="fxled b" cx="563" cy="691" r="7" />
+                  <circle class="fxled c" cx="593" cy="685" r="7" />
+                  <ellipse class="fxkey" cx="476" cy="461" rx="18" ry="34" />
+                </svg>
+              </div>
+              <svg
+                class="tile-art"
+                viewBox="0 0 480 520"
+                preserveAspectRatio="xMidYMax meet"
+                role="img"
+                aria-label="Un candado protege tu ubicación, tus chats y tus fotos; el dinero y los curiosos no pasan"
+              >
+                <defs>
+                  <radialGradient id="lkg">
+                    <stop offset="0" stop-color="#7c5cff" stop-opacity=".5" />
+                    <stop offset="1" stop-color="#7c5cff" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="lkb" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#4f46e5" />
+                    <stop offset="1" stop-color="#9333ea" />
+                  </linearGradient>
+                </defs>
+                <g transform="translate(0 78)">
+                  <circle cx="240" cy="200" r="196" fill="url(#lkg)" />
+                  <circle
+                    class="ticks"
+                    cx="240"
+                    cy="200"
+                    r="178"
+                    fill="none"
+                    stroke-width="7"
+                    stroke-dasharray="1.6 9"
+                  />
+                  <circle
+                    class="guard"
+                    cx="240"
+                    cy="200"
+                    r="156"
+                    fill="none"
+                    stroke-width="2.5"
+                    stroke-dasharray="14 9"
+                    stroke-linecap="round"
+                  />
+                  <circle
+                    class="orbit-line"
+                    cx="240"
+                    cy="200"
+                    r="98"
+                    fill="none"
+                    stroke-width="1.5"
+                  />
+                  <circle
+                    class="orbit-line"
+                    cx="240"
+                    cy="200"
+                    r="138"
+                    fill="none"
+                    stroke-width="1.5"
+                    stroke-dasharray="3 7"
+                  />
+                  <circle
+                    class="pulse-ring"
+                    cx="240"
+                    cy="200"
+                    r="62"
+                    fill="none"
+                    stroke-width="3"
+                  />
+                  <circle
+                    class="pulse-ring p2"
+                    cx="240"
+                    cy="200"
+                    r="62"
+                    fill="none"
+                    stroke-width="3"
+                  />
+                  <g class="orbit">
+                    <g transform="translate(338.0 200.0)">
+                      <g class="upright">
+                        <circle r="21" class="chip-bg" />
+                        <path
+                          d="M0 -10a7.5 7.5 0 0 1 7.5 7.5c0 5.5-7.5 13-7.5 13s-7.5-7.5-7.5-13A7.5 7.5 0 0 1 0 -10z"
+                          class="chip-ic"
+                        />
+                        <circle cy="-2.5" r="2.6" class="chip-hole" />
+                      </g>
+                    </g>
+                    <g transform="translate(240.0 298.0)">
+                      <g class="upright">
+                        <circle r="21" class="chip-bg" />
+                        <path d="M-10 -8h20v13h-11l-6 6v-6h-3z" class="chip-ic" />
+                      </g>
+                    </g>
+                    <g transform="translate(142.0 200.0)">
+                      <g class="upright">
+                        <circle r="21" class="chip-bg" />
+                        <circle r="9" class="chip-line" fill="none" stroke-width="2.6" />
+                        <path
+                          d="M0 -5v5l4 3"
+                          class="chip-line"
+                          fill="none"
+                          stroke-width="2.6"
+                          stroke-linecap="round"
+                        />
+                      </g>
+                    </g>
+                    <g transform="translate(240.0 102.0)">
+                      <g class="upright">
+                        <circle r="21" class="chip-bg" />
+                        <rect x="-10" y="-8" width="20" height="16" rx="3" class="chip-ic" />
+                        <circle cx="-3" cy="-2" r="2.4" class="chip-hole" />
+                        <path d="M-10 6l7-6 5 4 4-3 4 5z" class="chip-hole" />
+                      </g>
+                    </g>
+                  </g>
+                  <g class="orbit rev">
+                    <g transform="translate(337.6 297.6)">
+                      <g class="upright">
+                        <circle r="21" class="chip-bg" />
+                        <rect x="-4" y="-11" width="8" height="14" rx="4" class="chip-ic" />
+                        <path
+                          d="M-8 0a8 8 0 0 0 16 0M0 8v4"
+                          class="chip-line"
+                          fill="none"
+                          stroke-width="2.4"
+                          stroke-linecap="round"
+                        />
+                      </g>
+                    </g>
+                    <g transform="translate(142.4 102.4)">
+                      <g class="upright">
+                        <circle r="21" class="chip-bg" />
+                        <path
+                          d="M0 9C-12 0 -9 -9 -3 -9c2 0 3 1 3 3 0-2 1-3 3-3 6 0 9 9-3 18z"
+                          class="chip-ic"
+                        />
+                      </g>
+                    </g>
+                  </g>
+                  <g transform="rotate(200 240 200)">
+                    <g class="intruder coin" style="--d: 0s">
+                      <g transform="translate(412 200) rotate(-200)">
+                        <circle r="14" class="coin-c" />
+                        <circle r="10" fill="none" class="coin-r" stroke-width="1.5" />
+                        <text
+                          y="5.5"
+                          text-anchor="middle"
+                          font-size="15"
+                          font-weight="800"
+                          class="coin-t"
+                        >
+                          $
+                        </text>
+                      </g>
+                    </g>
+                  </g>
+                  <g transform="rotate(330 240 200)">
+                    <g class="intruder coin" style="--d: -2.1s">
+                      <g transform="translate(412 200) rotate(-330)">
+                        <circle r="14" class="coin-c" />
+                        <circle r="10" fill="none" class="coin-r" stroke-width="1.5" />
+                        <text
+                          y="5.5"
+                          text-anchor="middle"
+                          font-size="15"
+                          font-weight="800"
+                          class="coin-t"
+                        >
+                          $
+                        </text>
+                      </g>
+                    </g>
+                  </g>
+                  <g transform="rotate(95 240 200)">
+                    <g class="intruder coin" style="--d: -4.2s">
+                      <g transform="translate(412 200) rotate(-95)">
+                        <circle r="14" class="coin-c" />
+                        <circle r="10" fill="none" class="coin-r" stroke-width="1.5" />
+                        <text
+                          y="5.5"
+                          text-anchor="middle"
+                          font-size="15"
+                          font-weight="800"
+                          class="coin-t"
+                        >
+                          $
+                        </text>
+                      </g>
+                    </g>
+                  </g>
+                  <g transform="rotate(260 240 200)">
+                    <g class="intruder" style="--d: -1.1s">
+                      <g transform="translate(412 200) rotate(-260)">
+                        <rect x="-17" y="-10" width="34" height="20" rx="10" class="eye-bg" />
+                        <ellipse rx="9" ry="5.5" class="eye-w" />
+                        <circle r="3.2" class="eye-p" />
+                      </g>
+                    </g>
+                  </g>
+                  <g transform="rotate(145 240 200)">
+                    <g class="intruder" style="--d: -3.2s">
+                      <g transform="translate(412 200) rotate(-145)">
+                        <rect x="-17" y="-10" width="34" height="20" rx="10" class="eye-bg" />
+                        <ellipse rx="9" ry="5.5" class="eye-w" />
+                        <circle r="3.2" class="eye-p" />
+                      </g>
+                    </g>
+                  </g>
+                  <g class="lock-wrap">
+                    <circle cx="240" cy="200" r="58" fill="url(#lkb)" />
+                    <circle
+                      cx="240"
+                      cy="200"
+                      r="58"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-opacity=".35"
+                      stroke-width="2"
+                    />
+                    <path
+                      class="shackle"
+                      d="M226 196v-12a14 14 0 0 1 28 0v12"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="6.5"
+                      stroke-linecap="round"
+                    />
+                    <rect x="215" y="194" width="50" height="38" rx="9" fill="#fff" />
+                    <circle cx="240" cy="209" r="5.2" fill="#6d5dfc" />
+                    <rect x="237.8" y="209" width="4.4" height="12" rx="2.2" fill="#6d5dfc" />
+                    <circle class="led" cx="240" cy="248" r="3.6" />
+                  </g>
+                  <circle class="twinkle" cx="72" cy="96" r="3" />
+                  <circle class="twinkle t2" cx="410" cy="320" r="3.5" />
+                  <circle class="twinkle t3" cx="64" cy="318" r="2.6" />
+                </g>
+              </svg>
+            </article>
+            <article class="tile t-c reveal" data-tile style="--d: 0.16s">
+              <div class="tile-copy">
+                <p class="tile-n">03</p>
+                <h3>Solo ven quienes tú elijas.</h3>
+                <p class="muted">
+                  Entras a un círculo con un código que dura 48 horas. Fuera de él, nadie te ve.
+                </p>
+              </div>
+              <div class="tile-stage">
+                <div class="tile-base art-slot" data-art="promise-3"></div>
+                <svg class="tile-fx" viewBox="0 0 1024 1024" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="fxLight" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#fffbe0" />
+                      <stop offset="1" stop-color="#fcd34d" stop-opacity=".55" />
+                    </linearGradient>
+                  </defs>
+                  <path class="fxsweep" d="M192 500 A320 330 0 0 1 832 500" pathLength="100" />
+                  <ellipse class="fxcore" cx="512" cy="518" rx="104" ry="64" />
+                  <g class="fxlinks" fill="none" stroke-linecap="round">
+                    <path d="M512 397V518M380 442L512 518M636 442L512 518M380 604L512 518" />
+                  </g>
+                  <ellipse class="fxsock" style="--d: 0s" cx="512" cy="397" rx="66" ry="40" />
+                  <ellipse class="fxsock" style="--d: 0.5s" cx="636" cy="442" rx="66" ry="40" />
+                  <ellipse class="fxsock" style="--d: 1s" cx="380" cy="442" rx="66" ry="40" />
+                  <ellipse class="fxsock" style="--d: 1.5s" cx="380" cy="604" rx="66" ry="40" />
+                  <g transform="translate(512 408)">
+                    <g
+                      class="fxpin"
+                      style="--d: 0s; --c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                    >
+                      <g transform="scale(1.45)"><use href="#pin" /></g>
+                    </g>
+                  </g>
+                  <g transform="translate(636 453)">
+                    <g
+                      class="fxpin"
+                      style="--d: 0.5s; --c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                    >
+                      <g transform="scale(1.45)"><use href="#pin" /></g>
+                    </g>
+                  </g>
+                  <g transform="translate(380 453)">
+                    <g
+                      class="fxpin"
+                      style="--d: 1s; --c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                    >
+                      <g transform="scale(1.45)"><use href="#pin" /></g>
+                    </g>
+                  </g>
+                  <g transform="translate(380 615)">
+                    <g
+                      class="fxpin"
+                      style="--d: 1.5s; --c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                    >
+                      <g transform="scale(1.45)"><use href="#pin" /></g>
+                    </g>
+                  </g>
+                  <g class="fxprints" fill="none">
+                    <path d="M790 930 C789 900 782 860 766 822 S735 772 712 744" />
+                  </g>
+                  <g class="fxdoor">
+                    <path d="M638 637Q655 610 692 590L694 712L645 736L638 733Z" />
+                    <path d="M706 582Q730 576 758 596L766 600L765 688L710 711Z" />
+                  </g>
+                  <g class="fxdoorred">
+                    <path d="M638 637Q655 610 692 590L694 712L645 736L638 733Z" />
+                    <path d="M706 582Q730 576 758 596L766 600L765 688L710 711Z" />
+                  </g>
+                  <g>
+                    <g class="fxjoin">
+                      <g class="fxwk">
+                        <ellipse class="wsh" cy="2" rx="26" ry="8" />
+                        <g class="wleg l">
+                          <rect x="-13" y="-44" width="11" height="44" rx="5.5" class="wpant" />
+                          <rect x="-14" y="-8" width="14" height="9" rx="4" class="wshoe" />
+                        </g>
+                        <g class="wleg r">
+                          <rect x="2" y="-44" width="11" height="44" rx="5.5" class="wpant" />
+                          <rect x="1" y="-8" width="14" height="9" rx="4" class="wshoe" />
+                        </g>
+                        <g class="warm l">
+                          <rect
+                            x="-30"
+                            y="-92"
+                            width="10"
+                            height="38"
+                            rx="5"
+                            style="fill: #6d5dfc"
+                          />
+                        </g>
+                        <g class="warm r">
+                          <rect
+                            x="20"
+                            y="-92"
+                            width="10"
+                            height="38"
+                            rx="5"
+                            style="fill: #6d5dfc"
+                          />
+                        </g>
+                        <rect
+                          x="-21"
+                          y="-98"
+                          width="42"
+                          height="58"
+                          rx="17"
+                          style="fill: #6d5dfc"
+                        />
+                        <rect x="-21" y="-62" width="42" height="12" fill="#000" opacity=".12" />
+                        <circle cy="-114" r="15" style="fill: #ffdbac" />
+                        <path d="M-15 -116a15 15 0 0 1 30 0q-15 -9 -30 0z" class="whair" />
+                        <g transform="translate(0 -150) scale(.62)">
+                          <g style="--c: #16a34a; --skin: #ffdbac; --hair: #5b3a1e">
+                            <use href="#pin" />
+                          </g>
+                        </g>
+                        <g class="wticket" transform="translate(30 -72)">
+                          <rect x="-4" y="-16" width="26" height="20" rx="5" fill="#7c3aed" />
+                          <circle cx="9" cy="-6" r="4" fill="#fff" />
+                        </g>
+                      </g>
+                    </g>
+                    <g class="fxstr">
+                      <g class="fxwk">
+                        <ellipse class="wsh" cy="2" rx="26" ry="8" />
+                        <g class="wleg l">
+                          <rect x="-13" y="-44" width="11" height="44" rx="5.5" class="wpant" />
+                          <rect x="-14" y="-8" width="14" height="9" rx="4" class="wshoe" />
+                        </g>
+                        <g class="wleg r">
+                          <rect x="2" y="-44" width="11" height="44" rx="5.5" class="wpant" />
+                          <rect x="1" y="-8" width="14" height="9" rx="4" class="wshoe" />
+                        </g>
+                        <g class="warm l">
+                          <rect
+                            x="-30"
+                            y="-92"
+                            width="10"
+                            height="38"
+                            rx="5"
+                            style="fill: #94a3b8"
+                          />
+                        </g>
+                        <g class="warm r">
+                          <rect
+                            x="20"
+                            y="-92"
+                            width="10"
+                            height="38"
+                            rx="5"
+                            style="fill: #94a3b8"
+                          />
+                        </g>
+                        <rect
+                          x="-21"
+                          y="-98"
+                          width="42"
+                          height="58"
+                          rx="17"
+                          style="fill: #94a3b8"
+                        />
+                        <rect x="-21" y="-62" width="42" height="12" fill="#000" opacity=".12" />
+                        <circle cy="-114" r="15" style="fill: #cbd5e1" />
+                        <path d="M-15 -116a15 15 0 0 1 30 0q-15 -9 -30 0z" class="whair" />
+                        <g class="wq" transform="translate(0 -158)">
+                          <circle r="17" />
+                          <text y="7" text-anchor="middle" font-size="22" font-weight="800">?</text>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                  <circle class="fxlamp" cx="697" cy="497" r="14" />
+                  <rect class="fxreader" x="787" y="611" width="18" height="12" rx="3" />
+                  <g transform="translate(703 700)">
+                    <g class="fxwelcome">
+                      <circle class="w1" r="20" />
+                      <circle class="w2" r="20" />
+                      <path
+                        class="fxsp2"
+                        style="--d: 0s"
+                        transform="translate(-40 -30) scale(0.8)"
+                        d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                      />
+                      <path
+                        class="fxsp2"
+                        style="--d: 0s"
+                        transform="translate(40 -24) scale(0.7)"
+                        d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                      />
+                      <path
+                        class="fxsp2"
+                        style="--d: 0s"
+                        transform="translate(0 -62) scale(0.9)"
+                        d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(512 653)">
+                    <g class="fxnew" style="--c: #16a34a; --skin: #ffdbac; --hair: #5b3a1e">
+                      <g transform="scale(1.45)"><use href="#pin" /></g>
+                    </g>
+                  </g>
+                  <ellipse class="fxnewring" cx="512" cy="653" rx="70" ry="42" />
+                  <ellipse class="fxcoreflash" cx="512" cy="518" rx="104" ry="64" />
+                  <g transform="translate(703 562)">
+                    <g class="fxdeny">
+                      <circle r="26" />
+                      <path d="M-10 -10l20 20M10 -10l-20 20" />
+                    </g>
+                  </g>
+                  <g transform="translate(150 150)">
+                    <g class="fxticket">
+                      <rect width="270" height="118" rx="22" class="tkbg" />
+                      <g transform="translate(22 28)">
+                        <rect width="30" height="30" rx="8" class="tkslot" />
+                        <rect x="38" width="30" height="30" rx="8" class="tkslot" />
+                        <rect x="76" width="30" height="30" rx="8" class="tkslot" />
+                        <rect x="114" width="30" height="30" rx="8" class="tkslot" />
+                        <rect x="152" width="30" height="30" rx="8" class="tkslot" />
+                        <rect x="190" width="30" height="30" rx="8" class="tkslot" />
+                      </g>
+                      <rect x="22" y="76" width="140" height="14" rx="7" class="tkln" />
+                      <g transform="translate(222 82)">
+                        <circle r="22" class="tkring" />
+                        <circle r="22" class="tkgo" transform="rotate(-90)" pathLength="100" />
+                        <path d="M0 -10v10l7 4" class="tkh" />
+                      </g>
+                    </g>
+                  </g>
+                  <path
+                    class="fxtw"
+                    style="--d: 0s"
+                    transform="translate(880 200) scale(1.1)"
+                    d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                  />
+                  <path
+                    class="fxtw"
+                    style="--d: -1.4s"
+                    transform="translate(110 760) scale(0.9)"
+                    d="M0 -16 L4 -4 L16 0 L4 4 L0 16 L-4 4 L-16 0 L-4 -4Z"
+                  />
+                </svg>
+              </div>
+              <svg
+                class="tile-art"
+                viewBox="0 0 480 520"
+                preserveAspectRatio="xMidYMax meet"
+                role="img"
+                aria-label="Personas dentro de un círculo; alguien entra con un código y los desconocidos se quedan afuera"
+              >
+                <defs>
+                  <radialGradient id="roomg">
+                    <stop offset="0" stop-color="#7c5cff" stop-opacity=".32" />
+                    <stop offset="1" stop-color="#7c5cff" stop-opacity=".1" />
+                  </radialGradient>
+                </defs>
+                <g transform="translate(0 78)">
+                  <circle class="room" cx="240" cy="190" r="118" />
+                  <circle
+                    class="room-ring"
+                    cx="240"
+                    cy="190"
+                    r="118"
+                    fill="none"
+                    stroke-width="3"
+                    stroke-dasharray="3 12"
+                    stroke-linecap="round"
+                  />
+                  <circle class="room-in" cx="240" cy="190" r="86" fill="none" stroke-width="1.5" />
+                  <g class="links" fill="none" stroke-width="2.4" stroke-linecap="round">
+                    <path d="M196 158L284 158" />
+                    <path d="M196 158L240 214" />
+                    <path d="M284 158L240 214" />
+                    <path d="M196 158L240 132" />
+                    <path d="M284 158L240 132" />
+                  </g>
+                  <g
+                    transform="translate(196 196) scale(0.64)"
+                    style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    transform="translate(284 196) scale(0.64)"
+                    style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    transform="translate(240 170) scale(0.64)"
+                    style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g
+                    transform="translate(240 246) scale(0.64)"
+                    style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                  >
+                    <use href="#pin" />
+                  </g>
+                  <g class="newpin">
+                    <g
+                      transform="translate(166 238) scale(0.64)"
+                      style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                    >
+                      <use href="#pin" />
+                    </g>
+                  </g>
+                  <g class="gate" transform="translate(240 316)">
+                    <path d="M-30 18v-26a30 30 0 0 1 60 0v26z" class="gate-arch" />
+                    <path class="door l" d="M-24 18v-24a24 24 0 0 1 24-24v48z" />
+                    <path class="door r" d="M24 18v-24a24 24 0 0 0-24-24v48z" />
+                    <circle class="gate-lamp" cx="0" cy="-46" r="4" />
+                  </g>
+                  <g class="joiner">
+                    <g transform="translate(60 340)">
+                      <circle cy="-30" r="14" class="join-h" />
+                      <path
+                        d="M-24 8a24 24 0 0 1 48 0z"
+                        transform="translate(0 -6)"
+                        class="join-b"
+                      />
+                    </g>
+                  </g>
+                  <g class="ticket-wrap" transform="translate(54 52)">
+                    <g class="ticket">
+                      <path
+                        d="M0 8a8 8 0 0 1 8-8h92a8 8 0 0 1 8 8v12a7 7 0 0 0 0 14v12a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V34a7 7 0 0 0 0-14z"
+                        class="ticket-bg"
+                      />
+                      <path
+                        d="M76 6v48"
+                        class="ticket-cut"
+                        stroke-width="2"
+                        stroke-dasharray="3 4"
+                      />
+                      <rect x="14" y="14" width="46" height="7" rx="3.5" class="sk" />
+                      <rect x="14" y="28" width="32" height="6" rx="3" class="sk" />
+                      <rect x="14" y="40" width="40" height="6" rx="3" class="ticket-code" />
+                      <circle cx="92" cy="30" r="11" fill="none" class="ring-bg" stroke-width="4" />
+                      <circle
+                        class="timer"
+                        cx="92"
+                        cy="30"
+                        r="11"
+                        fill="none"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                        transform="rotate(-90 92 30)"
+                      />
+                    </g>
+                  </g>
+                  <g transform="translate(420 170) scale(1)">
+                    <g class="stranger sr" style="--d: -0.6s; --dx: -64px">
+                      <circle cy="-30" r="14" />
+                      <path d="M-24 8a24 24 0 0 1 48 0z" transform="translate(0 -6)" />
+                    </g>
+                  </g>
+                  <g transform="translate(432 276) scale(1)">
+                    <g class="stranger sr" style="--d: -2.6s; --dx: -70px">
+                      <circle cy="-30" r="14" />
+                      <path d="M-24 8a24 24 0 0 1 48 0z" transform="translate(0 -6)" />
+                    </g>
+                  </g>
+                  <g transform="translate(42 176) scale(1)">
+                    <g class="stranger sl" style="--d: -1.6s; --dx: 62px">
+                      <circle cy="-30" r="14" />
+                      <path d="M-24 8a24 24 0 0 1 48 0z" transform="translate(0 -6)" />
+                    </g>
+                  </g>
+                  <g class="deny" transform="translate(352 168)">
+                    <circle r="12" />
+                    <path d="M-4.5 -4.5l9 9M4.5 -4.5l-9 9" />
+                  </g>
+                  <g class="deny d2" transform="translate(358 274)">
+                    <circle r="12" />
+                    <path d="M-4.5 -4.5l9 9M4.5 -4.5l-9 9" />
+                  </g>
+                  <g class="deny d3" transform="translate(128 176)">
+                    <circle r="12" />
+                    <path d="M-4.5 -4.5l9 9M4.5 -4.5l-9 9" />
+                  </g>
+                </g>
+              </svg>
+            </article>
+          </div>
+        </div>
+        <div class="story-run" data-story>
+          <div class="story-pin">
+            <div class="story-stage">
+              <div class="iso">
+                <span class="iso-side" aria-hidden="true"></span>
+                <span class="iso-shadow" aria-hidden="true"></span>
+                <div class="stage" data-scene="1">
+                  <svg
+                    viewBox="0 0 800 600"
+                    role="img"
+                    aria-label="Un mapa que cambia con cada paso de la historia"
+                  >
+                    <use href="#map-base" />
+                    <polygon class="ring-link" points="300,250 480,250 480,400 300,400" />
+                    <g class="trail-set" fill="none" stroke-linecap="round" stroke-width="7">
+                      <path class="old" d="M300 560V400H480V250" />
+                      <path class="old o2" d="M480 90V250H300V400" />
+                      <path class="old o3" d="M300 90H480V400" />
+                    </g>
+                    <path
+                      class="trail"
+                      d="M480 540V250H300V90"
+                      fill="none"
+                      stroke-linecap="round"
+                      stroke-width="6"
+                    />
+                    <g
+                      id="pA"
+                      class="sp"
+                      transform="translate(300 250)"
+                      style="--c: #f97316; --skin: #f1c27d; --hair: #3b2314"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      id="pB"
+                      class="sp sB"
+                      transform="translate(480 250)"
+                      style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      id="pC"
+                      class="sp sC"
+                      transform="translate(300 400)"
+                      style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      id="pD"
+                      class="sp"
+                      transform="translate(480 400)"
+                      style="--c: #ec4899; --skin: #e0ac69; --hair: #7a4a21"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g
+                      class="runner"
+                      transform="translate(480 540)"
+                      style="--c: #14b8a6; --skin: #8d5524; --hair: #1a1a1a"
+                    >
+                      <circle class="pulse" r="16" />
+                      <use href="#pin" />
+                    </g>
+                    <g transform="translate(250 112)">
+                      <use class="bubble sb1" href="#bubble-dots" />
+                    </g>
+                    <g transform="translate(506 330)">
+                      <use class="bubble sb2" href="#bubble-lines" />
+                    </g>
+                    <g transform="translate(300 300)">
+                      <use class="pause-badge" href="#pause-badge" />
+                    </g>
+                    <g class="name-badge" transform="translate(390 322)">
+                      <rect
+                        x="-48"
+                        y="-17"
+                        width="96"
+                        height="34"
+                        rx="17"
+                        style="fill: var(--solid)"
+                      />
+                      <text y="6" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">
+                        Familia
+                      </text>
+                    </g>
+                    <g class="days" transform="translate(180 566)">
+                      <rect
+                        x="-14"
+                        y="-12"
+                        width="468"
+                        height="34"
+                        rx="17"
+                        style="fill: var(--bubble)"
+                        opacity=".92"
+                      />
+                      <rect class="day" x="0" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="64" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="128" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="192" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="256" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="320" y="0" width="56" height="10" rx="5" />
+                      <rect class="day" x="384" y="0" width="56" height="10" rx="5" />
+                    </g>
+                  </svg>
+                  <div class="scart art-slot" data-art="chapter-1"></div>
+                  <div class="scart art-slot" data-art="chapter-2"></div>
+                  <div class="scart art-slot" data-art="chapter-3"></div>
+                  <div class="scart art-slot" data-art="chapter-4"></div>
+                  <div class="scart art-slot" data-art="chapter-5"></div>
+                  <p class="cap-pill" aria-live="polite"><span>Tu círculo · 4 personas</span></p>
+                </div>
+                <span class="o-cloud" aria-hidden="true"></span>
+                <span class="o-orb o1" aria-hidden="true"></span>
+                <span class="o-orb o2" aria-hidden="true"></span>
+                <span class="o-orb o3" aria-hidden="true"></span>
+                <div class="compass" aria-hidden="true"><i></i></div>
+
+                <div class="ov ov1" aria-hidden="true">
+                  <div class="fc c-circle">
+                    <span class="faces"
+                      ><i style="--c: #f97316"></i><i style="--c: #14b8a6"></i
+                      ><i style="--c: #6d5dfc"></i><i style="--c: #ec4899"></i></span
+                    ><b>Círculo Familia</b><small>4 personas</small>
+                  </div>
+                  <div class="fc c-code">
+                    <svg class="ring" viewBox="0 0 40 40">
+                      <circle cx="20" cy="20" r="16" />
+                      <circle class="go" cx="20" cy="20" r="16" pathLength="100" />
+                    </svg>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="8" cy="15" r="4" />
+                      <path d="M11 12l9-9M16 7l3 3" /></svg
+                    ><b>Código</b><small>dura 48 h</small>
+                  </div>
+                </div>
+                <div class="ov ov2" aria-hidden="true">
+                  <div class="fc c-live">
+                    <span class="ping"></span><b>En tiempo real</b
+                    ><small>Todos siempre conectados</small>
+                  </div>
+                  <div class="fc c-eta">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 21s7-5.6 7-11a7 7 0 0 0-14 0c0 5.4 7 11 7 11z" />
+                      <circle cx="12" cy="10" r="2.5" /></svg
+                    ><b>Ana</b><small>llega en 4 min</small>
+                  </div>
+                </div>
+                <div class="ov ov3" aria-hidden="true">
+                  <div class="fc c-voice">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="12" rx="3" />
+                      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg
+                    ><span class="wave"
+                      ><i style="--h: 35%; --d: 0s"></i><i style="--h: 70%; --d: 0.12s"></i
+                      ><i style="--h: 45%; --d: 0.24s"></i><i style="--h: 90%; --d: 0.36s"></i
+                      ><i style="--h: 60%; --d: 0.48s"></i><i style="--h: 80%; --d: 0.6s"></i
+                      ><i style="--h: 40%; --d: 0.72s"></i><i style="--h: 65%; --d: 0.84s"></i
+                      ><i style="--h: 50%; --d: 0.96s"></i
+                      ><i style="--h: 75%; --d: 1.08s"></i></span
+                    ><small>0:12</small>
+                  </div>
+                  <div class="fc c-photo">
+                    <span class="ph"
+                      ><svg viewBox="0 0 60 44">
+                        <circle cx="45" cy="12" r="6" />
+                        <path d="M0 44l20-22 14 14 10-8 16 16z" /></svg></span
+                    ><small>Foto</small>
+                  </div>
+                  <div class="fc c-sticker">
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"
+                      />
+                    </svg>
+                  </div>
+                </div>
+                <div class="ov ov4" aria-hidden="true">
+                  <div class="fc c-pause">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg
+                    ><b>En pausa</b><small>Nadie te ve</small>
+                  </div>
+                  <div class="fc c-eye">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M3 3l18 18" /></svg
+                    ><small>Chats activos</small>
+                  </div>
+                </div>
+                <div class="ov ov5" aria-hidden="true">
+                  <div class="fc c-days">
+                    <b>Últimos 7 días</b
+                    ><span class="dayrow"
+                      ><i style="--k: 0"></i><i style="--k: 1"></i><i style="--k: 2"></i
+                      ><i style="--k: 3"></i><i style="--k: 4"></i><i style="--k: 5"></i
+                      ><i style="--k: 6"></i
+                    ></span>
+                  </div>
+                  <div class="fc c-exp">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg
+                    ><small>Exportar</small>
+                  </div>
+                  <div class="fc c-del">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg
+                    ><small>Borrar</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="story-copy">
+              <p class="sn" aria-hidden="true">
+                <span class="sn-col"
+                  ><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span></span
+                >
+              </p>
+              <div class="pns">
+                <article class="pn" data-i="1" data-cap="Tu círculo · 4 personas">
+                  <h2>Crea tu círculo.</h2>
+                  <p class="pn-p">
+                    Para tu familia, tu pareja o tus amigos. Ponle nombre y emblema a tu círculo con
+                    un código que dura 48 horas. Solo quienes estén dentro se ven entre sí.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #7c3aed; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1" />
+                          <circle cx="9.5" cy="8" r="3.2" />
+                          <path
+                            d="M21 19v-1a4 4 0 0 0-3-3.8M15.5 4.9a3.2 3.2 0 0 1 0 6.2"
+                          /></svg></span
+                      >Grupos personalizados
+                    </li>
+                    <li style="--t: #16a34a; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v5l3 2" /></svg></span
+                      >Código temporal
+                    </li>
+                    <li style="--t: #2563eb; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                          <circle cx="12" cy="12" r="3" /></svg></span
+                      >Privacidad total
+                    </li>
+                  </ul>
+                  <div class="sdeco art-slot" data-art="chapter-1-deco"></div>
+                </article>
+                <article class="pn" data-i="2" data-cap="Siguiendo una ruta en vivo">
+                  <h2>Mira dónde está cada quien.</h2>
+                  <p class="pn-p">
+                    Sigue a alguien con su ruta en tiempo real, o abre el mapa a pantalla completa.
+                    Y quien no quiera que lo sigan, lo desactiva.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #2563eb; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <circle cx="6" cy="19" r="2.5" />
+                          <circle cx="18" cy="5" r="2.5" />
+                          <path
+                            d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"
+                          /></svg></span
+                      >Ruta en vivo
+                    </li>
+                    <li style="--t: #7c3aed; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></span
+                      >Mapa a pantalla completa
+                    </li>
+                    <li style="--t: #16a34a; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="2" y="7" width="20" height="10" rx="5" />
+                          <circle cx="16" cy="12" r="2.5" /></svg></span
+                      >Seguimiento opcional
+                    </li>
+                  </ul>
+                  <div class="sdeco art-slot" data-art="chapter-2-deco"></div>
+                </article>
+                <article class="pn" data-i="3" data-cap="Chat del círculo">
+                  <h2>Habla sin salir del mapa.</h2>
+                  <p class="pn-p">
+                    Chats individuales y de grupo, con notas de voz, fotos, videos, documentos y
+                    stickers.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #7c3aed; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"
+                          /></svg></span
+                      >Chats y grupos
+                    </li>
+                    <li style="--t: #f97316; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="9" y="3" width="6" height="12" rx="3" />
+                          <path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></span
+                      >Voz, fotos y video
+                    </li>
+                    <li style="--t: #ec4899; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="4" width="18" height="16" rx="3" />
+                          <circle cx="9" cy="10" r="1.8" />
+                          <path d="M4 18l5-5 4 4 3-3 4 4" /></svg></span
+                      >Documentos y stickers
+                    </li>
+                  </ul>
+                  <div class="sdeco art-slot" data-art="chapter-3-deco"></div>
+                </article>
+                <article class="pn" data-i="4" data-cap="Una persona en pausa">
+                  <h2>Pausa cuando quieras.</h2>
+                  <p class="pn-p">
+                    Mientras estés en pausa, nadie te ve. Los chats siguen activos. Cuando vuelves,
+                    todo sigue como estaba.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #7c3aed; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="6" y="5" width="4" height="14" rx="1.5" />
+                          <rect x="14" y="5" width="4" height="14" rx="1.5" /></svg></span
+                      >Nadie te ve
+                    </li>
+                    <li style="--t: #2563eb; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"
+                          /></svg></span
+                      >Los chats siguen
+                    </li>
+                    <li style="--t: #16a34a; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></svg></span
+                      >Todo sigue como estaba
+                    </li>
+                  </ul>
+                  <div class="sdeco art-slot" data-art="chapter-4-deco"></div>
+                </article>
+                <article class="pn" data-i="5" data-cap="Historial: últimos 7 días">
+                  <h2>Siete días, ni uno más.</h2>
+                  <p class="pn-p">
+                    El historial dura 7 días como máximo. Y puedes exportar o borrar tus datos desde
+                    la app cuando quieras.
+                  </p>
+                  <ul class="feat">
+                    <li style="--t: #7c3aed; --d: 260ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="16" rx="3" />
+                          <path d="M3 10h18M8 3v4M16 3v4" /></svg></span
+                      >Historial de 7 días
+                    </li>
+                    <li style="--t: #2563eb; --d: 350ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg></span
+                      >Exporta tus datos
+                    </li>
+                    <li style="--t: #ec4899; --d: 440ms">
+                      <span class="ft"
+                        ><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg></span
+                      >Bórralos cuando quieras
+                    </li>
+                  </ul>
+                  <div class="sdeco art-slot" data-art="chapter-5-deco"></div>
+                </article>
+              </div>
+              <div class="srail" role="group" aria-label="Pasos">
+                <span class="srail-bar" aria-hidden="true"></span>
+                <button type="button" data-go="1" aria-label="Ir al paso 1"><b>01</b></button
+                ><button type="button" data-go="2" aria-label="Ir al paso 2"><b>02</b></button
+                ><button type="button" data-go="3" aria-label="Ir al paso 3"><b>03</b></button
+                ><button type="button" data-go="4" aria-label="Ir al paso 4"><b>04</b></button
+                ><button type="button" data-go="5" aria-label="Ir al paso 5"><b>05</b></button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section id="privacidad" class="privacy">
-        <picture>
-          <source srcset="img/onboarding-3-dark.webp" media="(prefers-color-scheme: dark)" />
-          <img src="img/onboarding-3.webp" alt="" width="900" height="825" loading="lazy" />
-        </picture>
-        <div>
-          <h2>Tu ubicación es tuya</h2>
-          <ul class="ticks">
-            <li>Nadie ve tu ubicación si no comparte un círculo contigo.</li>
-            <li>Sin anuncios y sin venta de datos.</li>
-            <li>El historial dura 7 días como máximo.</li>
-            <li>Puedes exportar o borrar tus datos desde la app.</li>
-            <li>Cada permiso se explica antes de pedirlo.</li>
-          </ul>
+      <!-- 3. Privacy: pause yourself and see what your circle sees -->
+      <section id="privacidad" class="section privacy">
+        <div class="wrap">
+          <div class="priv-grid" data-deck>
+            <div class="priv-copy">
+              <p class="eyebrow ruled reveal">Privacidad</p>
+              <h2 class="reveal">Tú tienes <span class="grad-text">el control.</span></h2>
+              <p class="lead reveal">
+                Decide quién puede ver tu ubicación y por cuánto tiempo. Comparte lo que quieras,
+                cuando quieras.
+              </p>
+              <div class="pausa reveal">
+                <div class="pausa-row">
+                  <div class="dial">
+                    <svg viewBox="0 0 320 320" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="dg" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0" stop-color="#4f46e5" />
+                          <stop offset="1" stop-color="#ec4899" />
+                        </linearGradient>
+                      </defs>
+                      <circle
+                        cx="160"
+                        cy="160"
+                        r="128"
+                        fill="none"
+                        stroke-width="22"
+                        class="track"
+                      />
+                      <circle
+                        cx="160"
+                        cy="160"
+                        r="128"
+                        fill="none"
+                        stroke-width="22"
+                        stroke-linecap="round"
+                        stroke="url(#dg)"
+                        class="arc"
+                        transform="rotate(-90 160 160)"
+                      />
+                      <g style="stroke: var(--muted)" stroke-width="2" stroke-linecap="round">
+                        <path d="M160 14v10M306 160h-10M160 306v-10M14 160h10" />
+                      </g>
+                    </svg>
+                    <button
+                      type="button"
+                      class="switch"
+                      role="switch"
+                      aria-checked="false"
+                      aria-label="Pausar mi ubicación"
+                    >
+                      <span class="ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" class="i-pause">
+                          <rect x="6" y="5" width="4.2" height="14" rx="1.6" />
+                          <rect x="13.8" y="5" width="4.2" height="14" rx="1.6" />
+                        </svg>
+                        <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l11-6.5z" /></svg>
+                      </span>
+                      <span class="lab">Pausar</span>
+                    </button>
+                  </div>
+                  <div class="opts" role="group" aria-label="Duración de la pausa">
+                    <button type="button" data-h="1" data-v="0.06" aria-pressed="false">
+                      1 hora
+                    </button>
+                    <button type="button" data-h="8" data-v="0.33" aria-pressed="true" class="on">
+                      8 horas
+                    </button>
+                    <button type="button" data-h="m" data-v="0.72" aria-pressed="false">
+                      Hasta mañana
+                    </button>
+                    <button type="button" data-h="x" data-v="1" aria-pressed="false">
+                      Sin límite
+                    </button>
+                  </div>
+                </div>
+                <p class="deck-note" aria-live="polite">Tu círculo te ve en tiempo real.</p>
+                <p class="small muted nojs-only">
+                  Una hora, ocho horas, hasta mañana o sin límite.
+                </p>
+              </div>
+            </div>
+
+            <div class="priv-stage reveal">
+              <div class="shield art-slot" data-art="privacy-shield"></div>
+              <svg class="shield-fx" viewBox="0 0 320 340" aria-hidden="true">
+                <defs>
+                  <linearGradient id="shG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#8b7dff" />
+                    <stop offset="1" stop-color="#4338ca" />
+                  </linearGradient>
+                  <linearGradient id="lfG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#86efac" />
+                    <stop offset="1" stop-color="#16a34a" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M250 250C300 230 330 160 312 96C262 110 232 170 250 250Z"
+                  fill="url(#lfG)"
+                />
+                <path
+                  d="M236 270C270 210 262 150 228 120C200 170 206 230 236 270Z"
+                  fill="url(#lfG)"
+                  opacity=".85"
+                />
+                <path
+                  d="M150 22 264 64V152C264 232 210 286 150 312 90 286 36 232 36 152V64Z"
+                  fill="url(#shG)"
+                />
+                <path d="M150 22 264 64V152C264 232 210 286 150 312Z" fill="#fff" opacity=".1" />
+                <path
+                  d="M150 40 246 76V152C246 218 202 266 150 290 98 266 54 218 54 152V76Z"
+                  fill="none"
+                  stroke="#fff"
+                  stroke-opacity=".35"
+                  stroke-width="3"
+                />
+                <path
+                  d="M124 152V130a26 26 0 0 1 52 0V152"
+                  fill="none"
+                  stroke="#fff"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                />
+                <rect x="100" y="148" width="100" height="82" rx="20" fill="#f3f1ff" />
+                <circle cx="150" cy="182" r="11" fill="#4f46e5" />
+                <rect x="145" y="186" width="10" height="26" rx="5" fill="#4f46e5" />
+              </svg>
+              <span class="orb o1" aria-hidden="true"></span>
+              <span class="orb o2" aria-hidden="true"></span>
+              <span class="orb o3" aria-hidden="true"></span>
+              <div class="views">
+                <figure class="view v-me">
+                  <figcaption><i class="fc-ico" aria-hidden="true"></i>Lo que ves tú</figcaption>
+                  <div class="vmap">
+                    <div class="vview">
+                      <div class="vcam" style="left: -4.255%; top: -112.057%; width: 265.532%">
+                        <div class="vart art-slot" data-art="city-map"></div>
+                        <svg viewBox="0 0 1248 832" role="img" aria-label="Tu mapa">
+                          <image
+                            class="lt"
+                            href="img/art/bridge-stone.webp"
+                            x="490"
+                            y="290"
+                            width="200"
+                            height="130"
+                          />
+                          <image
+                            class="dk"
+                            href="img/art/bridge-stone-dark.webp"
+                            x="490"
+                            y="290"
+                            width="200"
+                            height="130"
+                          />
+                          <image
+                            class="lt"
+                            href="img/art/bridge-modern.webp"
+                            x="608"
+                            y="424"
+                            width="204"
+                            height="172"
+                          />
+                          <image
+                            class="dk"
+                            href="img/art/bridge-modern-dark.webp"
+                            x="608"
+                            y="424"
+                            width="204"
+                            height="172"
+                          />
+                          <g class="mv">
+                            <animateMotion
+                              path="M82 422H317Q327 422 327 432V542Q327 552 317 552H82Q72 552 72 542V432Q72 422 82 422Z"
+                              dur="24s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              href="img/art/car-red.webp"
+                              x="-14.4"
+                              y="-6.5"
+                              width="28.8"
+                              height="13.1"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M82 422H317Q327 422 327 432V542Q327 552 317 552H82Q72 552 72 542V432Q72 422 82 422Z"
+                              dur="24s"
+                              begin="-12.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              href="img/art/car-blue.webp"
+                              x="-14.2"
+                              y="-6.5"
+                              width="28.4"
+                              height="13.1"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M-20 562H450"
+                              dur="17s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <animate
+                              attributeName="opacity"
+                              values="0;1;1;0"
+                              keyTimes="0;.06;.94;1"
+                              dur="17s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                            />
+                            <image
+                              href="img/art/car-taxi.webp"
+                              x="-14.4"
+                              y="-6.3"
+                              width="28.8"
+                              height="12.6"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M490 412H-20"
+                              dur="19s"
+                              begin="-7.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <animate
+                              attributeName="opacity"
+                              values="0;1;1;0"
+                              keyTimes="0;.06;.94;1"
+                              dur="19s"
+                              begin="-7.0s"
+                              repeatCount="indefinite"
+                            />
+                            <image
+                              href="img/art/car-white.webp"
+                              x="-14.2"
+                              y="-6.5"
+                              width="28.4"
+                              height="13.1"
+                            />
+                          </g>
+                          <g transform="translate(135 497) scale(0.66)" style="--c: #f97316">
+                            <use href="#pin-glass" />
+                          </g>
+                          <g transform="translate(880 330) scale(0.66)" style="--c: #14b8a6">
+                            <use href="#pin-glass" />
+                          </g>
+                          <g transform="translate(395 645) scale(0.66)" style="--c: #ec4899">
+                            <use href="#pin-glass" />
+                          </g>
+                          <g
+                            class="me"
+                            transform="translate(235 650) scale(0.66)"
+                            style="--c: #6d5dfc"
+                          >
+                            <circle class="pulse big" r="18" />
+                            <use href="#pin-glass" />
+                          </g>
+                          <g transform="translate(235 650) scale(0.66)">
+                            <g transform="translate(0 -70)">
+                              <use class="pbadge" href="#pause-badge" />
+                            </g>
+                          </g>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+                <figure class="view v-seen">
+                  <figcaption>
+                    <i class="fc-ico eye" aria-hidden="true"></i>Lo que ve tu círculo
+                  </figcaption>
+                  <div class="vmap">
+                    <div class="vview">
+                      <div class="vcam" style="left: -1.803%; top: 0%; width: 112.534%">
+                        <div class="vart art-slot" data-art="city-map"></div>
+                        <svg viewBox="0 0 1248 832" role="img" aria-label="Lo que ve tu círculo">
+                          <g class="mv">
+                            <animateMotion
+                              path="M210 -40C212.5 -33.3 217.5 -13.3 225 0C232.5 13.3 240.8 26.7 255 40C269.2 53.3 290.0 68.3 310 80C330.0 91.7 353.3 100.8 375 110C396.7 119.2 420.8 125.8 440 135C459.2 144.2 477.5 155.0 490 165C502.5 175.0 509.2 185.0 515 195C520.8 205.0 521.2 214.2 525 225C528.8 235.8 534.3 249.2 538 260C541.7 270.8 542.8 280.0 547 290C551.2 300.0 557.8 310.0 563 320C568.2 330.0 571.8 338.7 578 350C584.2 361.3 595.2 377.0 600 388C604.8 399.0 600.0 406.0 607 416C614.0 426.0 632.7 437.3 642 448C651.3 458.7 655.0 469.7 663 480C671.0 490.3 678.8 499.2 690 510C701.2 520.8 717.5 534.0 730 545C742.5 556.0 751.5 565.5 765 576C778.5 586.5 794.3 597.3 811 608C827.7 618.7 849.7 629.3 865 640C880.3 650.7 892.0 661.3 903 672C914.0 682.7 922.0 693.3 931 704C940.0 714.7 949.3 725.3 957 736C964.7 746.7 970.5 757.3 977 768C983.5 778.7 990.2 787.2 996 800C1001.8 812.8 1009.3 837.5 1012 845"
+                              dur="80s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              class="lt"
+                              href="img/art/rowboat.webp"
+                              x="-22.6"
+                              y="-8.4"
+                              width="45.2"
+                              height="16.8"
+                            />
+                            <image
+                              class="dk"
+                              href="img/art/rowboat-dark.webp"
+                              x="-22.6"
+                              y="-8.4"
+                              width="45.2"
+                              height="16.8"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M1012 845C1009.3 837.5 1001.8 812.8 996 800C990.2 787.2 983.5 778.7 977 768C970.5 757.3 964.7 746.7 957 736C949.3 725.3 940.0 714.7 931 704C922.0 693.3 914.0 682.7 903 672C892.0 661.3 880.3 650.7 865 640C849.7 629.3 827.7 618.7 811 608C794.3 597.3 778.5 586.5 765 576C751.5 565.5 742.5 556.0 730 545C717.5 534.0 701.2 520.8 690 510C678.8 499.2 671.0 490.3 663 480C655.0 469.7 651.3 458.7 642 448C632.7 437.3 614.0 426.0 607 416C600.0 406.0 604.8 399.0 600 388C595.2 377.0 584.2 361.3 578 350C571.8 338.7 568.2 330.0 563 320C557.8 310.0 551.2 300.0 547 290C542.8 280.0 541.7 270.8 538 260C534.3 249.2 528.8 235.8 525 225C521.2 214.2 520.8 205.0 515 195C509.2 185.0 502.5 175.0 490 165C477.5 155.0 459.2 144.2 440 135C420.8 125.8 396.7 119.2 375 110C353.3 100.8 330.0 91.7 310 80C290.0 68.3 269.2 53.3 255 40C240.8 26.7 232.5 13.3 225 0C217.5 -13.3 212.5 -33.3 210 -40"
+                              dur="64s"
+                              begin="-22.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              class="lt"
+                              href="img/art/ferry.webp"
+                              x="-30.6"
+                              y="-9.0"
+                              width="61.2"
+                              height="18.0"
+                            />
+                            <image
+                              class="dk"
+                              href="img/art/ferry-dark.webp"
+                              x="-30.6"
+                              y="-9.0"
+                              width="61.2"
+                              height="18.0"
+                            />
+                          </g>
+                          <image
+                            class="lt"
+                            href="img/art/bridge-stone.webp"
+                            x="490"
+                            y="290"
+                            width="200"
+                            height="130"
+                          />
+                          <image
+                            class="dk"
+                            href="img/art/bridge-stone-dark.webp"
+                            x="490"
+                            y="290"
+                            width="200"
+                            height="130"
+                          />
+                          <image
+                            class="lt"
+                            href="img/art/bridge-modern.webp"
+                            x="608"
+                            y="424"
+                            width="204"
+                            height="172"
+                          />
+                          <image
+                            class="dk"
+                            href="img/art/bridge-modern-dark.webp"
+                            x="608"
+                            y="424"
+                            width="204"
+                            height="172"
+                          />
+                          <g class="mv">
+                            <animateMotion
+                              path="M82 422H317Q327 422 327 432V542Q327 552 317 552H82Q72 552 72 542V432Q72 422 82 422Z"
+                              dur="24s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              href="img/art/car-red.webp"
+                              x="-14.4"
+                              y="-6.5"
+                              width="28.8"
+                              height="13.1"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M82 422H317Q327 422 327 432V542Q327 552 317 552H82Q72 552 72 542V432Q72 422 82 422Z"
+                              dur="24s"
+                              begin="-12.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              href="img/art/car-blue.webp"
+                              x="-14.2"
+                              y="-6.5"
+                              width="28.4"
+                              height="13.1"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M-20 562H450"
+                              dur="17s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <animate
+                              attributeName="opacity"
+                              values="0;1;1;0"
+                              keyTimes="0;.06;.94;1"
+                              dur="17s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                            />
+                            <image
+                              href="img/art/car-taxi.webp"
+                              x="-14.4"
+                              y="-6.3"
+                              width="28.8"
+                              height="12.6"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M490 412H-20"
+                              dur="19s"
+                              begin="-7.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <animate
+                              attributeName="opacity"
+                              values="0;1;1;0"
+                              keyTimes="0;.06;.94;1"
+                              dur="19s"
+                              begin="-7.0s"
+                              repeatCount="indefinite"
+                            />
+                            <image
+                              href="img/art/car-white.webp"
+                              x="-14.2"
+                              y="-6.5"
+                              width="28.4"
+                              height="13.1"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M833 307H925Q933 307 933 315V409Q933 417 925 417H833Q825 417 825 409V315Q825 307 833 307Z"
+                              dur="19s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              href="img/art/car-purple.webp"
+                              x="-14.2"
+                              y="-6.5"
+                              width="28.4"
+                              height="13.1"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M833 307H925Q933 307 933 315V409Q933 417 925 417H833Q825 417 825 409V315Q825 307 833 307Z"
+                              dur="19s"
+                              begin="-9.5s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              href="img/art/car-taxi.webp"
+                              x="-14.4"
+                              y="-6.3"
+                              width="28.8"
+                              height="12.6"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M722 189H1048Q1060 189 1060 201V293Q1060 305 1048 305H722Q710 305 710 293V201Q710 189 722 189Z"
+                              dur="40s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              href="img/art/bus.webp"
+                              x="-19.4"
+                              y="-7.7"
+                              width="38.7"
+                              height="15.3"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M722 189H1048Q1060 189 1060 201V293Q1060 305 1048 305H722Q710 305 710 293V201Q710 189 722 189Z"
+                              dur="40s"
+                              begin="-20.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <image
+                              href="img/art/van.webp"
+                              x="-15.1"
+                              y="-7.7"
+                              width="30.2"
+                              height="15.3"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M608.2 597.1L833.4 434.7"
+                              dur="13s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <animate
+                              attributeName="opacity"
+                              values="0;1;1;0"
+                              keyTimes="0;.06;.94;1"
+                              dur="13s"
+                              begin="-0.0s"
+                              repeatCount="indefinite"
+                            />
+                            <image
+                              href="img/art/car-blue.webp"
+                              x="-14.2"
+                              y="-6.5"
+                              width="28.4"
+                              height="13.1"
+                            />
+                          </g>
+                          <g class="mv">
+                            <animateMotion
+                              path="M821.7 418.4L596.5 580.8"
+                              dur="15s"
+                              begin="-6.0s"
+                              repeatCount="indefinite"
+                              rotate="auto"
+                            />
+                            <animate
+                              attributeName="opacity"
+                              values="0;1;1;0"
+                              keyTimes="0;.06;.94;1"
+                              dur="15s"
+                              begin="-6.0s"
+                              repeatCount="indefinite"
+                            />
+                            <image
+                              href="img/art/car-red.webp"
+                              x="-14.4"
+                              y="-6.5"
+                              width="28.8"
+                              height="13.1"
+                            />
+                          </g>
+                          <g transform="translate(135 497) scale(1.55)" style="--c: #f97316">
+                            <use href="#pin-glass" />
+                          </g>
+                          <g transform="translate(880 330) scale(1.55)" style="--c: #14b8a6">
+                            <use href="#pin-glass" />
+                          </g>
+                          <g transform="translate(395 645) scale(1.55)" style="--c: #ec4899">
+                            <use href="#pin-glass" />
+                          </g>
+                          <g
+                            class="seen"
+                            transform="translate(235 650) scale(1.55)"
+                            style="--c: #6d5dfc"
+                          >
+                            <circle class="pulse big" r="18" />
+                            <use href="#pin-glass" />
+                          </g>
+                          <circle class="ghost" cx="235" cy="613" r="40" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="seen-note" aria-live="polite">Te ven</p>
+                </figure>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section id="instalar" class="band">
-        <h2>Instalar Presence</h2>
-        <p class="muted center">
-          Presence no está en las tiendas de aplicaciones. Se instala desde aquí, sin costo.
-        </p>
-        <div class="install">
-          <article class="step-card">
-            <h3>Android</h3>
-            <ol>
-              <li>Descarga el archivo <strong>APK</strong> con el botón de abajo.</li>
-              <li>
-                Si el teléfono lo pide, permite «Instalar apps desconocidas» para el navegador.
-              </li>
-              <li>Ábrelo e instala. Las versiones nuevas se instalan encima de la anterior.</li>
-            </ol>
-            <a
-              class="btn primary"
-              id="apk2"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-            >
-              Descargar APK
-            </a>
-          </article>
-          <article class="step-card" id="iphone">
-            <h3>iPhone</h3>
-            <ol>
-              <li>
-                Instala <strong>SideStore</strong> en tu iPhone con tu Apple ID gratuito (no hace
-                falta una cuenta de pago).
-              </li>
-              <li>Descarga el archivo <strong>IPA</strong> con el botón de abajo.</li>
-              <li>Ábrelo con SideStore. La firma dura 7 días y SideStore la renueva.</li>
-            </ol>
-            <a
-              class="btn primary"
-              id="ipa"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-            >
-              Descargar IPA
-            </a>
-            <p class="small muted">
-              Es la forma gratuita que permite Apple sin cuenta de desarrollador. Más detalles en
-              <a href="ayuda/">la ayuda</a>.
+      <!-- 3b. History: scrub the last seven days -->
+      <section id="historial" class="section hist">
+        <div class="wrap">
+          <div class="hist-grid" data-history>
+            <div class="hist-copy">
+              <p class="eyebrow ruled reveal">Historial</p>
+              <h2 class="reveal">
+                <span class="h-day" aria-live="polite">Hoy</span><br /><span class="grad-text"
+                  >en tu mapa.</span
+                >
+              </h2>
+              <div class="h-scrub reveal">
+                <label class="h-range">
+                  <span class="sr">Mover en el tiempo</span>
+                  <input type="range" min="0" max="9" value="0" step="1" />
+                </label>
+                <p class="h-marks" aria-hidden="true">
+                  <span>Hoy</span><span class="m7">7 días</span>
+                </p>
+              </div>
+              <p class="lead reveal">
+                Revisa dónde estuvo tu círculo y por cuánto tiempo, con un historial claro y fácil
+                de entender.
+              </p>
+              <div class="h-log reveal" data-hlog aria-live="polite"></div>
+              <p class="small muted h-note reveal">
+                Presence guarda el historial 7 días como máximo. Lo anterior ya no existe.
+              </p>
+            </div>
+
+            <div class="hist-stage reveal">
+              <span class="orb o4" aria-hidden="true"></span>
+              <span class="orb o5" aria-hidden="true"></span>
+              <div class="h-map">
+                <div class="hmart art-slot" data-art="history-map"></div>
+                <svg viewBox="0 0 1152 864" role="img" aria-label="Ruta de un día del historial">
+                  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+                    <path
+                      class="dt"
+                      data-d="0"
+                      pathLength="1000"
+                      d="M266 353L375 416L574 302L474 245L574 302L773 416L574 530L474 473L375 416L266 353"
+                    />
+                    <path
+                      class="dt"
+                      data-d="1"
+                      pathLength="1000"
+                      d="M266 353L375 416L574 302L474 245L574 302L624 330L773 416L574 530L375 416L266 353"
+                    />
+                    <path
+                      class="dt"
+                      data-d="2"
+                      pathLength="1000"
+                      d="M266 353L375 416L474 359L574 302L693 370L773 416L574 530L375 416L266 353"
+                    />
+                    <path
+                      class="dt"
+                      data-d="3"
+                      pathLength="1000"
+                      d="M266 353L375 416L574 302L474 245L574 302L375 416L266 353"
+                    />
+                    <path
+                      class="dt"
+                      data-d="4"
+                      pathLength="1000"
+                      d="M266 353L375 416L574 302L474 245L574 302L773 416L833 450L773 416L574 530L375 416L266 353"
+                    />
+                    <path
+                      class="dt"
+                      data-d="5"
+                      pathLength="1000"
+                      d="M266 353L375 416L574 530L773 416L624 330L574 302L375 416L266 353"
+                    />
+                    <path
+                      class="dt"
+                      data-d="6"
+                      pathLength="1000"
+                      d="M266 353L375 416L474 473L574 530L773 416L693 370L574 302L375 416L266 353"
+                    />
+                  </g>
+                  <g class="dhome" transform="translate(205 392)">
+                    <circle r="17" />
+                    <path d="M-8 1 0-7 8 1M-5.5-1.5V7h11V-1.5" />
+                  </g>
+                  <g class="dstop" data-d="0" transform="translate(474 245)">
+                    <circle r="15" />
+                    <text y="5.5">1</text>
+                  </g>
+                  <g class="dstop" data-d="0" transform="translate(474 473)">
+                    <circle r="15" />
+                    <text y="5.5">2</text>
+                  </g>
+                  <g class="dstop" data-d="1" transform="translate(474 245)">
+                    <circle r="15" />
+                    <text y="5.5">1</text>
+                  </g>
+                  <g class="dstop" data-d="1" transform="translate(624 330)">
+                    <circle r="15" />
+                    <text y="5.5">2</text>
+                  </g>
+                  <g class="dstop" data-d="2" transform="translate(474 359)">
+                    <circle r="15" />
+                    <text y="5.5">1</text>
+                  </g>
+                  <g class="dstop" data-d="2" transform="translate(693 370)">
+                    <circle r="15" />
+                    <text y="5.5">2</text>
+                  </g>
+                  <g class="dstop" data-d="3" transform="translate(474 245)">
+                    <circle r="15" />
+                    <text y="5.5">1</text>
+                  </g>
+                  <g class="dstop" data-d="4" transform="translate(474 245)">
+                    <circle r="15" />
+                    <text y="5.5">1</text>
+                  </g>
+                  <g class="dstop" data-d="4" transform="translate(833 450)">
+                    <circle r="15" />
+                    <text y="5.5">2</text>
+                  </g>
+                  <g class="dstop" data-d="5" transform="translate(624 330)">
+                    <circle r="15" />
+                    <text y="5.5">1</text>
+                  </g>
+                  <g class="dstop" data-d="6" transform="translate(474 473)">
+                    <circle r="15" />
+                    <text y="5.5">1</text>
+                  </g>
+                  <g class="dstop" data-d="6" transform="translate(693 370)">
+                    <circle r="15" />
+                    <text y="5.5">2</text>
+                  </g>
+                  <g class="hpin" style="--c: #6d5dfc">
+                    <g transform="scale(1.15)">
+                      <circle class="pulse big" r="18" />
+                      <use href="#pin-glass" />
+                    </g>
+                  </g>
+                </svg>
+                <p class="h-empty">Sin datos: ese día ya no se guarda.</p>
+              </div>
+              <div class="h-card">
+                <svg class="cal-ico" viewBox="0 0 48 48" aria-hidden="true">
+                  <rect width="48" height="48" rx="14" fill="url(#clG)" />
+                  <rect x="11" y="14" width="26" height="22" rx="5" fill="#fff" />
+                  <path d="M11 19a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v3H11z" fill="#c7c1ff" />
+                  <g fill="#6d5dfc">
+                    <rect x="16" y="26" width="5" height="4" rx="1.2" />
+                    <rect x="23" y="26" width="5" height="4" rx="1.2" />
+                    <rect x="30" y="26" width="3" height="4" rx="1.2" />
+                  </g>
+                </svg>
+                <div><b class="h-day">Hoy</b><span>Ruta del día</span></div>
+              </div>
+              <div class="hdeco art-slot" data-art="history-deco"></div>
+              <svg class="hdeco-fx" viewBox="0 0 300 260" aria-hidden="true">
+                <defs>
+                  <linearGradient id="clG" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#9a8cff" />
+                    <stop offset="1" stop-color="#4f46e5" />
+                  </linearGradient>
+                </defs>
+                <g transform="rotate(8 215 120)">
+                  <rect
+                    x="150"
+                    y="64"
+                    width="130"
+                    height="124"
+                    rx="16"
+                    fill="#fff"
+                    stroke="#dcd8ff"
+                    stroke-width="3"
+                  />
+                  <path
+                    d="M150 80a16 16 0 0 1 16-16h98a16 16 0 0 1 16 16v26H150Z"
+                    fill="url(#clG)"
+                  />
+                  <rect x="176" y="50" width="8" height="26" rx="4" fill="#6d5dfc" />
+                  <rect x="246" y="50" width="8" height="26" rx="4" fill="#6d5dfc" />
+                  <g fill="#e4e1ff">
+                    <rect x="166" y="120" width="18" height="14" rx="4" />
+                    <rect x="192" y="120" width="18" height="14" rx="4" />
+                    <rect x="218" y="120" width="18" height="14" rx="4" />
+                    <rect x="244" y="120" width="18" height="14" rx="4" />
+                    <rect x="166" y="142" width="18" height="14" rx="4" />
+                    <rect x="192" y="142" width="18" height="14" rx="4" />
+                    <rect x="218" y="142" width="18" height="14" rx="4" />
+                    <rect x="166" y="164" width="18" height="14" rx="4" />
+                    <rect x="192" y="164" width="18" height="14" rx="4" />
+                  </g>
+                  <rect x="244" y="142" width="18" height="14" rx="4" fill="#6d5dfc" />
+                </g>
+                <circle cx="108" cy="116" r="70" fill="#fff" stroke="#dcd8ff" stroke-width="3" />
+                <circle
+                  cx="108"
+                  cy="116"
+                  r="54"
+                  fill="none"
+                  stroke="url(#clG)"
+                  stroke-width="14"
+                  stroke-linecap="round"
+                  stroke-dasharray="240 100"
+                  transform="rotate(-70 108 116)"
+                />
+                <path
+                  d="M108 88v30l20 12"
+                  fill="none"
+                  stroke="#4f46e5"
+                  stroke-width="9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Install -->
+      <section id="instalar" class="section install">
+        <div class="wrap">
+          <div class="install-grid">
+            <div class="install-copy" data-os="android">
+              <p class="eyebrow ruled reveal">Disponibilidad</p>
+              <h2 class="inst-title reveal">
+                Llévala en tu <span class="grad-text">teléfono.</span>
+              </h2>
+
+              <div class="os-panel os-intro" data-panel="android">
+                <p class="os-lead">
+                  Instalación directa con el archivo APK. Las versiones nuevas se instalan encima de
+                  la anterior.
+                </p>
+              </div>
+              <div class="os-panel os-intro" data-panel="ios">
+                <p class="os-lead">
+                  Se instala con SideStore y un Apple ID gratuito. En iPhone seguimos puliendo la
+                  experiencia para que sea tan fluida como en Android.
+                </p>
+              </div>
+
+              <div class="seg reveal" role="tablist" aria-label="Sistema">
+                <button type="button" role="tab" data-os="android" aria-selected="true">
+                  <svg class="b-ico fill" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"
+                    /></svg
+                  >Android<i class="seg-state ok">Disponible</i>
+                </button>
+                <button type="button" role="tab" data-os="ios" aria-selected="false">
+                  <svg class="b-ico fill" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+                    /></svg
+                  >iPhone<i class="seg-state">En mejora</i>
+                </button>
+              </div>
+
+              <div class="os-panel" data-panel="android">
+                <ol class="stepper">
+                  <li>
+                    <b>Descarga el APK</b>
+                    <span>Desde tu teléfono, con el botón de abajo.</span>
+                  </li>
+                  <li>
+                    <b>Permite la instalación</b>
+                    <span>Si lo pide, activa «Instalar apps desconocidas» para tu navegador.</span>
+                  </li>
+                  <li>
+                    <b>Ábrelo e instala</b>
+                    <span>Listo: abre Presence y crea tu círculo.</span>
+                  </li>
+                </ol>
+                <a
+                  class="btn primary mag big"
+                  data-dl="apk"
+                  href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                >
+                  <svg class="b-ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
+                  >Descargar APK
+                </a>
+              </div>
+
+              <div class="os-panel" data-panel="ios">
+                <ol class="stepper">
+                  <li>
+                    <b>Instala SideStore</b>
+                    <span>Con tu Apple ID gratuito. No hace falta cuenta de pago.</span>
+                  </li>
+                  <li>
+                    <b>Descarga el IPA</b>
+                    <span>Desde tu iPhone, con el botón de abajo.</span>
+                  </li>
+                  <li>
+                    <b>Ábrelo con SideStore</b>
+                    <span>La firma gratuita dura 7 días y SideStore la renueva.</span>
+                  </li>
+                </ol>
+                <a
+                  class="btn primary mag big"
+                  data-dl="ipa"
+                  href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                >
+                  <svg class="b-ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
+                  >Descargar IPA
+                </a>
+                <a class="btn mag big" href="instalar/#iphone">Más detalles</a>
+              </div>
+            </div>
+
+            <div class="inst-stage reveal" data-os="android" aria-hidden="true" style="--d: 0.12s">
+              <span class="ist-blob"></span>
+              <span class="ist-ring back"></span>
+              <div class="podium">
+                <span class="tier t1"></span>
+                <span class="tier t2"></span>
+                <span class="tier t3"></span>
+              </div>
+              <div class="ist-phone">
+                <div class="art-slot device-art" data-art="install-device"></div>
+              </div>
+              <span class="ist-ring front"></span>
+              <span class="isp i-os os-a art-slot" data-art="chip-android">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"
+                  />
+                </svg>
+              </span>
+              <span class="isp i-os os-i art-slot" data-art="chip-apple">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+                  />
+                </svg>
+              </span>
+              <span class="isp i-cloud art-slot" data-art="chip-cloud">
+                <svg viewBox="0 0 64 48">
+                  <path
+                    class="cl"
+                    d="M18 42h30a12 12 0 0 0 1.5-23.9A16 16 0 0 0 19 14.5 13.5 13.5 0 0 0 18 42Z"
+                  />
+                  <path class="ar" d="M32 16v15M25.5 25l6.5 6.5 6.5-6.5" />
+                </svg>
+              </span>
+              <span class="ichip i-done">
+                <i class="ok-dot">
+                  <svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg>
+                </i>
+                <span class="badge-art art-slot" data-art="chip-done"></span>
+                <b class="os-a">Instalación completada</b>
+                <b class="os-i">Firmada con SideStore</b>
+              </span>
+              <span class="orb o6"></span>
+              <span class="orb o7"></span>
+              <span class="orb o8"></span>
+            </div>
+          </div>
+
+          <p class="center small muted stores reveal">
+            Presence no está en las tiendas de aplicaciones: publicar allí exige pagar una cuenta de
+            desarrollador y Presence se mantiene gratis.
+          </p>
+        </div>
+      </section>
+
+      <!-- 4b. Preguntas frecuentes -->
+      <section id="preguntas" class="section faqs">
+        <svg
+          class="faq-curves"
+          viewBox="0 0 1600 900"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M-40 760C300 600 520 860 860 700S1380 420 1660 520V940H-40z" />
+          <path d="M980 -20C1120 180 1300 240 1660 200V-20z" />
+          <path class="ln" d="M-40 640C320 470 560 760 900 600S1400 300 1660 400" />
+        </svg>
+        <div class="wrap faq-layout">
+          <div class="faq-intro">
+            <p class="eyebrow ruled reveal">Preguntas frecuentes</p>
+            <h2 class="faq-title reveal">
+              Lo que más <span class="grad-text">nos preguntan.</span>
+            </h2>
+            <p class="faq-lead reveal">
+              Respuestas cortas a las dudas de siempre. ¿Necesitas más? Visita el
+              <a href="ayuda/">centro de ayuda</a>.
             </p>
-          </article>
+            <div class="faq-stage reveal" aria-hidden="true">
+              <div class="faq-art art-slot" data-art="faq-art"></div>
+              <svg class="faq-fx" viewBox="0 0 600 470">
+                <defs>
+                  <linearGradient id="fqTop" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="var(--fq-top1)" />
+                    <stop offset="1" stop-color="var(--fq-top2)" />
+                  </linearGradient>
+                  <linearGradient id="fqSide" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="var(--fq-side1)" />
+                    <stop offset="0.5" stop-color="var(--fq-side2)" />
+                    <stop offset="1" stop-color="var(--fq-side1)" />
+                  </linearGradient>
+                  <linearGradient id="fqQ" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#8b7dff" />
+                    <stop offset="1" stop-color="#5b3ff0" />
+                  </linearGradient>
+                  <linearGradient id="fqBub" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="var(--fq-bub1)" />
+                    <stop offset="1" stop-color="var(--fq-bub2)" />
+                  </linearGradient>
+                  <linearGradient id="fqChat" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#c7d2fe" />
+                    <stop offset="1" stop-color="#8ea2ff" />
+                  </linearGradient>
+                  <linearGradient id="fqLeaf" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#7fd98a" />
+                    <stop offset="1" stop-color="#2f9e5a" />
+                  </linearGradient>
+                  <radialGradient id="fqInfo" cx="0.35" cy="0.3" r="0.8">
+                    <stop offset="0" stop-color="#9d8cff" />
+                    <stop offset="1" stop-color="#5136e0" />
+                  </radialGradient>
+                </defs>
+                <ellipse cx="300" cy="420" rx="250" ry="40" class="fq-shadow" />
+                <path d="M60 352v34c0 36 107 64 240 64s240-28 240-64v-34z" fill="url(#fqSide)" />
+                <ellipse cx="300" cy="352" rx="240" ry="64" fill="url(#fqTop)" class="fq-rim" />
+                <path d="M128 318v22c0 26 77 46 172 46s172-20 172-46v-22z" fill="url(#fqSide)" />
+                <ellipse cx="300" cy="318" rx="172" ry="46" fill="url(#fqTop)" class="fq-rim" />
+                <g class="fq-leaves">
+                  <path d="M150 318c-46-14-74-60-62-106 42 10 70 52 62 106z" fill="url(#fqLeaf)" />
+                  <path d="M162 320c-20-50 0-104 44-126 18 44-2 98-44 126z" fill="url(#fqLeaf)" />
+                  <path d="M146 324c-52 6-96-24-108-66 46-6 88 22 108 66z" fill="url(#fqLeaf)" />
+                  <path
+                    d="M150 318c-30-20-46-50-50-80M162 320c-4-40 8-82 30-108M146 324c-36-8-66-28-86-52"
+                    class="fq-vein"
+                  />
+                </g>
+                <g class="fq-bigbub">
+                  <path
+                    d="M206 92h150a44 44 0 0 1 44 44v104a44 44 0 0 1-44 44h-74l-42 40 6-40h-40a44 44 0 0 1-44-44V136a44 44 0 0 1 44-44z"
+                    class="fq-back"
+                    transform="translate(-12 12)"
+                  />
+                  <path
+                    d="M206 92h150a44 44 0 0 1 44 44v104a44 44 0 0 1-44 44h-74l-42 40 6-40h-40a44 44 0 0 1-44-44V136a44 44 0 0 1 44-44z"
+                    fill="url(#fqBub)"
+                    class="fq-face"
+                  />
+                  <path
+                    d="M246 160c0-26 22-44 50-44s50 18 50 42c0 32-38 34-38 60v6"
+                    fill="none"
+                    stroke="url(#fqQ)"
+                    stroke-width="26"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="308" cy="258" r="15" fill="url(#fqQ)" />
+                </g>
+                <g class="fq-chat">
+                  <path
+                    d="M392 214h88a34 34 0 0 1 34 34v36a34 34 0 0 1-34 34h-34l-34 28 4-28h-24a34 34 0 0 1-34-34v-36a34 34 0 0 1 34-34z"
+                    fill="url(#fqChat)"
+                  />
+                  <circle cx="404" cy="266" r="9" fill="#5b3ff0" />
+                  <circle cx="436" cy="266" r="9" fill="#5b3ff0" />
+                  <circle cx="468" cy="266" r="9" fill="#5b3ff0" />
+                </g>
+                <g class="fq-info">
+                  <circle cx="486" cy="356" r="40" fill="url(#fqInfo)" />
+                  <circle cx="486" cy="338" r="6" fill="#fff" />
+                  <rect x="480" y="350" width="12" height="30" rx="6" fill="#fff" />
+                </g>
+                <g class="fq-dash" stroke="url(#fqQ)" stroke-width="10" stroke-linecap="round">
+                  <path d="M418 58l-10 34" />
+                  <path d="M454 84l-30 24" />
+                  <path d="M470 126l-36 4" />
+                </g>
+                <circle cx="70" cy="190" r="14" fill="url(#fqInfo)" opacity="0.85" />
+                <circle cx="540" cy="150" r="18" fill="url(#fqChat)" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq qcard reveal">
+              <summary>
+                <span class="q-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 22s7-6.6 7-12.2A7 7 0 0 0 5 9.8C5 15.4 12 22 12 22z" />
+                    <circle cx="12" cy="9.8" r="2.6" class="cut" />
+                  </svg>
+                </span>
+                <span class="q-text">¿Cuesta algo?</span>
+                <span class="q-chev" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg
+                ></span>
+              </summary>
+              <div class="q-body">
+                <p>No. Presence es gratis, no tiene anuncios y no vende tus datos.</p>
+              </div>
+            </details>
+            <details class="faq qcard reveal">
+              <summary>
+                <span class="q-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="7.5" r="3.3" />
+                    <circle cx="5.2" cy="9" r="2.4" />
+                    <circle cx="18.8" cy="9" r="2.4" />
+                    <path d="M5.5 19.5c0-3.8 2.9-6.4 6.5-6.4s6.5 2.6 6.5 6.4z" />
+                    <path
+                      d="M1 18.5c0-3 1.8-5 4.4-5 1 0 1.8.2 2.5.7-1.4 1.3-2.2 3-2.4 4.3zM23 18.5c0-3-1.8-5-4.4-5-1 0-1.8.2-2.5.7 1.4 1.3 2.2 3 2.4 4.3z"
+                    />
+                  </svg>
+                </span>
+                <span class="q-text">¿Quién puede ver mi ubicación?</span>
+                <span class="q-chev" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg
+                ></span>
+              </summary>
+              <div class="q-body">
+                <p>
+                  Solo las personas con las que compartes un círculo. Puedes pausar cuando quieras y
+                  nadie te verá mientras dure la pausa.
+                </p>
+              </div>
+            </details>
+            <details class="faq qcard reveal">
+              <summary>
+                <span class="q-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="3" y="4.5" width="18" height="16.5" rx="4" />
+                    <rect x="3" y="4.5" width="18" height="5.5" rx="2.5" class="cut" />
+                    <path d="M8 2.5v4M16 2.5v4" class="ln" />
+                    <g class="cut">
+                      <rect x="6.5" y="12.5" width="3" height="2.6" rx=".8" />
+                      <rect x="10.5" y="12.5" width="3" height="2.6" rx=".8" />
+                      <rect x="14.5" y="12.5" width="3" height="2.6" rx=".8" />
+                      <rect x="6.5" y="16.3" width="3" height="2.6" rx=".8" />
+                      <rect x="10.5" y="16.3" width="3" height="2.6" rx=".8" />
+                    </g>
+                  </svg>
+                </span>
+                <span class="q-text">¿Por qué en iPhone hay que renovar cada 7 días?</span>
+                <span class="q-chev" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg
+                ></span>
+              </summary>
+              <div class="q-body">
+                <p>
+                  Porque se instala con un Apple ID gratuito, y Apple solo firma esas apps por 7
+                  días. SideStore renueva la firma por ti.
+                </p>
+              </div>
+            </details>
+            <details class="faq qcard reveal">
+              <summary>
+                <span class="q-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <ellipse cx="12" cy="5.5" rx="8" ry="3" />
+                    <path d="M4 8.3c0 1.7 3.6 3 8 3s8-1.3 8-3v4.2c0 1.7-3.6 3-8 3s-8-1.3-8-3z" />
+                    <path d="M4 15.3c0 1.7 3.6 3 8 3s8-1.3 8-3v3.2c0 1.7-3.6 3-8 3s-8-1.3-8-3z" />
+                  </svg>
+                </span>
+                <span class="q-text">¿Puedo borrar mis datos?</span>
+                <span class="q-chev" aria-hidden="true"
+                  ><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg
+                ></span>
+              </summary>
+              <div class="q-body">
+                <p>Sí. Desde la app puedes exportar una copia de tus datos o borrar tu cuenta.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Final call -->
+      <section class="final">
+        <div class="art-slot final-backdrop" data-art="final-backdrop"></div>
+        <div class="ripples" aria-hidden="true">
+          <svg viewBox="0 0 400 400">
+            <circle class="rp" cx="200" cy="240" r="30" />
+            <circle class="rp r2" cx="200" cy="240" r="30" />
+            <circle class="rp r3" cx="200" cy="240" r="30" />
+            <g
+              transform="translate(200 240) scale(1.5)"
+              style="--c: #6d5dfc; --skin: #ffdbac; --hair: #c9772b"
+            >
+              <use href="#pin" />
+            </g>
+          </svg>
+        </div>
+        <div class="wrap">
+          <h2 class="reveal">Tu gente, siempre a la vista.</h2>
+          <p class="lead reveal">Descarga Presence gratis y crea tu primer círculo.</p>
+          <div class="cta center-cta reveal">
+            <a class="btn primary mag" href="instalar/">Instalar Presence</a>
+          </div>
         </div>
       </section>
     </main>
 
-    <footer class="foot">
-      <nav aria-label="Enlaces">
-        <a href="ayuda/">Ayuda</a>
-        <a href="estado/">Estado del servicio</a>
-        <a href="https://github.com/Melvin-Ortiz/presence/releases">Versiones</a>
-      </nav>
-      <p class="small muted">© 2026 Quisoft One. Todos los derechos reservados.</p>
+    <!-- site-footer -->
+    <footer class="site-footer">
+      <div class="in">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <a class="logo" href="./">
+              <img class="logo-light" src="img/logo.webp" alt="" width="56" height="56" />
+              <img class="logo-dark" src="img/logo-dark.webp" alt="" width="56" height="56" />
+              <span>Presence</span>
+            </a>
+            <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>
+            <div class="foot-dl">
+              <a
+                class="btn primary sm"
+                data-dl="apk"
+                href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                >Android</a
+              >
+              <a class="btn sm" href="instalar/#iphone">iPhone</a>
+            </div>
+          </div>
+          <div class="foot-col">
+            <h2>Producto</h2>
+            <ul>
+              <li><a href="./#como-funciona">Cómo funciona</a></li>
+              <li><a href="./#privacidad">Privacidad</a></li>
+              <li><a href="instalar/">Instalar</a></li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <h2>Soporte</h2>
+            <ul>
+              <li><a href="ayuda/">Centro de ayuda</a></li>
+              <li><a href="ayuda/#contacto">Escribir a soporte</a></li>
+              <li>
+                <a class="status-link" href="estado/" data-status-link>
+                  <i class="status-dot" aria-hidden="true"></i><span>Estado del servicio</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <h2>Descargas</h2>
+            <ul>
+              <li>
+                <a data-dl="apk" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                  >Android (APK)</a
+                >
+              </li>
+              <li>
+                <a data-dl="ipa" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+                  >iPhone (IPA)</a
+                >
+              </li>
+              <li>
+                <a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-bar">
+          <p class="legal">© 2026 Quisoft One. Todos los derechos reservados.</p>
+          <div class="theme-seg" role="radiogroup" aria-label="Tema" data-theme-seg>
+            <button type="button" role="radio" data-set-theme="system" aria-checked="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4.5" width="18" height="12" rx="2" />
+                <path d="M9 20h6M12 16.5V20" /></svg
+              ><span>Sistema</span>
+            </button>
+            <button type="button" role="radio" data-set-theme="light" aria-checked="false">
+              <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" />
+                <path
+                  d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+                /></svg
+              ><span>Claro</span>
+            </button>
+            <button type="button" role="radio" data-set-theme="dark" aria-checked="false">
+              <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg
+              ><span>Oscuro</span>
+            </button>
+          </div>
+          <a class="foot-top" href="#top"
+            >Volver arriba
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg
+          ></a>
+        </div>
+      </div>
+      <p class="wordmark" aria-hidden="true">Presence</p>
     </footer>
-
-    <script>
-      // The download buttons point to the latest published release; without JavaScript or with
-      // the API unavailable they open the releases page.
-      fetch('https://api.github.com/repos/Melvin-Ortiz/presence/releases/latest')
-        .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((rel) => {
-          const find = (ext) => (rel.assets || []).find((a) => a.name.endsWith(ext));
-          const apk = find('.apk');
-          const ipa = find('.ipa');
-          if (apk)
-            for (const id of ['apk', 'apk2'])
-              document.getElementById(id).href = apk.browser_download_url;
-          if (ipa) document.getElementById('ipa').href = ipa.browser_download_url;
-          const v = (rel.tag_name || '').replace(/^v/, '');
-          if (v)
-            document.getElementById('version').textContent = `Versión ${v} · Gratis y sin anuncios`;
-        })
-        .catch(() => {});
-    </script>
+    <a class="to-top" href="#top" aria-label="Volver arriba" data-to-top>
+      <svg class="ring" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" />
+        <circle class="ring-fill" cx="24" cy="24" r="22" />
+      </svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg>
+    </a>
+    <!-- /site-footer -->
+    <script src="releases.js"></script>
+    <script src="landing.js"></script>
+    <script src="presence.js"></script>
   </body>
 </html>

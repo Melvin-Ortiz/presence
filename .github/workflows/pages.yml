@@ -10,6 +10,7 @@ on:
       - 'site/**'
       - 'src/features/help/articles.ts'
       - 'scripts/build-help.mjs'
+      - 'scripts/site-chrome.mjs'
       - 'scripts/build-live-page.mjs'
       - 'src/features/map/dark-style.json'
       - '.github/workflows/pages.yml'

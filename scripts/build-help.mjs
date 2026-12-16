@@ -10,6 +10,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { siteFooter, siteHeader, THEME_BOOT } from './site-chrome.mjs';
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CATEGORIES = [
@@ -65,7 +67,10 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
       );
     })
     .join('\n');
-  const nav = topics.map((t) => `<a href="#tema-${t.id}">${escapeHtml(t.label)}</a>`).join(' · ');
+  const nav = topics
+    .filter((t) => articles.some((a) => a.topic === t.id))
+    .map((t) => `<a href="#tema-${t.id}">${escapeHtml(t.label)}</a>`)
+    .join('');
   const options = CATEGORIES.map(
     ([id, label]) => `<option value="${id}">${escapeHtml(label)}</option>`,
   ).join('');
@@ -89,26 +94,37 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ayuda de Presence</title>
     <meta name="description" content="Respuestas a las dudas más comunes de Presence y contacto con soporte." />
+    <link rel="stylesheet" href="../presence.css" />
     <link rel="stylesheet" href="../site.css" />
+    ${THEME_BOOT}
   </head>
   <body>
-    <main class="wrap">
-      <header class="top">
-        <a class="brand" href="../">Presence</a>
-        <span class="muted">Centro de ayuda</span>
-      </header>
-      <h1>¿En qué te ayudamos?</h1>
-      <input id="search" class="search" type="search" placeholder="Busca tu duda" aria-label="Buscar en la ayuda" />
-      <p class="muted small">${nav}</p>
-      <p id="no-results" class="card" hidden>Sin resultados. Prueba otras palabras o escríbenos abajo.</p>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    ${siteHeader('../', 'ayuda')}
+
+    <main id="contenido" class="wrap help-page">
+      <div class="help-grid">
+        <aside class="help-side">
+          <p class="eyebrow">Centro de ayuda</p>
+          <h1>¿En qué te ayudamos?</h1>
+          <input id="search" class="search" type="search" placeholder="Busca tu duda" aria-label="Buscar en la ayuda" />
+          <nav class="topic-nav" aria-label="Temas">${nav}</nav>
+        </aside>
+        <div class="help-main">
+          <p id="no-results" class="card" hidden>Sin resultados. Prueba otras palabras o escríbenos abajo.</p>
 ${sections}
-      <section class="card" id="contacto" aria-labelledby="h-contacto">
-        <h2 id="h-contacto">¿Sigues con dudas?</h2>
-        <p>${escapeHtml(promise)} Si algo no funciona, mira antes el <a href="../estado/">estado del servicio</a>.</p>
-        ${form}
-      </section>
-      <footer class="muted">Presence · <a href="../estado/">Estado del servicio</a></footer>
+          <section class="card" id="contacto" aria-labelledby="h-contacto">
+            <h2 id="h-contacto">¿Sigues con dudas?</h2>
+            <p>${escapeHtml(promise)} Si algo no funciona, mira antes el <a href="../estado/">estado del servicio</a>.</p>
+            ${form}
+          </section>
+        </div>
+      </div>
     </main>
+
+    ${siteFooter('../')}
+    <script src="../releases.js"></script>
+    <script src="../presence.js"></script>
     <script src="help.js"></script>
   </body>
 </html>
@@ -135,6 +151,60 @@ const SCRIPT = `// Search and contact form for the public help center. Generated
     topics.forEach(function (t) { t.hidden = !t.querySelector('.faq:not([hidden])'); });
     none.hidden = shown > 0;
   });
+  // Opening a question closes the one that was open, with a soft animation.
+  function smoothAccordion(list, bodySel) {
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function run(d, opening) {
+      var body = d.querySelector(bodySel);
+      if (d._anim) d._anim.cancel();
+      d._closing = false;
+      if (!body || calm || !body.animate) {
+        d.open = opening;
+        return;
+      }
+      if (opening) d.open = true;
+      else if (!d.open) return;
+      var cs = getComputedStyle(body);
+      var full = {
+        height: cs.height,
+        paddingTop: cs.paddingTop,
+        paddingBottom: cs.paddingBottom,
+        opacity: 1,
+      };
+      var none = { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
+      body.style.overflow = 'hidden';
+      d._closing = !opening;
+      var anim = body.animate(opening ? [none, full] : [full, none], {
+        duration: opening ? 380 : 300,
+        easing: 'cubic-bezier(0.32, 0.72, 0.24, 1)',
+      });
+      d._anim = anim;
+      anim.onfinish = function () {
+        body.style.overflow = '';
+        d._anim = null;
+        d._closing = false;
+        if (!opening) d.open = false;
+      };
+      anim.oncancel = function () {
+        body.style.overflow = '';
+      };
+    }
+    list.forEach(function (d) {
+      var summary = d.querySelector('summary');
+      if (!summary) return;
+      summary.addEventListener('click', function (e) {
+        e.preventDefault();
+        var opening = !d.open || d._closing;
+        if (opening) {
+          list.forEach(function (o) {
+            if (o !== d && o.open) run(o, false);
+          });
+        }
+        run(d, opening);
+      });
+    });
+  }
+  smoothAccordion(faqs, '.faq-body');
   if (location.hash) {
     var target = document.getElementById(location.hash.slice(1));
     if (target && target.tagName === 'DETAILS') target.open = true;
