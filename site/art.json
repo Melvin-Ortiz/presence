@@ -197,6 +197,13 @@
       "alt": "Insignia 3D de verificación",
       "width": 889,
       "height": 830
+    },
+    "footer-pin": {
+      "light": "img/art/footer-pin.webp",
+      "dark": "img/art/footer-pin-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
     }
   }
 }

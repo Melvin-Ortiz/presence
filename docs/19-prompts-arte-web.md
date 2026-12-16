@@ -1,6 +1,6 @@
 # 19. Prompts de arte para la web
 
-Estado (16-dic-2026): queda por generar el arte del footer (`footer-pin`, claro y oscuro; prompts al final). El resto del arte está colocado. El cierre comercial «Tu gente, siempre a la vista» ya usa las 4 piezas (`final-city`, `final-phone`, claras y oscuras). Los prompts de más abajo son los que las generaron.
+Estado (16-dic-2026): no queda ninguna pieza de arte pendiente. El pin del footer (`footer-pin`, claro y oscuro) ya está colocado; sus prompts siguen al final por si se regenera. El cierre comercial «Tu gente, siempre a la vista» ya usa las 4 piezas (`final-city`, `final-phone`, claras y oscuras). Los prompts de más abajo son los que las generaron.
 
 Para cambiarlas, conviértelas a WebP (calidad cercana a 86), guárdalas en `site/img/art/`, regístralas en `site/art.json` y revisa claro, oscuro y móvil. No subas capturas al repositorio.
 

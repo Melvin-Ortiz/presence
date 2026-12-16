@@ -472,7 +472,7 @@ summary:focus-visible {
 }
 .foot-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) repeat(3, auto) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.25fr) repeat(3, auto) minmax(0, 1.5fr);
   align-items: stretch;
 }
 .foot-grid > * {
@@ -890,12 +890,19 @@ summary:focus-visible {
 .foot-art > img {
   display: block;
   width: 100%;
-  max-width: 380px;
+  max-width: 470px;
   height: auto;
-  margin-left: auto;
+  margin: -6% 0 -8% auto;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
 }
+/* Kept in the page (not display:none) so the lazy image still loads */
 .foot-art:not(.has-art) > img {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 .foot-art.has-art > .foot-pin {
   display: none;
