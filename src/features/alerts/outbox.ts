@@ -159,7 +159,7 @@ export async function sendAlert(input: {
   target: Target;
   point?: Point | null;
   text?: string | null;
-  extra?: { place?: string; battery?: number };
+  extra?: OutboxItem['extra'];
 }): Promise<AlertResult> {
   const now = Date.now();
   const item: OutboxItem = {

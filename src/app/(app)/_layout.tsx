@@ -9,6 +9,7 @@ import { usePush } from '@/features/notifications/usePush';
 import { useAutoUpdates } from '@/lib/app-updates';
 import { useSharingLifecycle } from '@/location/lifecycle';
 import { useSyncPermissionStatus } from '@/permissions/use-permissions';
+import { useCrashWatch } from '@/features/safety/useCrashWatch';
 import { useStackOptions } from '@/ui/navigation';
 import { ErrorScreen } from '@/ui/ErrorScreen';
 import { OfflineBanner } from '@/ui/OfflineBanner';
@@ -25,6 +26,7 @@ export default function AppLayout() {
   const stackOptions = useStackOptions();
   // The map shows these notices inside its own layout (MapBanners), so they don't overlap it.
   const onMap = usePathname() === '/';
+  useCrashWatch();
   return (
     <View style={styles.root}>
       <Stack screenOptions={stackOptions}>
@@ -32,6 +34,12 @@ export default function AppLayout() {
         <Stack.Screen name="circles/index" options={{ title: 'Mis círculos' }} />
         <Stack.Screen name="pause" options={{ title: 'Pausa', presentation: 'modal' }} />
         <Stack.Screen name="places" options={{ title: 'Lugares' }} />
+        <Stack.Screen name="day" options={{ title: 'Tu día' }} />
+        <Stack.Screen name="trip" options={{ title: 'Voy en camino' }} />
+        <Stack.Screen
+          name="crash-check"
+          options={{ title: '¿Estás bien?', headerShown: false, gestureEnabled: false }}
+        />
         <Stack.Screen name="circles/new" options={{ title: 'Nuevo círculo' }} />
         <Stack.Screen name="circles/join" options={{ title: 'Unirme a un círculo' }} />
         <Stack.Screen name="circles/[id]" options={{ title: 'Círculo' }} />
@@ -51,6 +59,7 @@ export default function AppLayout() {
         <Stack.Screen name="settings/index" options={{ title: 'Ajustes' }} />
         <Stack.Screen name="settings/profile" options={{ title: 'Perfil' }} />
         <Stack.Screen name="settings/permissions" options={{ title: 'Estado de permisos' }} />
+        <Stack.Screen name="settings/safety" options={{ title: 'Seguridad' }} />
         <Stack.Screen name="settings/notifications" options={{ title: 'Avisos de mensajes' }} />
         <Stack.Screen name="settings/password" options={{ title: 'Contraseña' }} />
         <Stack.Screen name="settings/about" options={{ title: 'Acerca de' }} />

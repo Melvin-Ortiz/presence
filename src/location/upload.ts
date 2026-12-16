@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { maybeAlertBattery } from '@/features/alerts/battery';
 import { flushAlerts, pendingAlerts } from '@/features/alerts/outbox';
 import { ensurePlacesWatched } from '@/features/places/api';
+import { safetyTick } from '@/features/safety/api';
 
 import { readBattery } from './battery';
 import { pickBest, thinHistory, toHistoryRow, toLiveRow, type RawLocation } from './batch';
@@ -159,6 +160,8 @@ export async function handleBatch(
   }
   const latest = pickBest(good);
   if (latest) emitLocalFix(latest);
+  // Crash, "still for long" and "Voy en camino" (D36): raw fixes, with or without network.
+  void safetyTick(userId, kept);
   const now = Date.now();
   const motion = updateMotion({ ...before, dropped }, good);
   saveMotion(storage(), motion);

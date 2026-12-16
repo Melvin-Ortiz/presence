@@ -5,6 +5,8 @@ import { AppState } from 'react-native';
 
 import { flushAlerts, forgetAlerts } from '@/features/alerts/outbox';
 import { stopPlaces, syncPlaces } from '@/features/places/api';
+import { forgetSafety } from '@/features/safety/api';
+import { forgetTrip } from '@/features/trips/api';
 import { fetchProfile, updateProfile } from '@/features/profile/api';
 
 import { startForegroundWatch, stopForegroundWatch } from './foreground';
@@ -115,6 +117,8 @@ export async function stopSharingAndForget(): Promise<void> {
   await stopSharing().catch(() => undefined);
   await stopPlaces().catch(() => undefined);
   forgetAlerts();
+  forgetSafety();
+  forgetTrip();
   await cancelStaleAlarm();
   await cancelPauseReminder();
   localStorage.removeItem(PENDING_KEY);

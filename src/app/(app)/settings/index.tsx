@@ -183,6 +183,13 @@ export default function Settings() {
             />
             <RowDivider />
             <SettingsRow
+              icon="medkit-outline"
+              title="Seguridad"
+              subtitle="Detectar choques y avisar si te quedas quieto"
+              onPress={() => router.push('/settings/safety')}
+            />
+            <RowDivider />
+            <SettingsRow
               icon="checkmark-circle-outline"
               title="Estado de permisos"
               subtitle={perms.label}

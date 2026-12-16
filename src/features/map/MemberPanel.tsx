@@ -17,10 +17,29 @@ import { createLiveLink, endLiveLinks } from '@/features/alerts/links';
 import { sendAlert } from '@/features/alerts/outbox';
 import { currentPoint } from '@/features/alerts/send';
 import { useUserId } from '@/features/auth/session';
+import { inVehicle } from '@/features/safety/rules';
+import {
+  clearMeetingPoint,
+  endTrip,
+  setMeetingPoint,
+  activeTrip,
+  type MeetingPoint,
+  type Trip,
+} from '@/features/trips/api';
+import { etaText } from '@/features/trips/rules';
 import { openDirectChat } from '@/features/chat/api';
 import { toUserMessage } from '@/lib/errors';
 import { isPaused, pauseLabel } from '@/location/pause';
-import { Avatar, Badge, ErrorText, Icon, IconButton, Text, type IconName } from '@/ui/components';
+import {
+  Avatar,
+  Badge,
+  Button,
+  ErrorText,
+  Icon,
+  IconButton,
+  Text,
+  type IconName,
+} from '@/ui/components';
 import { ActionSheet } from '@/ui/ActionSheet';
 import { haptics } from '@/ui/haptics';
 import { fontFamily, radius, spacing } from '@/ui/theme';
@@ -218,6 +237,8 @@ export function MemberDetail({
   circleId = null,
   trail = null,
   onTrail,
+  trip = null,
+  meeting = null,
 }: {
   member: MapMember;
   isMe: boolean;
@@ -232,12 +253,16 @@ export function MemberDetail({
   /** "3,2 km hoy" while my trail of today is drawn, null when hidden. */
   trail?: string | null;
   onTrail?: () => void;
+  /** Their "Voy en camino" in this circle (D36). */
+  trip?: Trip | null;
+  /** The circle's meeting point, if any (D36). */
+  meeting?: MeetingPoint | null;
 }) {
   const t = useTheme();
   const userId = useUserId();
-  const [sheet, setSheet] = useState<'share' | 'sos' | null>(null);
+  const [sheet, setSheet] = useState<'share' | 'sos' | 'arrival' | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [sending, setSending] = useState<'arrived' | 'sos' | 'link' | null>(null);
+  const [sending, setSending] = useState<'arrived' | 'sos' | 'link' | 'trip' | null>(null);
   const l = member.location;
   const address = useAddress(member);
   const [chatError, setChatError] = useState<string | null>(null);
@@ -247,9 +272,24 @@ export function MemberDetail({
   const paused = pauseLabel(member.sharing_paused_until);
   const battery = l ? batteryChip(l.battery_level, l.is_charging) : null;
   const low = !!l && l.battery_level != null && l.battery_level < 0.2 && !l.is_charging;
+  const vehicle = inVehicle(l);
   const precision = l
     ? [accuracyText(l.accuracy_m), speedText(l.speed_mps)].filter(Boolean).join(' · ')
     : '';
+  const tripLine = trip
+    ? [
+        `${isMe ? 'Vas' : 'Va'} a ${trip.dest_name}`,
+        etaText(trip.eta)?.replace('llega', isMe ? 'llegas' : 'llega'),
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : null;
+  const meetingLine =
+    meeting && l
+      ? `${meeting.name} · a ${formatDistance(distanceMeters(l, meeting))}`
+      : meeting
+        ? meeting.name
+        : null;
   const distance = !isMe && from && l ? formatDistance(distanceMeters(from, l)) : null;
   const capitalize = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
   const where = paused
@@ -293,7 +333,7 @@ export function MemberDetail({
     setTimeout(() => setNotice(null), 4000);
   }
 
-  async function run(kind: 'arrived' | 'sos' | 'link', task: () => Promise<void>) {
+  async function run(kind: 'arrived' | 'sos' | 'link' | 'trip', task: () => Promise<void>) {
     setSending(kind);
     setChatError(null);
     try {
@@ -358,6 +398,35 @@ export function MemberDetail({
     });
   }
 
+  const myTrip = isMe ? activeTrip() : null;
+
+  function onEndTrip() {
+    void run('trip', async () => {
+      await endTrip(userId);
+      say('Terminaste el viaje.');
+    });
+  }
+
+  /** Meeting point where I stand, for everyone in this circle (D36). */
+  function onSetMeeting() {
+    if (!circleId) return;
+    void run('trip', async () => {
+      const point = await bestPoint();
+      if (!point) throw new Error('location_unavailable');
+      await setMeetingPoint(userId, circleId, { name: 'Punto de encuentro', ...point });
+      haptics.success();
+      say('Tu círculo ya ve el punto de encuentro.');
+    });
+  }
+
+  function onClearMeeting() {
+    if (!circleId) return;
+    void run('trip', async () => {
+      await clearMeetingPoint(circleId);
+      say('Quitaste el punto de encuentro.');
+    });
+  }
+
   /** A live link for someone without the app. */
   function onLink(minutes: number) {
     void run('link', async () => {
@@ -394,6 +463,32 @@ export function MemberDetail({
           text={copied ? 'Dirección copiada' : where}
           onLongPress={address.data ? () => void onCopy() : undefined}
         />
+        {vehicle && !paused ? (
+          <>
+            <View style={[styles.cardSep, { backgroundColor: t.colors.border }]} />
+            <InfoRow
+              icon="car-outline"
+              title="En vehículo"
+              text={
+                isMe
+                  ? `${speedText(l!.speed_mps)} · tu círculo lo ve`
+                  : `${speedText(l!.speed_mps)} · puede que no responda ahora`
+              }
+            />
+          </>
+        ) : null}
+        {tripLine && !paused ? (
+          <>
+            <View style={[styles.cardSep, { backgroundColor: t.colors.border }]} />
+            <InfoRow icon="time-outline" title="En camino" text={tripLine} />
+          </>
+        ) : null}
+        {meetingLine ? (
+          <>
+            <View style={[styles.cardSep, { backgroundColor: t.colors.border }]} />
+            <InfoRow icon="flag-outline" title="Punto de encuentro" text={meetingLine} />
+          </>
+        ) : null}
         {precision || distance ? (
           <>
             <View style={[styles.cardSep, { backgroundColor: t.colors.border }]} />
@@ -484,10 +579,10 @@ export function MemberDetail({
           {circleId ? (
             <Action
               icon="checkmark-done-outline"
-              label="Llegué"
-              a11yLabel="Avisar a este círculo que llegaste bien"
-              onPress={onArrived}
-              busy={sending === 'arrived'}
+              label="Llegada"
+              a11yLabel="Avisar tu llegada: ya llegué, voy en camino o punto de encuentro"
+              onPress={() => setSheet('arrival')}
+              busy={sending === 'arrived' || sending === 'trip'}
             />
           ) : null}
           <Action
@@ -512,9 +607,18 @@ export function MemberDetail({
         </View>
       ) : null}
       {trail ? (
-        <Text variant="caption" tone="muted" align="center">
-          {trail}
-        </Text>
+        <View style={styles.trailRow}>
+          <Text variant="caption" tone="muted">
+            {trail}
+          </Text>
+          <Button
+            label="Ver tus paradas"
+            size="sm"
+            variant="ghost"
+            fullWidth={false}
+            onPress={() => router.push('/day')}
+          />
+        </View>
       ) : null}
       {notice ? (
         <Text variant="caption" tone="primary" align="center">
@@ -561,6 +665,52 @@ export function MemberDetail({
             icon: 'trash-outline',
             onPress: onEndLinks,
           },
+          { id: 'cancel', label: 'Cancelar', icon: 'close', onPress: () => undefined },
+        ]}
+      />
+      <ActionSheet
+        visible={sheet === 'arrival'}
+        onClose={() => setSheet(null)}
+        header={
+          <View style={styles.sheetHead}>
+            <Text variant="subheading">Avisar tu llegada</Text>
+            <Text tone="muted">Lo verá este círculo, en el mapa y en su chat.</Text>
+          </View>
+        }
+        actions={[
+          {
+            id: 'arrived',
+            label: 'Ya llegué',
+            icon: 'checkmark-circle-outline',
+            onPress: onArrived,
+          },
+          myTrip
+            ? {
+                id: 'end-trip',
+                label: `Terminar viaje a ${myTrip.dest.name}`,
+                icon: 'stop-circle-outline' as const,
+                onPress: onEndTrip,
+              }
+            : {
+                id: 'trip',
+                label: 'Voy en camino a…',
+                icon: 'car-outline' as const,
+                onPress: () =>
+                  router.push({ pathname: '/trip', params: { circle: circleId ?? '' } }),
+              },
+          meeting
+            ? {
+                id: 'meeting-off',
+                label: 'Quitar el punto de encuentro',
+                icon: 'trash-outline' as const,
+                onPress: onClearMeeting,
+              }
+            : {
+                id: 'meeting',
+                label: 'Punto de encuentro donde estoy',
+                icon: 'people-outline' as const,
+                onPress: onSetMeeting,
+              },
           { id: 'cancel', label: 'Cancelar', icon: 'close', onPress: () => undefined },
         ]}
       />
@@ -726,6 +876,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actions: { flexDirection: 'row', gap: spacing.sm },
+  trailRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    flexWrap: 'wrap',
+  },
   sheetHead: { gap: 4, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   action: {
     flex: 1,
