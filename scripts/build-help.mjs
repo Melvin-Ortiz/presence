@@ -151,6 +151,15 @@ const SCRIPT = `// Search and contact form for the public help center. Generated
     topics.forEach(function (t) { t.hidden = !t.querySelector('.faq:not([hidden])'); });
     none.hidden = shown > 0;
   });
+  // Opening a question closes the one that was open.
+  faqs.forEach(function (f) {
+    var summary = f.querySelector('summary');
+    if (!summary) return;
+    summary.addEventListener('click', function () {
+      if (f.open) return;
+      faqs.forEach(function (o) { if (o !== f) o.open = false; });
+    });
+  });
   if (location.hash) {
     var target = document.getElementById(location.hash.slice(1));
     if (target && target.tagName === 'DETAILS') target.open = true;

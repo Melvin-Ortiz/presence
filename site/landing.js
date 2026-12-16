@@ -496,4 +496,17 @@
       });
     });
   }
+
+  // FAQ: opening a question closes the one that was open.
+  var qcards = all('.qcard');
+  qcards.forEach(function (card) {
+    var summary = card.querySelector('summary');
+    if (!summary) return;
+    summary.addEventListener('click', function () {
+      if (card.open) return;
+      qcards.forEach(function (other) {
+        if (other !== card) other.open = false;
+      });
+    });
+  });
 })();
