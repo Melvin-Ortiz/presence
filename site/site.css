@@ -33,7 +33,7 @@ h2 {
 }
 .status-page,
 .help-page {
-  padding-top: clamp(40px, 6vw, 96px);
+  padding-top: calc(var(--head-h) + clamp(24px, 4vw, 64px));
 }
 
 /* Status page: big banner, services on the left, help on the right */

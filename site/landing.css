@@ -4439,3 +4439,16 @@ html:not(.js) .os-panel + .os-panel {
     width: 22%;
   }
 }
+
+/* Móvil: la escena y el texto de la historia se agrupan y se centran juntos */
+@media (max-width: 900px) {
+  .story-pin {
+    grid-template-rows: auto auto;
+    align-items: start;
+    align-content: center;
+    row-gap: 14px;
+  }
+  .story-stage {
+    width: min(100%, 96vw, calc(46svh * 4 / 3));
+  }
+}
