@@ -4773,64 +4773,56 @@ html:not(.js) .os-panel + .os-panel {
     inset 0 1px 0 rgba(255, 255, 255, 0.8);
   animation: bob 7s ease-in-out infinite;
 }
-.i-os {
-  left: 2%;
-  top: 20%;
-  width: clamp(70px, 7.5vw, 104px);
-  aspect-ratio: 1;
-  border-radius: 28%;
-  transform: rotate(-8deg);
+.isp {
+  position: absolute;
+  z-index: 5;
+  display: block;
+  animation: bob 7s ease-in-out infinite;
 }
-.i-os svg {
-  width: 58%;
-  height: 58%;
-  fill: var(--primary);
-  filter: drop-shadow(0 6px 8px rgba(79, 70, 229, 0.35));
+.isp img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 22px 26px rgba(79, 70, 229, 0.38));
+}
+.i-os {
+  left: 0;
+  top: 15%;
+  width: clamp(88px, 12vw, 150px);
 }
 .i-cloud {
   right: 0;
-  top: 6%;
-  width: clamp(84px, 9vw, 124px);
-  aspect-ratio: 1.25;
-  border-radius: 30px;
+  top: 0;
+  width: clamp(104px, 14vw, 190px);
   animation-delay: -2.5s;
-}
-.i-cloud svg {
-  width: 72%;
-  overflow: visible;
-}
-.i-cloud .cl {
-  fill: color-mix(in srgb, var(--primary) 14%, var(--surface));
-  stroke: color-mix(in srgb, var(--primary) 45%, transparent);
-  stroke-width: 2;
-}
-.i-cloud .ar {
-  fill: none;
-  stroke: var(--primary);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  animation: drop 2.4s ease-in-out infinite;
-}
-@keyframes drop {
-  0%,
-  100% {
-    transform: translateY(-2px);
-  }
-  50% {
-    transform: translateY(4px);
-  }
 }
 .i-done {
   right: -2%;
-  top: 47%;
+  top: 55%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 20px 12px 12px;
+  gap: 8px;
+  padding: 12px 22px 12px 12px;
   border-radius: 22px;
-  transform: rotate(5deg);
   animation-delay: -4s;
+}
+.badge-art {
+  display: block;
+  flex: none;
+  width: clamp(54px, 5.6vw, 76px);
+  margin: -14px -4px -14px -34px;
+}
+.badge-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 12px rgba(79, 70, 229, 0.4));
+}
+.i-done:has(.badge-art.has-art) {
+  padding-left: 44px;
+}
+.i-done:has(.badge-art.has-art) .ok-dot {
+  display: none;
 }
 .i-done b {
   font-size: clamp(0.82rem, 0.7rem + 0.3vw, 1rem);
@@ -5333,5 +5325,27 @@ html:not(.js) .os-panel + .os-panel {
 @media (min-width: 901px) {
   .faq-stage:has(.faq-art.has-art) {
     width: min(100%, 560px, calc((100svh - var(--head-h) - 420px) * 895 / 765));
+  }
+}
+
+/* Escena nueva: el teléfono inclinado y sus elementos 3D traen su propia luz */
+.inst-stage:has(.device-art.has-art) .ist-phone {
+  left: 12%;
+  translate: none;
+  bottom: 0;
+  width: 76%;
+  animation: bob 9s ease-in-out infinite;
+}
+.inst-stage:has(.device-art.has-art) .ist-ring,
+.inst-stage:has(.device-art.has-art) .orb {
+  display: none;
+}
+@media (max-width: 640px) {
+  .i-done:has(.badge-art.has-art) {
+    padding: 8px 14px 8px 34px;
+  }
+  .badge-art {
+    width: 48px;
+    margin: -10px -4px -10px -26px;
   }
 }
