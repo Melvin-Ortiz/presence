@@ -17,6 +17,8 @@ import {
   PrivacyNotice,
   SectionHeader,
 } from '@/features/pause/PauseParts';
+import { useMyFamily } from '@/features/family/api';
+import { FamilyPauseRequest } from '@/features/family/PauseRequest';
 import { fetchProfile } from '@/features/profile/api';
 import { toUserMessage } from '@/lib/errors';
 import { useOnline } from '@/lib/network';
@@ -63,7 +65,20 @@ function useNow(): Date {
   return now;
 }
 
-export default function PauseScreen() {
+/** A minor in a family circle asks for a pause instead (D37); other circles stay theirs. */
+export default function PauseRoute() {
+  const family = useMyFamily();
+  const [others, setOthers] = useState(false);
+  const restricted = family.data?.find((m) => m.restricted);
+  if (restricted && !others) {
+    return (
+      <FamilyPauseRequest circleId={restricted.circle_id} onOtherCircles={() => setOthers(true)} />
+    );
+  }
+  return <PauseScreen />;
+}
+
+function PauseScreen() {
   const userId = useUserId();
   const t = useTheme();
   const s = useStyles();

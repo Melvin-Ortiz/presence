@@ -17,6 +17,7 @@ import { createLiveLink, endLiveLinks } from '@/features/alerts/links';
 import { sendAlert } from '@/features/alerts/outbox';
 import { currentPoint } from '@/features/alerts/send';
 import { useUserId } from '@/features/auth/session';
+import { useFamilyCircle } from '@/features/family/api';
 import { inVehicle } from '@/features/safety/rules';
 import {
   clearMeetingPoint,
@@ -273,6 +274,10 @@ export function MemberDetail({
   const battery = l ? batteryChip(l.battery_level, l.is_charging) : null;
   const low = !!l && l.battery_level != null && l.battery_level < 0.2 && !l.is_charging;
   const vehicle = inVehicle(l);
+  // Family mode (D37): a guardian opens the minor's last 30 days.
+  const familyCircle = useFamilyCircle(isMe ? null : circleId);
+  const roles = familyCircle.data?.roles;
+  const guardianOf = !isMe && roles?.[userId] === 'guardian' && roles?.[member.user_id] === 'child';
   const precision = l
     ? [accuracyText(l.accuracy_m), speedText(l.speed_mps)].filter(Boolean).join(' · ')
     : '';
@@ -619,6 +624,20 @@ export function MemberDetail({
             onPress={() => router.push('/day')}
           />
         </View>
+      ) : null}
+      {guardianOf ? (
+        <Button
+          label="Ver su día"
+          icon="calendar-outline"
+          size="sm"
+          variant="ghost"
+          onPress={() =>
+            router.push({
+              pathname: '/day',
+              params: { user: member.user_id, name: member.display_name, days: '30' },
+            })
+          }
+        />
       ) : null}
       {notice ? (
         <Text variant="caption" tone="primary" align="center">

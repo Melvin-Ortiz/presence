@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
 import { usePresenceHeartbeat } from '@/features/friends/hooks';
+import { FamilyGate } from '@/features/family/FamilyGate';
 import { LegalUpdateGate } from '@/features/legal/LegalUpdateGate';
 import { NtfySetupSheet } from '@/features/notifications/NtfySetupSheet';
 import { usePush } from '@/features/notifications/usePush';
@@ -40,6 +41,9 @@ export default function AppLayout() {
           name="crash-check"
           options={{ title: '¿Estás bien?', headerShown: false, gestureEnabled: false }}
         />
+        <Stack.Screen name="family/join" options={{ title: 'Círculo familiar' }} />
+        <Stack.Screen name="family/info" options={{ title: 'Círculo familiar' }} />
+        <Stack.Screen name="family/requests" options={{ title: 'Solicitudes de pausa' }} />
         <Stack.Screen name="circles/new" options={{ title: 'Nuevo círculo' }} />
         <Stack.Screen name="circles/join" options={{ title: 'Unirme a un círculo' }} />
         <Stack.Screen name="circles/[id]" options={{ title: 'Círculo' }} />
@@ -89,6 +93,7 @@ export default function AppLayout() {
       <UpdateReadySheet />
       <WhatsNewSheet />
       <NtfySetupSheet />
+      <FamilyGate />
       <LegalUpdateGate userId={userId} />
     </View>
   );

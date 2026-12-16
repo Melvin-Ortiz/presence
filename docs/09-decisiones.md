@@ -216,3 +216,28 @@ Prueba real de la dueña, en guagua de Santo Domingo a San Cristóbal: el marcad
   - Lugares: se vuelven a registrar en cada arranque de la app y desde el envío de ubicación en segundo plano (Android las borra al reiniciar o actualizar). Un lugar recién guardado cuenta como "dentro", así la primera salida ya avisa. No se guarda con una ubicación de más de ±100 m ni con un punto viejo. La pantalla avisa si falta el permiso «Siempre». Con más de 3 círculos se elige en una lista.
   - Página del enlace: funciona sin el mapa (sin WebGL o sin la librería) con la tarjeta y "Cómo llegar"; sin conexión conserva el último punto y lo dice; si el punto tiene más de 10 min avisa que el teléfono puede no tener señal; acepta el enlace aunque una app le pegue un punto al final; pide al volver a la pestaña o a la red.
 - No verificado en teléfono: geocercas con la app cerrada (Android puede tardar minutos en avisar), batería con la app cerrada y la página del enlace con datos reales. Pruebas SQL en `supabase/tests/9r_places_links_test.sql`, pruebas unitarias de reglas y capturas de la vista previa web y de la página.
+
+## D36. Voy en camino, punto de encuentro, paradas del día, quieto, choque y "En vehículo" (v2.7, mejora)
+
+- Pedido de la dueña (16-dic-2026): las seis ideas propuestas después de D35. Todo gratis: Supabase, OSRM público (routing.openstreetmap.de) y avisos del propio teléfono.
+- Voy en camino (`trips`, una fila por persona): eliges destino (tus lugares o el punto de encuentro). El círculo ve "En camino a…" con la hora estimada; se recalcula cada minuto con OSRM o, sin red, con una estimación por distancia. A 100 m del destino se envía "🏁 Llegué a…" sola y el viaje termina. Un viaje caduca a las 6 h. En pausa no se ve.
+- Punto de encuentro (`meeting_points`, uno por círculo): se fija donde estás, dura 12 h (máximo 25 h), cualquiera del círculo lo quita. Aparece como 🚩 en el mapa y como destino de "Voy en camino".
+- Paradas del día (`/day`): se calculan en el teléfono desde `location_history` (paradas de 5 min o más en 120 m; dos paradas del mismo sitio separadas por menos de 15 min se unen). Solo las tuyas, salvo Modo familia (D37).
+- Quieto mucho tiempo: opcional (Ajustes > Seguridad). Si llevas 2 h en 150 m fuera de tus lugares, tu círculo recibe un aviso una vez. En Modo familia es obligatorio para el menor.
+- Choque: activado por defecto. Con GPS, si vas a más de 45 km/h y en menos de 2 s quedas casi quieto (precisión ≤ 25 m), el teléfono pregunta "¿Estás bien?" durante 60 s; sin respuesta envía el SOS con la ubicación. No hay detección de caídas: necesitaría sensores en segundo plano que no son fiables sin coste.
+- "En vehículo": se muestra si la velocidad del último punto (de menos de 2 min) pasa de 20 km/h. No usa el sensor de actividad.
+- Avisos por la misma cola sin señal de D35 (`trip`, `arrived`, `meeting_point`, `still`, `sos` con `crash`).
+- No verificado en teléfono: hora estimada en la calle, detección de choque real y quieto con la app cerrada. Pruebas SQL en `supabase/tests/9s_trips_meeting_test.sql` y pruebas unitarias de reglas.
+
+## D37. Modo familia: tutores y menores, transparente (v2.7, mejora)
+
+- Pedido de la dueña (16-dic-2026): un modo para padres. Acordado TRANSPARENTE: el menor sabe en todo momento qué ven sus tutores. Se descartó la versión oculta (espiar sin que lo sepa): es software de acoso, viola las reglas de las tiendas y se presta a abuso.
+- Círculo familiar (`circles.kind = 'family'`): lo crea un adulto con año de nacimiento conocido, que queda como tutor. Se invita con código de tutor (adulto, entra como admin) o de menor (menor de 18 por año de nacimiento, entra como miembro). No hay códigos normales ni invitaciones de amigos en un círculo familiar, y los roles no se cambian a mano.
+- Antes de unirse, el menor ve la pantalla "Te estás uniendo a un círculo familiar" con lo que verán sus tutores; el servidor rechaza la unión sin esa aceptación (`family_consent_needed`) y guarda la fecha (`family_consent_at`).
+- Mientras el menor tenga menos de 18 años y haya un tutor, el servidor impide: pausar para todos, pausar el círculo familiar, ocultarse o bloquear a un tutor, salir y borrar su historial. Puede pedir una pausa de 30 min, 1 h o 2 h (`request_family_pause`); el primer tutor que responde decide (`decide_family_pause`). En sus otros círculos sigue decidiendo él.
+- Los tutores leen 30 días del historial del menor (en vez de 7) y ven "Ver su día". Avisos a tutores desde la base de datos (push de Expo, o ntfy): quitó un permiso, sin ubicación más de 30 min (o sin batería si el último punto marcaba ≤ 5 %), cada 5 min por `pg_cron`, una vez por corte; y las solicitudes de pausa.
+- En el teléfono del menor: aviso fijo en el mapa ("Círculo familiar: tus tutores ven tu ubicación"), pantalla de permisos obligatoria (ubicación, siempre, precisa, notificaciones y batería sin límites en Android) y aviso de quieto obligatorio.
+- A los 18 años todo termina solo (`private.is_minor` pasa a falso): puede pausar, ocultarse y salir, y la app lo dice una vez. Si el último tutor sale, el círculo familiar se cierra.
+- Un bloqueo previo entre el menor y un tutor impide unirse (`family_blocked`); una ocultación previa deja de aplicar a los tutores.
+- Límite conocido: el año de nacimiento lo declara la persona al registrarse; no hay verificación de edad.
+- No verificado en teléfono. Pruebas SQL en `supabase/tests/9t_family_test.sql`, pruebas unitarias y capturas de la vista previa web (`?family=guardian` y `?family=child`).

@@ -1,7 +1,11 @@
+import { useQuery } from '@tanstack/react-query';
 import * as Updates from 'expo-updates';
+import { router } from 'expo-router';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 
+import { fetchPauseRequests, pauseRequestsKey, useMyFamily } from '@/features/family/api';
+import { isGuardian, isRestricted, minutesLabel } from '@/features/family/rules';
 import { useOnline } from '@/lib/network';
 import { STATUS_PAGE_URL, useServiceDown } from '@/lib/service-health';
 import { Icon, Text, type IconName } from '@/ui/components';
@@ -20,8 +24,37 @@ export function MapBanners({ pending }: { pending: number }) {
   const serviceDown = useServiceDown();
   const { isUpdatePending } = Updates.useUpdates();
   const showOffline = !online || (pending > 0 && !serviceDown);
+  // Family mode (D37): the minor always sees that guardians see them; guardians see requests.
+  const family = useMyFamily();
+  const restricted = isRestricted(family.data);
+  const guardian = isGuardian(family.data);
+  const requests = useQuery({
+    queryKey: pauseRequestsKey,
+    queryFn: fetchPauseRequests,
+    enabled: guardian,
+    refetchInterval: 60_000,
+  });
+  const ask = guardian ? requests.data?.find((r) => r.status === 'pending') : undefined;
   return (
     <>
+      {restricted ? (
+        <Notice
+          tone="primary"
+          icon="eye-outline"
+          title="Círculo familiar: tus tutores ven tu ubicación"
+          body="Ver qué pueden ver"
+          onPress={() => router.push('/family/info')}
+        />
+      ) : null}
+      {ask ? (
+        <Notice
+          tone="primary"
+          icon="hand-left-outline"
+          title={`${ask.child?.display_name?.split(' ')[0] ?? 'Tu familiar'} pide pausar su ubicación ${minutesLabel(ask.minutes)}`}
+          body="Toca para aprobar o rechazar."
+          onPress={() => router.push('/family/requests')}
+        />
+      ) : null}
       {online && serviceDown ? (
         <Notice
           tone="warn"

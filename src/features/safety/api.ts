@@ -31,10 +31,14 @@ export function saveSafetySettings(s: SafetySettings): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
 }
 
-/** Family mode forces the still notice for minors (D37). */
-let forcedStill = false;
+/** Family mode forces the still notice for minors (D37). Saved: the task runs without UI. */
+const FORCED_STILL_KEY = 'presence.safety_forced_still.v1';
 export function forceStillNotice(on: boolean): void {
-  forcedStill = on;
+  if (on) localStorage.setItem(FORCED_STILL_KEY, '1');
+  else localStorage.removeItem(FORCED_STILL_KEY);
+}
+function forcedStill(): boolean {
+  return localStorage.getItem(FORCED_STILL_KEY) === '1';
 }
 
 function read<T>(key: string, fallback: T): T {
@@ -130,7 +134,7 @@ export async function safetyTick(userId: string, raw: readonly RawLocation[]): P
       }
     }
 
-    if (settings.still || forcedStill) {
+    if (settings.still || forcedStill()) {
       const inside = cachedPlaces().some((p) => distanceMeters(p, last) <= p.radius_m);
       const step = stillStep(read<StillState>(STILL_KEY, null), last, inside);
       localStorage.setItem(STILL_KEY, JSON.stringify(step.state));
@@ -160,5 +164,5 @@ export async function safetyTick(userId: string, raw: readonly RawLocation[]): P
 
 /** Sign-out: nothing of this person stays on the phone. */
 export function forgetSafety(): void {
-  for (const k of [RECENT_KEY, STILL_KEY, CRASH_KEY]) localStorage.removeItem(k);
+  for (const k of [RECENT_KEY, STILL_KEY, CRASH_KEY, FORCED_STILL_KEY]) localStorage.removeItem(k);
 }

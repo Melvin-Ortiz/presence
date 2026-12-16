@@ -35,6 +35,14 @@ import {
   inviteExpiry,
   leaveConsequence,
 } from '@/features/circles/presentation';
+import {
+  createFamilyInvite,
+  familyKey,
+  fetchInviteRole,
+  useFamilyCircle,
+  useMyFamily,
+} from '@/features/family/api';
+import { roleLabel, type FamilyRole } from '@/features/family/rules';
 import { rememberCircle } from '@/features/map/selected-circle';
 import { fetchProfile } from '@/features/profile/api';
 import {
@@ -87,9 +95,28 @@ export default function CircleDetail() {
   const [selected, setSelected] = useState<CircleMember | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // Family circle (D37): roles, who can invite whom, and what the minor cannot do.
+  const familyCircle = useFamilyCircle(id);
+  const myFamily = useMyFamily();
+  const isFamily = !!familyCircle.data?.family;
+  const roles = familyCircle.data?.roles ?? {};
+  const myRole = roles[me] ?? null;
+  const restrictedHere = !!myFamily.data?.some((m) => m.circle_id === id && m.restricted);
+  const [rolePicker, setRolePicker] = useState(false);
 
   const name = circle.data?.name ?? '';
   const code = invite.data?.code ?? null;
+  const inviteRole = useQuery({
+    queryKey: ['invite-role', id, code],
+    queryFn: () => fetchInviteRole(id, code as string),
+    enabled: isFamily && !!code,
+  });
+  const inviteTitle =
+    inviteRole.data === 'guardian'
+      ? 'Código para un tutor'
+      : inviteRole.data === 'child'
+        ? 'Código para un menor'
+        : undefined;
   const expiry = invite.data ? inviteExpiry(invite.data.expires_at) : null;
   const paused = isPaused(profile.data?.sharing_paused_until);
 
@@ -102,10 +129,15 @@ export default function CircleDetail() {
     }
   }
 
-  async function onCreateInvite() {
+  async function onCreateInvite(role?: FamilyRole) {
+    if (isFamily && !role) {
+      setRolePicker(true);
+      return;
+    }
     setInviteBusy(true);
     await run(async () => {
-      await createInvite(id);
+      if (isFamily && role) await createFamilyInvite(id, role);
+      else await createInvite(id);
       await queryClient.invalidateQueries({ queryKey: inviteKey(id) });
     });
     setInviteBusy(false);
@@ -241,6 +273,7 @@ export default function CircleDetail() {
           try {
             await leaveCircle(id);
             await queryClient.invalidateQueries({ queryKey: queryKeys.circles });
+            await queryClient.invalidateQueries({ queryKey: familyKey });
             router.back();
           } catch (e) {
             setError(toUserMessage(e));
@@ -278,7 +311,25 @@ export default function CircleDetail() {
           icon: 'chatbubble-outline',
           onPress: () => void onMessage(selected.user_id),
         },
-        ...(isOwner
+        ...(myRole === 'guardian' && roles[selected.user_id] === 'child'
+          ? [
+              {
+                id: 'day',
+                label: 'Ver su día',
+                icon: 'footsteps-outline' as const,
+                onPress: () =>
+                  router.push({
+                    pathname: '/day',
+                    params: {
+                      user: selected.user_id,
+                      name: selected.profile?.display_name ?? '',
+                      days: '30',
+                    },
+                  }),
+              },
+            ]
+          : []),
+        ...(isOwner && !isFamily
           ? [
               {
                 id: 'admin',
@@ -316,6 +367,7 @@ export default function CircleDetail() {
           <CircleHero
             id={id}
             name={name}
+            family={isFamily}
             emblem={circle.data.emblem}
             onEditEmblem={
               isAdmin
@@ -371,6 +423,7 @@ export default function CircleDetail() {
             <InviteCard
               code={code}
               expiry={expiry}
+              title={inviteTitle}
               busy={inviteBusy}
               disabled={!online}
               onCreate={() => void onCreateInvite()}
@@ -380,7 +433,7 @@ export default function CircleDetail() {
           )
         ) : null}
 
-        {isAdmin ? (
+        {isAdmin && !isFamily ? (
           <SettingsCard>
             <SettingsRow
               icon="heart-outline"
@@ -410,6 +463,7 @@ export default function CircleDetail() {
                     member={m}
                     isMe={m.user_id === me}
                     owner={m.user_id === ownerId}
+                    badge={isFamily ? roleLabel(roles[m.user_id]) : null}
                     onPress={m.user_id === me ? undefined : () => setSelected(m)}
                   />
                 </View>
@@ -474,12 +528,40 @@ export default function CircleDetail() {
                   <RowDivider />
                 </>
               ) : null}
-              <SettingsRow
-                icon="exit-outline"
-                tone="danger"
-                title="Salir del círculo"
-                onPress={leaving || !online ? undefined : onLeave}
-              />
+              {isFamily && myRole === 'guardian' ? (
+                <>
+                  <SettingsRow
+                    icon="time-outline"
+                    title="Solicitudes de pausa"
+                    subtitle="Aprueba o rechaza las pausas que piden los menores"
+                    onPress={() => router.push('/family/requests')}
+                  />
+                  <RowDivider />
+                </>
+              ) : null}
+              {restrictedHere ? (
+                <>
+                  <SettingsRow
+                    icon="eye-outline"
+                    title="Qué ven tus tutores"
+                    onPress={() => router.push('/family/info')}
+                  />
+                  <RowDivider />
+                  <SettingsRow
+                    icon="hand-left-outline"
+                    title="Pedir una pausa"
+                    subtitle="Tus tutores deciden las pausas"
+                    onPress={() => router.push('/pause')}
+                  />
+                </>
+              ) : (
+                <SettingsRow
+                  icon="exit-outline"
+                  tone="danger"
+                  title="Salir del círculo"
+                  onPress={leaving || !online ? undefined : onLeave}
+                />
+              )}
               {isOwner ? (
                 <>
                   <RowDivider />
@@ -514,11 +596,13 @@ export default function CircleDetail() {
                   {selected.profile?.display_name ?? 'Persona'}
                 </Text>
                 <Text variant="caption" tone="muted">
-                  {selected.user_id === ownerId
-                    ? 'Creador'
-                    : selected.role === 'admin'
-                      ? 'Administrador'
-                      : 'Miembro'}
+                  {isFamily && roles[selected.user_id]
+                    ? roleLabel(roles[selected.user_id])
+                    : selected.user_id === ownerId
+                      ? 'Creador'
+                      : selected.role === 'admin'
+                        ? 'Administrador'
+                        : 'Miembro'}
                 </Text>
               </View>
             </View>
@@ -526,6 +610,33 @@ export default function CircleDetail() {
         }
         actions={memberActions}
         onClose={() => setSelected(null)}
+      />
+      <ActionSheet
+        visible={rolePicker}
+        header={
+          <View style={styles.sheetText}>
+            <Text variant="subheading">¿A quién invitas?</Text>
+            <Text variant="body" tone="muted">
+              El código sirve una vez y solo para una persona de esa edad.
+            </Text>
+          </View>
+        }
+        actions={[
+          {
+            id: 'child',
+            label: 'A un menor de edad',
+            icon: 'happy-outline',
+            onPress: () => void onCreateInvite('child'),
+          },
+          {
+            id: 'guardian',
+            label: 'A otro tutor (adulto)',
+            icon: 'person-add-outline',
+            onPress: () => void onCreateInvite('guardian'),
+          },
+          { id: 'cancel', label: 'Cancelar', icon: 'close', onPress: () => undefined },
+        ]}
+        onClose={() => setRolePicker(false)}
       />
       <RenameSheet
         visible={renaming}
@@ -547,6 +658,7 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   empty: { padding: spacing.md },
+  sheetText: { gap: 4, paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
   hint: { paddingHorizontal: 2 },
   sheetHead: {
     flexDirection: 'row',

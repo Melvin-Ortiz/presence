@@ -1,6 +1,6 @@
-• Lugares: tu círculo sabe cuándo llegas o sales.
-• Botón SOS: alerta urgente con tu ubicación a todos tus círculos.
-• «Llegué» avisa a tu círculo con un toque.
-• Comparte un enlace en vivo por 1 u 8 horas, sin que la otra persona tenga la app.
-• Tu círculo sabe cuando te queda poca batería.
-• Mira tu recorrido de hoy en el mapa.
+• Modo familia: tutores y menores, y el menor sabe qué ven.
+• «Voy en camino» con hora de llegada y aviso al llegar.
+• Punto de encuentro para tu círculo.
+• Mira las paradas de tu día.
+• Si chocas y no respondes, se envía un SOS.
+• Aviso si te quedas quieto mucho tiempo, y estado «En vehículo».
