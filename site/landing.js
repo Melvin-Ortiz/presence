@@ -498,6 +498,50 @@
   }
 
   // FAQ: opening a question closes the one that was open, with a soft animation.
+  /* Cierre: partículas que flotan (determinista, sin azar entre cargas) */
+  (function () {
+    var box = document.querySelector('.final-fx');
+    if (!box || still) return;
+    var seed = 7;
+    function rnd() {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    }
+    var colors = ['#8b7bff', '#ff8fa8', '#5fe0b4', '#ffc766', '#6d5dfc', '#7cc4ff'];
+    var kinds = ['dot', 'dot', 'spark', 'spark', 'ring', 'pin'];
+    var html = '';
+    for (var i = 0; i < 36; i++) {
+      var k = kinds[i % kinds.length];
+      var size =
+        k === 'dot'
+          ? 5 + rnd() * 7
+          : k === 'ring'
+            ? 22 + rnd() * 26
+            : k === 'pin'
+              ? 12 + rnd() * 6
+              : 12 + rnd() * 14;
+      html +=
+        '<i class="fx ' +
+        k +
+        '" style="--x:' +
+        (rnd() * 98).toFixed(1) +
+        '%;--y:' +
+        (8 + rnd() * 86).toFixed(1) +
+        '%;--s:' +
+        size.toFixed(1) +
+        'px;--c:' +
+        colors[Math.floor(rnd() * colors.length)] +
+        ';--d:' +
+        (5 + rnd() * 6).toFixed(1) +
+        's;--dl:-' +
+        (rnd() * 9).toFixed(1) +
+        's;--o:' +
+        (0.45 + rnd() * 0.5).toFixed(2) +
+        '"></i>';
+    }
+    box.innerHTML = html;
+  })();
+
   function smoothAccordion(list, bodySel) {
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function run(d, opening) {
