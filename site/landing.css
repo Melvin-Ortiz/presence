@@ -5199,9 +5199,6 @@ html:not(.js) .os-panel + .os-panel {
   padding: 0 clamp(18px, 2vw, 28px) clamp(18px, 1.8vw, 24px)
     calc(clamp(14px, 1.4vw, 18px) + clamp(50px, 4.4vw, 64px) + clamp(14px, 1.6vw, 22px));
 }
-.qcard[open] .q-body {
-  animation: q-open 0.35s ease both;
-}
 .q-body p {
   margin: 0;
   max-width: 36em;
@@ -5209,17 +5206,10 @@ html:not(.js) .os-panel + .os-panel {
   font-size: clamp(0.98rem, 0.92rem + 0.2vw, 1.08rem);
   line-height: 1.6;
 }
-@keyframes q-open {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .fq-bigbub,
   .fq-chat,
-  .fq-info,
-  .qcard[open] .q-body {
+  .fq-info {
     animation: none;
   }
 }

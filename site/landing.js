@@ -497,16 +497,58 @@
     });
   }
 
-  // FAQ: opening a question closes the one that was open.
-  var qcards = all('.qcard');
-  qcards.forEach(function (card) {
-    var summary = card.querySelector('summary');
-    if (!summary) return;
-    summary.addEventListener('click', function () {
-      if (card.open) return;
-      qcards.forEach(function (other) {
-        if (other !== card) other.open = false;
+  // FAQ: opening a question closes the one that was open, with a soft animation.
+  function smoothAccordion(list, bodySel) {
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function run(d, opening) {
+      var body = d.querySelector(bodySel);
+      if (d._anim) d._anim.cancel();
+      d._closing = false;
+      if (!body || calm || !body.animate) {
+        d.open = opening;
+        return;
+      }
+      if (opening) d.open = true;
+      else if (!d.open) return;
+      var cs = getComputedStyle(body);
+      var full = {
+        height: cs.height,
+        paddingTop: cs.paddingTop,
+        paddingBottom: cs.paddingBottom,
+        opacity: 1,
+      };
+      var none = { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 };
+      body.style.overflow = 'hidden';
+      d._closing = !opening;
+      var anim = body.animate(opening ? [none, full] : [full, none], {
+        duration: opening ? 380 : 300,
+        easing: 'cubic-bezier(0.32, 0.72, 0.24, 1)',
+      });
+      d._anim = anim;
+      anim.onfinish = function () {
+        body.style.overflow = '';
+        d._anim = null;
+        d._closing = false;
+        if (!opening) d.open = false;
+      };
+      anim.oncancel = function () {
+        body.style.overflow = '';
+      };
+    }
+    list.forEach(function (d) {
+      var summary = d.querySelector('summary');
+      if (!summary) return;
+      summary.addEventListener('click', function (e) {
+        e.preventDefault();
+        var opening = !d.open || d._closing;
+        if (opening) {
+          list.forEach(function (o) {
+            if (o !== d && o.open) run(o, false);
+          });
+        }
+        run(d, opening);
       });
     });
-  });
+  }
+  smoothAccordion(all('.qcard'), '.q-body');
 })();
