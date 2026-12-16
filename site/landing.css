@@ -2609,13 +2609,7 @@ html:not(.js) .nojs-only {
 .vmap {
   position: relative;
 }
-.vmap svg {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-}
+
 .vart {
   position: absolute;
   inset: 0;
@@ -2626,98 +2620,43 @@ html:not(.js) .nojs-only {
   height: 100%;
   object-fit: cover;
 }
-.mcar {
-  transform: translate(-80px, var(--y));
-  animation: mdrive var(--t) linear infinite var(--d);
-  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3));
+.vview {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--map-road);
 }
-.mcar.rev {
-  animation-name: mdriver;
+.vcam {
+  position: absolute;
+  aspect-ratio: 3 / 2;
 }
-.mcar .cb {
-  fill: var(--c);
+.vcam .vart {
+  position: absolute;
+  inset: 0;
 }
-.mcar .cw {
-  fill: rgba(255, 255, 255, 0.75);
+.vcam .vart img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
 }
-@keyframes mdrive {
-  from {
-    transform: translate(-80px, var(--y));
-  }
-  to {
-    transform: translate(1232px, var(--y));
-  }
+.vcam svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-@keyframes mdriver {
-  from {
-    transform: translate(1232px, var(--y)) scaleX(-1);
-  }
-  to {
-    transform: translate(-80px, var(--y)) scaleX(-1);
-  }
+.vcam svg .dk,
+:root[data-theme='dark'] .vcam svg .lt {
+  display: none;
 }
-.mrip {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: mrip 4.2s ease-out infinite var(--d);
+:root[data-theme='dark'] .vcam svg .dk {
+  display: inline;
 }
-@keyframes mrip {
-  0% {
-    opacity: 0.9;
-    transform: scale(0.3);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.2);
-  }
-}
-.mbird path {
-  fill: none;
-  stroke: #1f2937;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.mbird {
-  opacity: 0.7;
-  transform: translate(560px, var(--y));
-  animation: mfly 16s linear infinite var(--d);
-}
-@keyframes mfly {
-  from {
-    transform: translate(540px, var(--y));
-  }
-  to {
-    transform: translate(880px, calc(var(--y) - 120px));
-  }
-}
-.mboat {
-  offset-path: path('M400 360 C520 470 650 600 830 850');
-  offset-rotate: auto;
-  animation: mboat 34s linear infinite;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
-}
-.mboat .bb {
-  fill: #f8fafc;
-  stroke: #94a3b8;
-  stroke-width: 2;
-}
-.mboat .bw {
-  fill: rgba(255, 255, 255, 0.55);
-}
-@keyframes mboat {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
-}
-@supports not (offset-path: path('M0 0')) {
-  .mboat {
+@media (prefers-reduced-motion: reduce) {
+  .vcam svg .mv {
     display: none;
   }
 }
