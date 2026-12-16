@@ -240,8 +240,116 @@
     var trails = all('.dt', hist);
     var hmap = hist.querySelector('.h-map');
     var hpin = hist.querySelector('.hpin');
+    var log = hist.querySelector('[data-hlog]');
+    var HLOG = [
+      {
+        km: '12,4 km',
+        out: '5 h 10 min',
+        s: [
+          ['7:45', 'Casa'],
+          ['8:20', 'Colegio'],
+          ['16:10', 'Parque'],
+          ['18:05', 'Casa'],
+        ],
+      },
+      {
+        km: '9,8 km',
+        out: '4 h 35 min',
+        s: [
+          ['8:00', 'Casa'],
+          ['8:35', 'Colegio'],
+          ['15:40', 'Tienda'],
+          ['17:20', 'Casa'],
+        ],
+      },
+      {
+        km: '15,1 km',
+        out: '6 h 20 min',
+        s: [
+          ['9:10', 'Casa'],
+          ['10:00', 'Parque'],
+          ['13:30', 'Restaurante'],
+          ['17:45', 'Casa'],
+        ],
+      },
+      {
+        km: '7,3 km',
+        out: '3 h 50 min',
+        s: [
+          ['7:50', 'Casa'],
+          ['8:25', 'Colegio'],
+          ['14:15', 'Casa'],
+        ],
+      },
+      {
+        km: '11,6 km',
+        out: '5 h 40 min',
+        s: [
+          ['8:05', 'Casa'],
+          ['8:40', 'Colegio'],
+          ['16:30', 'Gimnasio'],
+          ['19:10', 'Casa'],
+        ],
+      },
+      {
+        km: '6,2 km',
+        out: '2 h 55 min',
+        s: [
+          ['10:30', 'Casa'],
+          ['11:10', 'Tienda'],
+          ['12:00', 'Casa'],
+        ],
+      },
+      {
+        km: '18,9 km',
+        out: '7 h 05 min',
+        s: [
+          ['9:20', 'Casa'],
+          ['10:15', 'Parque'],
+          ['14:00', 'Restaurante'],
+          ['18:30', 'Casa'],
+        ],
+      },
+    ];
+    var paintLog = function (d) {
+      if (!log) return;
+      log.textContent = '';
+      var item = HLOG[d];
+      if (!item) return;
+      var stats = document.createElement('ul');
+      stats.className = 'h-stats';
+      [
+        [String(item.s.length), 'paradas'],
+        [item.km, 'recorridos'],
+        [item.out, 'fuera de casa'],
+      ].forEach(function (x) {
+        var li = document.createElement('li');
+        var b = document.createElement('b');
+        b.textContent = x[0];
+        var sp = document.createElement('span');
+        sp.textContent = x[1];
+        li.appendChild(b);
+        li.appendChild(sp);
+        stats.appendChild(li);
+      });
+      var stops = document.createElement('ol');
+      stops.className = 'h-stops';
+      item.s.forEach(function (x) {
+        var li = document.createElement('li');
+        var t = document.createElement('time');
+        t.textContent = x[0];
+        var n = document.createElement('span');
+        n.textContent = x[1];
+        li.appendChild(t);
+        li.appendChild(n);
+        stops.appendChild(li);
+      });
+      log.appendChild(stats);
+      log.appendChild(stops);
+    };
     var paintDay = function () {
       var d = Number(range.value);
+      paintLog(d);
       var label = d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : 'Hace ' + d + ' días';
       dayEls.forEach(function (el) {
         el.textContent = label;
