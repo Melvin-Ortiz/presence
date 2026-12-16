@@ -38,6 +38,7 @@ function Screens() {
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       <Stack.Screen name="circles/index" options={{ title: 'Mis círculos' }} />
       <Stack.Screen name="pause" options={{ title: 'Pausa' }} />
+      <Stack.Screen name="places" options={{ title: 'Lugares' }} />
       <Stack.Screen name="circles/new" options={{ title: 'Nuevo círculo' }} />
       <Stack.Screen name="circles/join" options={{ title: 'Unirme a un círculo' }} />
       <Stack.Screen name="circles/[id]" options={{ title: 'Círculo' }} />

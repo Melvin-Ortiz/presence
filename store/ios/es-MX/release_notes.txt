@@ -1,3 +1,6 @@
-• Íconos de cristal en toda la app.
-• Más nítidos y con mejor color.
-• Funcionan igual en claro y oscuro.
+• Lugares: tu círculo sabe cuándo llegas o sales.
+• Botón SOS: alerta urgente con tu ubicación a todos tus círculos.
+• «Llegué» avisa a tu círculo con un toque.
+• Comparte un enlace en vivo por 1 u 8 horas, sin que la otra persona tenga la app.
+• Tu círculo sabe cuando te queda poca batería.
+• Mira tu recorrido de hoy en el mapa.

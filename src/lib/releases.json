@@ -1,5 +1,58 @@
 [
   {
+    "id": "2.7.0.5",
+    "title": "Lugares, SOS y enlace en vivo",
+    "date": "2026-12-16",
+    "changes": [
+      "Lugares: tu círculo sabe cuándo llegas o sales.",
+      "Botón SOS: alerta urgente con tu ubicación a todos tus círculos.",
+      "«Llegué» avisa a tu círculo con un toque.",
+      "Comparte un enlace en vivo por 1 u 8 horas, sin que la otra persona tenga la app.",
+      "Tu círculo sabe cuando te queda poca batería.",
+      "Mira tu recorrido de hoy en el mapa."
+    ]
+  },
+  {
+    "id": "2.7.0.4",
+    "title": "Ocúltate de una persona",
+    "date": "2026-12-16",
+    "changes": [
+      "Oculta tu ubicación a una persona concreta.",
+      "Te verá «En pausa» y no se le avisa.",
+      "Desde su perfil, en «Tu ubicación»."
+    ]
+  },
+  {
+    "id": "2.7.0.3",
+    "title": "Pausa por círculo",
+    "date": "2026-12-16",
+    "changes": [
+      "Pausa tu ubicación en un solo círculo.",
+      "Tus otros círculos te siguen viendo.",
+      "Elígelo en Pausa, en «Pausar en»."
+    ]
+  },
+  {
+    "id": "2.7.0.2",
+    "title": "Ubicación más precisa",
+    "date": "2026-12-16",
+    "changes": [
+      "Tu marcador ya no se mueve si estás quieto.",
+      "Menos saltos y desvíos de la calle.",
+      "Arreglos en el mapa y en Pausa."
+    ]
+  },
+  {
+    "id": "2.7.0.1",
+    "title": "Ubicación en vivo",
+    "date": "2026-12-15",
+    "changes": [
+      "La ubicación se actualiza cada segundo.",
+      "El marcador se mueve sin saltos.",
+      "Con la app abierta es instantáneo."
+    ]
+  },
+  {
     "id": "2.7.0",
     "title": "Íconos nuevos",
     "date": "2026-12-13",

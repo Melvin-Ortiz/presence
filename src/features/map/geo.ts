@@ -31,10 +31,15 @@ export function lerpPosition(from: LatLng, to: LatLng, t: number): LatLng {
   return { lat: from.lat + (to.lat - from.lat) * k, lng: from.lng + (to.lng - from.lng) * k };
 }
 
-/** Ease-out cubic, for marker glides. */
-export function easeOut(t: number): number {
-  const k = Math.max(0, Math.min(1, t));
-  return 1 - (1 - k) ** 3;
+/**
+ * How long a marker takes to reach a new fix: about the gap since the previous one, so it is
+ * still moving when the next fix arrives (no stop-and-go). Clamped: the first fix or a long
+ * silence gets a short glide, and a marker never lags more than a few seconds behind.
+ */
+export function glideDuration(gapMs: number | null): number {
+  if (gapMs == null || !Number.isFinite(gapMs) || gapMs <= 0) return 600;
+  if (gapMs > 5_000) return 600;
+  return Math.max(300, Math.min(gapMs * 1.05, 3_000));
 }
 
 /** Large jumps (new trip, bad fix) are not animated: the marker just moves. */
@@ -63,4 +68,28 @@ export function movementIcon(speedMps: number | null | undefined): 'bicycle' | '
   if (speedMps >= 7) return 'car'; // > ~25 km/h
   if (speedMps >= 2.5) return 'bicycle'; // > ~9 km/h
   return null;
+}
+
+/** Local midnight of `now`: "Tu recorrido de hoy" starts there. */
+export function startOfToday(now: Date = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/** Total length in meters of a trail of [lng, lat] points. */
+export function trailMeters(coords: readonly (readonly [number, number])[]): number {
+  let total = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const [lng1, lat1] = coords[i - 1];
+    const [lng2, lat2] = coords[i];
+    total += distanceMeters({ lat: lat1, lng: lng1 }, { lat: lat2, lng: lng2 });
+  }
+  return total;
+}
+
+/** "850 m", "3,2 km", "37 km" (Spanish decimal comma). */
+export function formatKm(meters: number): string {
+  if (!Number.isFinite(meters) || meters < 0) return '0 m';
+  if (meters < 1000) return `${Math.round(meters / 10) * 10} m`;
+  const km = meters / 1000;
+  return km < 10 ? `${km.toFixed(1).replace('.', ',')} km` : `${Math.round(km)} km`;
 }

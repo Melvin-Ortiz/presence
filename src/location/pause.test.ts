@@ -1,4 +1,5 @@
 import {
+  effectivePause,
   customPauseError,
   dayLabel,
   formatPauseEnd,
@@ -91,5 +92,20 @@ describe('pause screen helpers', () => {
     expect(dayLabel(now, now)).toBe('Hoy');
     expect(dayLabel(new Date(2026, 11, 8), now)).toBe('Mañana');
     expect(dayLabel(new Date(2026, 11, 10), now)).toBe('jue 10 dic');
+  });
+});
+
+describe('effectivePause', () => {
+  const now = new Date('2026-12-16T12:00:00Z');
+  it('is null when neither pause is active', () => {
+    expect(effectivePause(null, null, now)).toBeNull();
+    expect(effectivePause('2026-12-16T11:00:00Z', null, now)).toBeNull();
+  });
+  it('takes whichever active pause ends later', () => {
+    expect(effectivePause(null, '2026-12-16T13:00:00Z', now)).toBe('2026-12-16T13:00:00Z');
+    expect(effectivePause('2026-12-16T15:00:00Z', '2026-12-16T13:00:00Z', now)).toBe(
+      '2026-12-16T15:00:00Z',
+    );
+    expect(effectivePause('2026-12-16T13:00:00Z', 'infinity', now)).toBe('infinity');
   });
 });

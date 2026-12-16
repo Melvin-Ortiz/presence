@@ -146,3 +146,73 @@ El dueño creó la cuenta gratuita de Expo (`quisoft-one`). Solo se usa EAS Upda
 1. *Provisional (D15): ninguna ubicación.* **Pausa:** ¿al pausar, los demás ven la **última ubicación en gris** (lo que dice 01-producto) o **ninguna ubicación**, solo "En pausa" (lo que hace la política RLS de 04)? Los documentos se contradicen.
 2. **Texto en notificaciones:** ¿"Nuevo mensaje de Ana" (recomendado) o "Ana: texto del mensaje" pasando por ntfy.sh? *Implementado provisionalmente: "Nuevo mensaje de Ana" (fase 4).*
 3. **Repo público o privado:** público = builds de iOS ilimitados y gratis; privado ≈ 5-8 builds de iOS al mes.
+
+## D31. Tiempo real constante en movimiento (v2.7, mejora)
+Prueba real de la dueña, en guagua de Santo Domingo a San Cristóbal: el marcador avanzaba cada tantos segundos y no servía para seguir a alguien. Causas: con la app cerrada, Android tomaba una ubicación cada 15 s y la entregaba en lotes de 30 s (hasta ~45 s de retraso); con el mapa abierto, cada 5 s; y el marcador frenaba al final de cada salto (animación de 0,9 s con frenado). Ahora:
+
+| Situación | Android | iPhone | Subida |
+|-----------|---------|--------|--------|
+| App abierta (cualquier pantalla) | cada ~1 s, la mejor precisión | cada ~1 s, la mejor precisión | al instante |
+| En movimiento, app cerrada | cada ~1 s, precisión alta | cada ~1 s, precisión alta | al instante |
+| Quieto en segundo plano | cada ~10 s | cada 10 m recorridos | fila en vivo cada 30 s |
+| Ahorro de batería, app cerrada | cada ~2 min | cada 50 m | lotes de 5 min |
+
+- Pedido de la dueña: con la app abierta todo instantáneo, sin importar la batería; con la app cerrada sí se ahorra. Por eso el ahorro de batería ya no frena la app abierta.
+- "En movimiento": la velocidad del GPS es de 1,5 m/s o más, o dos ubicaciones precisas están a más de 40 m a ese ritmo. Vuelve a "quieto" tras 2 min sin movimiento (semáforos, paradas). El estado vive en `localStorage` porque la tarea puede arrancar sin UI.
+- La tarea cambia su propio ritmo. Android no deja reiniciar el servicio en primer plano con la app en segundo plano, así que en ese caso solo se actualiza la petición de ubicación (sin la opción `foregroundService`); `expo-location@58.0.24` actualiza la petición y no toca el servicio que ya corre mientras la app no está al frente (leído en `LocationTaskConsumer.kt`). Al volver la app al frente se aplican las opciones completas otra vez.
+- Una subida a la vez: si la red tarda, las ubicaciones nuevas esperan en la cola y salen con la siguiente.
+- El marcador se desliza a velocidad constante durante el tiempo que pasó desde la ubicación anterior (entre 0,3 y 3 s), y la cámara de seguimiento igual. Mi propio marcador toma cada ubicación del teléfono al momento.
+- La pausa no cambia: mientras está activa no se guarda ni se envía nada y la tarea vuelve al ritmo de quieto.
+- Batería: el GPS de alta precisión solo corre con la app abierta o en movimiento. Quieto, la precisión es `Balanced` como antes.
+- Costo cero: el historial sigue con un punto cada 30 s como mucho. Realtime cuenta un mensaje por cada ubicación y por cada teléfono con el mapa abierto que la recibe: una persona en movimiento 2 h al día, vista por otra con el mapa abierto todo ese tiempo, son unos 216 000 mensajes al mes; el plan Free trae 2 millones. Con más personas habrá que vigilarlo en el panel de Supabase.
+- Fallas previstas y su remedio:
+  - Android entrega las ubicaciones de la tarea por el programador de trabajos, que puede retrasarlas: con la app abierta, `watchPositionAsync` las entrega directo (`src/location/foreground.ts`); si se queda 20 s sin datos se reinicia solo. Las dos fuentes van a la misma cola, que descarta duplicados y lo más viejo que lo ya enviado.
+  - Red lenta o túnel: la subida de la fila en vivo se corta a los 8 s (en vez de 20) y la siguiente ubicación lo intenta otra vez; lo que llega durante una subida lenta sale justo después. La fila en vivo va antes que el historial.
+  - Saltos del GPS (una ubicación a varios kilómetros por un segundo): se descartan si exigen más de 80 m/s desde la última buena en menos de un minuto. Solo una seguida: si la siguiente confirma el salto, se acepta.
+  - Canal de Realtime caído o muerto en silencio: el mapa consulta cada 2 s mientras no está conectado, cada 15 s conectado, y al instante al volver a primer plano.
+  - Eventos repetidos o fuera de orden: el mapa y el servidor se quedan con la ubicación más nueva.
+- No verificado en teléfono: el cambio de ritmo con la app en segundo plano en Android, y que Android no retrase los trabajos de la tarea con una ubicación por segundo.
+
+## D32. Ubicación suavizada antes de mostrarla y enviarla (v2.7, corrección)
+
+- Problema reportado por la dueña (15-dic-2026): quieta, su marcador se movía solo; en la Autopista 30 de Mayo aparecía fuera de la calle, sobre edificios. Una ubicación falsa hace perder la confianza en la app.
+- Causas encontradas en el código: cada ubicación de hasta ±150 m se mostraba tal cual, una por segundo, así que el vaivén del GPS y las ubicaciones por Wi-Fi o antenas movían el marcador; y la consulta de respaldo del mapa (cada 15 s) podía reemplazar mi posición local por la fila del servidor, más vieja, y hacerla saltar hacia atrás.
+- Remedio: un filtro de Kalman sencillo en metros (`src/location/smooth.ts`) antes de mostrar, enviar y guardar en el historial. Pesa cada ubicación por su precisión frente a la posición prevista; en movimiento proyecta con la velocidad y el rumbo del GPS para no quedarse atrás. Ignora ubicaciones de más de ±150 m si hay una reciente y descarta las más viejas que la última procesada. Se reinicia tras 1 min sin datos, con la pausa y al cerrar sesión. La consulta de respaldo conserva la fila más nueva que ya muestra el mapa (`keepNewer`).
+- Lo que no arregla: si el propio GPS del teléfono da una posición desviada con buena precisión declarada (edificios altos, centros comerciales), el filtro la sigue. Ajustar a la calle necesitaría un servicio de rutas, que no es gratis a esta escala.
+- No verificado en teléfono: solo pruebas unitarias con recorridos simulados (quieto con ±12 m de vaivén, Wi-Fi a 70 m, auto a 90 km/h, caminata sin velocidad).
+## D33. Pausar la ubicación en un solo círculo (v2.7, mejora)
+
+- Pedido de la dueña (15-dic-2026): dejar de transmitir a un círculo y seguir en otro.
+- Datos: `circle_members.sharing_paused_until` (nulo = compartiendo, `infinity` = sin límite). Se cambia solo con la RPC `set_circle_pause(circle, until)`, que acepta tu propia membresía y un fin futuro (nulo reanuda). La pausa para todos (`profiles.sharing_paused_until`) sigue igual y gana sobre la del círculo.
+- Visibilidad: `live_locations` se ve a través de algún círculo compartido donde la persona no está en pausa (`private.my_live_circle_mates()`). Quien está en dos círculos con ella la sigue viendo por el que está en vivo; la confirmación lo dice.
+- La ubicación se sigue enviando mientras haya algún círculo en vivo; la regla de no guardar ni enviar nada aplica solo a la pausa para todos.
+- Los mapas abiertos se enteran porque la RPC toca la fila del perfil (evento UPDATE de `profiles`). No se agregó `circle_members` a Realtime: sus eventos DELETE no pasan por RLS y revelarían quién está en qué círculo.
+- Pantalla Pausa: sección "Pausar en" (todos o un círculo) cuando hay más de un círculo. Desde el mapa, si ese círculo es el que está en pausa, viene elegido. El recordatorio antes de reanudar es solo para la pausa para todos. Sin conexión no se puede pausar un solo círculo.
+- No verificado en teléfono. Pruebas SQL en `supabase/tests/9p_circle_pause_test.sql` y capturas de la vista previa web.
+
+## D34. Ocultar mi ubicación a una persona (v2.7, mejora)
+
+- Pedido de la dueña (15-dic-2026): que alguien concreto no te vea en el mapa aunque sea tu amigo y comparta uno o varios círculos contigo.
+- Tabla `location_hides (owner_id, viewer_id, until)`; `until` = `infinity` sin límite. Solo la dueña de la fila la lee; se escribe solo con la RPC `set_location_hide(viewer, until)` (nulo = mostrarme otra vez). `live_locations` excluye a quien se oculta de ti (`private.hidden_from_me()`).
+- La persona oculta te ve "En pausa" (con la hora de fin, como una pausa) gracias a la RPC `public.hidden_from_me()`; no recibe aviso. Chats, amistad y círculos no cambian: esa es la diferencia con bloquear.
+- Límite dicho en la pantalla: si alguien del círculo le comenta dónde estás, podría notarlo.
+- Se elige desde el perfil de la persona ("Tu ubicación"), solo si comparten un círculo (los amigos sin círculo en común ya no ven la ubicación). Duraciones: 1 h, 8 h, hasta mañana, sin límite.
+- La exportación de datos incluye la lista y la pausa por círculo.
+- No verificado en teléfono. Pruebas SQL en `supabase/tests/9q_location_hides_test.sql` y capturas de la vista previa web.
+
+## D35. Lugares, SOS, "Llegué", enlace en vivo, batería baja y recorrido (v2.7, mejora)
+
+- Pedido de la dueña (16-dic-2026): implementar las seis ideas propuestas. Todo gratis: geocercas del sistema, Supabase y GitHub Pages.
+- Avisos en el chat: cada evento es un mensaje normal del chat del círculo (ubicación o texto) con `payload.event` (`sos`, `arrived`, `battery_low`, `place_arrived`, `place_left`). Así queda en el historial, respeta las reglas de chat que ya existen y no hace falta otra tabla. La notificación tiene texto fijo por evento y nunca el nombre del lugar (D10).
+- SOS: confirma antes de enviar; va a todos los chats de círculo, incluso en pausa, con la ubicación de ahora (o la última conocida si el GPS tarda más de 8 s). Es el único aviso urgente: salta silencios y la ventana de chat abierto, con prioridad máxima en ntfy.
+- "Llegué": manda tu ubicación al chat del círculo que ves en el mapa.
+- Batería baja: al bajar de 10 % se avisa una vez a los círculos donde no estás en pausa; se rearma al pasar de 20 %. Lo decide el envío de ubicación, así que funciona con la app cerrada mientras se comparte.
+- Lugares (`places`, máximo 20, radio 100/200/500 m, uno por círculo elegido): se guardan donde estás. El teléfono los vigila con geocercas del sistema (`expo-location`), sin GPS constante. Al entrar o salir se escribe en el chat de ese círculo, salvo en pausa (para todos o en ese círculo). Entre dos avisos del mismo lugar pasan al menos 3 min para que el borde no genere ráfagas.
+- Enlace en vivo (`location_links`): token aleatorio de 64 caracteres, de 15 min a 24 h, máximo 5 activos. La página `site/ver/` lo lee después de `#` (no llega al servidor web) y consulta `shared_location()` cada 5 s, que solo entrega nombre de pila, emoji, color y la ubicación mientras compartes; en pausa dice "pausó su ubicación". Se puede cortar antes desde Compartir. La clave publicable llega a la página por `config.js`, generado en el flujo de Pages.
+- Recorrido de hoy: línea en el mapa desde la medianoche con `location_history` (que ya existe y se borra solo) y los kilómetros, solo para ti.
+- Robustez (pedido de la dueña: que funcione en cualquier escenario):
+  - Sin señal: toda alerta se guarda primero en el teléfono (`src/features/alerts/outbox.ts`) y sale sola al volver la conexión (al abrir la app, al reconectar, con cada envío de ubicación aunque la app esté cerrada, y con reintentos de 5 s a 2 min). El id del mensaje se elige antes del primer intento: un reintento no duplica (`on conflict do nothing`) y `notify-message` avisa una sola vez. Si sale más de 2 min tarde, el texto dice a qué hora pasó y la burbuja de ubicación dice "Sin señal · era de las…". Se descartan las que ya no sirven (SOS 24 h, lugares 6 h, Llegué y batería 2 h).
+  - SOS y Llegué sin GPS: usan el último punto del mapa (hasta 30 min) y, si no hay, se envían igual como texto ("No pude obtener mi ubicación").
+  - Lugares: se vuelven a registrar en cada arranque de la app y desde el envío de ubicación en segundo plano (Android las borra al reiniciar o actualizar). Un lugar recién guardado cuenta como "dentro", así la primera salida ya avisa. No se guarda con una ubicación de más de ±100 m ni con un punto viejo. La pantalla avisa si falta el permiso «Siempre». Con más de 3 círculos se elige en una lista.
+  - Página del enlace: funciona sin el mapa (sin WebGL o sin la librería) con la tarjeta y "Cómo llegar"; sin conexión conserva el último punto y lo dice; si el punto tiene más de 10 min avisa que el teléfono puede no tener señal; acepta el enlace aunque una app le pegue un punto al final; pide al volver a la pestaña o a la red.
+- No verificado en teléfono: geocercas con la app cerrada (Android puede tardar minutos en avisar), batería con la app cerrada y la página del enlace con datos reales. Pruebas SQL en `supabase/tests/9r_places_links_test.sql`, pruebas unitarias de reglas y capturas de la vista previa web y de la página.

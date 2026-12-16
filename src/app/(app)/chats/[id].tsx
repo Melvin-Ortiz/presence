@@ -50,6 +50,7 @@ import { StickerBubble } from '@/features/chat/StickerBubble';
 import { isSticker as isStickerId } from '@/features/chat/stickers';
 import { useChat, useConversations } from '@/features/chat/hooks';
 import { ImageBubble } from '@/features/chat/ImageBubble';
+import { clockText, LATE_AFTER_MS } from '@/features/alerts/outbox-rules';
 import { LocationBubble } from '@/features/chat/LocationBubble';
 import { MessageActions, type MessageAction } from '@/features/chat/MessageActions';
 import { SwipeToReply } from '@/features/chat/SwipeToReply';
@@ -1058,6 +1059,12 @@ function Bubble({
           lng={p.lng as number}
           accuracy={p.accuracy_m}
           label={senderName}
+          event={p.event}
+          lateAt={
+            typeof p.at === 'number' && Date.parse(message.created_at) - p.at > LATE_AFTER_MS
+              ? clockText(p.at)
+              : null
+          }
           meta={meta(false)}
           onLongPress={onLongPress}
         />

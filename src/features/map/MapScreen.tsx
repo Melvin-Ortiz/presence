@@ -46,8 +46,8 @@ import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
-import { fetchUnfollowable, useCircleMap } from './api';
-import { trayOrder } from './geo';
+import { fetchUnfollowable, useCircleMap, useLocalFix } from './api';
+import { formatKm, startOfToday, trailMeters, trayOrder } from './geo';
 import { MapBanners } from './MapBanners';
 import { CONTROL_WIDTH, MapControl, MapFab } from './MapControls';
 import { CirclePicker, MapHeader } from './MapHeader';
@@ -60,8 +60,9 @@ import { boundsFor, type MapMember } from './model';
 import { etaText, straightLine } from './route';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
 import { mapStyleUrl } from './style';
+import { fetchTrail } from './trail';
 import { useFollowRoute } from './useFollowRoute';
-import { useGlide } from './useGlide';
+import { glideForFixNow, useGlide } from './useGlide';
 import { useScreenLoad, useTrackOnce } from '@/lib/telemetry/perf';
 
 export function MapScreen() {
@@ -168,6 +169,9 @@ function LiveMap({
   const t = useTheme();
   const userId = useUserId();
   const map = useCircleMap(circleId);
+  // My own marker moves with every fix of this phone, without the round trip to the server.
+  useLocalFix(circleId, userId);
+  const [headerBottom, setHeaderBottom] = useState(64);
   const [picking, setPicking] = useState(false);
   const camera = useRef<CameraRef>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -214,9 +218,15 @@ function LiveMap({
   const followed = members.find((m) => m.user_id === following)?.location ?? null;
   const fLat = followed?.lat;
   const fLng = followed?.lng;
+  const followFixAt = useRef<number | null>(null);
   useEffect(() => {
     if (fLat == null || fLng == null) return;
-    camera.current?.easeTo({ center: [fLng, fLat], duration: 900 });
+    // Same constant-speed glide as the marker, so the person stays centered while moving.
+    camera.current?.easeTo({
+      center: [fLng, fLat],
+      duration: glideForFixNow(followFixAt),
+      easing: 'linear',
+    });
   }, [fLat, fLng]);
 
   const pending = useQuery({
@@ -257,6 +267,32 @@ function LiveMap({
       },
     };
   }, [routeFrom, routeTo, live.route]);
+  // "Tu recorrido de hoy" (D35): my own history since midnight, only while I ask for it.
+  const [showTrail, setShowTrail] = useState(false);
+  const trail = useQuery({
+    queryKey: ['my-trail', userId],
+    queryFn: () => fetchTrail(userId, startOfToday()),
+    enabled: showTrail,
+    staleTime: 60_000,
+  });
+  const trailLine = useMemo(
+    () =>
+      showTrail && trail.data && trail.data.length > 1
+        ? {
+            type: 'Feature' as const,
+            properties: {},
+            geometry: { type: 'LineString' as const, coordinates: trail.data },
+          }
+        : null,
+    [showTrail, trail.data],
+  );
+  const trailText = !showTrail
+    ? null
+    : trail.isPending
+      ? 'Cargando tu recorrido de hoy…'
+      : trail.data && trail.data.length > 1
+        ? `Recorriste ${formatKm(trailMeters(trail.data))} hoy.`
+        : 'Hoy todavía no hay recorrido guardado.';
   const eta = routeLine && live.route ? etaText(live.route.duration, live.route.profile) : null;
 
   // Tell me once when the person I follow stops sharing live.
@@ -401,6 +437,16 @@ function LiveMap({
         accessibilityLabel="Mapa del círculo"
       >
         <Camera ref={camera} initialViewState={{ center: [-74.08, 4.6], zoom: 3 }} />
+        {trailLine ? (
+          <GeoJSONSource id="my-trail" data={trailLine}>
+            <Layer
+              type="line"
+              id="my-trail-line"
+              layout={{ 'line-cap': 'round', 'line-join': 'round' }}
+              paint={{ 'line-color': t.colors.primary, 'line-width': 4, 'line-opacity': 0.55 }}
+            />
+          </GeoJSONSource>
+        ) : null}
         {routeLine ? (
           <GeoJSONSource id="follow-route" data={routeLine}>
             <Layer
@@ -440,31 +486,22 @@ function LiveMap({
 
       {immersive ? null : (
         <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
-          <MapHeader
-            circleName={circleName}
-            paused={paused}
-            pickerOpen={picking}
-            onCircle={() => setPicking((v) => !v)}
-            onLive={() => router.push('/pause')}
-          />
-          {picking ? (
-            <CirclePicker
-              circles={circles}
-              current={circleId}
-              onPick={(id) => {
-                setPicking(false);
-                if (id === circleId) return;
-                fittedFor.current = null;
-                setSelected(null);
-                setFollowing(null);
-                onChooseCircle(id);
-              }}
-              onManage={() => {
-                setPicking(false);
-                router.push('/circles');
-              }}
+          <View
+            pointerEvents="box-none"
+            onLayout={(e) => setHeaderBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}
+          >
+            <MapHeader
+              circleName={circleName}
+              paused={paused}
+              pickerOpen={picking}
+              onCircle={() => setPicking((v) => !v)}
+              onLive={() =>
+                router.push(
+                  circleId ? { pathname: '/pause', params: { circle: circleId } } : '/pause',
+                )
+              }
             />
-          ) : null}
+          </View>
           <View style={styles.side} pointerEvents="box-none">
             {/* The notices share the row with the controls: they narrow, the controls never move
                 down, so that column cannot meet the camera buttons above the sheet. */}
@@ -511,6 +548,39 @@ function LiveMap({
           </View>
         </SafeAreaView>
       )}
+
+      {/* The menu floats over the map: in the flow it pushed the side controls down onto
+            the camera buttons above the sheet. */}
+      {!immersive && picking ? (
+        <View
+          style={[
+            styles.picker,
+            {
+              top: headerBottom + spacing.sm,
+              left: spacing.md + insets.left,
+              right: spacing.md + CONTROL_WIDTH + spacing.sm + insets.right,
+            },
+          ]}
+          pointerEvents="box-none"
+        >
+          <CirclePicker
+            circles={circles}
+            current={circleId}
+            onPick={(id) => {
+              setPicking(false);
+              if (id === circleId) return;
+              fittedFor.current = null;
+              setSelected(null);
+              setFollowing(null);
+              onChooseCircle(id);
+            }}
+            onManage={() => {
+              setPicking(false);
+              router.push('/circles');
+            }}
+          />
+        </View>
+      ) : null}
 
       {immersive && followPill ? (
         <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
@@ -646,6 +716,13 @@ function LiveMap({
                 from={me?.location ?? null}
                 following={following === selectedMember.user_id}
                 canFollow={!blockedFollow.has(selectedMember.user_id)}
+                circleId={circleId}
+                trail={trailText}
+                onTrail={() => {
+                  const next = !showTrail;
+                  setShowTrail(next);
+                  if (next) void trail.refetch();
+                }}
                 onCenter={() => {
                   setFollowing(null);
                   flyTo(selectedMember);
@@ -724,6 +801,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   controls: { gap: spacing.sm + 2 },
+  picker: { position: 'absolute', zIndex: 2 },
   fabs: {
     position: 'absolute',
     right: spacing.md,

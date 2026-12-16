@@ -56,7 +56,7 @@ export async function reportCurrentPosition(): Promise<boolean> {
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 15_000)),
       ]));
     if (!fix) return false;
-    return (await handleBatch([fix])) === 'sent';
+    return (await handleBatch([fix], { immediate: true })) === 'sent';
   } catch {
     return false;
   }

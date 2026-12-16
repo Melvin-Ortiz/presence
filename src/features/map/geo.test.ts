@@ -1,6 +1,9 @@
 import {
+  formatKm,
+  startOfToday,
+  trailMeters,
   distanceMeters,
-  easeOut,
+  glideDuration,
   formatDistance,
   lerpPosition,
   movementIcon,
@@ -43,9 +46,14 @@ describe('glide helpers', () => {
       lng: 10,
     });
     expect(lerpPosition({ lat: 0, lng: 0 }, { lat: 10, lng: 20 }, 2)).toEqual({ lat: 10, lng: 20 });
-    expect(easeOut(0)).toBe(0);
-    expect(easeOut(1)).toBe(1);
-    expect(easeOut(0.5)).toBeGreaterThan(0.5);
+  });
+
+  it('glides for about the gap between fixes, so moving markers never stop', () => {
+    expect(glideDuration(1_000)).toBe(1_050);
+    expect(glideDuration(100)).toBe(300);
+    expect(glideDuration(4_000)).toBe(3_000);
+    expect(glideDuration(30_000)).toBe(600);
+    expect(glideDuration(null)).toBe(600);
   });
 
   it('only glides for real, moderate moves', () => {
@@ -103,5 +111,31 @@ describe('movementIcon', () => {
     expect(movementIcon(1.2)).toBeNull();
     expect(movementIcon(4)).toBe('bicycle');
     expect(movementIcon(15)).toBe('car');
+  });
+});
+
+describe('trail helpers', () => {
+  it('starts today at local midnight', () => {
+    const d = startOfToday(new Date(2026, 11, 16, 15, 30));
+    expect([d.getHours(), d.getMinutes(), d.getDate()]).toEqual([0, 0, 16]);
+  });
+  it('adds up the length of a trail', () => {
+    // ~111 m per 0.001 degree of latitude.
+    expect(
+      trailMeters([
+        [-74, 4.6],
+        [-74, 4.601],
+        [-74, 4.602],
+      ]),
+    ).toBeCloseTo(222, -1);
+    expect(trailMeters([])).toBe(0);
+  });
+});
+
+describe('formatKm', () => {
+  it('writes meters and kilometers in Spanish', () => {
+    expect(formatKm(846)).toBe('850 m');
+    expect(formatKm(3240)).toBe('3,2 km');
+    expect(formatKm(37_400)).toBe('37 km');
   });
 });

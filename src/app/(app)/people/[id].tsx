@@ -18,6 +18,7 @@ import {
   unblockUser,
 } from '@/features/friends/api';
 import { useFriends, useSocialInbox } from '@/features/friends/hooks';
+import { fetchMyHides, hideKeys, setLocationHide } from '@/features/hides/api';
 import { mutualLabel, presenceLabel, primaryAction, relationLabel } from '@/features/friends/model';
 import { ListCard } from '@/features/friends/ui';
 import { fetchProfile } from '@/features/profile/api';
@@ -29,6 +30,14 @@ import {
 } from '@/features/settings/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
+import {
+  isPaused,
+  PAUSE_OPTIONS,
+  pauseEndHint,
+  pauseUntil,
+  type PauseOption,
+} from '@/location/pause';
+import { ActionSheet } from '@/ui/ActionSheet';
 import { Avatar, Button, EmptyState, ErrorText, Icon, Skeleton, Text } from '@/ui/components';
 import { useIdentityHeaderOptions } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
@@ -72,6 +81,8 @@ export default function Person() {
   const { requests } = useSocialInbox(me);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hiding, setHiding] = useState(false);
+  const hides = useQuery({ queryKey: hideKeys.mine, queryFn: fetchMyHides });
 
   if (id === me) return <Redirect href="/settings/profile" />;
 
@@ -144,6 +155,22 @@ export default function Person() {
   }
 
   const name = card?.display_name ?? 'esta persona';
+  const hide = hides.data?.find((h) => h.viewer_id === id) ?? null;
+  const hidden = hide != null && isPaused(hide.until);
+
+  function changeHide(until: string | null) {
+    void run(async () => {
+      await setLocationHide(id, until);
+      await queryClient.invalidateQueries({ queryKey: hideKeys.mine });
+    });
+  }
+
+  function onShowAgain() {
+    Alert.alert(`¿Mostrarte a ${name}?`, 'Volverá a verte en el mapa en tiempo real.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Mostrarme', onPress: () => changeHide(null) },
+    ]);
+  }
 
   function onRemove() {
     Alert.alert(`¿Eliminar a ${name} de tus amigos?`, 'Los círculos que comparten no cambian.', [
@@ -310,6 +337,28 @@ export default function Person() {
               </ListCard>
             ) : null}
 
+            {mate ? (
+              <SettingsSection title="Tu ubicación" icon="location-outline">
+                <SettingsCard>
+                  {hidden ? (
+                    <SettingsRow
+                      icon="eye-outline"
+                      title="Mostrarme en su mapa"
+                      subtitle={hideSubtitle(hide.until)}
+                      onPress={onShowAgain}
+                    />
+                  ) : (
+                    <SettingsRow
+                      icon="eye-off-outline"
+                      title="Ocultarme de su mapa"
+                      subtitle="Te verá “En pausa”. No se le avisa."
+                      onPress={() => setHiding(true)}
+                    />
+                  )}
+                </SettingsCard>
+              </SettingsSection>
+            ) : null}
+
             <SettingsSection title="Más opciones" icon="ellipsis-horizontal-circle-outline">
               <SettingsCard>
                 {state === 'friends' ? (
@@ -356,8 +405,54 @@ export default function Person() {
           </>
         )}
       </ScrollView>
+      <ActionSheet
+        visible={hiding}
+        onClose={() => setHiding(false)}
+        header={
+          <View style={styles.sheetHead}>
+            <Text variant="subheading">Ocultarte de {name}</Text>
+            <Text tone="muted">
+              Te verá “En pausa”. Tus círculos y los chats siguen igual, y no se le avisa. Si
+              alguien del círculo le comenta dónde estás, podría notarlo.
+            </Text>
+          </View>
+        }
+        actions={[
+          ...PAUSE_OPTIONS.map((o) => ({
+            id: o.id,
+            label:
+              o.id === 'indefinite'
+                ? 'Hasta que lo quite'
+                : o.id === 'tomorrow'
+                  ? `Hasta ${pauseEndHint(o.id).toLowerCase()}`
+                  : `${o.short} · ${pauseEndHint(o.id).toLowerCase()}`,
+            icon: HIDE_ICONS[o.id],
+            onPress: () => changeHide(pauseUntil(o.id)),
+          })),
+          { id: 'cancel', label: 'Cancelar', icon: 'close' as const, onPress: () => undefined },
+        ]}
+      />
     </SafeAreaView>
   );
+}
+
+const HIDE_ICONS: Record<
+  PauseOption,
+  'time-outline' | 'moon-outline' | 'sunny-outline' | 'infinite-outline'
+> = {
+  '1h': 'time-outline',
+  '8h': 'moon-outline',
+  tomorrow: 'sunny-outline',
+  indefinite: 'infinite-outline',
+};
+
+/** "No te ve hasta las 19:41", "No te ve hasta que lo quites". */
+function hideSubtitle(until: string): string {
+  if (until === 'infinity') return 'No te ve hasta que lo quites.';
+  const t = new Date(until);
+  const hhmm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+  const today = t.toDateString() === new Date().toDateString();
+  return today ? `No te ve hasta las ${hhmm}.` : `No te ve hasta mañana a las ${hhmm}.`;
 }
 
 const styles = StyleSheet.create({
@@ -380,4 +475,5 @@ const styles = StyleSheet.create({
   },
   buttons: { gap: spacing.sm },
   bio: { padding: spacing.md },
+  sheetHead: { gap: 4, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
 });

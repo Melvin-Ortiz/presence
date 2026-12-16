@@ -20,10 +20,14 @@ export function pickRecipients(
   members: readonly Recipient[],
   senderId: string,
   now: Date,
+  /** SOS: reaches everyone, even a muted chat or one that is open right now. */
+  urgent = false,
 ): Recipient[] {
   return members.filter((m) => {
-    if (m.user_id === senderId || m.muted) return false;
+    if (m.user_id === senderId) return false;
     if (!m.ntfy_topic && !m.push_tokens?.length) return false;
+    if (urgent) return true;
+    if (m.muted) return false;
     if (!m.last_read_at) return true;
     return now.getTime() - new Date(m.last_read_at).getTime() > OPEN_CHAT_WINDOW_MS;
   });
@@ -32,6 +36,17 @@ export function pickRecipients(
 export function isFresh(createdAt: string, now: Date): boolean {
   const age = now.getTime() - new Date(createdAt).getTime();
   return age >= -60_000 && age <= MAX_MESSAGE_AGE_MS;
+}
+
+/** Messages with a meaning of their own (D35): SOS and arrivals, low battery, places. */
+export type LocationEvent = 'sos' | 'arrived' | 'battery_low' | 'place_arrived' | 'place_left';
+
+const EVENTS: readonly string[] = ['sos', 'arrived', 'battery_low', 'place_arrived', 'place_left'];
+
+/** The event of a location message's payload, if it is one the app knows. */
+export function locationEvent(payload: unknown): LocationEvent | null {
+  const e = (payload as { event?: unknown } | null)?.event;
+  return typeof e === 'string' && EVENTS.includes(e) ? (e as LocationEvent) : null;
 }
 
 /**
@@ -45,8 +60,41 @@ export function notificationFor(input: {
   conversationTitle: string | null;
   /** First message of a message request (docs/SOCIAL.md, phase 2). */
   request?: boolean;
-}): { title: string; message: string; click: string; tags: string[] } {
+  /**
+   * Payload of a location message: SOS, arrivals and low battery have their own text. The place
+   * name stays out, like the message text (D10): ntfy.sh sees what it relays.
+   */
+  payload?: unknown;
+}): { title: string; message: string; click: string; tags: string[]; priority?: number } {
   const name = input.senderName.trim() || 'Alguien';
+  const event = locationEvent(input.payload);
+  if (event) {
+    const message =
+      event === 'sos'
+        ? input.kind === 'location'
+          ? `🚨 ${name} pidió ayuda (SOS). Toca para ver dónde está.`
+          : `🚨 ${name} pidió ayuda (SOS). Toca para abrir el chat.`
+        : event === 'arrived'
+          ? `${name} llegó bien`
+          : event === 'battery_low'
+            ? `${name} tiene poca batería`
+            : event === 'place_arrived'
+              ? `${name} llegó a uno de sus lugares`
+              : `${name} salió de uno de sus lugares`;
+    return {
+      title: input.conversationTitle ? `Presence · ${input.conversationTitle}` : 'Presence',
+      message,
+      click: `presence://chats/${input.conversationId}`,
+      tags:
+        event === 'sos'
+          ? ['rotating_light']
+          : event === 'battery_low'
+            ? ['battery']
+            : ['round_pushpin'],
+      // ntfy: 5 = urgent (long vibration, bypasses Do Not Disturb where allowed).
+      ...(event === 'sos' ? { priority: 5 } : {}),
+    };
+  }
   if (input.request) {
     return {
       title: 'Presence',

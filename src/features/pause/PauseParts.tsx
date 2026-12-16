@@ -11,7 +11,7 @@ import Animated, {
   ZoomOut,
 } from 'react-native-reanimated';
 
-import { withAlpha } from '@/ui/color';
+import { mix } from '@/ui/color';
 import { GlyphIcon, Icon, type IconName, Skeleton, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { Illustration } from '@/ui/Illustration';
@@ -104,7 +104,9 @@ function useSelection(selected: boolean, base?: string) {
   const idle = t.colors.border;
   const active = t.colors.primary;
   const bg = base ?? t.colors.surface;
-  const tint = withAlpha(t.colors.primary, t.scheme === 'dark' ? 0.16 : 0.07);
+  // Opaque on purpose: a see-through fill over a card with an Android shadow (elevation)
+  // shows the shadow through it as a gray box.
+  const tint = mix(bg, t.colors.primary, t.scheme === 'dark' ? 0.16 : 0.07);
   return useAnimatedStyle(() => ({
     borderColor: interpolateColor(progress.get(), [0, 1], [idle, active]),
     backgroundColor: interpolateColor(progress.get(), [0, 1], [bg, tint]),
@@ -231,6 +233,52 @@ export function PauseScheduleRow({
   );
 }
 
+// ---------------------------------------------------------------- scope (all or one circle)
+
+/** One choice of "Pausar en": every circle, or a single one (D33). */
+export function PauseScopeRow({
+  title,
+  subtitle,
+  selected,
+  disabled,
+  onPress,
+}: {
+  title: string;
+  subtitle: string;
+  selected: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const s = useStyles();
+  const frame = useSelection(selected);
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={title}
+      accessibilityHint={subtitle}
+      accessibilityState={{ checked: selected, disabled }}
+      disabled={disabled}
+      onPress={() => {
+        haptics.tap();
+        onPress();
+      }}
+      style={({ pressed }) => pressed && styles.pressed}
+    >
+      <Animated.View style={[s.scope, frame]}>
+        <View style={styles.flex}>
+          <Text variant="bodyStrong" numberOfLines={1}>
+            {title}
+          </Text>
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {subtitle}
+          </Text>
+        </View>
+        {selected ? <Check visible /> : <View style={[styles.check, s.ring]} />}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 // ---------------------------------------------------------------- privacy notice
 
 const PRIVACY: { icon: IconName; text: string }[] = [
@@ -303,7 +351,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   privacyText: { flex: 1, gap: spacing.sm + 2 },
   privacyArt: { width: 92, alignSelf: 'center' },
-  pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
+  // Scale only: lowering the opacity of a view that holds a shadowed card makes Android draw it
+  // through an offscreen layer, which leaves a light box inside the card while pressed.
+  pressed: { transform: [{ scale: 0.98 }] },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -369,6 +419,17 @@ const useStyles = makeStyles((t) => ({
     justifyContent: 'center',
     marginBottom: spacing.xs,
   },
+  scope: {
+    minHeight: 60,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+  },
+  ring: { borderWidth: 2, borderColor: t.colors.border },
   schedule: {
     minHeight: 76,
     flexDirection: 'row',

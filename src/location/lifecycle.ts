@@ -3,8 +3,11 @@ import { useEffect } from 'react';
 import { onlineManager } from '@tanstack/react-query';
 import { AppState } from 'react-native';
 
+import { flushAlerts, forgetAlerts } from '@/features/alerts/outbox';
+import { stopPlaces, syncPlaces } from '@/features/places/api';
 import { fetchProfile, updateProfile } from '@/features/profile/api';
 
+import { startForegroundWatch, stopForegroundWatch } from './foreground';
 import { pauseUntil, type PauseOption } from './pause';
 import { cancelPauseReminder, schedulePauseReminder } from './pause-reminder';
 import { clearQueue } from './queue';
@@ -34,9 +37,13 @@ async function syncOnce(userId: string) {
     // Offline: keep the cached pause value.
   }
   await ensureSharing().catch(() => false);
+  // Places with arrival notices (D35): keep the phone's watch in step with the saved list.
+  await syncPlaces().catch(() => undefined);
   // Battery may have crossed the auto-saver limit since last time.
   await refreshSharingOptions().catch(() => undefined);
   await retryQueue().catch(() => undefined);
+  // SOS, "Llegué", places and battery saved without signal (D35).
+  await flushAlerts().catch(() => undefined);
   // Appear on the map right away instead of after the next background batch.
   await reportCurrentPosition();
 }
@@ -48,8 +55,13 @@ async function syncOnce(userId: string) {
 export function useSharingLifecycle(userId: string) {
   useEffect(() => {
     void syncOnce(userId);
+    // App open: every fix goes out at once (foreground.ts). Closed: the background task alone.
+    if (AppState.currentState === 'active') startForegroundWatch();
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void syncOnce(userId);
+      if (state === 'active') {
+        startForegroundWatch();
+        void syncOnce(userId);
+      } else if (state === 'background') stopForegroundWatch();
     });
     let wasOnline = onlineManager.isOnline();
     const unsubscribe = onlineManager.subscribe((online) => {
@@ -59,6 +71,7 @@ export function useSharingLifecycle(userId: string) {
     return () => {
       sub.remove();
       unsubscribe();
+      stopForegroundWatch();
     };
   }, [userId]);
 }
@@ -98,7 +111,10 @@ export async function resumeSharing(userId: string): Promise<PauseResult> {
 
 /** Sign-out and account deletion: stop the task and forget queued points and the pause. */
 export async function stopSharingAndForget(): Promise<void> {
+  stopForegroundWatch();
   await stopSharing().catch(() => undefined);
+  await stopPlaces().catch(() => undefined);
+  forgetAlerts();
   await cancelStaleAlarm();
   await cancelPauseReminder();
   localStorage.removeItem(PENDING_KEY);

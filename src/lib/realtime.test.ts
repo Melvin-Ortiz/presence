@@ -34,6 +34,16 @@ describe('subscribeWithRecovery', () => {
     expect(join).toHaveBeenCalledTimes(2);
   });
 
+  it('tells about every drop so the screen can fall back to polling', () => {
+    const { channel, emit } = fakeChannel();
+    const drop = jest.fn();
+    subscribeWithRecovery(channel, jest.fn(), undefined, drop);
+    emit('SUBSCRIBED');
+    emit('TIMED_OUT');
+    emit('CLOSED');
+    expect(drop).toHaveBeenCalledTimes(2);
+  });
+
   it('reports a drop once and the time it took to come back', () => {
     (track as jest.Mock).mockClear();
     const { channel, emit } = fakeChannel();

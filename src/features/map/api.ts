@@ -1,13 +1,29 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
+import { fetchHiddenFromMe } from '@/features/hides/api';
+import { onLocalFix } from '@/location/local-fix';
+import { effectivePause } from '@/location/pause';
 
-import { mergeLocation, type LiveLocation, type MapMember } from './model';
+import {
+  keepNewer,
+  localLocation,
+  mergeLocation,
+  type LiveLocation,
+  type MapMember,
+} from './model';
 
 const LOCATION_COLUMNS =
   'user_id, lat, lng, accuracy_m, speed_mps, battery_level, is_charging, recorded_at';
+
+/** Refetch while Realtime is connected, in case an event is lost. */
+export const LIVE_SAFETY_NET_MS = 15_000;
+
+/** Refetch while Realtime is down, so the map keeps moving without it. */
+export const NO_REALTIME_POLL_MS = 2_000;
 
 export const mapKeys = {
   members: (circleId: string) => ['map-members', circleId] as const,
@@ -16,28 +32,38 @@ export const mapKeys = {
 
 type MemberRow = {
   user_id: string;
+  /** Pause in this circle only (D33). */
+  sharing_paused_until: string | null;
   profile: Omit<MapMember, 'user_id' | 'location'> & { id: string };
 };
 
 export async function fetchMapMembers(circleId: string): Promise<Omit<MapMember, 'location'>[]> {
+  // Who hides from me (D34): shown "En pausa" like a pause. If the call fails, the map still
+  // loads; RLS already keeps their location out.
+  const hiding = fetchHiddenFromMe().catch(() => new Map<string, string>());
   const { data, error } = await supabase
     .from('circle_members')
     .select(
-      'user_id, profile:profiles(id, display_name, avatar_url, avatar_emoji, status_text, color, sharing_paused_until, permission_status)',
+      'user_id, sharing_paused_until, profile:profiles(id, display_name, avatar_url, avatar_emoji, status_text, color, sharing_paused_until, permission_status)',
     )
     .eq('circle_id', circleId)
     .order('joined_at');
   if (error) throw error;
+  const hidden = await hiding;
   return (data as unknown as MemberRow[])
     .filter((r) => r.profile)
-    .map(({ user_id, profile }) => ({
+    .map(({ user_id, sharing_paused_until, profile }) => ({
       user_id,
       display_name: profile.display_name,
       avatar_url: profile.avatar_url,
       avatar_emoji: profile.avatar_emoji,
       status_text: profile.status_text,
       color: profile.color,
-      sharing_paused_until: profile.sharing_paused_until,
+      // Paused for everyone or only here: the map shows the person "En pausa" either way.
+      sharing_paused_until: effectivePause(
+        effectivePause(profile.sharing_paused_until, sharing_paused_until),
+        hidden.get(user_id),
+      ),
       permission_status: profile.permission_status,
     }));
 }
@@ -60,6 +86,27 @@ export async function fetchLocations(userIds: string[]): Promise<LiveLocation[]>
   return data;
 }
 
+/**
+ * Puts each fix of this phone on my own marker as soon as the phone has it. The task only
+ * emits while sharing (never while paused), and the server copy replaces it on the next event.
+ */
+export function useLocalFix(circleId: string | null, userId: string) {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!circleId) return;
+    return onLocalFix((fix) => {
+      queryClient.setQueriesData<LiveLocation[]>(
+        { queryKey: mapKeys.locations(circleId) },
+        (old) => {
+          if (!old) return old;
+          const mine = old.find((l) => l.user_id === userId) ?? null;
+          return mergeLocation(old, localLocation(userId, fix, mine));
+        },
+      );
+    });
+  }, [circleId, userId, queryClient]);
+}
+
 /** Members with their latest visible location, kept live with Supabase Realtime. */
 export function useCircleMap(circleId: string | null) {
   const queryClient = useQueryClient();
@@ -69,11 +116,15 @@ export function useCircleMap(circleId: string | null) {
     enabled: !!circleId,
   });
   const ids = members.data?.map((m) => m.user_id) ?? [];
+  // Realtime pushes every move. While its channel is down (weak signal, server hiccup) the
+  // map asks every few seconds instead, so it never freezes; joined, a slow safety net.
+  const [joined, setJoined] = useState(false);
   const locations = useQuery({
     queryKey: [...mapKeys.locations(circleId ?? ''), ids.join(',')],
-    queryFn: () => fetchLocations(ids),
+    queryFn: async ({ queryKey }) =>
+      keepNewer(await fetchLocations(ids), queryClient.getQueryData<LiveLocation[]>(queryKey)),
     enabled: !!circleId && members.isSuccess,
-    refetchInterval: 30_000, // safety net if a Realtime event is missed
+    refetchInterval: joined ? LIVE_SAFETY_NET_MS : NO_REALTIME_POLL_MS,
   });
 
   useEffect(() => {
@@ -105,9 +156,20 @@ export function useCircleMap(circleId: string | null) {
         onLocation,
       )
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, refresh);
-    subscribeWithRecovery(channel, refresh);
+    subscribeWithRecovery(
+      channel,
+      refresh,
+      () => setJoined(true),
+      () => setJoined(false),
+    );
+    // Back from the background: the socket may have died silently, so catch up at once.
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void queryClient.invalidateQueries({ queryKey: locationsKey });
+    });
     return () => {
       refresh.cancel();
+      appState.remove();
+      setJoined(false);
       void supabase.removeChannel(channel);
     };
   }, [circleId, queryClient]);
