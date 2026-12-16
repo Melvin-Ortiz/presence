@@ -117,9 +117,9 @@
     "install-device": {
       "light": "img/art/install-device.webp",
       "dark": "img/art/install-device-dark.webp",
-      "alt": "Un iPhone con el mapa de Presence rodeado de pines, escudo, nota de voz y fotos",
-      "width": 756,
-      "height": 1344
+      "alt": "Un iPhone con el mapa de Presence sobre una plataforma",
+      "width": 765,
+      "height": 1030
     },
     "privacy-shield": {
       "light": "img/art/privacy-shield.webp",
@@ -148,6 +148,13 @@
       "alt": "",
       "width": 1152,
       "height": 864
+    },
+    "faq-art": {
+      "light": "img/art/faq-art.webp",
+      "dark": "img/art/faq-art-dark.webp",
+      "alt": "Globos de pregunta y chat con un icono de información sobre una plataforma",
+      "width": 895,
+      "height": 765
     }
   }
 }

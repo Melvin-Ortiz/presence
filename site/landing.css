@@ -5326,3 +5326,22 @@ html:not(.js) .os-panel + .os-panel {
     width: 28px;
   }
 }
+/* Arte final: el teléfono ya trae su podio y la escena de preguntas su plataforma */
+.inst-stage:has(.device-art.has-art) .podium {
+  display: none;
+}
+.inst-stage:has(.device-art.has-art) .ist-phone {
+  bottom: 2%;
+  width: 62%;
+}
+.inst-stage:has(.device-art.has-art) .ist-ring {
+  top: 52%;
+}
+.faq-stage:has(.faq-art.has-art) {
+  aspect-ratio: 895 / 765;
+}
+@media (min-width: 901px) {
+  .faq-stage:has(.faq-art.has-art) {
+    width: min(100%, 560px, calc((100svh - var(--head-h) - 420px) * 895 / 765));
+  }
+}
