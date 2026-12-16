@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 import { onLocalFix } from '@/location/local-fix';
+import { effectivePause } from '@/location/pause';
 
 import {
   keepNewer,
@@ -30,6 +31,8 @@ export const mapKeys = {
 
 type MemberRow = {
   user_id: string;
+  /** Pause in this circle only (D33). */
+  sharing_paused_until: string | null;
   profile: Omit<MapMember, 'user_id' | 'location'> & { id: string };
 };
 
@@ -37,21 +40,22 @@ export async function fetchMapMembers(circleId: string): Promise<Omit<MapMember,
   const { data, error } = await supabase
     .from('circle_members')
     .select(
-      'user_id, profile:profiles(id, display_name, avatar_url, avatar_emoji, status_text, color, sharing_paused_until, permission_status)',
+      'user_id, sharing_paused_until, profile:profiles(id, display_name, avatar_url, avatar_emoji, status_text, color, sharing_paused_until, permission_status)',
     )
     .eq('circle_id', circleId)
     .order('joined_at');
   if (error) throw error;
   return (data as unknown as MemberRow[])
     .filter((r) => r.profile)
-    .map(({ user_id, profile }) => ({
+    .map(({ user_id, sharing_paused_until, profile }) => ({
       user_id,
       display_name: profile.display_name,
       avatar_url: profile.avatar_url,
       avatar_emoji: profile.avatar_emoji,
       status_text: profile.status_text,
       color: profile.color,
-      sharing_paused_until: profile.sharing_paused_until,
+      // Paused for everyone or only here: the map shows the person "En pausa" either way.
+      sharing_paused_until: effectivePause(profile.sharing_paused_until, sharing_paused_until),
       permission_status: profile.permission_status,
     }));
 }
