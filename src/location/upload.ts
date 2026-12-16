@@ -4,6 +4,8 @@ import { AppState } from 'react-native';
 import { supabase } from '@/lib/supabase';
 
 import { maybeAlertBattery } from '@/features/alerts/battery';
+import { flushAlerts, pendingAlerts } from '@/features/alerts/outbox';
+import { ensurePlacesWatched } from '@/features/places/api';
 
 import { readBattery } from './battery';
 import { pickBest, thinHistory, toHistoryRow, toLiveRow, type RawLocation } from './batch';
@@ -70,7 +72,7 @@ async function send(userId: string, locations: RawLocation[]): Promise<void> {
   const live = deadline(LIVE_TIMEOUT_MS);
   const level = await battery();
   // Low battery notice for the circles (D35); never holds the upload.
-  void maybeAlertBattery(userId, level);
+  void maybeAlertBattery(level).catch(() => undefined);
   try {
     const res = await supabase
       .from('live_locations')
@@ -80,6 +82,10 @@ async function send(userId: string, locations: RawLocation[]): Promise<void> {
   } finally {
     live.done();
   }
+  // The connection works: alerts saved without signal go out now, even with the app closed.
+  if (pendingAlerts() > 0) void flushAlerts().catch(() => undefined);
+  // Places are watched again after a reboot even if the app was not opened (D35).
+  void ensurePlacesWatched().catch(() => undefined);
   // History: duplicates are ignored (unique user_id + recorded_at), so a retry is harmless.
   const lastKept = Number(storage().getItem(HISTORY_KEY)) || null;
   const points = thinHistory(locations, lastKept);

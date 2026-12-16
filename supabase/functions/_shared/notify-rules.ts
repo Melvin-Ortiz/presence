@@ -71,7 +71,9 @@ export function notificationFor(input: {
   if (event) {
     const message =
       event === 'sos'
-        ? `🚨 ${name} pidió ayuda (SOS). Toca para ver dónde está.`
+        ? input.kind === 'location'
+          ? `🚨 ${name} pidió ayuda (SOS). Toca para ver dónde está.`
+          : `🚨 ${name} pidió ayuda (SOS). Toca para abrir el chat.`
         : event === 'arrived'
           ? `${name} llegó bien`
           : event === 'battery_low'

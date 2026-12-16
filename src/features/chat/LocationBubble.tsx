@@ -20,6 +20,7 @@ export function LocationBubble({
   meta,
   onLongPress,
   event,
+  lateAt,
 }: {
   lat: number;
   lng: number;
@@ -30,6 +31,8 @@ export function LocationBubble({
   onLongPress?: () => void;
   /** SOS or "Ya llegué" (D35): changes the title and, for SOS, the color. */
   event?: string | null;
+  /** Sent late for lack of signal: the time it really happened ("8:05 a. m."). */
+  lateAt?: string | null;
 }) {
   const styles = useStyles();
   const t = useTheme();
@@ -85,7 +88,11 @@ export function LocationBubble({
           <View style={styles.flex}>
             <Text style={[styles.title, sos && { color: t.colors.danger }]}>{title}</Text>
             <Text style={styles.sub} numberOfLines={1}>
-              {acc ? `Precisión ${acc}` : 'Compartida desde el chat'}
+              {lateAt
+                ? `Sin señal · era de las ${lateAt}`
+                : acc
+                  ? `Precisión ${acc}`
+                  : 'Compartida desde el chat'}
             </Text>
           </View>
           {meta}

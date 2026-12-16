@@ -1,8 +1,10 @@
 // Places with arrival and departure notices (D35): "Casa", "Colegio"… When I arrive or leave,
 // the place's circle reads "Llegué a Casa" in its chat.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import * as Location from 'expo-location';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Alert, AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { currentPoint } from '@/features/alerts/send';
@@ -14,12 +16,15 @@ import { MAX_PLACES, RADIUS_OPTIONS } from '@/features/places/rules';
 import { RowDivider, SettingsCard, SettingsSection } from '@/features/settings/components';
 import { toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
-import { Button, ErrorText, Field, Segmented, Text } from '@/ui/components';
+import { Button, ErrorText, Field, Icon, Segmented, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
 import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
 type Radius = `${(typeof RADIUS_OPTIONS)[number]}`;
+
+/** A place saved from a fix worse than this would fire at the wrong time. */
+const MAX_SAVE_ACCURACY_M = 100;
 
 export default function PlacesScreen() {
   const t = useTheme();
@@ -32,6 +37,22 @@ export default function PlacesScreen() {
   const [circleChoice, setCircle] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Without "Siempre" the phone cannot watch places with the app closed.
+  const always = useQuery({
+    queryKey: ['places-background-permission'],
+    queryFn: async () => (await Location.getBackgroundPermissionsAsync()).granted,
+  });
+  const { refetch } = always;
+  useEffect(() => {
+    // Back from Settings: check again and start watching if it was just allowed.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      void refetch().then((r) => {
+        if (r.data) void watchPlaces(places.data ?? []).catch(() => undefined);
+      });
+    });
+    return () => sub.remove();
+  }, [refetch, places.data]);
 
   const myCircles = circles.data ?? [];
   const remembered = rememberedCircle();
@@ -51,8 +72,11 @@ export default function PlacesScreen() {
     setBusy(true);
     setError(null);
     try {
-      const point = await currentPoint();
+      // Up to 15 s for a good fix, and never an old point: the place must be where I stand.
+      const point = await currentPoint(15_000, 30_000);
       if (!point) throw new Error('location_unavailable');
+      if (point.accuracy_m == null || point.accuracy_m > MAX_SAVE_ACCURACY_M)
+        throw new Error('location_imprecise');
       await addPlace(userId, {
         circle_id: circleId,
         name: name.trim(),
@@ -95,6 +119,23 @@ export default function PlacesScreen() {
           Cuando llegues a uno de tus lugares o salgas de él, su círculo lo leerá en el chat. El
           teléfono lo detecta solo, aunque la app esté cerrada. No se avisa mientras estés en pausa.
         </Text>
+
+        {always.data === false ? (
+          <View style={[styles.warn, { backgroundColor: t.colors.warnSoft }]}>
+            <Text variant="bodyStrong">Falta un permiso para estos avisos</Text>
+            <Text tone="muted">
+              Permite la ubicación «Siempre» para que el teléfono vigile tus lugares. Sin ese
+              permiso no se envían avisos de llegada ni de salida.
+            </Text>
+            <Button
+              label="Revisar permisos"
+              size="sm"
+              variant="secondary"
+              fullWidth={false}
+              onPress={() => router.push('/settings/permissions')}
+            />
+          </View>
+        ) : null}
 
         <SettingsSection title="Tus lugares" icon="bookmark-outline">
           <SettingsCard>
@@ -142,15 +183,41 @@ export default function PlacesScreen() {
               maxLength={40}
               returnKeyType="done"
             />
-            {myCircles.length > 1 ? (
+            {myCircles.length > 1 && myCircles.length <= 3 ? (
               <View style={styles.group}>
                 <Text variant="label">Avisar a</Text>
                 <Segmented
                   label="Círculo que recibe los avisos"
-                  options={myCircles.slice(0, 4).map((c) => ({ value: c.id, label: c.name }))}
+                  options={myCircles.map((c) => ({ value: c.id, label: c.name }))}
                   value={circleId ?? ''}
                   onChange={setCircle}
                 />
+              </View>
+            ) : null}
+            {myCircles.length > 3 ? (
+              <View style={styles.group}>
+                <Text variant="label">Avisar a</Text>
+                {/* Many circles do not fit side by side: one row each, the chosen one checked. */}
+                <SettingsCard>
+                  {myCircles.map((c, i) => (
+                    <View key={c.id}>
+                      {i === 0 ? null : <RowDivider />}
+                      <Pressable
+                        onPress={() => setCircle(c.id)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: c.id === circleId }}
+                        style={styles.choice}
+                      >
+                        <Text style={styles.flex} numberOfLines={1}>
+                          {c.name}
+                        </Text>
+                        {c.id === circleId ? (
+                          <Icon name="checkmark" size={20} color={t.colors.primary} />
+                        ) : null}
+                      </Pressable>
+                    </View>
+                  ))}
+                </SettingsCard>
               </View>
             ) : null}
             <View style={styles.group}>
@@ -184,6 +251,15 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: spacing.md, gap: spacing.lg, paddingBottom: spacing.xl },
   empty: { padding: spacing.lg },
+  warn: { padding: spacing.md, borderRadius: 16, gap: spacing.sm, alignItems: 'flex-start' },
+  choice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 4,
+    minHeight: 48,
+  },
   form: { gap: spacing.md },
   group: { gap: spacing.xs },
   row: {

@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 
 import { createLiveLink, endLiveLinks } from '@/features/alerts/links';
-import { circleChats, currentPoint, sendEvent } from '@/features/alerts/send';
+import { sendAlert } from '@/features/alerts/outbox';
+import { currentPoint } from '@/features/alerts/send';
 import { useUserId } from '@/features/auth/session';
 import { openDirectChat } from '@/features/chat/api';
 import { toUserMessage } from '@/lib/errors';
@@ -305,32 +306,55 @@ export function MemberDetail({
     }
   }
 
-  /** "Ya llegué": my location, to the chat of the circle on screen. */
+  /** A fresh fix; if the GPS cannot give one, the last point the map shows (up to 30 min old). */
+  async function bestPoint() {
+    const fresh = await currentPoint().catch(() => null);
+    if (fresh) return fresh;
+    if (l && Date.now() - new Date(l.recorded_at).getTime() < 30 * 60_000)
+      return { lat: l.lat, lng: l.lng, accuracy_m: l.accuracy_m };
+    return null;
+  }
+
+  /** "Ya llegué": my location, to the chat of the circle on screen. Without GPS, the words alone. */
   function onArrived() {
     void run('arrived', async () => {
-      const chat = (await circleChats()).find((c) => c.circle_id === circleId);
-      const point = await currentPoint();
-      if (!chat || !point) throw new Error('location_unavailable');
-      await sendEvent(userId, [chat.id], 'arrived', { point });
+      if (!circleId) throw new Error('location_unavailable');
+      const point = await bestPoint();
+      const r = await sendAlert({
+        event: 'arrived',
+        target: { kind: 'circle', circleId, onlyIfLive: false },
+        point,
+        text: point ? null : '✅ Llegué bien.',
+      });
       haptics.success();
-      say('Avisaste que llegaste bien.');
+      say(
+        r.queued
+          ? 'Sin conexión. Tu aviso saldrá solo en cuanto haya señal.'
+          : 'Avisaste que llegaste bien.',
+      );
     });
   }
 
-  /** SOS: my location and an urgent notice to every circle, even while paused. */
+  /** SOS: an urgent notice to every circle, even while paused, with my location if there is one. */
   function onSos() {
     void run('sos', async () => {
-      const chats = await circleChats();
-      const point = await currentPoint();
-      if (!point) throw new Error('location_unavailable');
-      const n = await sendEvent(
-        userId,
-        chats.map((c) => c.id),
-        'sos',
-        { point },
-      );
+      const point = await bestPoint();
+      const r = await sendAlert({
+        event: 'sos',
+        target: { kind: 'all' },
+        point,
+        text: point ? null : '🚨 SOS: necesito ayuda. No pude obtener mi ubicación.',
+      });
       haptics.success();
-      say(n === 1 ? 'SOS enviado a tu círculo.' : `SOS enviado a tus ${n} círculos.`);
+      say(
+        r.queued
+          ? 'Sin conexión. El SOS se enviará solo en cuanto haya señal.'
+          : r.sent === 0
+            ? 'No estás en ningún círculo: nadie recibió el SOS.'
+            : r.sent === 1
+              ? 'SOS enviado a tu círculo.'
+              : `SOS enviado a tus ${r.sent} círculos.`,
+      );
     });
   }
 

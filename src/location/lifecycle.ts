@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { onlineManager } from '@tanstack/react-query';
 import { AppState } from 'react-native';
 
+import { flushAlerts, forgetAlerts } from '@/features/alerts/outbox';
 import { stopPlaces, syncPlaces } from '@/features/places/api';
 import { fetchProfile, updateProfile } from '@/features/profile/api';
 
@@ -41,6 +42,8 @@ async function syncOnce(userId: string) {
   // Battery may have crossed the auto-saver limit since last time.
   await refreshSharingOptions().catch(() => undefined);
   await retryQueue().catch(() => undefined);
+  // SOS, "Llegué", places and battery saved without signal (D35).
+  await flushAlerts().catch(() => undefined);
   // Appear on the map right away instead of after the next background batch.
   await reportCurrentPosition();
 }
@@ -111,6 +114,7 @@ export async function stopSharingAndForget(): Promise<void> {
   stopForegroundWatch();
   await stopSharing().catch(() => undefined);
   await stopPlaces().catch(() => undefined);
+  forgetAlerts();
   await cancelStaleAlarm();
   await cancelPauseReminder();
   localStorage.removeItem(PENDING_KEY);

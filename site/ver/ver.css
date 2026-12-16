@@ -97,3 +97,9 @@ body.live {
   border: 3px solid var(--primary);
   box-shadow: 0 2px 8px rgb(15 23 42 / 0.3);
 }
+.live-card.stale .live-text p {
+  color: var(--warn);
+}
+.live-map.no-map {
+  background: var(--alt);
+}

@@ -81,4 +81,18 @@ select pg_temp.expect_error($$select * from public.create_location_link(5)$$,
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
 select pg_temp.expect(
   not exists (select 1 from public.location_links), 'nobody else reads my links');
+
+-- Alerts outbox: the phone picks the message id, so a retry after a lost answer adds nothing.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+insert into public.messages (id, conversation_id, sender_id, kind, body, payload) values
+  ('30000000-0000-0000-0000-0000000000a1', '20000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-00000000000a', 'text', 'SOS', '{"event":"sos"}')
+  on conflict do nothing;
+insert into public.messages (id, conversation_id, sender_id, kind, body, payload) values
+  ('30000000-0000-0000-0000-0000000000a1', '20000000-0000-0000-0000-000000000001',
+   '00000000-0000-0000-0000-00000000000a', 'text', 'SOS', '{"event":"sos"}')
+  on conflict do nothing;
+select pg_temp.expect(
+  (select count(*) from public.messages where id = '30000000-0000-0000-0000-0000000000a1') = 1,
+  'an alert sent twice with the same id is saved once');
 rollback;

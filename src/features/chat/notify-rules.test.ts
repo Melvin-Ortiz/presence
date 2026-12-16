@@ -116,6 +116,10 @@ describe('location events (D35)', () => {
       message: '🚨 Ana pidió ayuda (SOS). Toca para ver dónde está.',
       priority: 5,
     });
+    // SOS without a location (no GPS): it cannot promise a place on the map.
+    expect(notificationFor({ ...base, kind: 'text', payload: { event: 'sos' } }).message).toBe(
+      '🚨 Ana pidió ayuda (SOS). Toca para abrir el chat.',
+    );
     expect(notificationFor({ ...base, payload: { event: 'arrived' } }).message).toBe(
       'Ana llegó bien',
     );
