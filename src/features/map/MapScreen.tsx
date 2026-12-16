@@ -170,6 +170,7 @@ function LiveMap({
   const map = useCircleMap(circleId);
   // My own marker moves with every fix of this phone, without the round trip to the server.
   useLocalFix(circleId, userId);
+  const [headerBottom, setHeaderBottom] = useState(64);
   const [picking, setPicking] = useState(false);
   const camera = useRef<CameraRef>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -448,31 +449,18 @@ function LiveMap({
 
       {immersive ? null : (
         <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
-          <MapHeader
-            circleName={circleName}
-            paused={paused}
-            pickerOpen={picking}
-            onCircle={() => setPicking((v) => !v)}
-            onLive={() => router.push('/pause')}
-          />
-          {picking ? (
-            <CirclePicker
-              circles={circles}
-              current={circleId}
-              onPick={(id) => {
-                setPicking(false);
-                if (id === circleId) return;
-                fittedFor.current = null;
-                setSelected(null);
-                setFollowing(null);
-                onChooseCircle(id);
-              }}
-              onManage={() => {
-                setPicking(false);
-                router.push('/circles');
-              }}
+          <View
+            pointerEvents="box-none"
+            onLayout={(e) => setHeaderBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}
+          >
+            <MapHeader
+              circleName={circleName}
+              paused={paused}
+              pickerOpen={picking}
+              onCircle={() => setPicking((v) => !v)}
+              onLive={() => router.push('/pause')}
             />
-          ) : null}
+          </View>
           <View style={styles.side} pointerEvents="box-none">
             {/* The notices share the row with the controls: they narrow, the controls never move
                 down, so that column cannot meet the camera buttons above the sheet. */}
@@ -519,6 +507,39 @@ function LiveMap({
           </View>
         </SafeAreaView>
       )}
+
+      {/* The menu floats over the map: in the flow it pushed the side controls down onto
+            the camera buttons above the sheet. */}
+      {!immersive && picking ? (
+        <View
+          style={[
+            styles.picker,
+            {
+              top: headerBottom + spacing.sm,
+              left: spacing.md + insets.left,
+              right: spacing.md + CONTROL_WIDTH + spacing.sm + insets.right,
+            },
+          ]}
+          pointerEvents="box-none"
+        >
+          <CirclePicker
+            circles={circles}
+            current={circleId}
+            onPick={(id) => {
+              setPicking(false);
+              if (id === circleId) return;
+              fittedFor.current = null;
+              setSelected(null);
+              setFollowing(null);
+              onChooseCircle(id);
+            }}
+            onManage={() => {
+              setPicking(false);
+              router.push('/circles');
+            }}
+          />
+        </View>
+      ) : null}
 
       {immersive && followPill ? (
         <SafeAreaView edges={['top', 'left', 'right']} style={styles.top} pointerEvents="box-none">
@@ -732,6 +753,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   controls: { gap: spacing.sm + 2 },
+  picker: { position: 'absolute', zIndex: 2 },
   fabs: {
     position: 'absolute',
     right: spacing.md,

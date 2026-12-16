@@ -100,6 +100,23 @@ export function mergeLocation(
   return [...current.filter((l) => l.user_id !== incoming.user_id), incoming];
 }
 
+/**
+ * A refetch of the circle's rows, merged with what the map already shows: a row the map has
+ * newer (my own fix from this phone, a Realtime event that beat the request) is kept, so a
+ * marker never jumps back to an older place. People missing from the refetch (paused, left)
+ * are dropped.
+ */
+export function keepNewer(
+  fresh: readonly LiveLocation[],
+  shown: readonly LiveLocation[] | undefined,
+): LiveLocation[] {
+  if (!shown) return [...fresh];
+  return fresh.map((row) => {
+    const mine = shown.find((l) => l.user_id === row.user_id);
+    return mine && new Date(mine.recorded_at) > new Date(row.recorded_at) ? mine : row;
+  });
+}
+
 type LocalFix = {
   timestamp: number;
   coords: { latitude: number; longitude: number; accuracy: number | null; speed: number | null };

@@ -16,6 +16,7 @@ import {
   updateMotion,
 } from './motion';
 import { isPaused } from './pause';
+import { readSmooth, saveSmooth, smoothFixes } from './smooth';
 import { enqueue, flush, pending, type KeyValue } from './queue';
 import { cancelStaleAlarm, rescheduleStaleAlarm } from './stale-alarm';
 
@@ -128,13 +129,19 @@ export async function handleBatch(
   // Privacy: while paused nothing is stored or sent, not even locally.
   if (isPaused(cachedPause())) {
     saveMotion(storage(), STILL);
+    saveSmooth(storage(), null);
     return 'skipped';
   }
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id;
   if (!userId) return 'skipped';
   const before = readMotion(storage());
-  const { kept: good, dropped } = dropGlitches(before, locations);
+  const { kept, dropped } = dropGlitches(before, locations);
+  // Smoothed fixes are what this map, the circle and the history see (smooth.ts). Fixes older
+  // than the last one handled are left out, so the marker never steps back.
+  const smoothed = smoothFixes(readSmooth(storage()), kept);
+  saveSmooth(storage(), smoothed.state);
+  const good = smoothed.fixes;
   if (good.length === 0) {
     saveMotion(storage(), { ...before, dropped });
     return 'held';
@@ -167,6 +174,7 @@ export function forgetUploadState(): void {
   storage().removeItem(HISTORY_KEY);
   storage().removeItem(UPLOAD_AT_KEY);
   saveMotion(storage(), STILL);
+  saveSmooth(storage(), null);
 }
 
 /** Number of locations waiting for network (shown on the map). */

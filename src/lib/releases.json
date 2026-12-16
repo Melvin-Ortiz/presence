@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.7.0.2",
+    "title": "Ubicación más precisa",
+    "date": "2026-12-16",
+    "changes": [
+      "Tu marcador ya no se mueve si estás quieto.",
+      "Menos saltos y desvíos de la calle.",
+      "Arreglos en el mapa y en Pausa."
+    ]
+  },
+  {
     "id": "2.7.0.1",
     "title": "Ubicación en vivo",
     "date": "2026-12-15",

@@ -5,6 +5,7 @@ import {
   directionsFallbackUrl,
   directionsUrl,
   formatAddress,
+  keepNewer,
   limitedReason,
   mergeLocation,
   speedText,
@@ -101,6 +102,19 @@ describe('mergeLocation', () => {
     expect(mergeLocation(base, loc('a', 2, 2, '2026-12-07T10:01:00Z'))[0].lat).toBe(2);
     expect(mergeLocation(base, loc('a', 3, 3, '2026-12-07T09:00:00Z'))).toBe(base);
     expect(mergeLocation(base, loc('b', 5, 5))).toHaveLength(2);
+  });
+});
+
+describe('keepNewer', () => {
+  it('keeps a newer row the map already shows and drops people no longer returned', () => {
+    const shown = [loc('me', 9, 9, '2026-12-07T10:00:05Z'), loc('gone', 1, 1)];
+    const fresh = [loc('me', 1, 1, '2026-12-07T10:00:00Z'), loc('b', 2, 2)];
+    const out = keepNewer(fresh, shown);
+    expect(out.map((l) => [l.user_id, l.lat])).toEqual([
+      ['me', 9],
+      ['b', 2],
+    ]);
+    expect(keepNewer(fresh, undefined)).toEqual(fresh);
   });
 });
 
