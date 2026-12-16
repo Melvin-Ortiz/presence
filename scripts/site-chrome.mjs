@@ -174,7 +174,7 @@ export function siteFooter(base) {
               <li><a href="${RELEASES}">Todas las versiones</a></li>
             </ul>
           </div>
-          <div class="foot-art">
+          <div class="foot-art" data-foot-art="footer-pin" data-art-base="${base}">
             ${FOOT_ART}
           </div>
         </div>
@@ -195,10 +195,19 @@ export function siteFooter(base) {
           <a class="foot-top" href="#top">Volver arriba ${ICON.up}</a>
         </div>
       </div>
-      <svg class="foot-waves" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path class="fw1" d="M0 58C240 8 480 104 720 58S1200 8 1440 58V120H0Z" />
-        <path class="fw2" d="M0 92C300 52 520 118 800 86S1260 62 1440 86V120H0Z" />
-      </svg>
+      <div class="foot-fx" aria-hidden="true"></div>
+      <div class="foot-waves" aria-hidden="true">
+        <svg class="fwv f1" viewBox="0 0 2880 120" preserveAspectRatio="none" focusable="false">
+          <defs><path id="fwt" d="M0 58C240 8 480 104 720 58S1200 108 1440 58V120H0Z" /></defs>
+          <use href="#fwt" x="0" /><use href="#fwt" x="1440" />
+        </svg>
+        <svg class="fwv f2" viewBox="0 0 2880 120" preserveAspectRatio="none" focusable="false">
+          <use href="#fwt" x="-520" y="14" /><use href="#fwt" x="920" y="14" /><use href="#fwt" x="2360" y="14" />
+        </svg>
+        <svg class="fwv f3" viewBox="0 0 2880 120" preserveAspectRatio="none" focusable="false">
+          <use href="#fwt" x="-980" y="34" /><use href="#fwt" x="460" y="34" /><use href="#fwt" x="1900" y="34" />
+        </svg>
+      </div>
     </footer>
     <a class="to-top" href="#top" aria-label="Volver arriba" data-to-top>
       <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" /><circle class="ring-fill" cx="24" cy="24" r="22" /></svg>

@@ -749,22 +749,156 @@ summary:focus-visible {
 .foot-top:hover {
   color: var(--primary);
 }
-/* Waves at the base */
+/* Living background: drifting light, a dotted map grid, particles and sliding waves */
+.site-footer::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      28% 34% at 18% 32%,
+      color-mix(in srgb, var(--solid) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(26% 32% at 82% 18%, rgba(236, 72, 153, 0.16), transparent 70%),
+    radial-gradient(
+      30% 36% at 62% 88%,
+      color-mix(in srgb, var(--primary-2) 22%, transparent),
+      transparent 70%
+    );
+  animation: footDrift 26s ease-in-out infinite alternate;
+}
+.site-footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--solid) 40%, transparent) 1.2px,
+    transparent 1.8px
+  );
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 5%, #000 45%, transparent 92%);
+  mask-image: linear-gradient(180deg, transparent 5%, #000 45%, transparent 92%);
+  opacity: 0.42;
+  animation: footGrid 40s linear infinite;
+}
+@keyframes footDrift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(3%, 3%, 0) scale(1.08);
+  }
+}
+@keyframes footGrid {
+  to {
+    background-position: 28px 56px;
+  }
+}
+.foot-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ff {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--c);
+  opacity: 0;
+  animation: ffRise var(--d) ease-in-out var(--dl) infinite;
+}
+.ff.sp {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.ff.rg {
+  background: transparent;
+  border: 1.5px solid var(--c);
+}
+@keyframes ffRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.7);
+  }
+  20%,
+  65% {
+    opacity: var(--o, 0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) scale(1.1);
+  }
+}
 .foot-waves {
   position: absolute;
   inset: auto 0 0 0;
   z-index: 0;
-  width: 100%;
-  height: clamp(52px, 6.5vw, 100px);
+  height: clamp(56px, 7vw, 108px);
+  overflow: hidden;
   pointer-events: none;
 }
-.foot-waves .fw1 {
+.fwv {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  animation: waveSlide 34s linear infinite;
+}
+.fwv.f1 use {
   fill: var(--wave-1);
+  stroke: var(--wave-1);
+  stroke-width: 1.5;
   opacity: 0.55;
 }
-.foot-waves .fw2 {
+.fwv.f2 {
+  animation-duration: 24s;
+  animation-direction: reverse;
+}
+.fwv.f2 use {
+  fill: color-mix(in srgb, var(--wave-2) 55%, var(--wave-1));
+  stroke: color-mix(in srgb, var(--wave-2) 55%, var(--wave-1));
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+.fwv.f3 {
+  animation-duration: 18s;
+}
+.fwv.f3 use {
   fill: var(--wave-2);
-  opacity: 0.9;
+  stroke: var(--wave-2);
+  stroke-width: 1.5;
+  opacity: 0.92;
+}
+@keyframes waveSlide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Real art for the pin, when it exists; the drawing above stands in until then */
+.foot-art > img {
+  display: block;
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  margin-left: auto;
+}
+.foot-art:not(.has-art) > img {
+  display: none;
+}
+.foot-art.has-art > .foot-pin {
+  display: none;
 }
 
 /* Back to top: shows how far down you are */
@@ -988,7 +1122,11 @@ html:not(.js) .to-top {
     scroll-behavior: auto;
   }
   .foot-pin .fp-float,
-  .foot-pin .fp-orb {
+  .foot-pin .fp-orb,
+  .site-footer::before,
+  .site-footer::after,
+  .fwv,
+  .ff {
     animation: none;
   }
   .btn,

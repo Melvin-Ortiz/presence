@@ -1,6 +1,6 @@
 # 19. Prompts de arte para la web
 
-Estado (16-dic-2026): no queda ninguna pieza de arte pendiente. El cierre comercial «Tu gente, siempre a la vista» ya usa las 4 piezas (`final-city`, `final-phone`, claras y oscuras). Los prompts de más abajo son los que las generaron.
+Estado (16-dic-2026): queda por generar el arte del footer (`footer-pin`, claro y oscuro; prompts al final). El resto del arte está colocado. El cierre comercial «Tu gente, siempre a la vista» ya usa las 4 piezas (`final-city`, `final-phone`, claras y oscuras). Los prompts de más abajo son los que las generaron.
 
 Para cambiarlas, conviértelas a WebP (calidad cercana a 86), guárdalas en `site/img/art/`, regístralas en `site/art.json` y revisa claro, oscuro y móvil. No subas capturas al repositorio.
 
@@ -39,6 +39,20 @@ Reglas comunes (pégalas al inicio de cada prompt):
 ### 4. `final-phone-dark` · teléfono con la app, de noche
 
 > [reglas comunes] The exact same scene as final-phone: identical camera, phone pose, pad, floating elements, positions and canvas; only the time of day changes to night. Global light: cool blue moonlight from top left. The phone frame is graphite with cold metallic highlights. The screen shows the same UI in dark mode: deep navy map, dark teal parks, dark blue water, a luminous violet route, the same pins and card in dark styling; the display is the real light source of the phone and lights only a small, physically correct area of the pad around the base, no glow, bloom or haze around the phone. The floating elements keep their own faint emissive parts (the pin core, the bell, the sparkle). Edges crisp, transparent background. File: final-phone-dark.png
+
+## Footer: pin 3D sobre plataforma (2 piezas)
+
+Va a la derecha del footer de todas las páginas, junto a las tres columnas. Mientras no exista, el footer usa un dibujo en código. Mismas reglas comunes de arriba (nítido, sin resplandor, sin neblina, fondo transparente real, sin texto).
+
+### `footer-pin` · de día (4:3, 2K si se puede)
+
+> [reglas comunes] Subject: a single hero location pin floating just above a round location platform, isometric 3/4 view, centered, filling 85 percent of the canvas. The pin is a smooth teardrop of translucent violet glass (#6D5DFC to #9A8BFF gradient) with a round white hole, a real glossy highlight on its upper left edge, correct refraction and a soft contact shadow on the platform. The platform is a thick rounded disc of pearl-white and lavender stone with a thin built-in violet ring inset on its top face and two thinner concentric rings around it lying flat in the air at slightly different heights, like a radar. Around it, two or three soft lavender continent-like land shapes (rounded, low-relief, like pieces of a stylized world map) rest on the same plane at the left and right edges, with a tiny coastline step. Four small floating spheres (two violet, one light lavender, one tiny) and one four-point sparkle hang around the pin, each with its own soft shadow. Lighting: bright daytime, one soft sun from top left, soft physically correct shadows. Materials: satin plastic, frosted stone and glass. File: footer-pin.png
+
+### `footer-pin-dark` · de noche (misma escena)
+
+> [reglas comunes] The exact same scene as footer-pin: identical camera, layout, objects and canvas; only the time of day changes to night. Global light: cool blue moonlight from top left. The platform is deep navy stone with its inset ring as a real thin violet LED line, the radar rings are thin emissive violet lines, the glass pin has a faint internal emissive core (a light source of its own, not a halo), the small spheres have a faint emissive rim. No overlay glow, bloom, haze or fog. File: footer-pin-dark.png
+
+Al entregarlas: WebP calidad ~86, `site/img/art/footer-pin.webp` y `footer-pin-dark.webp`, y registrar el hueco `footer-pin` en `site/art.json` (la web ya lo busca sola en todas las páginas).
 
 ## Cómo colocarlas
 
