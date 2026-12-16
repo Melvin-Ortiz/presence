@@ -51,22 +51,12 @@
           <a href="../estado/">Estado</a>
           <span class="nav-ink" aria-hidden="true"></span>
           <div class="menu-extra">
-            <a
-              class="btn primary"
-              data-dl="apk"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-              >Descargar para Android</a
-            >
+            <a class="btn primary" href="../instalar/#android">Descargar para Android</a>
             <a class="btn" href="../instalar/#iphone">Instalar en iPhone</a>
           </div>
         </nav>
         <div class="head-actions">
-          <a
-            class="ver-chip"
-            href="https://github.com/Melvin-Ortiz/presence/releases"
-            data-version-chip
-            hidden
-          ></a>
+          <a class="ver-chip" href="../instalar/" data-version-chip hidden></a>
           <button
             class="icon-btn theme-btn"
             type="button"
@@ -106,89 +96,187 @@
     </header>
     <!-- /site-header -->
 
-    <main id="contenido" class="wrap">
-      <header class="page-head">
+    <main id="contenido" class="wrap ins">
+      <header class="ins-head">
         <p class="eyebrow">Instalar</p>
         <h1>Instala <span class="grad-text">Presence</span></h1>
         <p class="lead">
           Presence no está en las tiendas de aplicaciones. Se instala desde aquí, sin costo.
-          <span class="muted small" data-version></span>
         </p>
+        <div class="ins-seg" role="tablist" aria-label="Sistema" data-tabs>
+          <button type="button" role="tab" data-tab="android" aria-selected="true">
+            <svg class="fill" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M17.5 8.6a5.9 5.9 0 0 0-11 0zM8.2 3.4l1.3 1.9M15.8 3.4l-1.3 1.9"
+                class="ln"
+              />
+              <path
+                d="M6.4 9.4h11.2v7.2a1.4 1.4 0 0 1-1.4 1.4h-.9v2.6a1.2 1.2 0 0 1-2.4 0V18h-1.8v2.6a1.2 1.2 0 0 1-2.4 0V18h-.9a1.4 1.4 0 0 1-1.4-1.4zM3.6 10.2a1.2 1.2 0 0 1 2.4 0v5a1.2 1.2 0 0 1-2.4 0zM18 10.2a1.2 1.2 0 0 1 2.4 0v5a1.2 1.2 0 0 1-2.4 0z"
+              /></svg
+            >Android
+          </button>
+          <button type="button" role="tab" data-tab="iphone" aria-selected="false">
+            <svg class="fill" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+              /></svg
+            >iPhone
+          </button>
+          <span class="ins-seg-ink" aria-hidden="true"></span>
+        </div>
       </header>
 
-      <div class="os-grid">
-        <section class="os" id="android" aria-labelledby="h-android">
-          <div class="os-head">
-            <h2 id="h-android">Android</h2>
-            <a
-              class="btn primary"
-              data-dl="apk"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-            >
-              Descargar APK
-            </a>
-          </div>
-          <ol class="steps">
+      <section class="ins-panel" id="android" aria-labelledby="h-android">
+        <div class="ins-steps-wrap">
+          <h2 id="h-android">Instalar en Android</h2>
+          <ol class="ins-steps">
             <li>
-              <h3>Descarga el archivo APK</h3>
-              <p>Usa el botón de arriba desde tu teléfono.</p>
+              <span class="ins-n" aria-hidden="true"
+                ><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
+                ><b>1</b></span
+              >
+              <div>
+                <h3>Descarga el archivo APK</h3>
+                <p>Usa el botón desde tu teléfono.</p>
+              </div>
             </li>
             <li>
-              <h3>Permite la instalación</h3>
-              <p>Si el teléfono lo pide, permite «Instalar apps desconocidas» para el navegador.</p>
+              <span class="ins-n" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <rect x="5" y="11" width="14" height="9" rx="2.4" />
+                  <path d="M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11" /></svg
+                ><b>2</b></span
+              >
+              <div>
+                <h3>Permite la instalación</h3>
+                <p>
+                  Si el teléfono lo pide, permite «Instalar apps desconocidas» para el navegador.
+                </p>
+              </div>
             </li>
             <li>
-              <h3>Ábrelo e instala</h3>
-              <p>Las versiones nuevas se instalan encima de la anterior.</p>
+              <span class="ins-n" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <path
+                    d="M9 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V15M13 5h6v6M19 5l-8 8"
+                  /></svg
+                ><b>3</b></span
+              >
+              <div>
+                <h3>Ábrelo e instala</h3>
+                <p>Las versiones nuevas se instalan encima de la anterior.</p>
+              </div>
             </li>
           </ol>
-        </section>
-
-        <section class="os" id="iphone" aria-labelledby="h-iphone">
-          <div class="os-head">
-            <h2 id="h-iphone">iPhone</h2>
-            <a
-              class="btn primary"
-              data-dl="ipa"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-            >
-              Descargar IPA
-            </a>
-          </div>
-          <p class="callout">
-            En iPhone la instalación es manual y seguimos puliendo la experiencia. En Android
-            funciona completa.
+        </div>
+        <aside class="ins-card" aria-label="Descarga para Android">
+          <span class="ins-os"
+            ><svg class="fill" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M17.5 8.6a5.9 5.9 0 0 0-11 0zM8.2 3.4l1.3 1.9M15.8 3.4l-1.3 1.9"
+                class="ln"
+              />
+              <path
+                d="M6.4 9.4h11.2v7.2a1.4 1.4 0 0 1-1.4 1.4h-.9v2.6a1.2 1.2 0 0 1-2.4 0V18h-1.8v2.6a1.2 1.2 0 0 1-2.4 0V18h-.9a1.4 1.4 0 0 1-1.4-1.4zM3.6 10.2a1.2 1.2 0 0 1 2.4 0v5a1.2 1.2 0 0 1-2.4 0zM18 10.2a1.2 1.2 0 0 1 2.4 0v5a1.2 1.2 0 0 1-2.4 0z"
+              /></svg
+          ></span>
+          <h3>Presence para Android</h3>
+          <p class="ins-meta">
+            <span data-version>Última versión</span><span data-size="apk"></span>
           </p>
-          <ol class="steps">
+          <a class="btn primary big is-off" data-dl="apk" href="#" aria-disabled="true"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
+            >Descargar APK</a
+          >
+          <p class="ins-off">La descarga estará disponible en un momento.</p>
+          <p class="ins-fine">Gratis y sin anuncios.</p>
+        </aside>
+      </section>
+
+      <section class="ins-panel" id="iphone" aria-labelledby="h-iphone">
+        <div class="ins-steps-wrap">
+          <h2 id="h-iphone">Instalar en iPhone</h2>
+          <p class="ins-note">
+            Se instala con SideStore y un Apple ID gratuito; no hace falta una cuenta de pago de
+            desarrollador.
+          </p>
+          <ol class="ins-steps">
             <li>
-              <h3>Instala SideStore</h3>
-              <p>
-                Hazlo con tu Apple ID gratuito. No hace falta una cuenta de pago de desarrollador.
-              </p>
+              <span class="ins-n" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <rect x="7" y="3" width="10" height="18" rx="2.4" />
+                  <path d="M11 18h2" /></svg
+                ><b>1</b></span
+              >
+              <div>
+                <h3>Instala SideStore</h3>
+                <p>Hazlo con tu Apple ID gratuito.</p>
+              </div>
             </li>
             <li>
-              <h3>Descarga el archivo IPA</h3>
-              <p>Usa el botón de arriba desde tu iPhone.</p>
+              <span class="ins-n" aria-hidden="true"
+                ><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
+                ><b>2</b></span
+              >
+              <div>
+                <h3>Descarga el archivo IPA</h3>
+                <p>Usa el botón desde tu iPhone.</p>
+              </div>
             </li>
             <li>
-              <h3>Ábrelo con SideStore</h3>
-              <p>La firma gratuita dura 7 días y SideStore la renueva.</p>
+              <span class="ins-n" aria-hidden="true"
+                ><svg viewBox="0 0 24 24">
+                  <path
+                    d="M9 6H6.5A1.5 1.5 0 0 0 5 7.5v10A1.5 1.5 0 0 0 6.5 19h10a1.5 1.5 0 0 0 1.5-1.5V15M13 5h6v6M19 5l-8 8"
+                  /></svg
+                ><b>3</b></span
+              >
+              <div>
+                <h3>Ábrelo con SideStore</h3>
+                <p>La firma gratuita dura 7 días y SideStore la renueva.</p>
+              </div>
             </li>
           </ol>
-          <p class="small muted">
-            Es la forma gratuita que permite Apple sin cuenta de desarrollador. Si la app dejó de
-            abrir, abre SideStore y renueva Presence. Más detalles en
+          <p class="ins-fine">
+            Si la app dejó de abrir, abre SideStore y renueva Presence. Más detalles en
             <a href="../ayuda/#iphone-dejo-de-abrir">la ayuda</a>.
           </p>
-        </section>
-      </div>
+        </div>
+        <aside class="ins-card" aria-label="Descarga para iPhone">
+          <span class="ins-os"
+            ><svg class="fill" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
+              /></svg
+          ></span>
+          <h3>Presence para iPhone</h3>
+          <p class="ins-meta">
+            <span data-version>Última versión</span><span data-size="ipa"></span>
+          </p>
+          <a class="btn primary big is-off" data-dl="ipa" href="#" aria-disabled="true"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
+            >Descargar IPA</a
+          >
+          <p class="ins-off">La descarga estará disponible en un momento.</p>
+          <p class="ins-fine">Gratis y sin anuncios.</p>
+        </aside>
+      </section>
 
-      <section class="os more">
-        <h2>¿Algo no sale?</h2>
-        <p class="muted">
-          Revisa el <a href="../ayuda/">centro de ayuda</a> o mira si hay algún problema en el
-          <a href="../estado/">estado del servicio</a>.
-        </p>
+      <section class="ins-more" aria-label="Más ayuda">
+        <a class="ins-link" href="../ayuda/">
+          <b>Centro de ayuda</b>
+          <span>Respuestas a las dudas más comunes.</span>
+        </a>
+        <a class="ins-link" href="../estado/">
+          <b>Estado del servicio</b>
+          <span>Mira si algo falla en este momento.</span>
+        </a>
+        <a class="ins-link" href="../#privacidad">
+          <b>Tu privacidad</b>
+          <span>Tú decides quién te ve y cuándo.</span>
+        </a>
       </section>
     </main>
 
@@ -204,10 +292,7 @@
             </a>
             <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>
             <div class="foot-dl">
-              <a
-                class="btn primary"
-                data-dl="apk"
-                href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+              <a class="btn primary" href="../instalar/#android"
                 ><svg class="fill" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M17.5 8.6a5.9 5.9 0 0 0-11 0zM8.2 3.4l1.3 1.9M15.8 3.4l-1.3 1.9"
@@ -269,19 +354,9 @@
             ></span>
             <h2>Descargas</h2>
             <ul>
-              <li>
-                <a data-dl="apk" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-                  >Android (APK)</a
-                >
-              </li>
-              <li>
-                <a data-dl="ipa" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-                  >iPhone (IPA)</a
-                >
-              </li>
-              <li>
-                <a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a>
-              </li>
+              <li><a href="../instalar/#android">Android (APK)</a></li>
+              <li><a href="../instalar/#iphone">iPhone (IPA)</a></li>
+              <li><a href="../ayuda/">Problemas al instalar</a></li>
             </ul>
           </div>
           <div class="foot-art" data-foot-art="footer-pin" data-art-base="../">
@@ -397,5 +472,6 @@
     <!-- /site-footer -->
     <script src="../releases.js"></script>
     <script src="../presence.js"></script>
+    <script src="instalar.js"></script>
   </body>
 </html>

@@ -9,7 +9,6 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RELEASES = 'https://github.com/Melvin-Ortiz/presence/releases';
 
 // Runs in <head> before the page paints, so the chosen theme never flashes.
 export const THEME_BOOT = `<script>
@@ -58,12 +57,12 @@ export function siteHeader(base, current = '') {
           <a href="${base}estado/"${cur('estado')}>Estado</a>
           <span class="nav-ink" aria-hidden="true"></span>
           <div class="menu-extra">
-            <a class="btn primary" data-dl="apk" href="${RELEASES}/latest">Descargar para Android</a>
+            <a class="btn primary" href="${base}instalar/#android">Descargar para Android</a>
             <a class="btn" href="${base}instalar/#iphone">Instalar en iPhone</a>
           </div>
         </nav>
         <div class="head-actions">
-          <a class="ver-chip" href="${RELEASES}" data-version-chip hidden></a>
+          <a class="ver-chip" href="${base}instalar/" data-version-chip hidden></a>
           <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Cambiar el tema">
             ${ICON.sun}
             ${ICON.moon}
@@ -139,7 +138,7 @@ export function siteFooter(base) {
             </a>
             <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>
             <div class="foot-dl">
-              <a class="btn primary" data-dl="apk" href="${RELEASES}/latest">${FOOT_ICON.android}Android</a>
+              <a class="btn primary" href="${base}instalar/#android">${FOOT_ICON.android}Android</a>
               <a class="btn" href="${base}instalar/#iphone">${FOOT_ICON.apple}iPhone</a>
             </div>
           </div>
@@ -169,9 +168,9 @@ export function siteFooter(base) {
             <span class="foot-ico">${FOOT_ICON.down}</span>
             <h2>Descargas</h2>
             <ul>
-              <li><a data-dl="apk" href="${RELEASES}/latest">Android (APK)</a></li>
-              <li><a data-dl="ipa" href="${RELEASES}/latest">iPhone (IPA)</a></li>
-              <li><a href="${RELEASES}">Todas las versiones</a></li>
+              <li><a href="${base}instalar/#android">Android (APK)</a></li>
+              <li><a href="${base}instalar/#iphone">iPhone (IPA)</a></li>
+              <li><a href="${base}ayuda/">Problemas al instalar</a></li>
             </ul>
           </div>
           <div class="foot-art" data-foot-art="footer-pin" data-art-base="${base}">
@@ -220,6 +219,7 @@ export const PAGES = [
   { file: 'site/index.html', base: '', current: 'inicio' },
   { file: 'site/instalar/index.html', base: '../', current: 'instalar' },
   { file: 'site/estado/index.html', base: '../', current: 'estado' },
+  { file: 'site/ver/index.html', base: '../', current: 'ver' },
 ];
 
 const BLOCKS = [

@@ -1120,6 +1120,15 @@ html:not(.js) .to-top {
     flex: 1 1 0;
     justify-content: center;
   }
+  .foot-grid > * {
+    min-width: 0;
+  }
+  .foot-brand {
+    padding-inline: 0;
+  }
+  .foot-col a {
+    white-space: normal;
+  }
   .site-footer .in {
     padding-top: 48px;
   }

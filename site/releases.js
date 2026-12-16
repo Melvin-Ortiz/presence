@@ -1,35 +1,51 @@
-// Points the download buttons at the latest published release. Without JavaScript, or with the
-// API unavailable, they keep opening the releases page. No dependencies, no trackers.
+// Shows the installer links and the version from downloads.json, a file of this same site that the
+// build writes. The browser never talks to GitHub or any other service. No dependencies, no trackers.
 (function () {
   'use strict';
-  fetch('https://api.github.com/repos/Melvin-Ortiz/presence/releases/latest')
+  var here = document.currentScript && document.currentScript.src;
+  var url = here ? new URL('downloads.json', here).href : 'downloads.json';
+
+  function size(bytes) {
+    return bytes ? Math.round(bytes / 1048576) + ' MB' : '';
+  }
+  function setAll(sel, fn) {
+    document.querySelectorAll(sel).forEach(fn);
+  }
+
+  fetch(url)
     .then(function (r) {
       return r.ok ? r.json() : Promise.reject();
     })
-    .then(function (rel) {
-      var assets = rel.assets || [];
-      function find(ext) {
-        return assets.filter(function (a) {
-          return a.name.slice(-ext.length) === ext;
-        })[0];
-      }
-      var urls = { apk: find('.apk'), ipa: find('.ipa') };
+    .then(function (d) {
       ['apk', 'ipa'].forEach(function (kind) {
-        if (!urls[kind]) return;
-        document.querySelectorAll('[data-dl="' + kind + '"]').forEach(function (el) {
-          el.href = urls[kind].browser_download_url;
+        var f = d[kind];
+        if (!f) return;
+        setAll('[data-dl="' + kind + '"]', function (el) {
+          el.href = f.url;
+          el.removeAttribute('aria-disabled');
+          el.classList.remove('is-off');
+        });
+        setAll('[data-size="' + kind + '"]', function (el) {
+          el.textContent = size(f.size);
         });
       });
-      var v = (rel.tag_name || '').replace(/^v/, '');
-      if (!v) return;
-      document.querySelectorAll('[data-version]').forEach(function (el) {
-        el.textContent = 'Versión ' + v;
+      if (!d.version) return;
+      setAll('[data-version]', function (el) {
+        el.textContent = 'Versión ' + d.version;
       });
-      document.querySelectorAll('[data-version-chip]').forEach(function (el) {
-        el.textContent = 'v' + v;
-        if (rel.html_url) el.href = rel.html_url;
+      setAll('[data-version-chip]', function (el) {
+        el.textContent = 'v' + d.version;
         el.hidden = false;
       });
+      if (d.published_at) {
+        setAll('[data-published]', function (el) {
+          el.textContent = new Date(d.published_at).toLocaleDateString('es', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          });
+        });
+      }
     })
     .catch(function () {});
 })();

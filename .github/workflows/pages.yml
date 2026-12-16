@@ -12,8 +12,11 @@ on:
       - 'scripts/build-help.mjs'
       - 'scripts/site-chrome.mjs'
       - 'scripts/build-live-page.mjs'
+      - 'scripts/build-downloads.mjs'
       - 'src/features/map/dark-style.json'
       - '.github/workflows/pages.yml'
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:

@@ -9,7 +9,7 @@
       content="Estado en vivo de los servicios de Presence e historial de incidentes."
     />
     <link rel="stylesheet" href="../presence.css" />
-    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="estado.css" />
     <!-- theme-boot -->
     <script>
       (function (d) {
@@ -43,22 +43,12 @@
           <a href="../estado/" aria-current="page">Estado</a>
           <span class="nav-ink" aria-hidden="true"></span>
           <div class="menu-extra">
-            <a
-              class="btn primary"
-              data-dl="apk"
-              href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-              >Descargar para Android</a
-            >
+            <a class="btn primary" href="../instalar/#android">Descargar para Android</a>
             <a class="btn" href="../instalar/#iphone">Instalar en iPhone</a>
           </div>
         </nav>
         <div class="head-actions">
-          <a
-            class="ver-chip"
-            href="https://github.com/Melvin-Ortiz/presence/releases"
-            data-version-chip
-            hidden
-          ></a>
+          <a class="ver-chip" href="../instalar/" data-version-chip hidden></a>
           <button
             class="icon-btn theme-btn"
             type="button"
@@ -98,55 +88,63 @@
     </header>
     <!-- /site-header -->
 
-    <main id="contenido" class="wrap status-page">
-      <p class="eyebrow">Estado del servicio</p>
-      <section id="overall" class="banner loading" aria-live="polite">
-        <span class="dot" aria-hidden="true"></span>
-        <div>
-          <h1 id="overall-title">Comprobando…</h1>
-          <p id="overall-sub" class="muted">
-            Revisamos cada 5 minutos desde fuera de nuestros servidores.
+    <main id="contenido" class="wrap st">
+      <header class="st-head">
+        <p class="eyebrow">Estado del servicio</p>
+        <section id="overall" class="st-banner loading" aria-live="polite">
+          <span class="st-orb" aria-hidden="true"><i></i></span>
+          <div class="st-banner-text">
+            <h1 id="overall-title">Comprobando…</h1>
+            <p id="overall-sub">Revisamos cada 5 minutos desde fuera de nuestros servidores.</p>
+          </div>
+          <p id="updated" class="st-updated">—</p>
+        </section>
+        <ul class="st-kpis">
+          <li>
+            <b id="kpi-up">—</b>
+            <span>Disponibilidad en 90 días</span>
+          </li>
+          <li>
+            <b id="kpi-ok">—</b>
+            <span>Servicios funcionando</span>
+          </li>
+          <li>
+            <b>5 min</b>
+            <span>Entre comprobaciones</span>
+          </li>
+        </ul>
+      </header>
+
+      <div class="st-grid">
+        <section class="st-main" aria-labelledby="parts-title">
+          <h2 id="parts-title">Servicios</h2>
+          <ul id="parts" class="st-parts"></ul>
+          <p class="st-legend">
+            <span><i class="bar up"></i>Funcionó</span>
+            <span><i class="bar partial"></i>Fallos parciales</span>
+            <span><i class="bar down"></i>Caído</span>
+            <span><i class="bar none"></i>Sin datos</span>
           </p>
-        </div>
-      </section>
-      <div class="status-grid">
-        <div class="status-main">
-          <section aria-labelledby="parts-title">
-            <h2 id="parts-title">Servicios</h2>
-            <ul id="parts" class="parts"></ul>
-            <p class="legend muted">
-              <span><i class="bar up"></i> Funcionó</span>
-              <span><i class="bar partial"></i> Fallos parciales</span>
-              <span><i class="bar down"></i> Caído</span>
-              <span><i class="bar none"></i> Sin datos</span>
-            </p>
-          </section>
-          <section aria-labelledby="incidents-title">
+        </section>
+        <aside class="st-side">
+          <section class="st-card" aria-labelledby="incidents-title">
             <h2 id="incidents-title">Incidentes</h2>
-            <ul id="incidents" class="incidents">
+            <ul id="incidents" class="st-incidents">
               <li class="muted">Cargando…</li>
             </ul>
           </section>
-        </div>
-        <aside class="status-side">
-          <section class="card">
+          <section class="st-card">
             <h2>¿Algo no funciona?</h2>
             <p>
-              Si esta página dice que todo funciona pero la app falla, revisa tu conexión y que la
-              app esté actualizada. Si sigue, escríbenos desde
-              <b>Ajustes › Acerca de Presence › Centro de ayuda › Escribir a soporte</b>.
+              Si aquí todo funciona pero la app falla, revisa tu conexión y que la app esté
+              actualizada. Si sigue, escríbenos desde <b>Ajustes › Centro de ayuda</b> o visita el
+              <a href="../ayuda/#contacto">centro de ayuda</a>.
             </p>
             <p class="muted">
-              Tu ubicación y tus mensajes se guardan en tu teléfono mientras el servicio vuelve: se
+              Tu ubicación y tus mensajes se guardan en el teléfono mientras el servicio vuelve y se
               envían solos al recuperarse.
             </p>
           </section>
-          <footer class="page-foot muted">
-            <span id="updated">—</span> ·
-            <a href="https://github.com/Melvin-Ortiz/presence/issues?q=label%3Aincidente"
-              >Historial completo</a
-            >
-          </footer>
         </aside>
       </div>
     </main>
@@ -163,10 +161,7 @@
             </a>
             <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>
             <div class="foot-dl">
-              <a
-                class="btn primary"
-                data-dl="apk"
-                href="https://github.com/Melvin-Ortiz/presence/releases/latest"
+              <a class="btn primary" href="../instalar/#android"
                 ><svg class="fill" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M17.5 8.6a5.9 5.9 0 0 0-11 0zM8.2 3.4l1.3 1.9M15.8 3.4l-1.3 1.9"
@@ -228,19 +223,9 @@
             ></span>
             <h2>Descargas</h2>
             <ul>
-              <li>
-                <a data-dl="apk" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-                  >Android (APK)</a
-                >
-              </li>
-              <li>
-                <a data-dl="ipa" href="https://github.com/Melvin-Ortiz/presence/releases/latest"
-                  >iPhone (IPA)</a
-                >
-              </li>
-              <li>
-                <a href="https://github.com/Melvin-Ortiz/presence/releases">Todas las versiones</a>
-              </li>
+              <li><a href="../instalar/#android">Android (APK)</a></li>
+              <li><a href="../instalar/#iphone">iPhone (IPA)</a></li>
+              <li><a href="../ayuda/">Problemas al instalar</a></li>
             </ul>
           </div>
           <div class="foot-art" data-foot-art="footer-pin" data-art-base="../">
@@ -354,8 +339,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg>
     </a>
     <!-- /site-footer -->
-    <script src="status.js"></script>
     <script src="../releases.js"></script>
     <script src="../presence.js"></script>
+    <script src="status.js"></script>
   </body>
 </html>

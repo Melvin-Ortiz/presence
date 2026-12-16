@@ -1,9 +1,8 @@
-// Status page: reads the data the Uptime workflow stores in the status-data branch and the
-// incidents (GitHub issues labelled "incidente"). No build step, no dependencies.
+// Status page: reads the files the uptime monitor publishes (status, history, incidents) from
+// the place named in presence.js. No GitHub API, no build step, no dependencies.
 (function () {
   'use strict';
-  var REPO = 'Melvin-Ortiz/presence';
-  var DATA = 'https://raw.githubusercontent.com/' + REPO + '/status-data/';
+  var DATA = window.PRESENCE_STATUS_BASE || '';
   var DAYS = 90;
   var ORDER = ['api', 'auth', 'functions', 'map', 'push'];
 
@@ -26,7 +25,9 @@
     if (text != null) e.textContent = text;
     return e;
   }
-
+  function byId(id) {
+    return document.getElementById(id);
+  }
   function fmtDate(iso) {
     return new Date(iso).toLocaleString('es', {
       day: 'numeric',
@@ -35,20 +36,17 @@
       minute: '2-digit',
     });
   }
-
   function minutes(from, to) {
     return Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 60000));
   }
-
   function duration(min) {
     if (min < 60) return min + ' min';
     var h = Math.floor(min / 60);
     var m = min % 60;
     return h + ' h' + (m ? ' ' + m + ' min' : '');
   }
-
-  function getJson(url) {
-    return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now()).then(function (r) {
+  function getJson(file) {
+    return fetch(DATA + file + '?t=' + Date.now()).then(function (r) {
       if (!r.ok) throw new Error(String(r.status));
       return r.json();
     });
@@ -57,32 +55,47 @@
   function renderOverall(status) {
     var state = 'unknown';
     if (status && Date.now() - Date.parse(status.updated_at) < 30 * 60000) state = status.overall;
-    var box = document.getElementById('overall');
-    box.className = 'banner ' + state;
-    document.getElementById('overall-title').textContent = TITLES[state];
-    document.getElementById('overall-sub').textContent = SUBS[state];
-    if (status) {
-      document.getElementById('updated').textContent =
-        'Última comprobación: ' + fmtDate(status.updated_at);
-    }
+    byId('overall').className = 'st-banner ' + state;
+    byId('overall-title').textContent = TITLES[state];
+    byId('overall-sub').textContent = SUBS[state];
+    byId('updated').textContent = status ? 'Comprobado ' + fmtDate(status.updated_at) : '—';
+  }
+
+  function renderKpis(status) {
+    var comps = (status && status.components) || {};
+    var ids = Object.keys(comps);
+    var withData = ids.filter(function (id) {
+      return comps[id].uptime_90d != null;
+    });
+    var avg = withData.length
+      ? withData.reduce(function (a, id) {
+          return a + comps[id].uptime_90d;
+        }, 0) / withData.length
+      : null;
+    byId('kpi-up').textContent = avg == null ? '—' : Math.round(avg * 10) / 10 + ' %';
+    var up = ids.filter(function (id) {
+      return comps[id].state !== 'down';
+    }).length;
+    byId('kpi-ok').textContent = ids.length ? up + ' de ' + ids.length : '—';
   }
 
   function renderParts(status, history) {
-    var list = document.getElementById('parts');
+    var list = byId('parts');
     list.textContent = '';
     var comps = (status && status.components) || {};
     ORDER.forEach(function (id) {
       var c = comps[id];
       if (!c) return;
-      var li = el('li', 'part');
-      var head = el('div', 'part-head');
+      var li = el('li', 'st-part');
+      var head = el('div', 'st-part-head');
       var name = el('div');
       name.appendChild(el('b', null, c.name));
       name.appendChild(el('span', 'muted', ' · ' + c.description));
       head.appendChild(name);
       var down = c.state === 'down';
-      var badge = el('span', 'badge ' + (down ? 'down' : 'up'), down ? 'Caído' : 'Funciona');
-      head.appendChild(badge);
+      head.appendChild(
+        el('span', 'st-badge ' + (down ? 'down' : 'up'), down ? 'Caído' : 'Funciona'),
+      );
       li.appendChild(head);
 
       var bars = el('div', 'bars');
@@ -109,7 +122,7 @@
       var pctText = c.uptime_90d == null ? 'sin datos' : c.uptime_90d + ' % disponible';
       bars.setAttribute('aria-label', c.name + ', últimos 90 días: ' + pctText);
       li.appendChild(bars);
-      var foot = el('div', 'part-foot muted');
+      var foot = el('div', 'st-part-foot');
       foot.appendChild(el('span', null, 'Hace 90 días'));
       foot.appendChild(el('span', null, pctText));
       foot.appendChild(el('span', null, 'Hoy'));
@@ -119,52 +132,61 @@
     if (!list.children.length) list.appendChild(el('li', 'muted', 'Aún no hay datos.'));
   }
 
-  function renderIncidents(issues) {
-    var list = document.getElementById('incidents');
+  function renderIncidents(items, names) {
+    var list = byId('incidents');
     list.textContent = '';
-    if (!issues.length) {
+    var shown = (items || []).slice().reverse().slice(0, 12);
+    if (!shown.length) {
       list.appendChild(el('li', 'muted', 'Sin incidentes en los últimos 90 días.'));
       return;
     }
-    issues.forEach(function (it) {
-      var li = el('li', 'incident ' + (it.state === 'open' ? 'open' : 'closed'));
-      var a = el('a', null, it.title);
-      a.href = it.html_url;
-      li.appendChild(a);
-      var meta =
-        it.state === 'open'
-          ? 'En curso desde ' + fmtDate(it.created_at)
-          : fmtDate(it.created_at) + ' · duró ' + duration(minutes(it.created_at, it.closed_at));
-      li.appendChild(el('div', 'muted', meta));
+    shown.forEach(function (it) {
+      var open = !it.until;
+      var li = el('li', 'st-incident ' + (open ? 'open' : 'closed'));
+      li.appendChild(
+        el('b', null, (names[it.id] || it.name || it.id) + (open ? ' · en curso' : '')),
+      );
+      li.appendChild(
+        el(
+          'span',
+          null,
+          open
+            ? 'Desde ' + fmtDate(it.since)
+            : fmtDate(it.since) + ' · duró ' + duration(minutes(it.since, it.until)),
+        ),
+      );
       list.appendChild(li);
     });
   }
 
   function load() {
-    var since = new Date(Date.now() - DAYS * 86400000).toISOString();
     Promise.all([
-      getJson(DATA + 'status.json').catch(function () {
+      getJson('status.json').catch(function () {
         return null;
       }),
-      getJson(DATA + 'history.json').catch(function () {
+      getJson('history.json').catch(function () {
         return {};
+      }),
+      getJson('incidents.json').catch(function () {
+        return null;
       }),
     ]).then(function (res) {
       renderOverall(res[0]);
+      renderKpis(res[0]);
       renderParts(res[0], res[1]);
-    });
-    getJson(
-      'https://api.github.com/repos/' +
-        REPO +
-        '/issues?labels=incidente&state=all&per_page=20&since=' +
-        since,
-    )
-      .then(renderIncidents)
-      .catch(function () {
-        var list = document.getElementById('incidents');
-        list.textContent = '';
-        list.appendChild(el('li', 'muted', 'No se pudo cargar el historial.'));
+      var names = {};
+      var comps = (res[0] && res[0].components) || {};
+      Object.keys(comps).forEach(function (id) {
+        names[id] = comps[id].name;
       });
+      if (res[2] === null) {
+        var list = byId('incidents');
+        list.textContent = '';
+        list.appendChild(el('li', 'muted', 'Aún no hay incidentes registrados.'));
+      } else {
+        renderIncidents(res[2], names);
+      }
+    });
   }
 
   load();
