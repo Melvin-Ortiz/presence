@@ -1,7 +1,7 @@
 // Uptime monitor for the public status page (docs/INCIDENTES.md).
 // Run by .github/workflows/uptime.yml every 5 minutes:
 //   node scripts/uptime.mjs <data-dir>
-// Reads and writes <data-dir>/status.json and <data-dir>/history.json (branch status-data).
+// Reads and writes <data-dir>/status.json, history.json and incidents.json (branch status-data).
 // A component is "down" after 2 failed checks in a row (about 10 minutes), so a single slow
 // answer does not page anyone. Going down opens a GitHub issue labelled "incidente" and sends
 // an ntfy alert; coming back comments, closes the issue and sends a second alert.
@@ -144,6 +144,24 @@ export function advance(prev, history, defs, results, now) {
   return { status: { updated_at: now, overall, components }, history: next, events };
 }
 
+/**
+ * The incident list the status page shows (no GitHub needed to read it): one entry per
+ * outage, open until the part answers again. Entries older than the history window go away.
+ */
+export function recordIncidents(list, events, now) {
+  const next = (list ?? []).map((i) => ({ ...i }));
+  for (const e of events) {
+    if (e.type === 'down') {
+      next.push({ id: e.id, name: e.name, since: now, until: null });
+    } else if (e.type === 'up') {
+      const open = [...next].reverse().find((i) => i.id === e.id && i.until === null);
+      if (open) open.until = now;
+    }
+  }
+  const cutoff = Date.parse(now) - HISTORY_DAYS * 86_400_000;
+  return next.filter((i) => (i.until ?? now) && Date.parse(i.until ?? now) >= cutoff).slice(-60);
+}
+
 /** Uptime percentage of one component over the stored days (null without data). */
 export function uptime(days) {
   let up = 0;
@@ -245,6 +263,7 @@ async function main() {
   await mkdir(dir, { recursive: true });
   const prev = await readJson(join(dir, 'status.json'), null);
   const history = await readJson(join(dir, 'history.json'), {});
+  const incidents = await readJson(join(dir, 'incidents.json'), []);
   const now = new Date().toISOString();
   const { status, history: nextHistory, events } = advance(prev, history, defs, results, now);
   await announce(events, status);
@@ -253,6 +272,10 @@ async function main() {
   }
   await writeFile(join(dir, 'status.json'), JSON.stringify(status, null, 2) + '\n');
   await writeFile(join(dir, 'history.json'), JSON.stringify(nextHistory) + '\n');
+  await writeFile(
+    join(dir, 'incidents.json'),
+    JSON.stringify(recordIncidents(incidents, events, now)) + '\n',
+  );
   for (const r of results) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id} ${r.status} ${r.ms} ms`);
   for (const e of events) console.log(`event: ${e.type} ${e.id}`);
 }

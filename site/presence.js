@@ -3,6 +3,10 @@
 (function () {
   'use strict';
   var root = document.documentElement;
+  // Where the uptime monitor publishes its files (status.json, history.json, incidents.json).
+  // This is the only place that names it: change it here if the files move to another host.
+  var STATUS_BASE = 'https://raw.githubusercontent.com/Melvin-Ortiz/presence/status-data/';
+  window.PRESENCE_STATUS_BASE = STATUS_BASE;
   var KEY = 'presence-theme';
   var dark = window.matchMedia('(prefers-color-scheme: dark)');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -211,10 +215,7 @@
       degraded: 'Algunos servicios fallan',
       outage: 'Presence no está disponible',
     };
-    fetch(
-      'https://raw.githubusercontent.com/Melvin-Ortiz/presence/status-data/status.json?t=' +
-        Date.now(),
-    )
+    fetch(STATUS_BASE + 'status.json?t=' + Date.now())
       .then(function (r) {
         return r.ok ? r.json() : Promise.reject();
       })
@@ -225,5 +226,70 @@
         if (TITLES[state]) statusLink.lastElementChild.textContent = TITLES[state];
       })
       .catch(function () {});
+  }
+  // Footer: the pin art (when it exists in art.json) and the rising particles.
+  var footArt = document.querySelector('[data-foot-art]');
+  if (footArt && window.fetch) {
+    var artBase = footArt.getAttribute('data-art-base') || '';
+    fetch(artBase + 'art.json')
+      .then(function (r) {
+        return r.ok ? r.json() : Promise.reject();
+      })
+      .then(function (m) {
+        var a = m && m.slots && m.slots[footArt.getAttribute('data-foot-art')];
+        if (!a || !a.light) return;
+        var img = document.createElement('img');
+        img.alt = a.alt || '';
+        if (a.width) img.width = a.width;
+        if (a.height) img.height = a.height;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('load', function () {
+          footArt.classList.add('has-art');
+        });
+        function paint() {
+          var want = root.getAttribute('data-theme') === 'dark' && a.dark ? a.dark : a.light;
+          want = artBase + want;
+          if (img.getAttribute('src') !== want) img.setAttribute('src', want);
+        }
+        footArt.appendChild(img);
+        paint();
+        document.addEventListener('presence:theme', paint);
+      })
+      .catch(function () {});
+  }
+  var footFx = document.querySelector('.foot-fx');
+  if (footFx && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var seed = 11;
+    var rnd = function () {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    var cols = ['#8b7bff', '#ff8fa8', '#5fe0b4', '#ffc766', '#6d5dfc', '#7cc4ff'];
+    var kinds = ['', '', 'sp', 'sp', 'rg'];
+    var out = '';
+    for (var n = 0; n < 22; n++) {
+      var k = kinds[n % kinds.length];
+      var size = k === 'rg' ? 16 + rnd() * 18 : k === 'sp' ? 9 + rnd() * 10 : 4 + rnd() * 6;
+      out +=
+        '<i class="ff ' +
+        k +
+        '" style="--x:' +
+        (rnd() * 98).toFixed(1) +
+        '%;--y:' +
+        (rnd() * 55).toFixed(1) +
+        '%;--s:' +
+        size.toFixed(1) +
+        'px;--c:' +
+        cols[Math.floor(rnd() * cols.length)] +
+        ';--d:' +
+        (7 + rnd() * 7).toFixed(1) +
+        's;--dl:-' +
+        (rnd() * 12).toFixed(1) +
+        's;--o:' +
+        (0.35 + rnd() * 0.45).toFixed(2) +
+        '"></i>';
+    }
+    footFx.innerHTML = out;
   }
 })();

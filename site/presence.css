@@ -431,52 +431,125 @@ summary:focus-visible {
   outline-offset: 3px;
 }
 
-/* Footer */
+/* Footer: corporate closing with brand, three link columns, pin art and wave base */
 .site-footer {
+  --fp-a: #9a8bff;
+  --fp-b: #4f3de0;
+  --fp-core: #d9d2ff;
+  --fp-disc-a: #f1eeff;
+  --fp-disc-b: #cfc7ff;
+  --wave-1: #cfc8ff;
+  --wave-2: #7d6cf7;
   position: relative;
   overflow: hidden;
   margin-top: 64px;
-  background: var(--bg-2);
+  background:
+    radial-gradient(
+      60% 90% at 100% 0%,
+      color-mix(in srgb, var(--solid) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(50% 80% at 0% 0%, rgba(236, 72, 153, 0.07), transparent 70%),
+    linear-gradient(180deg, var(--bg-2), var(--bg));
   border-top: 1px solid var(--border);
 }
-.site-footer::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(40% 70% at 100% 100%, var(--glow), transparent 70%),
-    radial-gradient(30% 60% at 0% 0%, rgba(236, 72, 153, 0.08), transparent 70%);
+:root[data-theme='dark'] .site-footer {
+  --fp-a: #a99cff;
+  --fp-b: #5a46f0;
+  --fp-core: #4a3fa8;
+  --fp-disc-a: #2b3470;
+  --fp-disc-b: #1b2150;
+  --wave-1: #2a2f6e;
+  --wave-2: #4b3fd0;
 }
 .site-footer .in {
   position: relative;
+  z-index: 1;
   width: 100%;
   max-width: var(--max);
   margin: 0 auto;
-  padding: 72px var(--gutter) 28px;
+  padding: 60px var(--gutter) 84px;
 }
 .foot-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.25fr) repeat(3, auto) minmax(0, 1.5fr);
+  align-items: stretch;
+}
+.foot-grid > * {
+  padding-inline: clamp(16px, 2vw, 36px);
+}
+.foot-grid > :first-child {
+  padding-left: 0;
+}
+.foot-col,
+.foot-art {
+  border-left: 1px solid var(--border);
+}
+.foot-art {
+  padding-right: 0;
+}
+.foot-brand .logo {
+  gap: 14px;
+  font-size: 2.1rem;
+  font-weight: 800;
 }
 .foot-brand p {
-  margin: 16px 0 22px;
-  max-width: 26em;
-  font-size: 1.1rem;
+  margin: 14px 0 24px;
+  max-width: 22em;
+  font-size: 1.05rem;
   color: var(--muted);
 }
 .foot-dl {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
+.foot-dl .btn svg,
+.foot-priv svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.foot-dl .btn svg.fill {
+  fill: currentColor;
+  stroke: none;
+}
+.foot-dl .btn svg .ln {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.foot-ico {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+  border-radius: 15px;
+  color: var(--primary);
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
+    color-mix(in srgb, var(--solid) 14%, var(--surface));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 10px 18px -10px color-mix(in srgb, var(--solid) 60%, transparent);
+}
+.foot-ico svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .site-footer h2 {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin: 10px 0 16px;
+  margin: 0 0 16px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 .site-footer ul {
   list-style: none;
@@ -486,7 +559,8 @@ summary:focus-visible {
   gap: 12px;
 }
 .foot-col a {
-  color: var(--text);
+  white-space: nowrap;
+  color: var(--muted);
   text-decoration: none;
   font-weight: 500;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
@@ -523,19 +597,109 @@ summary:focus-visible {
   background: #ef4444;
   opacity: 1;
 }
+/* Pin on a platform */
+.foot-art {
+  display: grid;
+  align-items: end;
+}
+.foot-pin {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin-left: auto;
+  overflow: visible;
+}
+.foot-pin .fp-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--solid) 45%, transparent);
+  stroke-width: 1.6;
+}
+.foot-pin .fp-ring.r3 {
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.foot-pin .fp-ring.r1 {
+  stroke: color-mix(in srgb, var(--solid) 70%, transparent);
+  stroke-width: 2;
+}
+.foot-pin .fp-edge {
+  fill: color-mix(in srgb, var(--solid) 40%, var(--fp-disc-b));
+}
+.foot-pin .fp-shadow {
+  fill: rgba(60, 40, 160, 0.35);
+}
+.foot-pin .fp-hi {
+  fill: rgba(255, 255, 255, 0.55);
+}
+.foot-pin .fp-hole {
+  fill: var(--fp-b);
+  opacity: 0.9;
+}
+.foot-pin .fp-land {
+  fill: color-mix(in srgb, var(--solid) 24%, var(--bg-2));
+}
+.foot-pin .fp-orb {
+  fill: var(--fp-b);
+  opacity: 0.85;
+}
+.foot-pin .fp-orb.o2 {
+  fill: var(--fp-a);
+}
+.foot-pin .fp-float {
+  animation: fpFloat 5s ease-in-out infinite;
+}
+.foot-pin .fp-orb {
+  animation: fpFloat 6s ease-in-out infinite;
+}
+.foot-pin .fp-orb.o2 {
+  animation-delay: -2s;
+}
+.foot-pin .fp-orb.o3 {
+  animation-delay: -4s;
+}
+@keyframes fpFloat {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+/* Legal bar */
 .foot-bar {
   display: flex;
   align-items: center;
-  gap: 16px 24px;
+  gap: 14px 28px;
   flex-wrap: wrap;
-  margin-top: 56px;
+  margin-top: 40px;
   padding-top: 24px;
   border-top: 1px solid var(--border);
 }
 .legal {
   margin: 0 auto 0 0;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--muted);
+}
+.foot-priv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.foot-priv svg {
+  fill: none;
+  stroke: none;
+}
+.foot-priv .sh {
+  fill: var(--solid);
+}
+.foot-priv .ck {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .theme-seg {
   display: inline-flex;
@@ -585,21 +749,163 @@ summary:focus-visible {
 .foot-top:hover {
   color: var(--primary);
 }
-/* The giant name at the very bottom, cut by the edge of the page */
-.wordmark {
-  position: relative;
-  margin: 8px 0 -0.24em;
-  text-align: center;
-  font-size: clamp(5rem, 21vw, 26rem);
-  font-weight: 900;
-  letter-spacing: -0.07em;
-  line-height: 0.9;
-  white-space: nowrap;
-  user-select: none;
-  background: linear-gradient(180deg, var(--border-strong), transparent 85%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Living background: drifting light, a dotted map grid, particles and sliding waves */
+.site-footer::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      28% 34% at 18% 32%,
+      color-mix(in srgb, var(--solid) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(26% 32% at 82% 18%, rgba(236, 72, 153, 0.16), transparent 70%),
+    radial-gradient(
+      30% 36% at 62% 88%,
+      color-mix(in srgb, var(--primary-2) 22%, transparent),
+      transparent 70%
+    );
+  animation: footDrift 26s ease-in-out infinite alternate;
+}
+.site-footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--solid) 40%, transparent) 1.2px,
+    transparent 1.8px
+  );
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 5%, #000 45%, transparent 92%);
+  mask-image: linear-gradient(180deg, transparent 5%, #000 45%, transparent 92%);
+  opacity: 0.42;
+  animation: footGrid 40s linear infinite;
+}
+@keyframes footDrift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(3%, 3%, 0) scale(1.08);
+  }
+}
+@keyframes footGrid {
+  to {
+    background-position: 28px 56px;
+  }
+}
+.foot-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ff {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--c);
+  opacity: 0;
+  animation: ffRise var(--d) ease-in-out var(--dl) infinite;
+}
+.ff.sp {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+.ff.rg {
+  background: transparent;
+  border: 1.5px solid var(--c);
+}
+@keyframes ffRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.7);
+  }
+  20%,
+  65% {
+    opacity: var(--o, 0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) scale(1.1);
+  }
+}
+.foot-waves {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 0;
+  height: clamp(56px, 7vw, 108px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.fwv {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  animation: waveSlide 34s linear infinite;
+}
+.fwv.f1 use {
+  fill: var(--wave-1);
+  stroke: var(--wave-1);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+.fwv.f2 {
+  animation-duration: 24s;
+  animation-direction: reverse;
+}
+.fwv.f2 use {
+  fill: color-mix(in srgb, var(--wave-2) 55%, var(--wave-1));
+  stroke: color-mix(in srgb, var(--wave-2) 55%, var(--wave-1));
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+.fwv.f3 {
+  animation-duration: 18s;
+}
+.fwv.f3 use {
+  fill: var(--wave-2);
+  stroke: var(--wave-2);
+  stroke-width: 1.5;
+  opacity: 0.92;
+}
+@keyframes waveSlide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Real art for the pin, when it exists; the drawing above stands in until then */
+.foot-art > img {
+  display: block;
+  width: 100%;
+  max-width: 470px;
+  height: auto;
+  margin: -6% 0 -8% auto;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+}
+/* Kept in the page (not display:none) so the lazy image still loads */
+.foot-art:not(.has-art) > img {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.foot-art.has-art > .foot-pin {
+  display: none;
 }
 
 /* Back to top: shows how far down you are */
@@ -683,9 +989,21 @@ html:not(.js) .to-top {
   }
   .foot-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 36px;
+  }
+  .foot-grid > * {
+    padding-inline: clamp(12px, 2vw, 24px);
   }
   .foot-brand {
     grid-column: 1 / -1;
+    padding-inline: 0;
+  }
+  .foot-grid > :nth-child(2) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .foot-art {
+    display: none;
   }
 }
 /* Small screens: the links move into a full-screen menu */
@@ -781,19 +1099,51 @@ html:not(.js) .to-top {
 @media (max-width: 640px) {
   .foot-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 32px 20px;
+    gap: 32px 0;
+  }
+  .foot-grid > * {
+    padding-inline: 16px;
+  }
+  .foot-grid > :nth-child(2),
+  .foot-grid > :nth-child(4) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .foot-grid > :nth-child(3) {
+    padding-right: 0;
   }
   .foot-bar {
     flex-direction: column;
     align-items: flex-start;
   }
+  .foot-dl .btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  .foot-grid > * {
+    min-width: 0;
+  }
+  .foot-brand {
+    padding-inline: 0;
+  }
+  .foot-col a {
+    white-space: normal;
+  }
   .site-footer .in {
-    padding-top: 56px;
+    padding-top: 48px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .foot-pin .fp-float,
+  .foot-pin .fp-orb,
+  .site-footer::before,
+  .site-footer::after,
+  .fwv,
+  .ff {
+    animation: none;
   }
   .btn,
   .site-header .in,

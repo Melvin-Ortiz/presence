@@ -78,7 +78,7 @@ function circle(lng, lat, meters) {
 async function loadMap() {
   try {
     maplibregl = await import(MAPLIBRE);
-    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
     map = new maplibregl.Map({
       container: 'map',
       style: dark ? DARK : LIGHT,

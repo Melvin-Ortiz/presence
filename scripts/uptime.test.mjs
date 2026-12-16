@@ -2,7 +2,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { advance, checks, DOWN_AFTER, minutesBetween, probe, uptime } from './uptime.mjs';
+import {
+  advance,
+  checks,
+  DOWN_AFTER,
+  minutesBetween,
+  probe,
+  recordIncidents,
+  uptime,
+} from './uptime.mjs';
 
 const defs = checks('https://x.supabase.co', 'sb_publishable_test');
 const allOk = (ms = 100) => defs.map((d) => ({ id: d.id, ok: true, status: 200, ms }));
@@ -83,4 +91,25 @@ test('probe turns network errors into a failed result', async () => {
     fine,
   );
   assert.equal(ok.ok, true);
+});
+
+test('incidents open when a part goes down and close when it answers again', () => {
+  const t0 = '2026-12-10T10:00:00.000Z';
+  const t1 = '2026-12-10T10:20:00.000Z';
+  let list = recordIncidents([], [{ type: 'down', id: 'api', name: 'Servidor' }], t0);
+  assert.deepEqual(list, [{ id: 'api', name: 'Servidor', since: t0, until: null }]);
+  list = recordIncidents(list, [{ type: 'up', id: 'api', name: 'Servidor' }], t1);
+  assert.equal(list[0].until, t1);
+});
+
+test('incidents older than the history window are dropped', () => {
+  const old = [
+    {
+      id: 'api',
+      name: 'Servidor',
+      since: '2026-01-01T00:00:00.000Z',
+      until: '2026-01-01T01:00:00.000Z',
+    },
+  ];
+  assert.deepEqual(recordIncidents(old, [], '2026-12-10T10:00:00.000Z'), []);
 });

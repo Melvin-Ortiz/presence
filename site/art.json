@@ -114,6 +114,20 @@
       "width": 1493,
       "height": 640
     },
+    "final-city": {
+      "light": "img/art/final-city.webp",
+      "dark": "img/art/final-city-dark.webp",
+      "alt": "Una ciudad isométrica conectada con pines de amigos unidos a un gran pin violeta",
+      "width": 1344,
+      "height": 756
+    },
+    "final-phone": {
+      "light": "img/art/final-phone.webp",
+      "dark": "img/art/final-phone-dark.webp",
+      "alt": "Un teléfono con el mapa de Presence, avatares y una ruta, rodeado de iconos de seguridad y avisos",
+      "width": 1152,
+      "height": 864
+    },
     "install-device": {
       "light": "img/art/install-device.webp",
       "dark": "img/art/install-device-dark.webp",
@@ -183,6 +197,13 @@
       "alt": "Insignia 3D de verificación",
       "width": 889,
       "height": 830
+    },
+    "footer-pin": {
+      "light": "img/art/footer-pin.webp",
+      "dark": "img/art/footer-pin-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
     }
   }
 }
