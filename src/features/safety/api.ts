@@ -8,7 +8,14 @@ import { distanceMeters } from '@/features/map/geo';
 import { tripTick } from '@/features/trips/api';
 import type { RawLocation } from '@/location/batch';
 
-import { CRASH_ANSWER_MS, looksLikeCrash, stillStep, type Fix, type StillState } from './rules';
+import {
+  CRASH_ANSWER_MS,
+  drivingOnAfterCrash,
+  looksLikeCrash,
+  stillStep,
+  type Fix,
+  type StillState,
+} from './rules';
 
 const RECENT_KEY = 'presence.safety_recent.v1';
 const STILL_KEY = 'presence.safety_still.v1';
@@ -33,12 +40,14 @@ export function saveSafetySettings(s: SafetySettings): void {
 
 /** Family mode forces the still notice for minors (D37). Saved: the task runs without UI. */
 const FORCED_STILL_KEY = 'presence.safety_forced_still.v1';
-export function forceStillNotice(on: boolean): void {
-  if (on) localStorage.setItem(FORCED_STILL_KEY, '1');
+export function forceStillNotice(circleIds: string[]): void {
+  if (circleIds.length > 0) localStorage.setItem(FORCED_STILL_KEY, JSON.stringify(circleIds));
   else localStorage.removeItem(FORCED_STILL_KEY);
 }
-function forcedStill(): boolean {
-  return localStorage.getItem(FORCED_STILL_KEY) === '1';
+/** The family circles that must be told (never the minor's other circles). */
+function forcedStillCircles(): string[] {
+  const v = read<unknown>(FORCED_STILL_KEY, []);
+  return Array.isArray(v) ? (v as string[]) : [];
 }
 
 function read<T>(key: string, fallback: T): T {
@@ -117,7 +126,8 @@ export async function safetyTick(userId: string, raw: readonly RawLocation[]): P
 
     // A crash already pending: no answer in a minute sends the SOS.
     const crash = pendingCrash();
-    if (crash && Date.now() - crash.at >= CRASH_ANSWER_MS) await sendCrashSos();
+    if (crash && drivingOnAfterCrash(crash.at, fixes)) await cancelCrash();
+    else if (crash && Date.now() - crash.at >= CRASH_ANSWER_MS) await sendCrashSos();
 
     if (settings.crash && !crash) {
       const recent = [...read<Fix[]>(RECENT_KEY, []), ...fixes]
@@ -134,18 +144,24 @@ export async function safetyTick(userId: string, raw: readonly RawLocation[]): P
       }
     }
 
-    if (settings.still || forcedStill()) {
+    const forced = forcedStillCircles();
+    if (settings.still || forced.length > 0) {
       const inside = cachedPlaces().some((p) => distanceMeters(p, last) <= p.radius_m);
       const step = stillStep(read<StillState>(STILL_KEY, null), last, inside);
       localStorage.setItem(STILL_KEY, JSON.stringify(step.state));
       if (step.alert && step.state) {
-        await sendAlert({
-          event: 'still',
-          target: { kind: 'live' },
-          point: { lat: step.state.lat, lng: step.state.lng, accuracy_m: last.accuracy },
-          text: null,
-          extra: { since: step.state.since },
-        });
+        const targets = settings.still
+          ? [{ kind: 'live' as const }]
+          : forced.map((circleId) => ({ kind: 'circle' as const, circleId, onlyIfLive: true }));
+        for (const target of targets) {
+          await sendAlert({
+            event: 'still',
+            target,
+            point: { lat: step.state.lat, lng: step.state.lng, accuracy_m: last.accuracy },
+            text: null,
+            extra: { since: step.state.since },
+          });
+        }
       }
     }
 

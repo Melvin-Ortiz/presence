@@ -68,17 +68,30 @@ function useNow(): Date {
 /** A minor in a family circle asks for a pause instead (D37); other circles stay theirs. */
 export default function PauseRoute() {
   const family = useMyFamily();
+  const userId = useUserId();
   const [others, setOthers] = useState(false);
+  const circles = useQuery({
+    queryKey: circlePauseKey(userId),
+    queryFn: () => fetchCirclePauses(userId),
+  });
   const restricted = family.data?.find((m) => m.restricted);
-  if (restricted && !others) {
-    return (
-      <FamilyPauseRequest circleId={restricted.circle_id} onOtherCircles={() => setOthers(true)} />
-    );
+  if (restricted) {
+    const hasOthers = (circles.data ?? []).some((c) => c.circle_id !== restricted.circle_id);
+    if (!others) {
+      return (
+        <FamilyPauseRequest
+          circleId={restricted.circle_id}
+          onOtherCircles={hasOthers ? () => setOthers(true) : undefined}
+        />
+      );
+    }
+    return <PauseScreen familyCircleId={restricted.circle_id} />;
   }
   return <PauseScreen />;
 }
 
-function PauseScreen() {
+/** `familyCircleId`: a restricted minor pauses only their other circles, one by one. */
+function PauseScreen({ familyCircleId }: { familyCircleId?: string }) {
   const userId = useUserId();
   const t = useTheme();
   const s = useStyles();
@@ -114,11 +127,15 @@ function PauseScreen() {
   }
 
   const everyone = profile.data?.sharing_paused_until ?? null;
-  const myCircles = circles.data ?? [];
+  const myCircles = (circles.data ?? []).filter((c) => c.circle_id !== familyCircleId);
   const opened = myCircles.find((c) => c.circle_id === fromCircle);
   const scope: Scope =
     scopeChoice ??
-    (opened && !isPaused(everyone, now) && isPaused(opened.until, now) ? opened.circle_id : 'all');
+    (familyCircleId
+      ? (myCircles[0]?.circle_id ?? 'all')
+      : opened && !isPaused(everyone, now) && isPaused(opened.until, now)
+        ? opened.circle_id
+        : 'all');
   const circle = scope === 'all' ? null : (myCircles.find((c) => c.circle_id === scope) ?? null);
   const until = circle ? effectivePause(everyone, circle.until, now) : everyone;
   const paused = isPaused(until, now);
@@ -252,17 +269,19 @@ function PauseScreen() {
           </Animated.View>
         ) : null}
 
-        {myCircles.length > 1 ? (
+        {myCircles.length > 1 || (familyCircleId && myCircles.length > 0) ? (
           <>
             <SectionHeader icon="people-outline" title="Pausar en" />
             <View style={styles.scopes} accessibilityRole="radiogroup">
-              <PauseScopeRow
-                title="Todos los círculos"
-                subtitle={pauseLabel(everyone, now) ?? 'Nadie te verá en el mapa'}
-                selected={scope === 'all'}
-                disabled={busy}
-                onPress={() => setScope('all')}
-              />
+              {familyCircleId ? null : (
+                <PauseScopeRow
+                  title="Todos los círculos"
+                  subtitle={pauseLabel(everyone, now) ?? 'Nadie te verá en el mapa'}
+                  selected={scope === 'all'}
+                  disabled={busy}
+                  onPress={() => setScope('all')}
+                />
+              )}
               {myCircles.map((c) => (
                 <PauseScopeRow
                   key={c.circle_id}

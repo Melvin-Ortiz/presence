@@ -339,6 +339,7 @@ function seedAll(client: QueryClient) {
         ]
       : [],
   );
+  client.setQueryData(['family-guardians', `${CIRCLE}:${child}`], child ? ['u2', 'u3'] : []);
   client.setQueryData(['invite-role', CIRCLE, 'K7QP2X'], familyMode ? 'child' : null);
   // `?family=child&perm=mixed` shows the permissions wall.
   client.setQueryData(['circle-invite', CIRCLE], {

@@ -8,7 +8,7 @@ import { queryClient, queryKeys } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 import { track } from '@/lib/telemetry';
 
-import { isRestricted, type FamilyMembership, type FamilyRole, type PauseMinutes } from './rules';
+import { type FamilyMembership, type FamilyRole, type PauseMinutes } from './rules';
 
 export const familyKey = ['family'] as const;
 export const familyCircleKey = (id: string) => ['family-circle', id] as const;
@@ -25,7 +25,9 @@ export async function fetchMyFamily(): Promise<FamilyMembership[]> {
     throw error;
   }
   const list = (data ?? []) as FamilyMembership[];
-  forceStillNotice(isRestricted(list));
+  forceStillNotice(
+    list.filter((m) => m.family_role === 'child' && m.restricted).map((m) => m.circle_id),
+  );
   return list;
 }
 
@@ -156,4 +158,33 @@ export async function decideFamilyPause(requestId: string, approve: boolean): Pr
   });
   if (error) throw error;
   await queryClient.invalidateQueries({ queryKey: pauseRequestsKey });
+}
+
+/** My guardians when I am a restricted minor (empty otherwise): hiding from or blocking them is closed. */
+export async function fetchMyGuardians(list: FamilyMembership[]): Promise<string[]> {
+  const circles = list
+    .filter((m) => m.family_role === 'child' && m.restricted)
+    .map((m) => m.circle_id);
+  if (circles.length === 0) return [];
+  const { data, error } = await supabase
+    .from('circle_members')
+    .select('user_id')
+    .in('circle_id', circles)
+    .eq('family_role', 'guardian');
+  if (error) throw error;
+  return [...new Set((data ?? []).map((r: { user_id: string }) => r.user_id))];
+}
+
+export function useMyGuardians(): string[] {
+  const family = useMyFamily();
+  const guardians = useQuery({
+    queryKey: [
+      'family-guardians',
+      family.data?.map((m) => `${m.circle_id}:${m.restricted}`).join(),
+    ],
+    queryFn: () => fetchMyGuardians(family.data ?? []),
+    enabled: !!family.data,
+    staleTime: 60_000,
+  });
+  return guardians.data ?? [];
 }

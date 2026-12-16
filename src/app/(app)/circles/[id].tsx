@@ -492,7 +492,21 @@ export default function CircleDetail() {
           <Skeleton width="100%" height={140} rounded={24} />
         )}
 
-        {members.data ? <CirclePrivacy onMore={() => router.push('/settings/privacy')} /> : null}
+        {members.data ? (
+          isFamily ? (
+            <CirclePrivacy
+              onMore={() => router.push(restrictedHere ? '/family/info' : '/settings/privacy')}
+              title={restrictedHere ? 'Tus tutores ven tu ubicación' : 'Círculo familiar'}
+              body={
+                restrictedHere
+                  ? 'Toca para ver qué pueden ver.'
+                  : 'Los tutores ven a los menores; los menores saben qué ven.'
+              }
+            />
+          ) : (
+            <CirclePrivacy onMore={() => router.push('/settings/privacy')} />
+          )
+        ) : null}
 
         {members.data ? (
           <SettingsSection title="Configuración" icon="settings-outline">

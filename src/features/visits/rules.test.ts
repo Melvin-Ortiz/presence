@@ -21,6 +21,7 @@ describe('visits of a day', () => {
       at(36, 18.5101),
       // the mall, 1 h
       at(40, 18.52),
+      at(70, 18.5201),
       at(100, 18.5201),
     ];
     const v = computeVisits(pts, [{ name: 'Casa', lat: 18.48, lng: -69.93, radius_m: 150 }]);
@@ -29,6 +30,24 @@ describe('visits of a day', () => {
     expect(v[0].end - v[0].start).toBe(30 * 60_000);
     expect(v[1].place).toBeNull();
     expect(v[1].end - v[1].start).toBe(60 * 60_000);
+  });
+
+  it('does not count hours without data (phone off) as a visit', () => {
+    const v = computeVisits([
+      at(0, 18.48),
+      at(10, 18.48),
+      at(8 * 60, 18.48),
+      at(8 * 60 + 10, 18.48),
+    ]);
+    expect(v).toHaveLength(2);
+    expect(v[0].end - v[0].start).toBe(10 * 60_000);
+  });
+
+  it('handles empty, single and unordered points', () => {
+    expect(computeVisits([])).toEqual([]);
+    expect(computeVisits([at(0, 18.48)])).toEqual([]);
+    expect(computeVisits([at(10, 18.48), at(0, 18.48)])).toHaveLength(1);
+    expect(computeVisits([{ lat: 1, lng: 1, recorded_at: 'junk' }])).toEqual([]);
   });
 
   it('joins the same place after a short hop', () => {

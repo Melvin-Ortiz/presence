@@ -1,4 +1,12 @@
-import { inVehicle, looksLikeCrash, stillStep, stillText, STILL_ALERT_MS, type Fix } from './rules';
+import {
+  inVehicle,
+  drivingOnAfterCrash,
+  looksLikeCrash,
+  stillStep,
+  stillText,
+  STILL_ALERT_MS,
+  type Fix,
+} from './rules';
 
 const P = { lat: 18.4861, lng: -69.9312 };
 const fix = (over: Partial<Fix> = {}): Fix => ({ ...P, speed: 0, accuracy: 10, at: 0, ...over });
@@ -48,6 +56,20 @@ describe('possible crash', () => {
   });
   it('a gap in the fixes (tunnel) is not a crash', () => {
     expect(looksLikeCrash([at(0, 16), at(1, 16), at(2, 17), at(9, 0)])).toBe(false);
+  });
+  it('stays quiet on a walk, a bus stop and missing speed', () => {
+    expect(looksLikeCrash([at(0, 1.4), at(1, 1.5), at(2, 1.3), at(3, 0)])).toBe(false);
+    expect(looksLikeCrash([at(0, 8), at(1, 9), at(2, 8), at(3, 0)])).toBe(false);
+    expect(looksLikeCrash([])).toBe(false);
+    expect(looksLikeCrash([at(0, 16), at(1, 16), at(2, 17), fix({ at: 3000, speed: null })])).toBe(
+      false,
+    );
+  });
+  it('is withdrawn when the phone keeps driving after the question', () => {
+    expect(drivingOnAfterCrash(10_000, [at(20, 14)])).toBe(true);
+    expect(drivingOnAfterCrash(10_000, [at(11, 14)])).toBe(false); // the same moment
+    expect(drivingOnAfterCrash(10_000, [at(20, 0.5), at(30, 1)])).toBe(false);
+    expect(drivingOnAfterCrash(10_000, [at(20, 14, 80)])).toBe(false);
   });
 });
 

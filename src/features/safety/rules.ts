@@ -50,6 +50,8 @@ export const CRASH_FROM_MPS = 12.5;
 export const CRASH_TO_MPS = 2;
 /** …within this time: a deceleration no normal brake gives. */
 export const CRASH_WITHIN_MS = 1_600;
+/** Faster than this (≈ 20 km/h), with a recent fix: in a car, bus or motorbike. */
+export const VEHICLE_MPS = 5.5;
 /** No answer to "¿Estás bien?" in this time sends the SOS. */
 export const CRASH_ANSWER_MS = 60_000;
 
@@ -64,12 +66,23 @@ export function looksLikeCrash(recent: readonly Fix[]): boolean {
   return last.at - fast[fast.length - 1].at <= CRASH_WITHIN_MS;
 }
 
+/**
+ * After the question, driving on at speed means it was a hard brake or a GPS glitch, not a
+ * crash: the question is withdrawn instead of sending an SOS to every circle.
+ */
+export function drivingOnAfterCrash(crashAt: number, fixes: readonly Fix[]): boolean {
+  return fixes.some(
+    (f) =>
+      f.at > crashAt + 5_000 &&
+      f.speed != null &&
+      f.speed >= VEHICLE_MPS &&
+      (f.accuracy == null || f.accuracy <= 25),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // In a vehicle (shown to the circle)
 // ---------------------------------------------------------------------------
-
-/** Faster than this (≈ 20 km/h), with a recent fix: in a car, bus or motorbike. */
-export const VEHICLE_MPS = 5.5;
 
 export function inVehicle(
   l: { speed_mps: number | null; recorded_at: string } | null,

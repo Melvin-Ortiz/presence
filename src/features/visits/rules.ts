@@ -19,6 +19,9 @@ export const STOP_RADIUS_M = 120;
 /** Shorter stops (a red light, a queue) are not visits. */
 export const MIN_STOP_MS = 5 * 60_000;
 
+/** No point for this long: the phone was off or without signal, not "still there". */
+export const MAX_GAP_MS = 45 * 60_000;
+
 type Cluster = { start: number; end: number; lat: number; lng: number; n: number };
 
 export function computeVisits(
@@ -44,7 +47,7 @@ export function computeVisits(
     }
   };
   for (const p of sorted) {
-    if (c && distanceMeters(c, p) <= STOP_RADIUS_M) {
+    if (c && distanceMeters(c, p) <= STOP_RADIUS_M && p.t - c.end <= MAX_GAP_MS) {
       c.lat = (c.lat * c.n + p.lat) / (c.n + 1);
       c.lng = (c.lng * c.n + p.lng) / (c.n + 1);
       c.n += 1;

@@ -116,7 +116,7 @@ export async function startTrip(
   );
   const r = await sendAlert({
     event: 'trip',
-    target: { kind: 'circle', circleId, onlyIfLive: false },
+    target: { kind: 'circle', circleId, onlyIfLive: true },
     text: tripStartText(dest.name, eta),
   });
   return { queued: r.queued };
@@ -150,7 +150,7 @@ export async function tripTick(userId: string, here: Here): Promise<void> {
       localStorage.removeItem(TRIP_KEY);
       await sendAlert({
         event: 'arrived',
-        target: { kind: 'circle', circleId: trip.circleId, onlyIfLive: false },
+        target: { kind: 'circle', circleId: trip.circleId, onlyIfLive: true },
         text: tripArrivedText(trip.dest.name),
       });
       await supabase.from('trips').delete().eq('user_id', userId);
