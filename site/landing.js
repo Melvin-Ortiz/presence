@@ -334,14 +334,17 @@
       });
       var stops = document.createElement('ol');
       stops.className = 'h-stops';
+      var n = 0;
       item.s.forEach(function (x) {
         var li = document.createElement('li');
+        if (x[1] === 'Casa') li.className = 'home';
+        else li.setAttribute('data-n', String(++n));
         var t = document.createElement('time');
         t.textContent = x[0];
-        var n = document.createElement('span');
-        n.textContent = x[1];
+        var nm = document.createElement('span');
+        nm.textContent = x[1];
         li.appendChild(t);
-        li.appendChild(n);
+        li.appendChild(nm);
         stops.appendChild(li);
       });
       log.appendChild(stats);
@@ -356,14 +359,42 @@
       });
       var gone = d > 6;
       hmap.setAttribute('data-empty', gone ? 'true' : 'false');
+      if (cardSub && HLOG[d]) {
+        cardSub.textContent = HLOG[d].s.length + ' paradas · ' + HLOG[d].km;
+      }
+      all('.dstop', hist).forEach(function (g) {
+        g.classList.toggle('on', !gone && Number(g.getAttribute('data-d')) === d);
+      });
       trails.forEach(function (t) {
         var on = !gone && Number(t.getAttribute('data-d')) === d;
         t.classList.toggle('on', on);
-        if (on) {
-          var e = t.getAttribute('data-end').split(',');
-          hpin.style.transform = 'translate(' + e[0] + 'px,' + e[1] + 'px)';
-        }
+        if (on) walk(t);
       });
+    };
+    var cardSub = hist.querySelector('.h-card span');
+    var walkId = 0;
+    var setPin = function (pt) {
+      hpin.style.transform = 'translate(' + pt.x + 'px,' + pt.y + 'px)';
+    };
+    // The pin follows the day's route and ends at home, in step with the line.
+    var walk = function (path) {
+      var len = path.getTotalLength();
+      var id = ++walkId;
+      if (still) {
+        setPin(path.getPointAtLength(len));
+        return;
+      }
+      var t0 = null;
+      var dur = 1100;
+      var step = function (now) {
+        if (id !== walkId) return;
+        if (t0 === null) t0 = now;
+        var k = Math.min(1, (now - t0) / dur);
+        var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        setPin(path.getPointAtLength(len * e));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
     };
     range.addEventListener('input', paintDay);
     paintDay();
@@ -374,11 +405,13 @@
   if (inst) {
     var tabs = all('.seg button', inst);
     var device = document.querySelector('.device');
+    var istage = document.querySelector('.inst-stage');
     var pick = function (os) {
       inst.setAttribute('data-os', os);
       tabs.forEach(function (t) {
         t.setAttribute('aria-selected', t.getAttribute('data-os') === os ? 'true' : 'false');
       });
+      if (istage) istage.setAttribute('data-os', os);
       if (device) {
         device.classList.toggle('os-ios', os === 'ios');
         device.classList.toggle('os-android', os !== 'ios');
