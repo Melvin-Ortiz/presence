@@ -1058,6 +1058,7 @@ function Bubble({
           lng={p.lng as number}
           accuracy={p.accuracy_m}
           label={senderName}
+          event={p.event}
           meta={meta(false)}
           onLongPress={onLongPress}
         />

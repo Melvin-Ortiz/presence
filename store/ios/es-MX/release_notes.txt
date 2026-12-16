@@ -1,3 +1,6 @@
-• Oculta tu ubicación a una persona concreta.
-• Te verá «En pausa» y no se le avisa.
-• Desde su perfil, en «Tu ubicación».
+• Lugares: tu círculo sabe cuándo llegas o sales.
+• Botón SOS: alerta urgente con tu ubicación a todos tus círculos.
+• «Llegué» avisa a tu círculo con un toque.
+• Comparte un enlace en vivo por 1 u 8 horas, sin que la otra persona tenga la app.
+• Tu círculo sabe cuando te queda poca batería.
+• Mira tu recorrido de hoy en el mapa.

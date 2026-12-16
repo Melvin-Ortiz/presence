@@ -103,3 +103,41 @@ describe('message request notifications', () => {
     });
   });
 });
+
+describe('location events (D35)', () => {
+  const base = {
+    kind: 'location',
+    senderName: 'Ana',
+    conversationId: 'c1',
+    conversationTitle: 'Familia',
+  };
+  it('names SOS, arrivals and low battery without the place name', () => {
+    expect(notificationFor({ ...base, payload: { event: 'sos' } })).toMatchObject({
+      message: '🚨 Ana pidió ayuda (SOS). Toca para ver dónde está.',
+      priority: 5,
+    });
+    expect(notificationFor({ ...base, payload: { event: 'arrived' } }).message).toBe(
+      'Ana llegó bien',
+    );
+    expect(
+      notificationFor({ ...base, payload: { event: 'place_arrived', place: 'Casa' } }).message,
+    ).toBe('Ana llegó a uno de sus lugares');
+    expect(notificationFor({ ...base, payload: { event: 'battery_low' } }).message).toBe(
+      'Ana tiene poca batería',
+    );
+    expect(notificationFor({ ...base, payload: { event: 'nope' } }).message).toBe(
+      'Ana compartió su ubicación',
+    );
+  });
+
+  it('an SOS reaches muted and open chats too', () => {
+    const now = new Date('2026-12-07T12:00:00Z');
+    const people = [
+      { user_id: 'me', muted: false, last_read_at: null, ntfy_topic: 't0' },
+      { user_id: 'b', muted: true, last_read_at: null, ntfy_topic: 't1' },
+      { user_id: 'c', muted: false, last_read_at: now.toISOString(), ntfy_topic: 't2' },
+    ];
+    expect(pickRecipients(people, 'me', now).map((r) => r.user_id)).toEqual([]);
+    expect(pickRecipients(people, 'me', now, true).map((r) => r.user_id)).toEqual(['b', 'c']);
+  });
+});

@@ -37,6 +37,11 @@ export function toUserMessage(error: unknown): string {
   if (message.includes('invalid_title')) return 'El nombre debe tener entre 1 y 60 caracteres.';
   if (message.includes('no_members')) return 'Elige al menos una persona.';
   if (message.includes('too_many_members')) return 'Un grupo admite hasta 50 personas.';
+  if (message.includes('location_unavailable'))
+    return 'No se pudo leer tu ubicación. Revisa que esté encendida.';
+  if (message.includes('too_many_links'))
+    return 'Ya tienes 5 enlaces activos. Espera a que venzan.';
+  if (message.includes('invalid_duration')) return 'Elige entre 15 minutos y 24 horas.';
   if (message.includes('invalid_location')) return 'No se pudo leer tu ubicación. Prueba de nuevo.';
   if (message.includes('location_permission_missing'))
     return 'Permite el acceso a tu ubicación para compartirla.';

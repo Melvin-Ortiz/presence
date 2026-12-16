@@ -3,6 +3,8 @@ import { AppState } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
 
+import { maybeAlertBattery } from '@/features/alerts/battery';
+
 import { readBattery } from './battery';
 import { pickBest, thinHistory, toHistoryRow, toLiveRow, type RawLocation } from './batch';
 import { emitLocalFix } from './local-fix';
@@ -66,10 +68,13 @@ async function send(userId: string, locations: RawLocation[]): Promise<void> {
   // Live row first: it is what people are watching. The server trigger keeps the row if this
   // one is older (docs/02, "Flujo de ubicación"), so a retry or a late duplicate is harmless.
   const live = deadline(LIVE_TIMEOUT_MS);
+  const level = await battery();
+  // Low battery notice for the circles (D35); never holds the upload.
+  void maybeAlertBattery(userId, level);
   try {
     const res = await supabase
       .from('live_locations')
-      .upsert(toLiveRow(userId, latest, await battery()), { onConflict: 'user_id' })
+      .upsert(toLiveRow(userId, latest, level), { onConflict: 'user_id' })
       .abortSignal(live.signal);
     if (res.error) throw res.error;
   } finally {

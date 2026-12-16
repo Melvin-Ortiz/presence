@@ -199,3 +199,15 @@ Prueba real de la dueña, en guagua de Santo Domingo a San Cristóbal: el marcad
 - Se elige desde el perfil de la persona ("Tu ubicación"), solo si comparten un círculo (los amigos sin círculo en común ya no ven la ubicación). Duraciones: 1 h, 8 h, hasta mañana, sin límite.
 - La exportación de datos incluye la lista y la pausa por círculo.
 - No verificado en teléfono. Pruebas SQL en `supabase/tests/9q_location_hides_test.sql` y capturas de la vista previa web.
+
+## D35. Lugares, SOS, "Llegué", enlace en vivo, batería baja y recorrido (v2.7, mejora)
+
+- Pedido de la dueña (16-dic-2026): implementar las seis ideas propuestas. Todo gratis: geocercas del sistema, Supabase y GitHub Pages.
+- Avisos en el chat: cada evento es un mensaje normal del chat del círculo (ubicación o texto) con `payload.event` (`sos`, `arrived`, `battery_low`, `place_arrived`, `place_left`). Así queda en el historial, respeta las reglas de chat que ya existen y no hace falta otra tabla. La notificación tiene texto fijo por evento y nunca el nombre del lugar (D10).
+- SOS: confirma antes de enviar; va a todos los chats de círculo, incluso en pausa, con la ubicación de ahora (o la última conocida si el GPS tarda más de 8 s). Es el único aviso urgente: salta silencios y la ventana de chat abierto, con prioridad máxima en ntfy.
+- "Llegué": manda tu ubicación al chat del círculo que ves en el mapa.
+- Batería baja: al bajar de 10 % se avisa una vez a los círculos donde no estás en pausa; se rearma al pasar de 20 %. Lo decide el envío de ubicación, así que funciona con la app cerrada mientras se comparte.
+- Lugares (`places`, máximo 20, radio 100/200/500 m, uno por círculo elegido): se guardan donde estás. El teléfono los vigila con geocercas del sistema (`expo-location`), sin GPS constante. Al entrar o salir se escribe en el chat de ese círculo, salvo en pausa (para todos o en ese círculo). Entre dos avisos del mismo lugar pasan al menos 3 min para que el borde no genere ráfagas.
+- Enlace en vivo (`location_links`): token aleatorio de 64 caracteres, de 15 min a 24 h, máximo 5 activos. La página `site/ver/` lo lee después de `#` (no llega al servidor web) y consulta `shared_location()` cada 5 s, que solo entrega nombre de pila, emoji, color y la ubicación mientras compartes; en pausa dice "pausó su ubicación". Se puede cortar antes desde Compartir. La clave publicable llega a la página por `config.js`, generado en el flujo de Pages.
+- Recorrido de hoy: línea en el mapa desde la medianoche con `location_history` (que ya existe y se borra solo) y los kilómetros, solo para ti.
+- No verificado en teléfono: geocercas con la app cerrada (Android puede tardar minutos en avisar), batería con la app cerrada y la página del enlace con datos reales. Pruebas SQL en `supabase/tests/9r_places_links_test.sql`, pruebas unitarias de reglas y capturas de la vista previa web y de la página.

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Ubicación compartida · Presence</title>
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css" />
+    <link rel="stylesheet" href="ver.css" />
+  </head>
+  <body class="live">
+    <div id="map" class="live-map" aria-label="Mapa"></div>
+    <section id="card" class="live-card loading" aria-live="polite">
+      <div class="live-head">
+        <span id="avatar" class="live-avatar" aria-hidden="true"></span>
+        <div class="live-text">
+          <h1 id="title">Cargando…</h1>
+          <p id="sub" class="muted"></p>
+        </div>
+      </div>
+      <a id="directions" class="live-button" hidden target="_blank" rel="noopener noreferrer"
+        >Cómo llegar</a
+      >
+      <p class="live-foot muted">
+        Compartido con <a href="../">Presence</a>. El enlace deja de funcionar solo cuando se acaba
+        el tiempo.
+      </p>
+    </section>
+    <script src="config.js"></script>
+    <script type="module" src="ver.js"></script>
+  </body>
+</html>

@@ -13,10 +13,14 @@ import {
   View,
 } from 'react-native';
 
+import { createLiveLink, endLiveLinks } from '@/features/alerts/links';
+import { circleChats, currentPoint, sendEvent } from '@/features/alerts/send';
+import { useUserId } from '@/features/auth/session';
 import { openDirectChat } from '@/features/chat/api';
 import { toUserMessage } from '@/lib/errors';
 import { isPaused, pauseLabel } from '@/location/pause';
 import { Avatar, Badge, ErrorText, Icon, IconButton, Text, type IconName } from '@/ui/components';
+import { ActionSheet } from '@/ui/ActionSheet';
 import { haptics } from '@/ui/haptics';
 import { fontFamily, radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -210,6 +214,9 @@ export function MemberDetail({
   canFollow = true,
   onCenter,
   onFollow,
+  circleId = null,
+  trail = null,
+  onTrail,
 }: {
   member: MapMember;
   isMe: boolean;
@@ -219,8 +226,17 @@ export function MemberDetail({
   canFollow?: boolean;
   onCenter: () => void;
   onFollow: () => void;
+  /** Circle on screen: "Ya llegué" goes to its chat. */
+  circleId?: string | null;
+  /** "3,2 km hoy" while my trail of today is drawn, null when hidden. */
+  trail?: string | null;
+  onTrail?: () => void;
 }) {
   const t = useTheme();
+  const userId = useUserId();
+  const [sheet, setSheet] = useState<'share' | 'sos' | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [sending, setSending] = useState<'arrived' | 'sos' | 'link' | null>(null);
   const l = member.location;
   const address = useAddress(member);
   const [chatError, setChatError] = useState<string | null>(null);
@@ -269,6 +285,72 @@ export function MemberDetail({
   async function onShare() {
     if (!l) return;
     await Share.share({ message: shareMessage(l.lat, l.lng, address.data ?? null) });
+  }
+
+  function say(text: string) {
+    setNotice(text);
+    setTimeout(() => setNotice(null), 4000);
+  }
+
+  async function run(kind: 'arrived' | 'sos' | 'link', task: () => Promise<void>) {
+    setSending(kind);
+    setChatError(null);
+    try {
+      await task();
+    } catch (e) {
+      haptics.warning();
+      setChatError(toUserMessage(e));
+    } finally {
+      setSending(null);
+    }
+  }
+
+  /** "Ya llegué": my location, to the chat of the circle on screen. */
+  function onArrived() {
+    void run('arrived', async () => {
+      const chat = (await circleChats()).find((c) => c.circle_id === circleId);
+      const point = await currentPoint();
+      if (!chat || !point) throw new Error('location_unavailable');
+      await sendEvent(userId, [chat.id], 'arrived', { point });
+      haptics.success();
+      say('Avisaste que llegaste bien.');
+    });
+  }
+
+  /** SOS: my location and an urgent notice to every circle, even while paused. */
+  function onSos() {
+    void run('sos', async () => {
+      const chats = await circleChats();
+      const point = await currentPoint();
+      if (!point) throw new Error('location_unavailable');
+      const n = await sendEvent(
+        userId,
+        chats.map((c) => c.id),
+        'sos',
+        { point },
+      );
+      haptics.success();
+      say(n === 1 ? 'SOS enviado a tu círculo.' : `SOS enviado a tus ${n} círculos.`);
+    });
+  }
+
+  /** A live link for someone without the app. */
+  function onLink(minutes: number) {
+    void run('link', async () => {
+      const link = await createLiveLink(minutes);
+      const hhmm = `${String(link.expires.getHours()).padStart(2, '0')}:${String(link.expires.getMinutes()).padStart(2, '0')}`;
+      await Share.share({
+        message: `Mira dónde estoy en tiempo real hasta las ${hhmm}: ${link.url}`,
+      });
+    });
+  }
+
+  function onEndLinks() {
+    if (!userId) return;
+    void run('link', async () => {
+      await endLiveLinks(userId);
+      say('Tus enlaces en vivo dejaron de funcionar.');
+    });
   }
 
   return (
@@ -327,23 +409,26 @@ export function MemberDetail({
         {l ? <Action icon="locate" label="Centrar" onPress={onCenter} /> : null}
         {isMe ? (
           <>
-            {l ? (
+            {onTrail ? (
               <Action
-                icon="share-outline"
-                label="Compartir"
-                a11yLabel="Compartir mi ubicación"
-                onPress={() => void onShare()}
+                icon="footsteps-outline"
+                label="Recorrido"
+                a11yLabel={trail ? 'Ocultar tu recorrido de hoy' : 'Ver tu recorrido de hoy'}
+                active={!!trail}
+                onPress={onTrail}
               />
             ) : null}
+            <Action
+              icon="share-outline"
+              label="Compartir"
+              a11yLabel="Compartir mi ubicación"
+              onPress={() => setSheet('share')}
+              busy={sending === 'link'}
+            />
             <Action
               icon="pause-circle-outline"
               label="Pausar"
               onPress={() => router.push('/pause')}
-            />
-            <Action
-              icon="person-circle-outline"
-              label="Perfil"
-              onPress={() => router.push('/settings/profile')}
             />
           </>
         ) : (
@@ -370,6 +455,108 @@ export function MemberDetail({
           </>
         )}
       </View>
+      {isMe ? (
+        <View style={styles.actions}>
+          {circleId ? (
+            <Action
+              icon="checkmark-done-outline"
+              label="Llegué"
+              a11yLabel="Avisar a este círculo que llegaste bien"
+              onPress={onArrived}
+              busy={sending === 'arrived'}
+            />
+          ) : null}
+          <Action
+            icon="home-outline"
+            label="Lugares"
+            a11yLabel="Tus lugares con aviso de llegada"
+            onPress={() => router.push('/places')}
+          />
+          <Action
+            icon="person-circle-outline"
+            label="Perfil"
+            onPress={() => router.push('/settings/profile')}
+          />
+          <Action
+            icon="alert-circle"
+            label="SOS"
+            a11yLabel="Pedir ayuda a tus círculos"
+            danger
+            onPress={() => setSheet('sos')}
+            busy={sending === 'sos'}
+          />
+        </View>
+      ) : null}
+      {trail ? (
+        <Text variant="caption" tone="muted" align="center">
+          {trail}
+        </Text>
+      ) : null}
+      {notice ? (
+        <Text variant="caption" tone="primary" align="center">
+          {notice}
+        </Text>
+      ) : null}
+      <ActionSheet
+        visible={sheet === 'share'}
+        onClose={() => setSheet(null)}
+        header={
+          <View style={styles.sheetHead}>
+            <Text variant="subheading">Compartir tu ubicación</Text>
+            <Text tone="muted">
+              El enlace en vivo funciona sin la app y deja de verse al terminar el tiempo.
+            </Text>
+          </View>
+        }
+        actions={[
+          {
+            id: '1h',
+            label: 'Enlace en vivo por 1 hora',
+            icon: 'link-outline',
+            onPress: () => onLink(60),
+          },
+          {
+            id: '8h',
+            label: 'Enlace en vivo por 8 horas',
+            icon: 'time-outline',
+            onPress: () => onLink(480),
+          },
+          ...(l
+            ? [
+                {
+                  id: 'now',
+                  label: 'Solo dónde estoy ahora',
+                  icon: 'paper-plane-outline' as const,
+                  onPress: () => void onShare(),
+                },
+              ]
+            : []),
+          {
+            id: 'end',
+            label: 'Cortar mis enlaces en vivo',
+            icon: 'trash-outline',
+            onPress: onEndLinks,
+          },
+          { id: 'cancel', label: 'Cancelar', icon: 'close', onPress: () => undefined },
+        ]}
+      />
+      <ActionSheet
+        visible={sheet === 'sos'}
+        onClose={() => setSheet(null)}
+        header={
+          <View style={styles.sheetHead}>
+            <Text variant="subheading">¿Enviar SOS?</Text>
+            <Text tone="muted">
+              Todos tus círculos recibirán una alerta urgente con tu ubicación de ahora, aunque
+              estés en pausa.
+            </Text>
+          </View>
+        }
+        actions={[
+          { id: 'go', label: 'Enviar SOS', icon: 'alert-circle', onPress: onSos },
+          { id: 'cancel', label: 'Cancelar', icon: 'close', onPress: () => undefined },
+        ]}
+      />
     </View>
   );
 }
@@ -432,6 +619,7 @@ function Action({
   busy,
   active,
   primary,
+  danger,
 }: {
   icon: IconName;
   label: string;
@@ -440,10 +628,12 @@ function Action({
   busy?: boolean;
   active?: boolean;
   primary?: boolean;
+  danger?: boolean;
 }) {
   const t = useTheme();
-  const filled = active || primary;
+  const filled = active || primary || danger;
   const fg = filled ? t.colors.onPrimary : t.colors.primary;
+  const fill = danger ? t.colors.danger : t.colors.primary;
   return (
     <Pressable
       accessibilityRole="button"
@@ -456,7 +646,7 @@ function Action({
       }}
       style={({ pressed }) => [
         styles.action,
-        { backgroundColor: filled ? t.colors.primary : t.colors.primarySoft },
+        { backgroundColor: filled ? fill : t.colors.primarySoft },
         pressed && styles.pressed,
       ]}
     >
@@ -512,6 +702,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actions: { flexDirection: 'row', gap: spacing.sm },
+  sheetHead: { gap: 4, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   action: {
     flex: 1,
     alignItems: 'center',

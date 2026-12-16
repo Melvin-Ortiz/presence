@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { onlineManager } from '@tanstack/react-query';
 import { AppState } from 'react-native';
 
+import { stopPlaces, syncPlaces } from '@/features/places/api';
 import { fetchProfile, updateProfile } from '@/features/profile/api';
 
 import { startForegroundWatch, stopForegroundWatch } from './foreground';
@@ -35,6 +36,8 @@ async function syncOnce(userId: string) {
     // Offline: keep the cached pause value.
   }
   await ensureSharing().catch(() => false);
+  // Places with arrival notices (D35): keep the phone's watch in step with the saved list.
+  await syncPlaces().catch(() => undefined);
   // Battery may have crossed the auto-saver limit since last time.
   await refreshSharingOptions().catch(() => undefined);
   await retryQueue().catch(() => undefined);
@@ -107,6 +110,7 @@ export async function resumeSharing(userId: string): Promise<PauseResult> {
 export async function stopSharingAndForget(): Promise<void> {
   stopForegroundWatch();
   await stopSharing().catch(() => undefined);
+  await stopPlaces().catch(() => undefined);
   await cancelStaleAlarm();
   await cancelPauseReminder();
   localStorage.removeItem(PENDING_KEY);

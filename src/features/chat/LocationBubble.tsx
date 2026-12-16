@@ -19,6 +19,7 @@ export function LocationBubble({
   label,
   meta,
   onLongPress,
+  event,
 }: {
   lat: number;
   lng: number;
@@ -27,6 +28,8 @@ export function LocationBubble({
   meta?: ReactNode;
   /** The bubble's menu (react, reply): these Pressables take the touch, so they forward it. */
   onLongPress?: () => void;
+  /** SOS or "Ya llegué" (D35): changes the title and, for SOS, the color. */
+  event?: string | null;
 }) {
   const styles = useStyles();
   const t = useTheme();
@@ -38,6 +41,13 @@ export function LocationBubble({
     }
   }
   const acc = accuracyText(accuracy ?? null);
+  const sos = event === 'sos';
+  const tone = sos ? t.colors.danger : t.colors.ok;
+  const title = sos
+    ? 'SOS · Necesito ayuda'
+    : event === 'arrived'
+      ? 'Ya llegué'
+      : 'Ubicación actual';
   return (
     <View style={styles.wrap}>
       <Pressable
@@ -65,11 +75,15 @@ export function LocationBubble({
           <Text style={styles.attribution}>© OpenStreetMap · OpenFreeMap</Text>
         </View>
         <View style={styles.info}>
-          <View style={[styles.infoIcon, { backgroundColor: withAlpha(t.colors.ok, 0.16) }]}>
-            <Icon name="location" size={16} color={t.colors.ok} />
+          <View style={[styles.infoIcon, { backgroundColor: withAlpha(tone, 0.16) }]}>
+            <Icon
+              name={sos ? 'alert-circle' : event === 'arrived' ? 'checkmark-done' : 'location'}
+              size={16}
+              color={tone}
+            />
           </View>
           <View style={styles.flex}>
-            <Text style={styles.title}>Ubicación actual</Text>
+            <Text style={[styles.title, sos && { color: t.colors.danger }]}>{title}</Text>
             <Text style={styles.sub} numberOfLines={1}>
               {acc ? `Precisión ${acc}` : 'Compartida desde el chat'}
             </Text>

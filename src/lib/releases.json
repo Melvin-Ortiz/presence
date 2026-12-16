@@ -1,5 +1,18 @@
 [
   {
+    "id": "2.7.0.5",
+    "title": "Lugares, SOS y enlace en vivo",
+    "date": "2026-12-16",
+    "changes": [
+      "Lugares: tu círculo sabe cuándo llegas o sales.",
+      "Botón SOS: alerta urgente con tu ubicación a todos tus círculos.",
+      "«Llegué» avisa a tu círculo con un toque.",
+      "Comparte un enlace en vivo por 1 u 8 horas, sin que la otra persona tenga la app.",
+      "Tu círculo sabe cuando te queda poca batería.",
+      "Mira tu recorrido de hoy en el mapa."
+    ]
+  },
+  {
     "id": "2.7.0.4",
     "title": "Ocúltate de una persona",
     "date": "2026-12-16",

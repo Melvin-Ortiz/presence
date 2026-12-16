@@ -2,6 +2,8 @@
 // Must be first: defines the background location task at module load, also when the OS
 // starts the app without UI (CONTRIBUTING.md, "Reglas de la app").
 import '@/location/task';
+// Places: arrival and departure notices from geofencing (D35).
+import '@/features/places/task';
 // Second: starts the app-start clock before anything renders.
 import { markAppReady } from '@/lib/telemetry/perf';
 

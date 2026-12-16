@@ -8,6 +8,7 @@ import { withSupabase } from 'npm:@supabase/server@1';
 
 import {
   isFresh,
+  locationEvent,
   notificationFor,
   pickRecipients,
   type Recipient,
@@ -41,7 +42,7 @@ export default {
       .eq('id', messageId)
       .eq('sender_id', userId)
       .is('notified_at', null)
-      .select('id, conversation_id, kind, created_at')
+      .select('id, conversation_id, kind, payload, created_at')
       .maybeSingle();
     if (claimError) return Response.json({ error: 'lookup_failed' }, { status: 500 });
     if (!message) return Response.json({ sent: 0, reason: 'not_found_or_done' });
@@ -95,6 +96,7 @@ export default {
       })),
       userId,
       now,
+      locationEvent(message.payload) === 'sos',
     );
 
     // deno-lint-ignore no-explicit-any
@@ -106,6 +108,7 @@ export default {
       conversationId: message.conversation_id,
       conversationTitle: title,
       request,
+      payload: message.payload,
     });
 
     // Direct push first (Android, no extra app); ntfy when the person has no device registered
