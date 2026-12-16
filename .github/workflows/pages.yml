@@ -1,8 +1,14 @@
 name: Public site
 
-# Publishes site/ (status page, help center and live location page) to GitHub Pages, free for public repositories.
-# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+# Publishes site/ (status page, help center, live location page and installers) to
+# https://presencerca.com on Hostinger, by FTP. While the repository is public it also keeps the
+# old copy on GitHub Pages (melvin-ortiz.github.io/presence), so links shared before the move keep
+# working; GitHub Pages is skipped once the repository is private (the free plan does not serve it).
 # The help center is generated from src/features/help/articles.ts, the same text the app shows.
+#
+# Hostinger secrets (Settings > Secrets and variables > Actions), from the FTP account of
+# presencerca.com in hPanel: FTP_HOST, FTP_USER, FTP_PASSWORD. Without them the Hostinger step
+# is skipped. The FTP account's folder must be the site's public_html.
 on:
   push:
     branches: [main]
@@ -17,6 +23,11 @@ on:
       - '.github/workflows/pages.yml'
   release:
     types: [published]
+  # Releases are created by release.yml with the workflow token, which does not start other
+  # workflows; this picks up the new installers once that run ends.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -31,10 +42,16 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+      SITE_URL: https://presencerca.com/
+      PUBLIC_REPO: ${{ github.event.repository.private == false }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -51,9 +68,49 @@ jobs:
           SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: node scripts/build-live-page.mjs
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - name: Installers on GitHub (old copy)
+        if: env.PUBLIC_REPO == 'true'
+        run: node scripts/build-downloads.mjs
+      - if: env.PUBLIC_REPO == 'true'
+        uses: actions/configure-pages@v6
+      - if: env.PUBLIC_REPO == 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - id: deployment
+        if: env.PUBLIC_REPO == 'true'
         uses: actions/deploy-pages@v5
+
+      - name: Prepare the Hostinger copy
+        id: hostinger
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+        run: |
+          if [ -z "$FTP_HOST" ]; then
+            echo "::notice::FTP_HOST is not set; skipping Hostinger."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          rm -rf out && cp -r site out
+          mkdir -p out/descargas
+          # The installers of the latest release live next to the site, so the page never sends
+          # visitors to GitHub (it stops serving them once the repository is private).
+          gh release download --repo "$GITHUB_REPOSITORY" --dir out/descargas \
+            --pattern '*.apk' --pattern '*.ipa' || echo "::warning::No release installers found"
+          DOWNLOAD_BASE_URL="${SITE_URL}descargas/" node scripts/build-downloads.mjs out/downloads.json
+      - name: Upload to Hostinger
+        if: steps.hostinger.outputs.skip != 'true'
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
+          # Compare by size only (a fresh checkout has new times), so the 130 MB APK uploads only
+          # when it changes. Old installers in descargas/ are removed with the rest; Hostinger's own
+          # files (.htaccess, .well-known for the certificate) are left alone. TLS is used when the
+          # server offers it; its certificate is for Hostinger's host name, so it is not checked.
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
+            set ftp:ssl-allow true; set ssl:verify-certificate no; set net:max-retries 3;
+            mirror --reverse --delete --ignore-time --parallel=4 --exclude-glob .well-known/ --exclude-glob .htaccess out/ ./;
+            bye"

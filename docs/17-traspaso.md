@@ -133,6 +133,15 @@ Pendiente en la web:
 
 Preguntar antes de fusionar cualquier texto público nuevo: es la cara de la empresa.
 
+## 10a. Mudanza a presencerca.com y repositorio privado (16 de diciembre de 2026)
+
+Decisión de la persona dueña: el repositorio pasa a **privado el 1 de enero de 2027** para proteger el código, los documentos y el historial. GitHub Pages gratis no sirve repositorios privados, así que la web y los instaladores se mudan a su hosting de **Hostinger** con el dominio **https://presencerca.com** (comprado por ella; es la única excepción a la regla de costo cero).
+
+- La dirección de la web está en una sola constante, `SITE_URL` en `src/lib/site.ts` (enlaces en vivo `ver/`, ayuda `ayuda/` y estado `estado/`). Llega a las apps instaladas por OTA.
+- `pages.yml` sube la web por FTP a Hostinger (secretos `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, los pone ella) con los instaladores de la última versión en `descargas/` y `downloads.json` apuntando ahí. Mientras el repositorio sea público, también deja la copia vieja en GitHub Pages para que los enlaces ya compartidos sigan abriendo; con el repositorio privado ese paso se salta solo. Se vuelve a ejecutar al terminar `release.yml`.
+- La migración `20270104000000_site_presencerca.sql` cambia la dirección del logo de los correos.
+- Pendiente para el 1 de enero: los datos de la página de estado se leen de la rama `status-data` en `raw.githubusercontent.com`, que deja de responder con el repositorio privado, y el monitor cada 5 minutos gastaría más que toda la cuota gratis de Actions de un repositorio privado. Decidir con la dueña una opción sin costo antes de cambiarlo. También: compilación de iPhone solo en versiones y no en cada PR, y revisar `backup.yml` (pensado para repositorio público).
+
 ## 11. Pendientes y lo no verificado
 
 De la persona dueña:

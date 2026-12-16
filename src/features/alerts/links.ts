@@ -1,9 +1,10 @@
 // Live links (D35): a secret link that shows my live location on the website until it expires,
 // for someone without the app (a taxi ride, a meeting).
+import { SITE_URL } from '@/lib/site';
 import { supabase } from '@/lib/supabase';
 
 /** The page that shows a link. The token goes after #, so it never reaches the web server. */
-export const LIVE_LINK_PAGE = 'https://melvin-ortiz.github.io/presence/ver/';
+export const LIVE_LINK_PAGE = `${SITE_URL}ver/`;
 
 export function liveLinkUrl(token: string): string {
   return `${LIVE_LINK_PAGE}#${token}`;
