@@ -16,6 +16,7 @@ const card = document.getElementById('card');
 const title = document.getElementById('title');
 const sub = document.getElementById('sub');
 const avatar = document.getElementById('avatar');
+const badgeText = document.getElementById('badge-text');
 const directions = document.getElementById('directions');
 
 let maplibregl = null;
@@ -34,8 +35,18 @@ function readToken() {
 }
 let token = readToken();
 
+const BADGES = {
+  live: 'En vivo',
+  'live stale': 'Última ubicación',
+  paused: 'En pausa',
+  ended: 'Terminó',
+  error: 'Sin conexión',
+  loading: 'Cargando',
+};
+
 function show(state, heading, text) {
   card.className = 'live-card ' + state;
+  badgeText.textContent = BADGES[state] || '';
   title.textContent = heading;
   sub.textContent = text || '';
   if (state !== 'live') directions.hidden = true;

@@ -16,6 +16,9 @@
       <div class="live-head">
         <span id="avatar" class="live-avatar" aria-hidden="true"></span>
         <div class="live-text">
+          <p id="badge" class="live-badge">
+            <span class="live-dot" aria-hidden="true"></span><span id="badge-text">Cargando</span>
+          </p>
           <h1 id="title">Cargando…</h1>
           <p id="sub" class="muted"></p>
         </div>
@@ -23,10 +26,20 @@
       <a id="directions" class="live-button" hidden target="_blank" rel="noopener noreferrer"
         >Cómo llegar</a
       >
-      <p class="live-foot muted">
-        Compartido con <a href="../">Presence</a>. El enlace deja de funcionar solo cuando se acaba
-        el tiempo.
-      </p>
+      <aside class="promo" aria-labelledby="promo-title">
+        <picture>
+          <source srcset="../img/logo-dark.webp" media="(prefers-color-scheme: dark)" />
+          <img src="../img/logo.webp" alt="" width="40" height="40" />
+        </picture>
+        <div>
+          <h2 id="promo-title">Comparte tu ubicación con quien tú quieras</h2>
+          <p class="muted">
+            Presence es gratis y sin anuncios. Tú decides quién te ve y puedes pausar cuando
+            quieras.
+          </p>
+          <a class="promo-link" href="../#instalar">Conocer Presence</a>
+        </div>
+      </aside>
     </section>
     <script src="config.js"></script>
     <script type="module" src="ver.js"></script>
