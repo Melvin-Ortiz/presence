@@ -189,3 +189,13 @@ Prueba real de la dueña, en guagua de Santo Domingo a San Cristóbal: el marcad
 - Los mapas abiertos se enteran porque la RPC toca la fila del perfil (evento UPDATE de `profiles`). No se agregó `circle_members` a Realtime: sus eventos DELETE no pasan por RLS y revelarían quién está en qué círculo.
 - Pantalla Pausa: sección "Pausar en" (todos o un círculo) cuando hay más de un círculo. Desde el mapa, si ese círculo es el que está en pausa, viene elegido. El recordatorio antes de reanudar es solo para la pausa para todos. Sin conexión no se puede pausar un solo círculo.
 - No verificado en teléfono. Pruebas SQL en `supabase/tests/9p_circle_pause_test.sql` y capturas de la vista previa web.
+
+## D34. Ocultar mi ubicación a una persona (v2.7, mejora)
+
+- Pedido de la dueña (15-dic-2026): que alguien concreto no te vea en el mapa aunque sea tu amigo y comparta uno o varios círculos contigo.
+- Tabla `location_hides (owner_id, viewer_id, until)`; `until` = `infinity` sin límite. Solo la dueña de la fila la lee; se escribe solo con la RPC `set_location_hide(viewer, until)` (nulo = mostrarme otra vez). `live_locations` excluye a quien se oculta de ti (`private.hidden_from_me()`).
+- La persona oculta te ve "En pausa" (con la hora de fin, como una pausa) gracias a la RPC `public.hidden_from_me()`; no recibe aviso. Chats, amistad y círculos no cambian: esa es la diferencia con bloquear.
+- Límite dicho en la pantalla: si alguien del círculo le comenta dónde estás, podría notarlo.
+- Se elige desde el perfil de la persona ("Tu ubicación"), solo si comparten un círculo (los amigos sin círculo en común ya no ven la ubicación). Duraciones: 1 h, 8 h, hasta mañana, sin límite.
+- La exportación de datos incluye la lista y la pausa por círculo.
+- No verificado en teléfono. Pruebas SQL en `supabase/tests/9q_location_hides_test.sql` y capturas de la vista previa web.
