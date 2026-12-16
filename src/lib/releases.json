@@ -1,5 +1,15 @@
 [
   {
+    "id": "2.7.0.4",
+    "title": "Ocúltate de una persona",
+    "date": "2026-12-16",
+    "changes": [
+      "Oculta tu ubicación a una persona concreta.",
+      "Te verá «En pausa» y no se le avisa.",
+      "Desde su perfil, en «Tu ubicación»."
+    ]
+  },
+  {
     "id": "2.7.0.3",
     "title": "Pausa por círculo",
     "date": "2026-12-16",

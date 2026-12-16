@@ -55,7 +55,11 @@ async function collect(admin: Admin, userId: string) {
     push_devices: await many('push_tokens', 'platform, created_at, updated_at'),
     live_location: await one('live_locations'),
     location_history: await many('location_history', '*', 'recorded_at'),
-    circles: await many('circle_members', 'role, joined_at, circle:circles(id, name)', 'joined_at'),
+    circles: await many(
+      'circle_members',
+      'role, joined_at, sharing_paused_until, circle:circles(id, name)',
+      'joined_at',
+    ),
     invites_created: await all((from, to) =>
       admin
         .from('circle_invites')
@@ -102,6 +106,15 @@ async function collect(admin: Admin, userId: string) {
         .from('blocks')
         .select('blocked_id, created_at')
         .eq('blocker_id', userId)
+        .order('created_at')
+        .range(from, to),
+    ),
+    // People I hide my location from (D34).
+    location_hides: await all((from, to) =>
+      admin
+        .from('location_hides')
+        .select('viewer_id, until, created_at')
+        .eq('owner_id', userId)
         .order('created_at')
         .range(from, to),
     ),

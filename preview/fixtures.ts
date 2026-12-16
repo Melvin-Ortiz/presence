@@ -2,7 +2,9 @@
 import type { QueryClient } from '@tanstack/react-query';
 
 import { chatKeys } from '@/features/chat/api';
+import { friendKeys } from '@/features/friends/api';
 import { mapKeys } from '@/features/map/api';
+import { hideKeys } from '@/features/hides/api';
 import { circlePauseKey } from '@/features/pause/api';
 import type { MapMember } from '@/features/map/model';
 import { queryKeys } from '@/lib/query';
@@ -103,6 +105,22 @@ function seedAll(client: QueryClient) {
     { id: CIRCLE, name: 'Familia 🏡' },
     { id: 'c2', name: 'Trabajo' },
   ]);
+  client.setQueryData(friendKeys.requests, []);
+  client.setQueryData(friendKeys.friends, []);
+  for (const p of people) {
+    const card = {
+      id: p.id,
+      display_name: p.name,
+      avatar_url: null,
+      avatar_emoji: p.id === 'u3' ? '🦊' : null,
+      color: p.color,
+      status_text: p.status,
+    };
+    client.setQueryData(friendKeys.relationship(p.id), { state: 'none', requestId: null });
+    client.setQueryData(friendKeys.profile(p.id), null);
+    client.setQueryData(friendKeys.person(p.id), card);
+  }
+  client.setQueryData(hideKeys.mine, [{ viewer_id: 'u4', until: 'infinity' }]);
   client.setQueryData(circlePauseKey(ME), [
     { circle_id: CIRCLE, name: 'Familia 🏡', until: null },
     { circle_id: 'c2', name: 'Trabajo', until: 'infinity' },

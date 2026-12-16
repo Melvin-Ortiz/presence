@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 
 import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
+import { fetchHiddenFromMe } from '@/features/hides/api';
 import { onLocalFix } from '@/location/local-fix';
 import { effectivePause } from '@/location/pause';
 
@@ -37,6 +38,9 @@ type MemberRow = {
 };
 
 export async function fetchMapMembers(circleId: string): Promise<Omit<MapMember, 'location'>[]> {
+  // Who hides from me (D34): shown "En pausa" like a pause. If the call fails, the map still
+  // loads; RLS already keeps their location out.
+  const hiding = fetchHiddenFromMe().catch(() => new Map<string, string>());
   const { data, error } = await supabase
     .from('circle_members')
     .select(
@@ -45,6 +49,7 @@ export async function fetchMapMembers(circleId: string): Promise<Omit<MapMember,
     .eq('circle_id', circleId)
     .order('joined_at');
   if (error) throw error;
+  const hidden = await hiding;
   return (data as unknown as MemberRow[])
     .filter((r) => r.profile)
     .map(({ user_id, sharing_paused_until, profile }) => ({
@@ -55,7 +60,10 @@ export async function fetchMapMembers(circleId: string): Promise<Omit<MapMember,
       status_text: profile.status_text,
       color: profile.color,
       // Paused for everyone or only here: the map shows the person "En pausa" either way.
-      sharing_paused_until: effectivePause(profile.sharing_paused_until, sharing_paused_until),
+      sharing_paused_until: effectivePause(
+        effectivePause(profile.sharing_paused_until, sharing_paused_until),
+        hidden.get(user_id),
+      ),
       permission_status: profile.permission_status,
     }));
 }
