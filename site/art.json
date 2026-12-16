@@ -141,6 +141,13 @@
       "alt": "",
       "width": 1248,
       "height": 832
+    },
+    "history-map": {
+      "light": "img/art/history-map.webp",
+      "dark": "img/art/history-map-dark.webp",
+      "alt": "",
+      "width": 1152,
+      "height": 864
     }
   }
 }
