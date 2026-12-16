@@ -100,13 +100,6 @@
       "width": 1024,
       "height": 1024
     },
-    "hero-backdrop": {
-      "light": "img/art/hero-backdrop.webp",
-      "dark": "img/art/hero-backdrop-dark.webp",
-      "alt": "",
-      "width": 1344,
-      "height": 756
-    },
     "final-backdrop": {
       "light": "img/art/final-backdrop.webp",
       "dark": "img/art/final-backdrop-dark.webp",
