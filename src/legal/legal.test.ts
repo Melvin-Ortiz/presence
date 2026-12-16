@@ -56,7 +56,7 @@ describe('legal documents', () => {
     }
     expect(pendingPlaceholders(allDocumentsMarkdown())).toEqual([]);
     expect(documentMarkdown(legalDocument('terminos')!)).toContain(
-      'Vigente desde el 10 de diciembre de 2026, por tiempo indefinido.',
+      'Vigente desde el 16 de diciembre de 2026, por tiempo indefinido.',
     );
   });
 
@@ -83,7 +83,7 @@ describe('legal documents', () => {
   });
 
   it('builds download files', () => {
-    expect(documentFileName(legalDocument('terminos')!)).toBe('presence-terminos-v1.1.md');
+    expect(documentFileName(legalDocument('terminos')!)).toBe('presence-terminos-v1.2.md');
     expect(ALL_DOCUMENTS_FILE).toMatch(/\.md$/);
     const all = allDocumentsMarkdown();
     for (const d of LEGAL_DOCUMENTS) expect(all).toContain(`# ${d.title}`);

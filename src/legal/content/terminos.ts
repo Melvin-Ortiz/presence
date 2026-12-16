@@ -18,7 +18,9 @@ Guardamos la versión de cada documento que aceptas y la fecha y hora de la acep
 
 Presence permite a grupos de personas que se conocen ("círculos") ver en un mapa la ubicación que cada uno decide compartir y conversar por chat. El servicio es **gratuito** y no tiene anuncios.
 
-Presence **no es un servicio de emergencias** ni de seguridad. La ubicación puede retrasarse, ser imprecisa o no actualizarse por la señal, la batería, los ajustes del teléfono o fallos del servicio. En una emergencia, llama a los servicios de emergencia de tu país.
+Presence **no es un servicio de emergencias** ni de seguridad. La ubicación puede retrasarse, ser imprecisa o no actualizarse por la señal, la batería, los ajustes del teléfono o fallos del servicio. Los avisos automáticos (SOS, posible choque, batería baja, llegada, quedarse quieto) y las horas estimadas pueden fallar, retrasarse o no llegar, y no sustituyen llamar a los servicios de emergencia de tu país. En una emergencia, llámalos.
+
+El **Círculo familiar** es solo para que adultos con responsabilidad legal sobre un menor (padres, madres o tutores) vean la ubicación de ese menor, con su conocimiento: el menor ve qué ven sus tutores antes de unirse. No puedes usarlo para vigilar a otro adulto ni a un menor que no esté a tu cargo.
 
 ## 4. Requisitos
 
