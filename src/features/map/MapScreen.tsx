@@ -253,7 +253,8 @@ function LiveMap({
   const followGone =
     !!followedMember &&
     (!followed || isPaused(followedMember.sharing_paused_until) || isStale(followed.recorded_at));
-  const tracking = !!followedMember && !followGone;
+  // Following myself only moves the camera: there is no route from me to me.
+  const tracking = !!followedMember && !followGone && followedMember.user_id !== userId;
   const routeFrom = tracking ? myLoc : null;
   const routeTo = tracking ? followed : null;
   const live = useFollowRoute(routeFrom, routeTo);
@@ -334,9 +335,20 @@ function LiveMap({
     const l = m.location;
     if (l) camera.current?.flyTo({ center: [l.lng, l.lat], zoom, duration: 1200 });
   };
+  // Tap a person (marker or list) to select them and keep the camera on them as they move.
+  // One at a time: tapping another switches the focus, tapping the selected one releases it.
   const pick = (m: MapMember) => {
+    haptics.tap();
+    if (selected === m.user_id) {
+      setSelected(null);
+      setFollowing(null);
+      setLevel(0);
+      return;
+    }
     setSelected(m.user_id);
     setLevel(2);
+    // Someone who turned off "Permitir que me sigan" is selected but never followed.
+    setFollowing(blockedFollow.has(m.user_id) ? null : m.user_id);
     flyTo(m, 15);
   };
   const enterImmersive = () => {
@@ -484,11 +496,7 @@ function LiveMap({
               member={m}
               isMe={m.user_id === userId}
               selected={m.user_id === selected}
-              onPress={() => {
-                haptics.tap();
-                setSelected(m.user_id);
-                setLevel(2);
-              }}
+              onPress={() => pick(m)}
             />
           ) : null,
         )}
