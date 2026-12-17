@@ -128,13 +128,119 @@ a {
 img[data-art-img] {
   transition: opacity 0.45s ease;
 }
+/* While it is on its way (slow connection), its own box, already at its final size, is a soft
+   skeleton that pulses; the art replaces it the moment it has arrived. */
 img[data-art-img].art-wait {
-  opacity: 0;
+  background: color-mix(in srgb, var(--alt) 75%, transparent);
+  border-radius: var(--radius);
+  animation: skel 1.6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   img[data-art-img] {
     transition: none;
   }
+}
+/* Skeletons: the shape of what is loading, so the page keeps its layout on a slow connection.
+   Only opacity moves, which the compositor does alone. */
+.skel {
+  display: inline-block;
+  vertical-align: middle;
+  min-width: 4em;
+  height: 0.9em;
+  border-radius: 8px;
+  background: var(--alt);
+  color: transparent !important;
+  animation: skel 1.6s ease-in-out infinite;
+  user-select: none;
+}
+.skel-block {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 1em;
+}
+@keyframes skel {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel,
+  img[data-art-img].art-wait {
+    animation: none;
+  }
+}
+
+/* Connection notice: shown while the device is offline, and briefly when it comes back */
+.net-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px 10px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 600;
+  transform: translate(-50%, 140%);
+  opacity: 0;
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.3, 0.4, 1),
+    opacity 0.3s ease;
+  pointer-events: none;
+}
+.net-toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+.net-toast i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #f59e0b 22%, transparent);
+}
+.net-toast.ok i {
+  background: #16a34a;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #16a34a 22%, transparent);
+}
+
+/* A section that could not load its data: what happened and a way to try again */
+.load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  list-style: none;
+}
+.load-error b {
+  color: var(--text);
+}
+.load-error button {
+  font: inherit;
+  font-weight: 650;
+  color: var(--primary);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.load-error button:hover {
+  background: var(--surface);
 }
 img {
   max-width: 100%;

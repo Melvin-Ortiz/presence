@@ -88,6 +88,7 @@ async function loadMap() {
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.on('load', () => {
+      document.getElementById('map').classList.add('map-ready');
       map.addSource('accuracy', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },

@@ -339,3 +339,35 @@
     gap: 10px;
   }
 }
+
+/* Skeletons while the monitor's files arrive (status.js replaces them) */
+.st-skel {
+  display: grid;
+  gap: 10px;
+}
+.st-skel-name {
+  width: 38%;
+  height: 1.1em;
+}
+.st-skel-bars {
+  height: 34px;
+  border-radius: 6px;
+}
+.st-skel-short {
+  width: 55%;
+}
+.st-incidents .st-skel {
+  padding-bottom: 16px;
+}
+.st-incidents .st-skel:last-child {
+  padding-bottom: 0;
+}
+/* The figures paint their text with a gradient; the skeleton needs a plain box instead */
+.st-kpis b.skel {
+  display: block;
+  width: 3.2em;
+  height: 1.1em;
+  background: var(--alt);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}

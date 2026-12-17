@@ -32,9 +32,8 @@
       im.onerror = fail;
     });
   }
-  var artSlots = all('[data-art]').filter(function (el) {
-    return el.querySelector('img[data-art-img]');
-  });
+  // Every slot: one whose art failed is filled again when the connection comes back.
+  var artSlots = all('[data-art]');
   var onScreen = [];
   var warmed = {};
   var saveData = navigator.connection && navigator.connection.saveData;
@@ -62,6 +61,7 @@
           if (e.isIntersecting) {
             if (i < 0) onScreen.push(e.target);
             var img = e.target.querySelector('img[data-art-img]');
+            if (!img) return;
             if (img.complete) warm(e.target);
             else
               img.addEventListener('load', function () {

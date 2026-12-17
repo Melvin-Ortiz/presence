@@ -221,3 +221,43 @@
 .live-card.ended {
   background: var(--warn-soft);
 }
+
+/* Until the map and the first answer arrive: the shape of a map and of the card, pulsing */
+.live-map:not(.map-ready):not(.no-map)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 86px,
+      color-mix(in srgb, var(--surface) 70%, transparent) 86px 96px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 70px,
+      color-mix(in srgb, var(--surface) 70%, transparent) 70px 80px
+    ),
+    var(--alt);
+  animation: skel 1.6s ease-in-out infinite;
+}
+.live-card.loading .live-avatar {
+  animation: skel 1.6s ease-in-out infinite;
+}
+.live-card.loading .live-text h1 {
+  width: 11em;
+  max-width: 100%;
+  border-radius: 8px;
+  background: var(--alt);
+  color: transparent;
+  animation: skel 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-map:not(.map-ready):not(.no-map)::before,
+  .live-card.loading .live-avatar,
+  .live-card.loading .live-text h1 {
+    animation: none;
+  }
+}

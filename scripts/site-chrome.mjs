@@ -220,6 +220,11 @@ export const PAGES = [
   { file: 'site/instalar/index.html', base: '../', current: 'instalar' },
   { file: 'site/estado/index.html', base: '../', current: 'estado' },
   { file: 'site/ver/index.html', base: '../', current: 'ver' },
+  // Error pages are served at whatever address failed, so their links start at the site root.
+  { file: 'site/404.html', base: '/', current: 'error' },
+  { file: 'site/403.html', base: '/', current: 'error' },
+  { file: 'site/500.html', base: '/', current: 'error' },
+  { file: 'site/503.html', base: '/', current: 'error' },
 ];
 
 const BLOCKS = [
