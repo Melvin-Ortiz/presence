@@ -108,17 +108,33 @@ body::before {
 a {
   color: var(--primary);
 }
-/* A short cross-fade when the theme changes */
-.theming,
-.theming *,
-.theming *::before,
-.theming *::after {
-  transition:
-    background-color 0.35s ease,
-    border-color 0.35s ease,
-    color 0.35s ease,
-    fill 0.35s ease,
-    stroke 0.35s ease !important;
+/* A short cross-fade when the theme changes: the compositor blends a snapshot of the page before
+   and after, so the change costs one style pass however much the page has (presence.js). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: ease;
+}
+/* Loops of a part of the page that is out of view stay still until it comes back (presence.js) */
+.anim-off,
+.anim-off::before,
+.anim-off::after,
+.anim-off *,
+.anim-off *::before,
+.anim-off *::after {
+  animation-play-state: paused !important;
+}
+/* Generated art fades in once it has arrived, never showing a half-loaded image */
+img[data-art-img] {
+  transition: opacity 0.45s ease;
+}
+img[data-art-img].art-wait {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  img[data-art-img] {
+    transition: none;
+  }
 }
 img {
   max-width: 100%;

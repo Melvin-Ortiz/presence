@@ -3,197 +3,197 @@
   "note": "Piezas de arte generadas. Vacío = la web usa sus dibujos SVG. Ver docs/19-prompts-arte-web.md.",
   "slots": {
     "hero-main": {
-      "light": "img/art/hero-main.png",
-      "dark": "img/art/hero-main-dark.png",
+      "light": "img/art/hero-main.webp?v=b2d431d5a5",
+      "dark": "img/art/hero-main-dark.webp?v=5425925f76",
       "alt": "Mapa isométrico con pines de personas, burbujas de chat y un pin grande violeta",
       "width": 1152,
       "height": 864
     },
     "promise-1": {
-      "light": "img/art/promise-1.webp",
-      "dark": "img/art/promise-1-dark.webp",
+      "light": "img/art/promise-1.webp?v=9b3e4ff404",
+      "dark": "img/art/promise-1-dark.webp?v=c2dec840d2",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "promise-2": {
-      "light": "img/art/promise-2.webp",
-      "dark": "img/art/promise-2-dark.webp",
+      "light": "img/art/promise-2.webp?v=9d4fa8a5e8",
+      "dark": "img/art/promise-2-dark.webp?v=82f2205da4",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "promise-3": {
-      "light": "img/art/promise-3.webp",
-      "dark": "img/art/promise-3-dark.webp",
+      "light": "img/art/promise-3.webp?v=21742155de",
+      "dark": "img/art/promise-3-dark.webp?v=6bf65a16e1",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "chapter-1": {
-      "light": "img/art/chapter-1.webp",
-      "dark": "img/art/chapter-1-dark.webp",
+      "light": "img/art/chapter-1.webp?v=008128f857",
+      "dark": "img/art/chapter-1-dark.webp?v=c1225ceba3",
       "alt": "",
       "width": 1152,
       "height": 864
     },
     "chapter-1-deco": {
-      "light": "img/art/chapter-1-deco.webp",
-      "dark": "img/art/chapter-1-deco-dark.webp",
+      "light": "img/art/chapter-1-deco.webp?v=7cb4139359",
+      "dark": "img/art/chapter-1-deco-dark.webp?v=029c9f84c9",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "chapter-2": {
-      "light": "img/art/chapter-2.webp",
-      "dark": "img/art/chapter-2-dark.webp",
+      "light": "img/art/chapter-2.webp?v=ebbeb7d7e8",
+      "dark": "img/art/chapter-2-dark.webp?v=536b7aaabd",
       "alt": "",
       "width": 1152,
       "height": 864
     },
     "chapter-2-deco": {
-      "light": "img/art/chapter-2-deco.webp",
-      "dark": "img/art/chapter-2-deco-dark.webp",
+      "light": "img/art/chapter-2-deco.webp?v=ae2570352c",
+      "dark": "img/art/chapter-2-deco-dark.webp?v=eac14ec9c1",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "chapter-3": {
-      "light": "img/art/chapter-3.webp",
-      "dark": "img/art/chapter-3-dark.webp",
+      "light": "img/art/chapter-3.webp?v=c62f87955e",
+      "dark": "img/art/chapter-3-dark.webp?v=95e3ed6c8f",
       "alt": "",
       "width": 1152,
       "height": 864
     },
     "chapter-3-deco": {
-      "light": "img/art/chapter-3-deco.webp",
-      "dark": "img/art/chapter-3-deco-dark.webp",
+      "light": "img/art/chapter-3-deco.webp?v=0aae48683e",
+      "dark": "img/art/chapter-3-deco-dark.webp?v=172254b816",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "chapter-4": {
-      "light": "img/art/chapter-4.webp",
-      "dark": "img/art/chapter-4-dark.webp",
+      "light": "img/art/chapter-4.webp?v=5e30359bf3",
+      "dark": "img/art/chapter-4-dark.webp?v=36d2e6990c",
       "alt": "",
       "width": 1152,
       "height": 864
     },
     "chapter-4-deco": {
-      "light": "img/art/chapter-4-deco.webp",
-      "dark": "img/art/chapter-4-deco-dark.webp",
+      "light": "img/art/chapter-4-deco.webp?v=c8ebe990de",
+      "dark": "img/art/chapter-4-deco-dark.webp?v=b57b54df4f",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "chapter-5": {
-      "light": "img/art/chapter-5.webp",
-      "dark": "img/art/chapter-5-dark.webp",
+      "light": "img/art/chapter-5.webp?v=20ecd7a898",
+      "dark": "img/art/chapter-5-dark.webp?v=0d455627d7",
       "alt": "",
       "width": 1152,
       "height": 864
     },
     "chapter-5-deco": {
-      "light": "img/art/chapter-5-deco.webp",
-      "dark": "img/art/chapter-5-deco-dark.webp",
+      "light": "img/art/chapter-5-deco.webp?v=ba38ffce3b",
+      "dark": "img/art/chapter-5-deco-dark.webp?v=f1466fd216",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "final-backdrop": {
-      "light": "img/art/final-backdrop.webp",
-      "dark": "img/art/final-backdrop-dark.webp",
+      "light": "img/art/final-backdrop.webp?v=32a8613fd4",
+      "dark": "img/art/final-backdrop-dark.webp?v=e58518b45a",
       "alt": "",
       "width": 1493,
       "height": 640
     },
     "final-city": {
-      "light": "img/art/final-city.webp",
-      "dark": "img/art/final-city-dark.webp",
+      "light": "img/art/final-city.webp?v=e0baccf9ff",
+      "dark": "img/art/final-city-dark.webp?v=dc235025de",
       "alt": "Una ciudad isométrica conectada con pines de amigos unidos a un gran pin violeta",
       "width": 1344,
       "height": 756
     },
     "final-phone": {
-      "light": "img/art/final-phone.webp",
-      "dark": "img/art/final-phone-dark.webp",
+      "light": "img/art/final-phone.webp?v=489b8c8020",
+      "dark": "img/art/final-phone-dark.webp?v=4d83f65259",
       "alt": "Un teléfono con el mapa de Presence, avatares y una ruta, rodeado de iconos de seguridad y avisos",
       "width": 1152,
       "height": 864
     },
     "install-device": {
-      "light": "img/art/install-device.webp",
-      "dark": "img/art/install-device-dark.webp",
+      "light": "img/art/install-device.webp?v=73fcd8ef21",
+      "dark": "img/art/install-device-dark.webp?v=024a5c5608",
       "alt": "Un smartphone inclinado con el mapa de Presence, pines de avatar y una ruta, sobre una plataforma",
       "width": 797,
       "height": 996
     },
     "privacy-shield": {
-      "light": "img/art/privacy-shield.webp",
-      "dark": "img/art/privacy-shield-dark.webp",
+      "light": "img/art/privacy-shield.webp?v=01c387fbd4",
+      "dark": "img/art/privacy-shield-dark.webp?v=aa3a2be9d8",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "history-deco": {
-      "light": "img/art/history-deco.webp",
-      "dark": "img/art/history-deco-dark.webp",
+      "light": "img/art/history-deco.webp?v=589f59ac37",
+      "dark": "img/art/history-deco-dark.webp?v=5967debf75",
       "alt": "",
       "width": 1024,
       "height": 1024
     },
     "city-map": {
-      "light": "img/art/city-map.webp",
-      "dark": "img/art/city-map-dark.webp",
+      "light": "img/art/city-map.webp?v=4bb61b281c",
+      "dark": "img/art/city-map-dark.webp?v=bf63563801",
       "alt": "",
       "width": 1248,
       "height": 832
     },
     "history-map": {
-      "light": "img/art/history-map.webp",
-      "dark": "img/art/history-map-dark.webp",
+      "light": "img/art/history-map.webp?v=f9628564aa",
+      "dark": "img/art/history-map-dark.webp?v=988feb625b",
       "alt": "",
       "width": 1152,
       "height": 864
     },
     "faq-art": {
-      "light": "img/art/faq-art.webp",
-      "dark": "img/art/faq-art-dark.webp",
+      "light": "img/art/faq-art.webp?v=5a0c11f7d7",
+      "dark": "img/art/faq-art-dark.webp?v=b61befa88d",
       "alt": "Globos de pregunta y chat con un icono de información sobre una plataforma",
       "width": 895,
       "height": 765
     },
     "chip-android": {
-      "light": "img/art/chip-android.webp",
-      "dark": "img/art/chip-android-dark.webp",
+      "light": "img/art/chip-android.webp?v=1419f5f732",
+      "dark": "img/art/chip-android-dark.webp?v=5d3c206fb1",
       "alt": "Icono 3D de Android",
       "width": 814,
       "height": 836
     },
     "chip-apple": {
-      "light": "img/art/chip-apple.webp",
-      "dark": "img/art/chip-apple-dark.webp",
+      "light": "img/art/chip-apple.webp?v=9d2d0fd1dd",
+      "dark": "img/art/chip-apple-dark.webp?v=3b295f00dd",
       "alt": "Icono 3D de Apple",
       "width": 814,
       "height": 836
     },
     "chip-cloud": {
-      "light": "img/art/chip-cloud.webp",
-      "dark": "img/art/chip-cloud-dark.webp",
+      "light": "img/art/chip-cloud.webp?v=aa7b5efff4",
+      "dark": "img/art/chip-cloud-dark.webp?v=73b3dd0142",
       "alt": "Nube 3D de descarga",
       "width": 803,
       "height": 620
     },
     "chip-done": {
-      "light": "img/art/chip-done.webp",
-      "dark": "img/art/chip-done-dark.webp",
+      "light": "img/art/chip-done.webp?v=d74a21d157",
+      "dark": "img/art/chip-done-dark.webp?v=dd3503db0f",
       "alt": "Insignia 3D de verificación",
       "width": 889,
       "height": 830
     },
     "footer-pin": {
-      "light": "img/art/footer-pin.webp",
-      "dark": "img/art/footer-pin-dark.webp",
+      "light": "img/art/footer-pin.webp?v=2cd4028372",
+      "dark": "img/art/footer-pin-dark.webp?v=4057eb6d4d",
       "alt": "",
       "width": 1152,
       "height": 864
