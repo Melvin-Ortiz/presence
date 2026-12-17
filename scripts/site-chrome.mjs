@@ -62,8 +62,8 @@ export function siteHeader(base, current = '') {
           <a href="${base}estado/"${cur('estado')}>Estado</a>
           <span class="nav-ink" aria-hidden="true"></span>
           <div class="menu-extra">
-            <a class="btn primary" href="${base}instalar/#android">Descargar para Android</a>
-            <a class="btn" href="${base}instalar/#iphone">Instalar en iPhone</a>
+            <a class="btn primary" href="${base}instalar/#android" aria-label="Descargar para Android">${FOOT_ICON.android}Android</a>
+            <a class="btn" href="${base}instalar/#iphone" aria-label="Instalar en iPhone">${FOOT_ICON.apple}iPhone</a>
           </div>
         </nav>
         <div class="head-actions">

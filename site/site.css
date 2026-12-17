@@ -329,6 +329,9 @@ h2 {
   margin-top: 0;
 }
 .anchor {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   font-size: 14px;
 }
 .contact {

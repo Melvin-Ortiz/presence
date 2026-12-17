@@ -702,6 +702,8 @@ summary:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 40px;
+  margin-block: -8px;
 }
 .status-dot {
   width: 9px;
@@ -839,6 +841,7 @@ summary:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 40px;
   padding: 7px 12px;
   border: 0;
   border-radius: 999px;
@@ -866,6 +869,7 @@ summary:focus-visible {
 .foot-top {
   display: inline-flex;
   align-items: center;
+  min-height: 40px;
   gap: 6px;
   font-weight: 600;
   font-size: 0.9rem;
@@ -1132,7 +1136,7 @@ html:not(.js) .to-top {
     display: none;
   }
 }
-/* Small screens: the links move into a full-screen menu */
+/* Small screens: the links move into a menu that opens under the bar */
 @media (max-width: 900px) {
   :root {
     --head-h: 68px;
@@ -1147,24 +1151,35 @@ html:not(.js) .to-top {
     height: 58px;
     padding-left: 14px;
   }
+  /* The menu opens as a card under the bar, over a dimmed page */
   .js .main-nav {
     position: fixed;
-    inset: 0;
+    top: calc(var(--head-h) + 6px);
+    left: var(--gutter);
+    right: var(--gutter);
     z-index: -1;
-    margin: 0;
-    padding: calc(var(--head-h) + 28px) var(--gutter) 32px;
-    border-radius: 0;
+    max-width: 520px;
+    max-height: calc(100svh - var(--head-h) - 24px);
+    margin: 0 0 0 auto;
+    padding: 8px;
+    border-radius: 24px;
+    border: 1px solid var(--border);
     flex-direction: column;
-    gap: 4px;
-    background: var(--bg);
+    gap: 2px;
+    background: var(--surface);
+    box-shadow:
+      0 24px 48px -20px rgba(30, 27, 75, 0.35),
+      var(--shadow);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-12px);
+    transform: translateY(-10px) scale(0.98);
+    transform-origin: top right;
     transition:
-      opacity 0.3s ease,
-      transform 0.3s ease,
-      visibility 0.3s;
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      visibility 0.25s;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   /* A blurred bar would trap the fixed menu inside it */
   .js .site-header.open .in {
@@ -1172,30 +1187,92 @@ html:not(.js) .to-top {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+  /* The dimmed page behind the menu; a tap on it closes the menu (presence.js) */
+  .js .site-header::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: rgba(15, 13, 40, 0.42);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s;
+  }
+  .js .site-header.open::before {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
   .js .open .main-nav {
     opacity: 1;
     visibility: visible;
     transform: none;
   }
   .js .main-nav > a {
-    font-size: clamp(1.8rem, 8vw, 2.6rem);
-    font-weight: 800;
-    letter-spacing: -0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    padding: 0 16px;
+    font-size: 1.06rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
     color: var(--text);
-    padding: 10px 0;
-    border-radius: 0;
-    border-bottom: 1px solid var(--border);
+    border-radius: 16px;
+    white-space: normal;
   }
-  .js .main-nav > a[aria-current='page'] {
+  .js .main-nav > a::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.35;
+  }
+  .js .main-nav > a:hover,
+  .js .main-nav > a:focus-visible {
+    background: var(--alt);
+  }
+  .js .main-nav > a[aria-current='page'],
+  .js .main-nav > a.on {
     color: var(--primary);
+    background: color-mix(in srgb, var(--solid) 10%, transparent);
   }
   .js .nav-ink {
     display: none;
   }
   .js .menu-extra {
     display: grid;
-    gap: 10px;
-    margin-top: 28px;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 10px 4px 4px;
+    border-top: 1px solid var(--border);
+  }
+  .menu-extra .btn {
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding-inline: 12px;
+  }
+  .menu-extra .btn svg {
+    width: 19px;
+    height: 19px;
+    flex: none;
+  }
+  .menu-extra .btn svg.fill {
+    fill: currentColor;
+    stroke: none;
+  }
+  .menu-extra .btn svg .ln {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
   }
   .menu-btn {
     display: inline-grid;
@@ -1222,41 +1299,116 @@ html:not(.js) .to-top {
     overflow-x: auto;
   }
 }
+/* Phones: a compact footer. The brand and both buttons on top, two short link lists,
+   then the theme switch across the full width. */
 @media (max-width: 640px) {
+  .site-footer {
+    margin-top: 40px;
+  }
+  .site-footer .in {
+    padding: 32px var(--gutter) 76px;
+  }
   .foot-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 32px 0;
+    gap: 22px 16px;
   }
   .foot-grid > * {
-    padding-inline: 16px;
+    min-width: 0;
+    padding-inline: 0;
   }
-  .foot-grid > :nth-child(2),
-  .foot-grid > :nth-child(4) {
+  .foot-col {
     border-left: 0;
-    padding-left: 0;
   }
-  .foot-grid > :nth-child(3) {
-    padding-right: 0;
+  .foot-brand {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
   }
-  .foot-bar {
-    flex-direction: column;
-    align-items: flex-start;
+  .foot-brand .logo {
+    gap: 10px;
+  }
+  .foot-brand .logo img {
+    width: 42px;
+    height: 42px;
+  }
+  .site-footer .logo span {
+    font-size: 1.5rem;
+  }
+  .foot-brand p {
+    margin: 10px 0 16px;
+    max-width: none;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .foot-dl {
+    flex-wrap: nowrap;
+    gap: 10px;
   }
   .foot-dl .btn {
     flex: 1 1 0;
     justify-content: center;
+    min-height: 46px;
   }
-  .foot-grid > * {
-    min-width: 0;
+  /* The download column repeats the two buttons above */
+  .foot-ico,
+  .foot-grid > :nth-child(4) {
+    display: none;
   }
-  .foot-brand {
-    padding-inline: 0;
+  .site-footer h2 {
+    margin: 0 0 2px;
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .site-footer ul {
+    gap: 0;
   }
   .foot-col a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin-block: 0;
     white-space: normal;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    color: var(--text);
   }
-  .site-footer .in {
-    padding-top: 48px;
+  .foot-bar {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 18px;
+    text-align: center;
+  }
+  .theme-seg {
+    order: -1;
+    display: flex;
+    width: 100%;
+  }
+  .theme-seg button {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 40px;
+  }
+  .legal {
+    margin: 0;
+    font-size: 0.82rem;
+  }
+  .foot-priv {
+    font-size: 0.85rem;
+  }
+  /* The floating button already takes you back up */
+  .foot-top {
+    display: none;
+  }
+  .foot-waves {
+    height: 34px;
+  }
+  .to-top {
+    width: 46px;
+    height: 46px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
