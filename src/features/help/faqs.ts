@@ -1,4 +1,5 @@
 import { foldText } from '@/features/chat/model';
+import { SITE_URL } from '@/lib/site';
 
 import { ARTICLES, HELP_TOPICS, type Article, type HelpTopic } from './articles';
 
@@ -7,7 +8,7 @@ export { HELP_TOPICS, type HelpTopic };
 export type Faq = Article;
 
 /** Public help center (site/ayuda): each article has an anchor with its slug. */
-export const HELP_URL = 'https://melvin-ortiz.github.io/presence/ayuda/';
+export const HELP_URL = `${SITE_URL}ayuda/`;
 
 /** The articles with the battery saver sentence of this phone filled in. */
 export function buildFaqs(saver: string): Faq[] {

@@ -10,9 +10,9 @@ consultas en Supabase, ayuda pública en GitHub Pages y correo con el plan grati
 | Ayuda en la app       | Ajustes › Acerca de Presence › Centro de ayuda | Todas las personas     |
 | Escribir a soporte    | Centro de ayuda › Escribir a soporte | Con sesión             |
 | Mis consultas         | Acerca de Presence › Mis consultas | Con sesión             |
-| Ayuda en la web       | https://melvin-ortiz.github.io/presence/ayuda/            | Cualquiera             |
+| Ayuda en la web       | https://getpresenceapp.com/ayuda/            | Cualquiera             |
 | Formulario de la web  | Al final de la ayuda web (pide un correo)                 | Sin cuenta o sin acceso |
-| Estado del servicio   | https://melvin-ortiz.github.io/presence/estado/           | Cualquiera             |
+| Estado del servicio   | https://getpresenceapp.com/estado/           | Cualquiera             |
 | Bandeja del equipo    | Ajustes › Soporte (solo moderadores) | Equipo                 |
 
 Las respuestas de la ayuda salen de un solo archivo, `src/features/help/articles.ts`. La app
@@ -82,7 +82,7 @@ Cortas, en tono neutro, de «tú». Cambia lo que está entre corchetes.
 **Falla conocida**
 
 > Hola. Es una falla que ya conocemos y estamos corrigiendo. Puedes ver el avance en
-> https://melvin-ortiz.github.io/presence/estado/. Te avisamos por aquí cuando esté resuelta.
+> https://getpresenceapp.com/estado/. Te avisamos por aquí cuando esté resuelta.
 
 **Corregido en una versión nueva**
 

@@ -6,10 +6,11 @@ import { onlineManager } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 
 import { readPublicEnv } from '@/config/env';
+import { SITE_URL } from '@/lib/site';
 
 export const PROBE_EVERY_MS = 20_000;
 const PROBE_TIMEOUT_MS = 8_000;
-export const STATUS_PAGE_URL = 'https://melvin-ortiz.github.io/presence/estado/';
+export const STATUS_PAGE_URL = `${SITE_URL}estado/`;
 
 export type Health = 'ok' | 'checking' | 'down';
 type Ping = () => Promise<boolean>;
