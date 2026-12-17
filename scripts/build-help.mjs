@@ -95,6 +95,7 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ayuda de Presence</title>
     <meta name="description" content="Respuestas a las dudas más comunes de Presence y contacto con soporte." />
+    <link rel="icon" href="../img/logo.webp" type="image/webp" />
     <link rel="stylesheet" href="../presence.css" />
     <link rel="stylesheet" href="../site.css" />
     ${THEME_BOOT}
