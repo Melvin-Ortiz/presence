@@ -11,7 +11,7 @@ Qué hacer cuando Presence falla. Lo escribimos para un equipo de una o dos pers
 | **Copias** (`backup.yml`, `restore-drill.yml`) | La copia diaria o el simulacro mensual fallan | ntfy |
 | **Personas** | Lo demás | Informar de un problema en la app, o reseñas en las tiendas |
 
-La **página de estado** pública está en https://presencerca.com/estado/. Muestra el estado actual, 90 días de disponibilidad por servicio y los incidentes, y se alimenta sola del monitor y de los issues. La app abre esa página desde el aviso "Presence tiene fallas".
+La **página de estado** pública está en https://getpresenceapp.com/estado/. Muestra el estado actual, 90 días de disponibilidad por servicio y los incidentes, y se alimenta sola del monitor y de los issues. La app abre esa página desde el aviso "Presence tiene fallas".
 
 **Límite conocido:** GitHub ejecuta los flujos programados "lo mejor que puede". En horas de carga una comprobación puede retrasarse o saltarse, así que una caída puede tardar hasta unos 15–20 min en detectarse. Si hace falta más precisión, se puede añadir gratis un segundo monitor como UptimeRobot (50 monitores cada 5 min, sin tarjeta) contra `…/rest/v1/rpc/status_ping`. Requiere crear una cuenta, así que es opcional.
 
@@ -29,7 +29,7 @@ La **página de estado** pública está en https://presencerca.com/estado/. Mues
 
 1. **Reconocer.** Comentar en el issue `incidente` ("Lo estamos revisando"). Si lo abrió una persona y no el monitor, crear el issue con la etiqueta `incidente`.
 2. **Mirar.**
-   - [Página de estado](https://presencerca.com/estado/) y status.supabase.com: ¿es nuestro o del proveedor?
+   - [Página de estado](https://getpresenceapp.com/estado/) y status.supabase.com: ¿es nuestro o del proveedor?
    - Panel de métricas de la app (Ajustes › Métricas): errores por versión.
    - Supabase › Logs.
    - Último merge a `main` y última actualización publicada (Actions › EAS Update).

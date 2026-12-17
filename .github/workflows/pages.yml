@@ -1,13 +1,13 @@
 name: Public site
 
 # Publishes site/ (status page, help center, live location page and installers) to
-# https://presencerca.com on Hostinger, by FTP. While the repository is public it also keeps the
+# https://getpresenceapp.com on Hostinger, by FTP. While the repository is public it also keeps the
 # old copy on GitHub Pages (melvin-ortiz.github.io/presence), so links shared before the move keep
 # working; GitHub Pages is skipped once the repository is private (the free plan does not serve it).
 # The help center is generated from src/features/help/articles.ts, the same text the app shows.
 #
 # Hostinger secrets (Settings > Secrets and variables > Actions), from the FTP account of
-# presencerca.com in hPanel: FTP_HOST, FTP_USER, FTP_PASSWORD. Without them the Hostinger step
+# getpresenceapp.com in hPanel: FTP_HOST, FTP_USER, FTP_PASSWORD. Without them the Hostinger step
 # is skipped. The FTP account's folder must be the site's public_html.
 on:
   push:
@@ -50,7 +50,7 @@ jobs:
       GITHUB_REPOSITORY: ${{ github.repository }}
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
-      SITE_URL: https://presencerca.com/
+      SITE_URL: https://getpresenceapp.com/
       PUBLIC_REPO: ${{ github.event.repository.private == false }}
     steps:
       - uses: actions/checkout@v7
