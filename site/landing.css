@@ -320,6 +320,55 @@ h2 {
   transform: translateZ(-10px) translate(calc(var(--rx, 0) * 3px), 3px);
 }
 
+/* Touch screens: the same sway landing.js gives the map when no pointer is over it (a slow turn
+   of about 6 degrees each way, two rhythms that never line up), run by the compositor. The turn
+   to the sides and the depth layers share one timing so they move together. */
+.hero-stage.sway .scene {
+  animation:
+    swayY 10.47s cubic-bezier(0.37, 0, 0.63, 1) -5.236s infinite alternate,
+    swayX 13.66s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+}
+.hero-stage.sway .hero-main.has-art::before {
+  transform: translate3d(0, 22px, -70px) scale(0.9);
+  animation: swayBack 10.47s cubic-bezier(0.37, 0, 0.63, 1) -5.236s infinite alternate;
+}
+.hero-stage.sway .hero-main.has-art::after {
+  transform: translateZ(-10px) translate(0, 3px);
+  animation: swayEdge 10.47s cubic-bezier(0.37, 0, 0.63, 1) -5.236s infinite alternate;
+}
+@keyframes swayY {
+  from {
+    rotate: y -5.78deg;
+  }
+  to {
+    rotate: y 5.78deg;
+  }
+}
+@keyframes swayX {
+  from {
+    transform: rotateX(-1.98deg);
+  }
+  to {
+    transform: rotateX(2.86deg);
+  }
+}
+@keyframes swayBack {
+  from {
+    translate: 7.48px 0;
+  }
+  to {
+    translate: -7.48px 0;
+  }
+}
+@keyframes swayEdge {
+  from {
+    translate: -1.02px 0;
+  }
+  to {
+    translate: 1.02px 0;
+  }
+}
+
 /* Badges: three, one per corner of the map, each at its own depth */
 .badge {
   position: absolute;
@@ -1611,7 +1660,9 @@ h2 {
 .ov.fc-idle .fc {
   visibility: hidden;
 }
-.ov.fc-idle * {
+.ov.fc-idle *,
+.ov.fc-idle *::before,
+.ov.fc-idle *::after {
   animation-play-state: paused !important;
 }
 .ov .fc:nth-child(2) {
@@ -1676,16 +1727,32 @@ h2 {
   }
 }
 .ping {
+  position: relative;
+  isolation: isolate;
   width: 0.7em;
   height: 0.7em;
   border-radius: 50%;
   background: #22c55e;
-  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+}
+/* The ring grows 12px out of the dot by scale and fades by opacity, so the compositor runs it */
+.ping::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  border-radius: 50%;
+  background: #22c55e;
+  opacity: 0;
   animation: pingr 1.8s ease-out infinite;
 }
 @keyframes pingr {
+  from {
+    opacity: 0.6;
+    transform: scale(0.22);
+  }
   to {
-    box-shadow: 0 0 0 12px rgba(34, 197, 94, 0);
+    opacity: 0;
+    transform: scale(1);
   }
 }
 .wave {
@@ -3447,6 +3514,11 @@ html:not(.js) .os-panel + .os-panel {
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+/* While a tile is on screen its moving overlay gets its own layer, so each frame repaints only
+   the overlay and not the art under it. */
+.tile.in:not(.anim-off) .tile-fx {
+  will-change: transform;
 }
 .tile-fx * {
   animation-play-state: paused;
@@ -5458,7 +5530,14 @@ main:has(.final) ~ .site-footer {
   top: 14%;
   width: clamp(40px, 5vw, 84px);
   fill: var(--primary);
-  animation: bob 6s ease-in-out infinite;
+  animation: planeBob 6s ease-in-out infinite;
+}
+/* The same float as bob, written as transform: Chrome can't hand the translate property of an
+   svg to the compositor, and that one main-thread loop made it restyle every sparkle around it. */
+@keyframes planeBob {
+  50% {
+    transform: translateY(-12px);
+  }
 }
 .final-plane .tr {
   fill: none;
@@ -5506,20 +5585,30 @@ main:has(.final) ~ .site-footer {
   white-space: nowrap;
   animation: bob 7s ease-in-out infinite;
 }
-.fchip::after {
-  content: '';
+/* The shine slides by transform inside its own clipped box, so the compositor moves it and
+   the chip is never repainted while it passes. */
+.fshine {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-      105deg,
-      transparent 40%,
-      rgba(255, 255, 255, 0.85) 50%,
-      transparent 60%
-    )
-    no-repeat -150% 0 / 250% 100%;
-  animation: fchipShine 6s ease-in-out infinite;
+  overflow: hidden;
   pointer-events: none;
+}
+.fshine::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 250%;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 60%
+  );
+  transform: translateX(90%);
+  animation: fchipShine 6s ease-in-out infinite;
 }
 .fchip svg {
   flex: none;
@@ -5555,7 +5644,7 @@ main:has(.final) ~ .site-footer {
   --t2: #f08a1c;
   animation-delay: -2s;
 }
-.fchip.c2::after {
+.fchip.c2 .fshine::before {
   animation-delay: 1.4s;
 }
 .fchip.c3 {
@@ -5563,7 +5652,7 @@ main:has(.final) ~ .site-footer {
   --t2: #14a77c;
   animation-delay: -4s;
 }
-.fchip.c3::after {
+.fchip.c3 .fshine::before {
   animation-delay: 2.8s;
 }
 .fchip.c4 {
@@ -5571,7 +5660,7 @@ main:has(.final) ~ .site-footer {
   --t2: #e23f6a;
   animation-delay: -5.5s;
 }
-.fchip.c4::after {
+.fchip.c4 .fshine::before {
   animation-delay: 4.2s;
 }
 :root[data-theme='dark'] .fchip {
@@ -5585,22 +5674,25 @@ main:has(.final) ~ .site-footer {
     0 20px 34px -14px rgba(0, 0, 0, 0.7);
   color: #e6e1ff;
 }
-:root[data-theme='dark'] .fchip::after {
+:root[data-theme='dark'] .fshine::before {
+  width: 100%;
   background: linear-gradient(
     105deg,
     transparent 38%,
     rgba(255, 255, 255, 0.22) 50%,
     transparent 62%
   );
+  transform: none;
+  animation: none;
 }
 @keyframes fchipShine {
   0%,
   55% {
-    background-position: -150% 0;
+    transform: translateX(90%);
   }
   80%,
   100% {
-    background-position: 150% 0;
+    transform: translateX(-90%);
   }
 }
 
@@ -5804,7 +5896,7 @@ main:has(.final) ~ .site-footer {
 }
 @media (prefers-reduced-motion: reduce) {
   .fchip,
-  .fchip::after,
+  .fshine::before,
   .final-phone,
   .final-plane,
   .fx {

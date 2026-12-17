@@ -212,6 +212,7 @@ export function siteFooter(base) {
           <use href="#fwt" x="-980" y="34" /><use href="#fwt" x="460" y="34" /><use href="#fwt" x="1900" y="34" />
         </svg>
       </div>
+      <div class="foot-dots" aria-hidden="true"></div>
     </footer>
     <a class="to-top" href="#top" aria-label="Volver arriba" data-to-top>
       <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" /><circle class="ring-fill" cx="24" cy="24" r="22" /></svg>

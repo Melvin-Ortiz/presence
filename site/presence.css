@@ -900,21 +900,28 @@ summary:focus-visible {
     );
   animation: footDrift 26s ease-in-out infinite alternate;
 }
-.site-footer::after {
-  content: '';
+/* The dotted grid lives in its own element: the mask stays put while the dots slide inside it
+   by transform, so the compositor moves them and no frame repaints the footer. */
+.foot-dots {
   position: absolute;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 5%, #000 45%, transparent 92%);
+  mask-image: linear-gradient(180deg, transparent 5%, #000 45%, transparent 92%);
+  opacity: 0.42;
+}
+.foot-dots::before {
+  content: '';
+  position: absolute;
+  inset: -56px 0 0 -28px;
   background-image: radial-gradient(
     circle,
     color-mix(in srgb, var(--solid) 40%, transparent) 1.2px,
     transparent 1.8px
   );
   background-size: 28px 28px;
-  -webkit-mask-image: linear-gradient(180deg, transparent 5%, #000 45%, transparent 92%);
-  mask-image: linear-gradient(180deg, transparent 5%, #000 45%, transparent 92%);
-  opacity: 0.42;
   animation: footGrid 40s linear infinite;
 }
 @keyframes footDrift {
@@ -927,7 +934,7 @@ summary:focus-visible {
 }
 @keyframes footGrid {
   to {
-    background-position: 28px 56px;
+    transform: translate(28px, 56px);
   }
 }
 .foot-fx {
@@ -1418,7 +1425,7 @@ html:not(.js) .to-top {
   .foot-pin .fp-float,
   .foot-pin .fp-orb,
   .site-footer::before,
-  .site-footer::after,
+  .foot-dots::before,
   .fwv,
   .ff {
     animation: none;
