@@ -109,6 +109,44 @@
   else if (dark.addListener) dark.addListener(onSystem);
   apply(saved());
 
+  // Connection: a quiet notice while the device is offline, and one more when it is back. Pages
+  // listen to presence:online to load again what failed (status, versions, art).
+  var toast = null;
+  var toastTimer = null;
+  function notice(text, ok) {
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'net-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      toast.appendChild(document.createElement('i'));
+      toast.appendChild(document.createElement('span'));
+      document.body.appendChild(toast);
+      // Let the first frame place it off screen, so it slides in.
+      void toast.offsetWidth;
+    }
+    clearTimeout(toastTimer);
+    toast.classList.toggle('ok', !!ok);
+    toast.lastChild.textContent = text;
+    toast.classList.add('show');
+    if (ok) {
+      toastTimer = setTimeout(function () {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+  }
+  window.addEventListener('offline', function () {
+    notice('Sin conexión. Ves lo último que se cargó.');
+  });
+  window.addEventListener('online', function () {
+    notice('Conexión recuperada', true);
+    if (window.PRESENCE_ART_FILL) {
+      all('[data-art]:not(.has-art)').forEach(window.PRESENCE_ART_FILL);
+    }
+    document.dispatchEvent(new CustomEvent('presence:online'));
+  });
+  if (navigator.onLine === false) notice('Sin conexión. Ves lo último que se cargó.');
+
   // Animations run only where they can be seen: a section, card or story out of view pauses its
   // loops (nothing visible changes, and the phone stops repainting what nobody sees).
   if ('IntersectionObserver' in window) {

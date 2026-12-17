@@ -8,8 +8,8 @@
       name="description"
       content="Estado en vivo de los servicios de Presence e historial de incidentes."
     />
-    <link rel="stylesheet" href="../presence.css?v=bec384079f" />
-    <link rel="stylesheet" href="estado.css?v=01f137dbf5" />
+    <link rel="stylesheet" href="../presence.css?v=d5e1f471fd" />
+    <link rel="stylesheet" href="estado.css?v=e15432c195" />
     <!-- theme-boot -->
     <script>
       (function (d) {
@@ -97,15 +97,15 @@
             <h1 id="overall-title">Comprobando…</h1>
             <p id="overall-sub">Revisamos cada 5 minutos desde fuera de nuestros servidores.</p>
           </div>
-          <p id="updated" class="st-updated">—</p>
+          <p id="updated" class="st-updated"><span class="skel">Comprobando</span></p>
         </section>
         <ul class="st-kpis">
           <li>
-            <b id="kpi-up">—</b>
+            <b id="kpi-up" class="skel">—</b>
             <span>Disponibilidad en 90 días</span>
           </li>
           <li>
-            <b id="kpi-ok">—</b>
+            <b id="kpi-ok" class="skel">—</b>
             <span>Servicios funcionando</span>
           </li>
           <li>
@@ -118,7 +118,28 @@
       <div class="st-grid">
         <section class="st-main" aria-labelledby="parts-title">
           <h2 id="parts-title">Servicios</h2>
-          <ul id="parts" class="st-parts"></ul>
+          <ul id="parts" class="st-parts" aria-busy="true">
+            <li class="st-part st-skel" aria-hidden="true">
+              <span class="skel skel-block st-skel-name"></span
+              ><span class="skel skel-block st-skel-bars"></span>
+            </li>
+            <li class="st-part st-skel" aria-hidden="true">
+              <span class="skel skel-block st-skel-name"></span
+              ><span class="skel skel-block st-skel-bars"></span>
+            </li>
+            <li class="st-part st-skel" aria-hidden="true">
+              <span class="skel skel-block st-skel-name"></span
+              ><span class="skel skel-block st-skel-bars"></span>
+            </li>
+            <li class="st-part st-skel" aria-hidden="true">
+              <span class="skel skel-block st-skel-name"></span
+              ><span class="skel skel-block st-skel-bars"></span>
+            </li>
+            <li class="st-part st-skel" aria-hidden="true">
+              <span class="skel skel-block st-skel-name"></span
+              ><span class="skel skel-block st-skel-bars"></span>
+            </li>
+          </ul>
           <p class="st-legend">
             <span><i class="bar up"></i>Funcionó</span>
             <span><i class="bar partial"></i>Fallos parciales</span>
@@ -130,7 +151,14 @@
           <section class="st-card" aria-labelledby="incidents-title">
             <h2 id="incidents-title">Incidentes</h2>
             <ul id="incidents" class="st-incidents">
-              <li class="muted">Cargando…</li>
+              <li class="st-skel" aria-hidden="true">
+                <span class="skel skel-block"></span
+                ><span class="skel skel-block st-skel-short"></span>
+              </li>
+              <li class="st-skel" aria-hidden="true">
+                <span class="skel skel-block"></span
+                ><span class="skel skel-block st-skel-short"></span>
+              </li>
             </ul>
           </section>
           <section class="st-card">
@@ -339,8 +367,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg>
     </a>
     <!-- /site-footer -->
-    <script src="../releases.js?v=67659159fd"></script>
-    <script src="../presence.js?v=a7cce46fa0"></script>
-    <script src="status.js?v=ac092e7a64"></script>
+    <script src="../releases.js?v=1244a73783"></script>
+    <script src="../presence.js?v=94867cf96f"></script>
+    <script src="status.js?v=96ff26817f"></script>
   </body>
 </html>

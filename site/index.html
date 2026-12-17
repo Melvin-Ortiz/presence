@@ -28,7 +28,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="presence.css?v=bec384079f" />
+    <link rel="stylesheet" href="presence.css?v=d5e1f471fd" />
     <link rel="stylesheet" href="landing.css?v=3fc9dd53f3" />
     <!-- theme-boot -->
     <script>
@@ -293,6 +293,8 @@
           el.insertBefore(img, el.firstChild);
           el.classList.add('has-art');
         };
+        // Used again when the connection comes back, for art that failed to arrive.
+        window.PRESENCE_ART_FILL = fill;
         var mo = new MutationObserver(function (records) {
           for (var i = 0; i < records.length; i++) {
             var added = records[i].addedNodes;
@@ -3756,8 +3758,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg>
     </a>
     <!-- /site-footer -->
-    <script src="releases.js?v=67659159fd"></script>
-    <script src="landing.js?v=60378ce71b"></script>
-    <script src="presence.js?v=a7cce46fa0"></script>
+    <script src="releases.js?v=1244a73783"></script>
+    <script src="landing.js?v=3b8232bbd7"></script>
+    <script src="presence.js?v=94867cf96f"></script>
   </body>
 </html>

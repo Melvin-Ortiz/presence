@@ -1,0 +1,127 @@
+/* Error pages (404, 403, 500, 503): one card with a small map whose pin lost its way. Drawn in
+   code, so the page needs nothing else to look right on a bad connection. */
+.er {
+  min-height: calc(100svh - var(--head-h) - 120px);
+  display: grid;
+  place-items: center;
+  padding-top: calc(var(--head-h) + clamp(16px, 4vw, 40px));
+  padding-bottom: clamp(28px, 6vw, 80px);
+}
+.er-card {
+  width: min(980px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+  padding: clamp(22px, 4vw, 48px);
+  border-radius: calc(var(--radius) + 8px);
+  background:
+    radial-gradient(
+      70% 90% at 0% 0%,
+      color-mix(in srgb, var(--primary) 12%, transparent),
+      transparent 70%
+    ),
+    var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+}
+.er-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.er-map > rect:first-child {
+  fill: var(--alt);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+.er-street {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+.er-park {
+  fill: color-mix(in srgb, #16a34a 26%, var(--alt));
+}
+.er-water {
+  fill: color-mix(in srgb, #38bdf8 30%, var(--alt));
+}
+.er-route {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+}
+.er-pin path {
+  fill: var(--solid);
+}
+.er-mark circle:first-child {
+  fill: var(--surface);
+}
+.er-mark path,
+.er-mark rect {
+  fill: none;
+  stroke: var(--solid);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.er-mark .dot {
+  fill: var(--solid);
+}
+.er-shadow {
+  fill: color-mix(in srgb, var(--text) 16%, transparent);
+}
+.er-float {
+  animation: er-float 3.6s ease-in-out infinite;
+}
+@keyframes er-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.er-copy .eyebrow {
+  margin: 0 0 12px;
+}
+.er-copy h1 {
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+  letter-spacing: -0.03em;
+}
+.er-text {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+  max-width: 34em;
+}
+.er-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.er-more {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+@media (max-width: 760px) {
+  .er-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .er-art {
+    max-width: 320px;
+    margin: 0 auto;
+  }
+  .er-actions {
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .er-float {
+    animation: none;
+  }
+}
