@@ -136,3 +136,32 @@ jobs:
             mirror --reverse --delete --ignore-time --parallel=4 --exclude-glob .well-known/ --exclude-glob .htaccess --exclude-glob estado-data/ out/ ./;
             mirror --reverse --transfer-all --parallel=4 --exclude-glob descargas/ --exclude-glob .well-known/ --exclude-glob .htaccess --exclude-glob estado-data/ out/ ./;
             bye"
+      - name: Serve text files as UTF-8
+        if: steps.hostinger.outputs.skip != 'true'
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          # robots.txt and llms.txt have accents, and without a charset the server sends them as
+          # Latin-1. One line in Hostinger's own .htaccess (left out of the mirror) fixes that. If the
+          # site stops answering afterwards, the original file goes back.
+          conn="set ftp:ssl-allow true; set ssl:verify-certificate no; set net:max-retries 3"
+          if ! lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$conn; get .htaccess -o htaccess.orig; bye"; then
+            echo "::warning::Could not read .htaccess; text files keep the server's default charset."
+            exit 0
+          fi
+          if grep -qi '^[[:space:]]*AddDefaultCharset' htaccess.orig; then
+            echo "The charset is already set."
+            exit 0
+          fi
+          { cat htaccess.orig; printf '\nAddDefaultCharset UTF-8\n'; } > htaccess.new
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$conn; put htaccess.new -o .htaccess; bye"
+          sleep 5
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL")
+          if [ "$code" != 200 ]; then
+            lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$conn; put htaccess.orig -o .htaccess; bye"
+            echo "::error::The site answered $code with the charset line, so the original .htaccess is back."
+            exit 1
+          fi
+          curl -sI "${SITE_URL}llms.txt" | grep -i '^content-type'
