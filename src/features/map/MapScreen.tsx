@@ -177,6 +177,9 @@ function LiveMap({
   const camera = useRef<CameraRef>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [followPick, setFollowing] = useState<string | null>(null);
+  // Camera focus: the selected person the camera keeps centered while they move. It is
+  // independent of "Seguir" (`following`), which draws a route to the person.
+  const [focus, setFocus] = useState<string | null>(null);
   // Who turned off "Permitir que me sigan" in this circle: never followed, even mid-follow.
   const unfollowable = useQuery({
     queryKey: ['unfollowable', circleId],
@@ -215,10 +218,12 @@ function LiveMap({
     camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
   }, [bounds, circleId]);
 
-  // Follow mode: keep the followed person centered as their location updates.
+  // Keep the camera on the focused person (or the one followed by route) as their location updates.
   const followed = members.find((m) => m.user_id === following)?.location ?? null;
-  const fLat = followed?.lat;
-  const fLng = followed?.lng;
+  const focused = members.find((m) => m.user_id === focus)?.location ?? null;
+  const camTarget = focused ?? followed;
+  const fLat = camTarget?.lat;
+  const fLng = camTarget?.lng;
   const followFixAt = useRef<number | null>(null);
   useEffect(() => {
     if (fLat == null || fLng == null) return;
@@ -253,8 +258,7 @@ function LiveMap({
   const followGone =
     !!followedMember &&
     (!followed || isPaused(followedMember.sharing_paused_until) || isStale(followed.recorded_at));
-  // Following myself only moves the camera: there is no route from me to me.
-  const tracking = !!followedMember && !followGone && followedMember.user_id !== userId;
+  const tracking = !!followedMember && !followGone;
   const routeFrom = tracking ? myLoc : null;
   const routeTo = tracking ? followed : null;
   const live = useFollowRoute(routeFrom, routeTo);
@@ -329,32 +333,38 @@ function LiveMap({
 
   const fitAll = () => {
     setFollowing(null);
+    setFocus(null);
     if (bounds) camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
   };
   const flyTo = (m: MapMember, zoom = 16) => {
     const l = m.location;
     if (l) camera.current?.flyTo({ center: [l.lng, l.lat], zoom, duration: 1200 });
   };
-  // Tap a person (marker or list) to select them and keep the camera on them as they move.
-  // One at a time: tapping another switches the focus, tapping the selected one releases it.
   const pick = (m: MapMember) => {
+    setSelected(m.user_id);
+    setLevel(2);
+    flyTo(m, 15);
+  };
+  // Tap a person on the map: select them and keep the camera on them while they move.
+  // One at a time; tapping the selected one again releases the camera and deselects.
+  const toggleFocus = (m: MapMember) => {
     haptics.tap();
     if (selected === m.user_id) {
       setSelected(null);
-      setFollowing(null);
+      setFocus(null);
       setLevel(0);
       return;
     }
+    // The camera effect below recenters on the new focus; no extra flight here.
     setSelected(m.user_id);
     setLevel(2);
-    // Someone who turned off "Permitir que me sigan" is selected but never followed.
-    setFollowing(blockedFollow.has(m.user_id) ? null : m.user_id);
-    flyTo(m, 15);
+    setFocus(m.user_id);
   };
   const enterImmersive = () => {
     haptics.tap();
     setPicking(false);
     setSelected(null);
+    setFocus(null);
     setLevel(0);
     setImmersive(true);
     // Following someone keeps the camera on them: only frame everyone when not following.
@@ -363,6 +373,7 @@ function LiveMap({
   const closeDetail = () => {
     haptics.tap();
     setSelected(null);
+    setFocus(null);
     setLevel(0);
   };
 
@@ -445,11 +456,15 @@ function LiveMap({
         compass={false}
         onPress={() => {
           setSelected(null);
+          setFocus(null);
           setPicking(false);
           setLevel(0);
         }}
         onRegionWillChange={(e) => {
-          if (e.nativeEvent.userInteraction) setFollowing(null);
+          if (e.nativeEvent.userInteraction) {
+            setFollowing(null);
+            setFocus(null);
+          }
         }}
         onRegionDidChange={(e) => {
           const { bearing, center } = e.nativeEvent;
@@ -496,7 +511,7 @@ function LiveMap({
               member={m}
               isMe={m.user_id === userId}
               selected={m.user_id === selected}
-              onPress={() => pick(m)}
+              onPress={() => toggleFocus(m)}
             />
           ) : null,
         )}
@@ -606,6 +621,7 @@ function LiveMap({
               if (id === circleId) return;
               fittedFor.current = null;
               setSelected(null);
+              setFocus(null);
               setFollowing(null);
               onChooseCircle(id);
             }}
