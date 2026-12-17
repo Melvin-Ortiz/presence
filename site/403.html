@@ -7,8 +7,13 @@
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#4f46e5" />
     <link rel="icon" href="/img/logo.webp" type="image/webp" />
-    <link rel="stylesheet" href="/presence.css?v=d5e1f471fd" />
-    <link rel="stylesheet" href="/error.css?v=4a5b41c090" />
+    <link
+      rel="preload"
+      href="/fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <!-- theme-boot -->
     <script>
       (function (d) {
@@ -23,6 +28,8 @@
       })(document.documentElement);
     </script>
     <!-- /theme-boot -->
+    <link rel="stylesheet" href="/presence.css?v=c15b4f1a22" />
+    <link rel="stylesheet" href="/error.css?v=4a5b41c090" />
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -30,8 +37,26 @@
     <header class="site-header" data-header>
       <div class="in">
         <a class="logo" href="/">
-          <img class="logo-light" src="/img/logo.webp" alt="" width="46" height="46" />
-          <img class="logo-dark" src="/img/logo-dark.webp" alt="" width="46" height="46" />
+          <img
+            class="logo-light"
+            src="/img/logo.webp"
+            srcset="/img/logo-96w.webp 96w, /img/logo.webp 256w"
+            sizes="46px"
+            alt=""
+            width="46"
+            height="46"
+            loading="lazy"
+          />
+          <img
+            class="logo-dark"
+            src="/img/logo-dark.webp"
+            srcset="/img/logo-dark-96w.webp 96w, /img/logo-dark.webp 256w"
+            sizes="46px"
+            alt=""
+            width="46"
+            height="46"
+            loading="lazy"
+          />
           <span>Presence</span>
         </a>
         <nav class="main-nav" id="menu" aria-label="Principal">
@@ -64,7 +89,7 @@
               <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
             </svg>
           </button>
-          <a class="btn primary sm head-cta" href="/instalar/"
+          <a class="btn primary sm head-cta" href="/instalar/" aria-label="Descargar"
             ><svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
             ><span>Descargar</span></a
@@ -136,8 +161,26 @@
         <div class="foot-grid">
           <div class="foot-brand">
             <a class="logo" href="/">
-              <img class="logo-light" src="/img/logo.webp" alt="" width="72" height="72" />
-              <img class="logo-dark" src="/img/logo-dark.webp" alt="" width="72" height="72" />
+              <img
+                class="logo-light"
+                src="/img/logo.webp"
+                srcset="/img/logo-96w.webp 96w, /img/logo.webp 256w"
+                sizes="72px"
+                alt=""
+                width="72"
+                height="72"
+                loading="lazy"
+              />
+              <img
+                class="logo-dark"
+                src="/img/logo-dark.webp"
+                srcset="/img/logo-dark-96w.webp 96w, /img/logo-dark.webp 256w"
+                sizes="72px"
+                alt=""
+                width="72"
+                height="72"
+                loading="lazy"
+              />
               <span>Presence</span>
             </a>
             <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>
@@ -321,7 +364,7 @@
     </a>
     <!-- /site-footer -->
     <script src="/releases.js?v=1244a73783"></script>
-    <script src="/presence.js?v=94867cf96f"></script>
+    <script src="/presence.js?v=dd5eb77b37"></script>
     <script>
       // "Reintentar" loads again the address that failed.
       document.querySelectorAll('[data-retry]').forEach(function (b) {

@@ -95,9 +95,10 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ayuda de Presence</title>
     <meta name="description" content="Respuestas a las dudas más comunes de Presence y contacto con soporte." />
+    <link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    ${THEME_BOOT}
     <link rel="stylesheet" href="../presence.css" />
     <link rel="stylesheet" href="../site.css" />
-    ${THEME_BOOT}
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>

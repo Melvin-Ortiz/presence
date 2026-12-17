@@ -5785,3 +5785,18 @@ main:has(.final) ~ .site-footer {
     opacity: 0.5;
   }
 }
+
+/* Sections below the first screen: while one is off screen the browser skips its style, layout
+   and paint, so every frame of the animations on screen costs a fraction of the whole page. The
+   sizes are only placeholders until a section has been drawn once; then it keeps its real size.
+   They are close to the measured heights (about one screen per section, six for the story), so
+   the scroll bar and the links to a section barely move when the real size arrives. */
+.story,
+.section,
+.final {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100svh;
+}
+.story {
+  contain-intrinsic-size: auto 650svh;
+}

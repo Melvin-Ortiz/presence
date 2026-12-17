@@ -18,14 +18,20 @@
   function theme() {
     return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   }
-  function artUrl(name, t) {
+  // [src, srcset] of a slot's art in a theme (see the art list in index.html).
+  function artOf(name, t) {
     var a = ART[name];
-    return a ? (t === 'dark' ? a[1] : a[0]) : null;
+    return a ? (t === 'dark' ? [a[1], a[6]] : [a[0], a[5]]) : null;
   }
-  function decoded(url) {
+  // Loads the copy the browser would pick for a slot `width` CSS px wide, decoded off the main thread.
+  function decoded(art, width) {
     var im = new Image();
     im.decoding = 'async';
-    im.src = url;
+    if (art[1]) {
+      im.sizes = Math.ceil(width) + 'px';
+      im.srcset = art[1];
+    }
+    im.src = art[0];
     if (im.decode) return im.decode();
     return new Promise(function (ok, fail) {
       im.onload = ok;
@@ -42,15 +48,13 @@
     function (fn) {
       return setTimeout(fn, 300);
     };
-  function warm(el) {
+  function warm(el, width) {
     var t = theme() === 'dark' ? 'light' : 'dark';
-    var url = artUrl(el.getAttribute('data-art'), t);
-    if (!url || warmed[url] || saveData) return;
-    warmed[url] = true;
+    var art = artOf(el.getAttribute('data-art'), t);
+    if (!art || warmed[art[0]] || saveData) return;
+    warmed[art[0]] = true;
     idle(function () {
-      var im = new Image();
-      im.setAttribute('fetchpriority', 'low');
-      im.src = url;
+      decoded(art, width).catch(function () {});
     });
   }
   if (canObserve) {
@@ -62,10 +66,11 @@
             if (i < 0) onScreen.push(e.target);
             var img = e.target.querySelector('img[data-art-img]');
             if (!img) return;
-            if (img.complete) warm(e.target);
+            var width = e.boundingClientRect.width;
+            if (img.complete) warm(e.target, width);
             else
               img.addEventListener('load', function () {
-                warm(e.target);
+                warm(e.target, width);
               });
           } else if (i >= 0) onScreen.splice(i, 1);
         });
@@ -76,20 +81,85 @@
       artIo.observe(el);
     });
   }
+  // Vehicles and bridges drawn inside the map views: they wait until the map comes near (they
+  // used to download with the page, ahead of the art at the top), and only the current theme's.
+  var mapArt = all('svg').filter(function (svg) {
+    return svg.querySelector('image[data-href]');
+  });
+  var mapNear = [];
+  function mapImages(svg, t) {
+    var hide = t === 'dark' ? 'lt' : 'dk';
+    return all('image[data-href]', svg).filter(function (im) {
+      return !im.classList.contains(hide);
+    });
+  }
+  function showMapArt(svg, t) {
+    return mapImages(svg, t).map(function (im) {
+      var url = im.getAttribute('data-href');
+      if (im.getAttribute('href') === url) return Promise.resolve();
+      return new Promise(function (done) {
+        im.addEventListener('load', done, { once: true });
+        im.addEventListener('error', done, { once: true });
+        im.setAttribute('href', url);
+      });
+    });
+  }
+  // Their movement (SVG <animate>) runs on the main thread and redraws the page on every frame,
+  // even far below the screen: it runs only while the map is in view.
+  var moving = all('svg').filter(function (svg) {
+    return svg.pauseAnimations && svg.querySelector('animate, animateMotion, animateTransform');
+  });
+  if (canObserve && moving.length) {
+    var moveIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) e.target.unpauseAnimations();
+        else e.target.pauseAnimations();
+      });
+    });
+    moving.forEach(function (svg) {
+      svg.pauseAnimations();
+      moveIo.observe(svg);
+    });
+  }
+  if (canObserve) {
+    var mapIo = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          mapIo.unobserve(e.target);
+          mapNear.push(e.target);
+          showMapArt(e.target, theme());
+        });
+      },
+      { rootMargin: '50% 0px' },
+    );
+    mapArt.forEach(function (svg) {
+      mapIo.observe(svg);
+    });
+  } else {
+    mapArt.forEach(function (svg) {
+      mapNear.push(svg);
+      showMapArt(svg, theme());
+    });
+  }
   document.addEventListener('presence:theme', function (ev) {
     var t = theme();
     var waits = [];
+    mapNear.forEach(function (svg) {
+      waits = waits.concat(showMapArt(svg, t));
+    });
     artSlots.forEach(function (el) {
       var img = el.querySelector('img[data-art-img]');
-      var url = artUrl(el.getAttribute('data-art'), t);
-      if (!img || !url || img.getAttribute('src') === url) return;
+      var art = artOf(el.getAttribute('data-art'), t);
+      if (!img || !art || img.getAttribute('src') === art[0]) return;
+      // The image's load handler (index.html) then points --art at the copy it shows.
       var put = function () {
-        img.setAttribute('src', url);
-        el.style.setProperty('--art', 'url("' + url + '")');
+        if (art[1]) img.srcset = art[1];
+        img.src = art[0];
       };
       // Slots in view wait for their art; the rest change now and load when they are reached.
       if (onScreen.indexOf(el) < 0 || !img.complete) return put();
-      waits.push(decoded(url).then(put, put));
+      waits.push(decoded(art, img.getBoundingClientRect().width).then(put, put));
     });
     if (waits.length && ev.waitUntil) ev.waitUntil(Promise.all(waits));
   });
@@ -178,11 +248,17 @@
     var ticking = false;
     var first = true;
     var lastSp = '';
+    // Where the story sits in the page, measured once and again only when the page changes size:
+    // scrolling then reads nothing from the layout.
+    var runTop = 0;
+    var total = 1;
+    var measure = function () {
+      runTop = run.getBoundingClientRect().top + window.scrollY;
+      total = Math.max(1, run.offsetHeight - window.innerHeight);
+    };
     var update = function () {
       ticking = false;
-      var r = run.getBoundingClientRect();
-      var total = Math.max(1, run.offsetHeight - window.innerHeight);
-      var p = Math.min(1, Math.max(0, -r.top / total));
+      var p = Math.min(1, Math.max(0, (window.scrollY - runTop) / total));
       var sp = p.toFixed(4);
       if (sp !== lastSp) {
         lastSp = sp;
@@ -202,14 +278,19 @@
         },
         { passive: true },
       );
-      window.addEventListener('resize', update);
-      update();
+      var remeasure = function () {
+        measure();
+        update();
+      };
+      window.addEventListener('resize', remeasure);
+      // Images, fonts and sections above that change height move the story down the page.
+      if (window.ResizeObserver) new ResizeObserver(remeasure).observe(document.body);
+      requestAnimationFrame(remeasure);
       railBtns.forEach(function (b, k) {
         b.addEventListener('click', function () {
-          var total = run.offsetHeight - window.innerHeight;
-          var top = run.getBoundingClientRect().top + window.scrollY;
+          measure();
           window.scrollTo({
-            top: top + ((k + 0.5) / N) * total,
+            top: runTop + ((k + 0.5) / N) * total,
             behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
           });
         });
@@ -436,9 +517,26 @@
       trails.forEach(function (t) {
         var on = !gone && Number(t.getAttribute('data-d')) === d;
         t.classList.toggle('on', on);
-        if (on) walk(t);
+        if (on) {
+          if (histSeen) walk(t);
+          else waitingTrail = t;
+        }
       });
     };
+    // The pin's walk measures the route on every frame: it starts the first time the map is in
+    // view (the walk is seen from its beginning, and nothing far below the screen is measured).
+    var histSeen = !canObserve;
+    var waitingTrail = null;
+    if (canObserve) {
+      var histIo = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        histIo.disconnect();
+        histSeen = true;
+        if (waitingTrail) walk(waitingTrail);
+        waitingTrail = null;
+      });
+      histIo.observe(hmap);
+    }
     var cardSub = hist.querySelector('.h-card span');
     var walkId = 0;
     var setPin = function (pt) {

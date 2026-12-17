@@ -43,6 +43,18 @@ export function versioned(sitePath) {
   return `${clean}?v=${hashOf(clean)}`;
 }
 
+/** 'img/art/hero-main.webp' -> 'img/art/hero-main-640w.webp' (copies made by site-art-sizes.mjs). */
+export const sizedPath = (path, width) => strip(path).replace(/\.webp$/, `-${width}w.webp`);
+
+/** srcset of one art piece: its smaller copies, then the original at its own width. */
+export function srcsetOf(path, widths, fullWidth) {
+  if (!path || !widths || !widths.length || !fullWidth) return '';
+  return widths
+    .map((w) => `${versioned(sizedPath(path, w))} ${w}w`)
+    .concat(`${versioned(path)} ${fullWidth}w`)
+    .join(', ');
+}
+
 /** The manifest with every art path versioned. */
 export function syncArt(manifest) {
   const slots = {};
@@ -54,10 +66,10 @@ export function syncArt(manifest) {
   return { ...manifest, slots };
 }
 
-// Local style sheets, scripts and art referenced by a page; fonts, logos and external URLs are left
+// Local style sheets, scripts and art referenced by a page (data-href: art set later by a script); fonts, logos and external URLs are left
 // alone (the fonts are also named inside the CSS, and the logos live in the shared header).
 const REF =
-  /(\s(?:src|href)=")((?:\/|(?:\.\.\/)*)(?:[\w-]+\/)*[\w.-]+\.(?:css|js)|(?:\/|(?:\.\.\/)*)img\/art\/[\w.-]+\.webp)(\?v=[0-9a-f]*)?"/g;
+  /(\s(?:data-)?(?:src|href)=")((?:\/|(?:\.\.\/)*)(?:[\w-]+\/)*[\w.-]+\.(?:css|js)|(?:\/|(?:\.\.\/)*)img\/art\/[\w.-]+\.webp)(\?v=[0-9a-f]*)?"/g;
 
 /** @param {string} html @param {string} pageFile 'site/instalar/index.html' */
 export function syncRefs(html, pageFile) {
@@ -81,7 +93,18 @@ export function artBoot(manifest) {
   const list = {};
   for (const [name, s] of Object.entries(manifest.slots || {})) {
     if (!s.light) continue;
-    list[name] = [s.light, s.dark || s.light, s.alt || '', s.width || 0, s.height || 0];
+    const dark = s.dark || s.light;
+    const darkWidths = s.dark ? s.darkWidths : s.lightWidths;
+    list[name] = [
+      s.light,
+      dark,
+      s.alt || '',
+      s.width || 0,
+      s.height || 0,
+      srcsetOf(s.light, s.lightWidths, s.width),
+      srcsetOf(dark, darkWidths, s.width),
+      s.sizes || '100vw',
+    ];
   }
   // Data apart from the code: prettier keeps JSON as JSON, so --check compares like with like.
   return `<script type="application/json" id="art-list">${JSON.stringify(list)}</script>
@@ -97,39 +120,75 @@ export function artBoot(manifest) {
         var dark = function () {
           return d.getAttribute('data-theme') === 'dark';
         };
+        // [light, dark, alt, width, height, light srcset, dark srcset, sizes]: the browser takes
+        // the smallest copy that still covers the slot in device pixels.
+        var pick = function (a) {
+          return dark() ? [a[1], a[6]] : [a[0], a[5]];
+        };
         var hero = A['hero-main'];
         if (hero) {
+          var h = pick(hero);
           var l = document.createElement('link');
           l.rel = 'preload';
           l.as = 'image';
-          l.href = dark() ? hero[1] : hero[0];
+          l.href = h[0];
+          if (h[1]) {
+            l.setAttribute('imagesrcset', h[1]);
+            l.setAttribute('imagesizes', hero[7]);
+          }
           l.setAttribute('fetchpriority', 'high');
           document.head.appendChild(l);
         }
+        // The rest of the art waits for the hero (the largest thing on the first screen), so it
+        // does not share the connection with it; it never waits more than a few seconds.
+        var heroDone = !hero;
+        var waiting = [];
+        var release = function () {
+          if (heroDone) return;
+          heroDone = true;
+          for (var i = 0; i < waiting.length; i++) waiting[i]();
+          waiting = [];
+        };
+        if (!heroDone) setTimeout(release, 3000);
         var fill = function (el) {
           var name = el.getAttribute('data-art');
           var a = A[name];
           if (!a || el.querySelector('img[data-art-img]')) return;
           var img = document.createElement('img');
+          var eager = EAGER.indexOf(name) >= 0;
           img.setAttribute('data-art-img', '');
           img.className = 'art-wait';
           img.alt = a[2];
           if (a[3]) img.width = a[3];
           if (a[4]) img.height = a[4];
           img.decoding = 'async';
-          if (EAGER.indexOf(name) >= 0) img.setAttribute('fetchpriority', 'high');
+          if (eager) img.setAttribute('fetchpriority', 'high');
           else img.loading = 'lazy';
           img.onload = function () {
             img.classList.remove('art-wait');
+            // The copy the browser chose, for the effects drawn from the same art.
+            el.style.setProperty('--art', 'url("' + (img.currentSrc || img.src) + '")');
           };
           img.onerror = function () {
             el.classList.remove('has-art');
             el.style.removeProperty('--art');
             img.remove();
           };
-          var src = dark() ? a[1] : a[0];
-          el.style.setProperty('--art', 'url("' + src + '")');
-          img.src = src;
+          var load = function () {
+            var src = pick(a);
+            if (src[1]) {
+              // Lazy slots size themselves from the layout; the list in art.json is the fallback.
+              img.sizes = eager ? a[7] : 'auto, ' + a[7];
+              img.srcset = src[1];
+            }
+            img.src = src[0];
+          };
+          if (eager) {
+            img.addEventListener('load', release);
+            img.addEventListener('error', release);
+            load();
+          } else if (heroDone) load();
+          else waiting.push(load);
           el.insertBefore(img, el.firstChild);
           el.classList.add('has-art');
         };

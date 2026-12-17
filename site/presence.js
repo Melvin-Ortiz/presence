@@ -14,9 +14,14 @@
     return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
   }
   // Loads an image and decodes it off the main thread, so swapping it in shows it at once.
-  function loadDecoded(url) {
+  // With a srcset, `width` (CSS px) picks the same copy the image on the page would show.
+  function loadDecoded(url, srcset, width) {
     var im = new Image();
     im.decoding = 'async';
+    if (srcset && width) {
+      im.sizes = Math.ceil(width) + 'px';
+      im.srcset = srcset;
+    }
     im.src = url;
     var p = im.decode
       ? im.decode()
@@ -321,6 +326,27 @@
       })
       .catch(function () {});
   }
+  // The other theme's logo (lazy, so it did not load with the page) is fetched once the page is
+  // idle, so switching themes shows it at once.
+  window.addEventListener('load', function () {
+    (window.requestIdleCallback || setTimeout)(function () {
+      var seen = {};
+      all('img.logo-light, img.logo-dark').forEach(function (img) {
+        var key = img.getAttribute('src') + ' ' + img.getAttribute('sizes');
+        if (img.complete && img.naturalWidth) return;
+        if (seen[key]) return;
+        seen[key] = true;
+        // Same srcset and sizes, so the copy fetched is the one the logo will show.
+        var im = new Image();
+        im.setAttribute('fetchpriority', 'low');
+        if (img.srcset) {
+          im.sizes = img.getAttribute('sizes');
+          im.srcset = img.srcset;
+        }
+        im.src = img.getAttribute('src');
+      });
+    });
+  });
   // Footer: the pin art (when it exists in art.json) and the rising particles.
   var footArt = document.querySelector('[data-foot-art]');
   if (footArt && window.fetch) {
@@ -335,6 +361,9 @@
               alt: inline[2],
               width: inline[3],
               height: inline[4],
+              lightSet: inline[5],
+              darkSet: inline[6],
+              sizes: inline[7],
             },
           },
         })
@@ -355,23 +384,27 @@
         img.addEventListener('load', function () {
           footArt.classList.add('has-art');
         });
+        // On the home page the inline art list also gives the smaller copies (srcset).
         var want = function () {
-          return (
-            artBase + (root.getAttribute('data-theme') === 'dark' && a.dark ? a.dark : a.light)
-          );
+          var dk = root.getAttribute('data-theme') === 'dark' && a.dark;
+          return [artBase + (dk ? a.dark : a.light), (dk ? a.darkSet : a.lightSet) || ''];
         };
+        var put = function (next) {
+          if (next[1]) img.srcset = next[1];
+          img.setAttribute('src', next[0]);
+        };
+        if (a.sizes) img.sizes = 'auto, ' + a.sizes;
         footArt.appendChild(img);
-        img.setAttribute('src', want());
+        put(want());
         document.addEventListener('presence:theme', function (ev) {
           var next = want();
-          if (img.getAttribute('src') === next) return;
-          if (!img.complete || !img.naturalWidth) {
-            img.setAttribute('src', next);
-            return;
-          }
-          var ready = loadDecoded(next).then(function () {
-            img.setAttribute('src', next);
-          });
+          if (img.getAttribute('src') === next[0]) return;
+          if (!img.complete || !img.naturalWidth) return put(next);
+          var ready = loadDecoded(next[0], next[1], img.getBoundingClientRect().width).then(
+            function () {
+              put(next);
+            },
+          );
           if (ev.waitUntil) ev.waitUntil(ready);
         });
       })
