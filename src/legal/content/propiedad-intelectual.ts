@@ -32,7 +32,7 @@ Lo que tú publicas en Presence sigue siendo tuyo, según los Términos de Uso.
 
 ## 7. Infracciones
 
-Si crees que algún contenido de Presence infringe tus derechos, escríbenos a **quisoftone@gmail.com** con:
+Si crees que algún contenido de Presence infringe tus derechos, escríbenos a **soporte@getpresenceapp.com** con:
 
 - la obra o derecho afectado;
 - dónde está el contenido;

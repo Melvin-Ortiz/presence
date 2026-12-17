@@ -6,7 +6,7 @@
 export default `
 ## 1. Responsable
 
-El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio en {DIRECCIÓN}). Contacto para privacidad: **quisoftone@gmail.com**.
+El responsable de tus datos es **Quisoft One** (nombre comercial, con domicilio en {DIRECCIÓN}). Contacto para privacidad: **soporte@getpresenceapp.com**.
 
 ## 2. Resumen
 
@@ -145,7 +145,7 @@ Puedes, en cualquier momento:
 - **Eliminarlos**: borra mensajes, sal de círculos o elimina tu cuenta en Ajustes.
 - **Retirar tu consentimiento**: pausa tu ubicación o quita los permisos en los ajustes del teléfono.
 - **Apagar y borrar las estadísticas y los informes de errores**: Ajustes > Privacidad > Datos de uso. «Borrar mis datos de uso» los elimina al instante, y también se incluyen en «Descargar mis datos».
-- **Oponerte, limitar el tratamiento** o presentar una queja: escríbenos a **quisoftone@gmail.com**. También puedes acudir a la autoridad de protección de datos de tu país.
+- **Oponerte, limitar el tratamiento** o presentar una queja: escríbenos a **soporte@getpresenceapp.com**. También puedes acudir a la autoridad de protección de datos de tu país.
 
 Respondemos en un plazo máximo de 30 días.
 
@@ -163,5 +163,5 @@ Si cambiamos esta política de forma importante, la app te pedirá aceptar la nu
 
 ## 13. Contacto
 
-**quisoftone@gmail.com**.
+**soporte@getpresenceapp.com**.
 `;

@@ -17,7 +17,7 @@ import usoAceptable from './content/uso-aceptable';
 
 export const COMPANY = 'Quisoft One';
 export const PRODUCT = 'Presence';
-export const LEGAL_EMAIL = 'quisoftone@gmail.com';
+export const LEGAL_EMAIL = 'soporte@getpresenceapp.com';
 export const COPYRIGHT_YEAR = 2026;
 export const COPYRIGHT = `© ${COPYRIGHT_YEAR} ${COMPANY}. Todos los derechos reservados.`;
 /** Effective date of the current versions. They have no end date: they apply until replaced. */

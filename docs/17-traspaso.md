@@ -6,7 +6,7 @@ Estado al 14 de diciembre de 2026: **la app está cerrada en la versión 2.7.0**
 
 ## 1. Qué es Presence
 
-App móvil (Android e iPhone) para ver en tiempo real dónde está tu gente y chatear con ella. Se comparte solo con quienes están en el mismo círculo, se puede pausar y el historial dura 7 días. Es un producto de **Quisoft One** (correo legal y de soporte: `quisoftone@gmail.com`, constante `LEGAL_EMAIL` en `src/legal/documents.ts`). Idioma de la interfaz y de los documentos: **español neutro latinoamericano**. País de la dueña del proyecto: República Dominicana.
+App móvil (Android e iPhone) para ver en tiempo real dónde está tu gente y chatear con ella. Se comparte solo con quienes están en el mismo círculo, se puede pausar y el historial dura 7 días. Es un producto de **Quisoft One** (correo legal y de soporte: `soporte@getpresenceapp.com`, buzón de Hostinger, constante `LEGAL_EMAIL` en `src/legal/documents.ts`). Idioma de la interfaz y de los documentos: **español neutro latinoamericano**. País de la dueña del proyecto: República Dominicana.
 
 - Repositorio: `Melvin-Ortiz/presence` (público). Rama principal: `main`.
 - Proyecto de Supabase: `wrmvyvbfglkzdfegicir`. **No tocar ningún otro proyecto de esa cuenta** (hay uno ajeno, "IsShopy E-Commerce").
