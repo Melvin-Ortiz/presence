@@ -85,6 +85,11 @@ jobs:
         id: hostinger
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
+          SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NTFY_OPS_TOPIC: ${{ secrets.NTFY_OPS_TOPIC }}
+          # Fine-grained token for this repository only, with Issues: read and write.
+          MONITOR_GITHUB_TOKEN: ${{ secrets.MONITOR_GITHUB_TOKEN }}
         run: |
           if [ -z "$FTP_HOST" ]; then
             echo "::notice::FTP_HOST is not set; skipping Hostinger."
@@ -98,6 +103,19 @@ jobs:
           gh release download --repo "$GITHUB_REPOSITORY" --dir out/descargas \
             --pattern '*.apk' --pattern '*.ipa' || echo "::warning::No release installers found"
           DOWNLOAD_BASE_URL="${SITE_URL}descargas/" node scripts/build-downloads.mjs out/downloads.json
+          # Settings for the uptime monitor (out/_monitor/uptime.php, run by a cron job in hPanel).
+          # The script answers 404 to the web, and so does this file, which only returns an array.
+          node -e '
+            const c = {
+              supabase_url: process.env.SUPABASE_URL ?? "",
+              supabase_key: process.env.SUPABASE_KEY ?? "",
+              ntfy_topic: process.env.NTFY_OPS_TOPIC ?? "",
+              github_token: process.env.MONITOR_GITHUB_TOKEN ?? "",
+              github_repo: process.env.GITHUB_REPOSITORY ?? "",
+            };
+            process.stdout.write("<?php\nreturn json_decode(<<<\x27JSON\x27\n" + JSON.stringify(c) + "\nJSON, true);\n");
+          ' > out/_monitor/config.php
+          php -r 'exit(is_array(require "out/_monitor/config.php") ? 0 : 1);'
       - name: Upload to Hostinger
         if: steps.hostinger.outputs.skip != 'true'
         env:
@@ -108,9 +126,10 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
           # Compare by size only (a fresh checkout has new times), so the 130 MB APK uploads only
           # when it changes. Old installers in descargas/ are removed with the rest; Hostinger's own
-          # files (.htaccess, .well-known for the certificate) are left alone. TLS is used when the
+          # files (.htaccess, .well-known for the certificate) and the monitor's data (estado-data/)
+          # are left alone. TLS is used when the
           # server offers it; its certificate is for Hostinger's host name, so it is not checked.
           lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
             set ftp:ssl-allow true; set ssl:verify-certificate no; set net:max-retries 3;
-            mirror --reverse --delete --ignore-time --parallel=4 --exclude-glob .well-known/ --exclude-glob .htaccess out/ ./;
+            mirror --reverse --delete --ignore-time --parallel=4 --exclude-glob .well-known/ --exclude-glob .htaccess --exclude-glob estado-data/ out/ ./;
             bye"

@@ -5,7 +5,7 @@
   var root = document.documentElement;
   // Where the uptime monitor publishes its files (status.json, history.json, incidents.json).
   // This is the only place that names it: change it here if the files move to another host.
-  var STATUS_BASE = 'https://raw.githubusercontent.com/Melvin-Ortiz/presence/status-data/';
+  var STATUS_BASE = 'https://getpresenceapp.com/estado-data/';
   window.PRESENCE_STATUS_BASE = STATUS_BASE;
   var KEY = 'presence-theme';
   var dark = window.matchMedia('(prefers-color-scheme: dark)');
