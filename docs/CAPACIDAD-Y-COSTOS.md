@@ -4,7 +4,7 @@ Hasta cuántas personas aguanta Presence gratis, qué límite se acaba primero, 
 qué hacer antes de llegar. Regla del proyecto: todo gratis y sin tarjeta (`07-costo-cero.md`).
 
 > **Presence no usa Vercel.** No hay sitio web en Vercel ni funciones ahí: el sitio público
-> (estado y ayuda) está en GitHub Pages y el servidor es Supabase. Si un documento o una
+> (estado y ayuda) está en getpresenceapp.com (Hostinger) y el servidor es Supabase. Si un documento o una
 > instrucción menciona Vercel para Presence, está equivocado.
 
 ## Uso actual (medido el 11 de diciembre de 2026)
@@ -34,7 +34,7 @@ Casi todo el tamaño actual de la base es la estructura y las tablas del sistema
 | Expo (EAS Update) | 1.000 usuarios activos al mes recibiendo actualizaciones           | Sin cobro posible en el plan gratis; las actualizaciones por aire dejan de llegar |
 | GitHub Actions    | Ilimitado en repositorio público con runners estándar              | —                                          |
 | GitHub Actions    | Los programados se apagan tras 60 días sin actividad en el repo    | Copias, uptime y simulacros se detienen    |
-| GitHub Pages      | Sitio estático, uso razonable                                      | —                                          |
+| Hostinger         | Sitio estático en el plan pagado (vence 2027-07-04)                | —                                          |
 | ntfy.sh           | Límite diario de mensajes por IP (no publicado con certeza)        | Avisos que no llegan; la app sigue         |
 | OpenFreeMap       | Sin cupo publicado; se pide uso razonable                          | Mapa sin fondo si nos limitan              |
 | Brevo             | 300 correos al día                                                 | Los correos de soporte esperan al día siguiente |

@@ -84,7 +84,7 @@ Para Presence:
       («incluso cuando la app está cerrada o no la usas»). Propuesta en el mismo archivo.
 - [ ] Grabar el video y subirlo a YouTube como no listado.
 - [ ] **Publicar la política de privacidad en una URL pública.** Hoy los documentos legales solo
-      se ven dentro de la app (`/legal/privacidad`). Opción gratis: generarlos en GitHub Pages
+      se ven dentro de la app (`/legal/privacidad`). Opción gratis: generarlos en la web (getpresenceapp.com)
       como la ayuda (`scripts/build-help.mjs`).
 - [ ] Página pública para pedir el borrado de la cuenta sin la app (Play lo exige). Puede ser
       una sección de la ayuda web con el formulario de soporte.

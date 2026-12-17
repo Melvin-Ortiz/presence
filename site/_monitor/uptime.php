@@ -303,7 +303,7 @@ function main(array $config, string $dir): int
         return 1;
     }
     if (!is_dir($dir)) mkdir($dir, 0755, true);
-    // Lets the old github.io copy of the page read the data, and keeps it from being cached.
+    // Lets any page read the data, and keeps it from being cached.
     file_put_contents("$dir/.htaccess", "<IfModule mod_headers.c>\n  Header set Access-Control-Allow-Origin \"*\"\n  Header set Cache-Control \"no-store\"\n</IfModule>\n");
 
     // One run at a time, even if a run is slow and the next cron tick arrives.
