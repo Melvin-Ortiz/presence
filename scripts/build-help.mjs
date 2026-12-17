@@ -10,6 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { syncRefs } from './site-assets.mjs';
 import { siteFooter, siteHeader, THEME_BOOT } from './site-chrome.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -270,8 +271,9 @@ async function main() {
     supabaseKey: process.env.SUPABASE_KEY ?? '',
   });
   mkdirSync(out, { recursive: true });
-  writeFileSync(join(out, 'index.html'), html);
   writeFileSync(join(out, 'help.js'), SCRIPT);
+  // Style sheets and scripts carry the hash of their bytes, so no visitor gets an old copy.
+  writeFileSync(join(out, 'index.html'), syncRefs(html, 'site/ayuda/index.html'));
   console.log(`Help center: ${ARTICLES.length} articles -> ${out}`);
 }
 

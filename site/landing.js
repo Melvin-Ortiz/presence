@@ -10,50 +10,89 @@
     return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
   }
 
-  // Art slots: pieces listed in art.json replace the drawings that stand in for them. Each
-  // piece can have a dark version, swapped in when the page theme changes.
-  var artSlots = [];
+  // Art slots: the inline boot script in <head> (scripts/site-assets.mjs) fills each slot with
+  // its art while the page is parsed. Here the art follows the theme: the art of the new theme
+  // is decoded before the page changes, so it changes together with everything else. The art of
+  // the other theme is fetched quietly only for the slots that have been on screen.
+  var ART = window.PRESENCE_ART || {};
   function theme() {
     return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   }
-  function paintArt() {
-    artSlots.forEach(function (s) {
-      var want = theme() === 'dark' && s.art.dark ? s.art.dark : s.art.light;
-      if (s.img.getAttribute('src') !== want) s.img.setAttribute('src', want);
-      s.el.style.setProperty('--art', 'url("' + want + '")');
+  function artUrl(name, t) {
+    var a = ART[name];
+    return a ? (t === 'dark' ? a[1] : a[0]) : null;
+  }
+  function decoded(url) {
+    var im = new Image();
+    im.decoding = 'async';
+    im.src = url;
+    if (im.decode) return im.decode();
+    return new Promise(function (ok, fail) {
+      im.onload = ok;
+      im.onerror = fail;
     });
   }
-  document.addEventListener('presence:theme', paintArt);
-  fetch('art.json')
-    .then(function (r) {
-      return r.ok ? r.json() : Promise.reject();
-    })
-    .then(function (manifest) {
-      var slots = (manifest && manifest.slots) || {};
-      all('[data-art]').forEach(function (el) {
-        var a = slots[el.getAttribute('data-art')];
-        if (!a || !a.light) return;
-        var img = document.createElement('img');
-        img.alt = a.alt || '';
-        if (a.width) img.width = a.width;
-        if (a.height) img.height = a.height;
-        img.decoding = 'async';
-        if (
-          !el.classList.contains('hero-backdrop') &&
-          !el.classList.contains('hero-main') &&
-          !el.classList.contains('tile-base') &&
-          !el.classList.contains('tile-over')
-        )
-          img.loading = 'lazy';
-        img.addEventListener('load', function () {
-          el.classList.add('has-art');
+  var artSlots = all('[data-art]').filter(function (el) {
+    return el.querySelector('img[data-art-img]');
+  });
+  var onScreen = [];
+  var warmed = {};
+  var saveData = navigator.connection && navigator.connection.saveData;
+  var idle =
+    window.requestIdleCallback ||
+    function (fn) {
+      return setTimeout(fn, 300);
+    };
+  function warm(el) {
+    var t = theme() === 'dark' ? 'light' : 'dark';
+    var url = artUrl(el.getAttribute('data-art'), t);
+    if (!url || warmed[url] || saveData) return;
+    warmed[url] = true;
+    idle(function () {
+      var im = new Image();
+      im.setAttribute('fetchpriority', 'low');
+      im.src = url;
+    });
+  }
+  if (canObserve) {
+    var artIo = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (e) {
+          var i = onScreen.indexOf(e.target);
+          if (e.isIntersecting) {
+            if (i < 0) onScreen.push(e.target);
+            var img = e.target.querySelector('img[data-art-img]');
+            if (img.complete) warm(e.target);
+            else
+              img.addEventListener('load', function () {
+                warm(e.target);
+              });
+          } else if (i >= 0) onScreen.splice(i, 1);
         });
-        artSlots.push({ el: el, img: img, art: a });
-        el.appendChild(img);
-      });
-      paintArt();
-    })
-    .catch(function () {});
+      },
+      { rootMargin: '25% 0px' },
+    );
+    artSlots.forEach(function (el) {
+      artIo.observe(el);
+    });
+  }
+  document.addEventListener('presence:theme', function (ev) {
+    var t = theme();
+    var waits = [];
+    artSlots.forEach(function (el) {
+      var img = el.querySelector('img[data-art-img]');
+      var url = artUrl(el.getAttribute('data-art'), t);
+      if (!img || !url || img.getAttribute('src') === url) return;
+      var put = function () {
+        img.setAttribute('src', url);
+        el.style.setProperty('--art', 'url("' + url + '")');
+      };
+      // Slots in view wait for their art; the rest change now and load when they are reached.
+      if (onScreen.indexOf(el) < 0 || !img.complete) return put();
+      waits.push(decoded(url).then(put, put));
+    });
+    if (waits.length && ev.waitUntil) ev.waitUntil(Promise.all(waits));
+  });
 
   // Reveal on scroll
   var reveals = all('.reveal');
@@ -87,6 +126,28 @@
     var railBtns = all('.srail button', run);
     var numCol = run.querySelector('.sn-col');
     var pill = run.querySelector('.cap-pill');
+    // Only the progress bar reads the scroll position: setting it on the bar alone keeps each
+    // scrolled frame from restyling the whole story.
+    var bar = run.querySelector('.srail-bar') || run;
+    // The floating cards of the other steps sleep once they have faded out: hidden, nothing in
+    // them keeps moving. The card of the step that comes in wakes before it fades in.
+    var overlays = all('.ov', run);
+    var sleepOverlays = function (i, now) {
+      overlays.forEach(function (o, k) {
+        if (k === i) {
+          clearTimeout(o._sleep);
+          o._sleep = null;
+          o.classList.remove('fc-idle');
+        } else if (now) {
+          o.classList.add('fc-idle');
+        } else if (!o._sleep && !o.classList.contains('fc-idle')) {
+          o._sleep = setTimeout(function () {
+            o._sleep = null;
+            if (cur !== k) o.classList.add('fc-idle');
+          }, 1000);
+        }
+      });
+    };
     var N = panels.length;
     var cur = 0;
     var pinned = document.documentElement.classList.contains('js');
@@ -94,9 +155,10 @@
       if (i === cur) return;
       cur = i;
       var n = i + 1;
+      sleepOverlays(i, first);
+      first = false;
       sStage.setAttribute('data-s', n);
       scene.setAttribute('data-scene', n);
-      run.style.setProperty('--si', i);
       if (numCol) numCol.style.setProperty('--si', i);
       panels.forEach(function (p, k) {
         p.classList.toggle('on', k === i);
@@ -114,12 +176,18 @@
       }
     };
     var ticking = false;
+    var first = true;
+    var lastSp = '';
     var update = function () {
       ticking = false;
       var r = run.getBoundingClientRect();
       var total = Math.max(1, run.offsetHeight - window.innerHeight);
       var p = Math.min(1, Math.max(0, -r.top / total));
-      run.style.setProperty('--sp', p.toFixed(4));
+      var sp = p.toFixed(4);
+      if (sp !== lastSp) {
+        lastSp = sp;
+        bar.style.setProperty('--sp', sp);
+      }
       setStep(Math.min(N - 1, Math.floor(p * N * 0.999)));
     };
     cur = -1;
@@ -436,6 +504,8 @@
     var running = false;
     var visible = true;
     var t0 = performance.now();
+    var tiltScene = stageEl.querySelector('.scene');
+    var tiltArt = stageEl.querySelector('.hero-main');
     var tick = function (now) {
       if (!running) return;
       if (!over) {
@@ -445,8 +515,13 @@
       }
       cx += (tx - cx) * 0.04;
       cy += (ty - cy) * 0.04;
-      stageEl.style.setProperty('--rx', cx.toFixed(4));
-      stageEl.style.setProperty('--ry', cy.toFixed(4));
+      // The turn goes straight onto the scene, and only the art reads --rx (its depth layers): no
+      // frame restyles the rest of the hero.
+      if (tiltScene) {
+        tiltScene.style.transform =
+          'rotateX(' + (cy * -11).toFixed(3) + 'deg) rotateY(' + (cx * 17).toFixed(3) + 'deg)';
+      }
+      if (tiltArt) tiltArt.style.setProperty('--rx', cx.toFixed(4));
       requestAnimationFrame(tick);
     };
     var go = function () {

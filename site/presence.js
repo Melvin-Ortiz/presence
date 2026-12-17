@@ -13,6 +13,22 @@
   function all(sel, ctx) {
     return Array.prototype.slice.call((ctx || document).querySelectorAll(sel));
   }
+  // Loads an image and decodes it off the main thread, so swapping it in shows it at once.
+  function loadDecoded(url) {
+    var im = new Image();
+    im.decoding = 'async';
+    im.src = url;
+    var p = im.decode
+      ? im.decode()
+      : new Promise(function (r, e) {
+          im.onload = r;
+          im.onerror = e;
+        });
+    return p.then(function () {
+      return im;
+    });
+  }
+  window.PRESENCE_LOAD_DECODED = loadDecoded;
 
   // Theme: "system" follows the phone or computer; "light" and "dark" are remembered.
   function saved() {
@@ -23,7 +39,7 @@
       return 'system';
     }
   }
-  function apply(choice) {
+  function apply(choice, waits) {
     var theme = choice === 'system' ? (dark.matches ? 'dark' : 'light') : choice;
     root.setAttribute('data-theme', theme);
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -40,18 +56,41 @@
         theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro',
       );
     });
-    document.dispatchEvent(new CustomEvent('presence:theme', { detail: theme }));
+    var ev = new CustomEvent('presence:theme', { detail: theme });
+    // Listeners hand back what must be ready before the new theme shows (the art of the new
+    // theme, decoded), so the whole page changes at once.
+    ev.waitUntil = function (p) {
+      if (waits && p) waits.push(p);
+    };
+    document.dispatchEvent(ev);
+  }
+  // Waits for the listeners, but never longer than a moment: a slow network must not hold the page.
+  function settle(waits) {
+    if (!waits.length) return Promise.resolve();
+    return Promise.race([
+      Promise.all(waits).catch(function () {}),
+      new Promise(function (r) {
+        setTimeout(r, 900);
+      }),
+    ]);
   }
   function choose(choice) {
     try {
       if (choice === 'system') localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, choice);
     } catch (e) {}
-    root.classList.add('theming');
-    apply(choice);
-    setTimeout(function () {
-      root.classList.remove('theming');
-    }, 400);
+    // One cross-fade of the whole page, done by the compositor from two snapshots: the style
+    // changes once instead of animating every element, and the art of the new theme is already
+    // decoded when the fade starts.
+    if (document.startViewTransition && !still) {
+      document.startViewTransition(function () {
+        var waits = [];
+        apply(choice, waits);
+        return settle(waits);
+      });
+    } else {
+      apply(choice);
+    }
   }
   all('[data-theme-toggle]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -69,6 +108,23 @@
   if (dark.addEventListener) dark.addEventListener('change', onSystem);
   else if (dark.addListener) dark.addListener(onSystem);
   apply(saved());
+
+  // Animations run only where they can be seen: a section, card or story out of view pauses its
+  // loops (nothing visible changes, and the phone stops repainting what nobody sees).
+  if ('IntersectionObserver' in window) {
+    var zones = all('main > section, .site-footer, [data-tile], [data-story]');
+    var zio = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (e) {
+          e.target.classList.toggle('anim-off', !e.isIntersecting);
+        });
+      },
+      { rootMargin: '12% 0px' },
+    );
+    zones.forEach(function (z) {
+      zio.observe(z);
+    });
+  }
 
   // Header: solid once you scroll; on small screens the links open as a full-screen menu.
   var header = document.querySelector('[data-header]');
@@ -231,12 +287,26 @@
   var footArt = document.querySelector('[data-foot-art]');
   if (footArt && window.fetch) {
     var artBase = footArt.getAttribute('data-art-base') || '';
-    fetch(artBase + 'art.json')
-      .then(function (r) {
-        return r.ok ? r.json() : Promise.reject();
-      })
+    var inline = window.PRESENCE_ART && window.PRESENCE_ART[footArt.getAttribute('data-foot-art')];
+    (inline
+      ? Promise.resolve({
+          slots: {
+            pin: {
+              light: inline[0],
+              dark: inline[1],
+              alt: inline[2],
+              width: inline[3],
+              height: inline[4],
+            },
+          },
+        })
+      : fetch(artBase + 'art.json', { cache: 'no-cache' }).then(function (r) {
+          return r.ok ? r.json() : Promise.reject();
+        })
+    )
       .then(function (m) {
-        var a = m && m.slots && m.slots[footArt.getAttribute('data-foot-art')];
+        var a =
+          m && m.slots && (inline ? m.slots.pin : m.slots[footArt.getAttribute('data-foot-art')]);
         if (!a || !a.light) return;
         var img = document.createElement('img');
         img.alt = a.alt || '';
@@ -247,14 +317,25 @@
         img.addEventListener('load', function () {
           footArt.classList.add('has-art');
         });
-        function paint() {
-          var want = root.getAttribute('data-theme') === 'dark' && a.dark ? a.dark : a.light;
-          want = artBase + want;
-          if (img.getAttribute('src') !== want) img.setAttribute('src', want);
-        }
+        var want = function () {
+          return (
+            artBase + (root.getAttribute('data-theme') === 'dark' && a.dark ? a.dark : a.light)
+          );
+        };
         footArt.appendChild(img);
-        paint();
-        document.addEventListener('presence:theme', paint);
+        img.setAttribute('src', want());
+        document.addEventListener('presence:theme', function (ev) {
+          var next = want();
+          if (img.getAttribute('src') === next) return;
+          if (!img.complete || !img.naturalWidth) {
+            img.setAttribute('src', next);
+            return;
+          }
+          var ready = loadDecoded(next).then(function () {
+            img.setAttribute('src', next);
+          });
+          if (ev.waitUntil) ev.waitUntil(ready);
+        });
       })
       .catch(function () {});
   }

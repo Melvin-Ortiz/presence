@@ -2,7 +2,7 @@
 
 Estado (16-dic-2026): no queda ninguna pieza de arte pendiente. El pin del footer (`footer-pin`, claro y oscuro) ya está colocado; sus prompts siguen al final por si se regenera. El cierre comercial «Tu gente, siempre a la vista» ya usa las 4 piezas (`final-city`, `final-phone`, claras y oscuras). Los prompts de más abajo son los que las generaron.
 
-Para cambiarlas, conviértelas a WebP (calidad cercana a 86), guárdalas en `site/img/art/`, regístralas en `site/art.json` y revisa claro, oscuro y móvil. No subas capturas al repositorio.
+Para cambiarlas, conviértelas a WebP (calidad cercana a 86), guárdalas en `site/img/art/`, regístralas en `site/art.json`, ejecuta `node scripts/site-assets.mjs && npx prettier --write site` (pone a cada archivo la huella de su contenido para que ningún navegador muestre una versión vieja, y actualiza la lista de artes que lleva `site/index.html`) y revisa claro, oscuro y móvil. No subas capturas al repositorio.
 
 Sección Instalar: la escena `install-device` y los elementos sueltos (`chip-android`, `chip-apple`, `chip-cloud`, `chip-done`) se colocan en código; los textos de las burbujas no van en el arte.
 
