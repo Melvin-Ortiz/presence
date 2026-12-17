@@ -4,7 +4,7 @@
 export default `
 ## 1. Elimina tu cuenta cuando quieras
 
-En **Ajustes > Eliminar cuenta** borras tu cuenta y tus datos de forma inmediata y definitiva. No hace falta escribirnos ni dar explicaciones. Si no puedes entrar en la app, escríbenos a **quisoftone@gmail.com** desde el correo de tu cuenta.
+En **Ajustes > Eliminar cuenta** borras tu cuenta y tus datos de forma inmediata y definitiva. No hace falta escribirnos ni dar explicaciones. Si no puedes entrar en la app, escríbenos a **soporte@getpresenceapp.com** desde el correo de tu cuenta.
 
 Antes de eliminarla puedes **descargar tus datos** en Ajustes > Privacidad.
 
@@ -40,5 +40,5 @@ Podemos eliminar cuentas sin actividad durante más de {PLAZO_INACTIVIDAD}, avis
 
 ## 6. Contacto
 
-**quisoftone@gmail.com**.
+**soporte@getpresenceapp.com**.
 `;

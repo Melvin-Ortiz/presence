@@ -43,5 +43,5 @@ Presence **no usa la cámara**, ni tus contactos, calendario, llamadas, SMS, Blu
 
 ## 9. Contacto
 
-**quisoftone@gmail.com**.
+**soporte@getpresenceapp.com**.
 `;

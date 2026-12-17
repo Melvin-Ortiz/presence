@@ -30,5 +30,5 @@ Todo esto es **necesario** para el servicio o mejora su funcionamiento. No se us
 
 ## 5. Contacto
 
-**quisoftone@gmail.com**.
+**soporte@getpresenceapp.com**.
 `;

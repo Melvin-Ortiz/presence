@@ -49,6 +49,7 @@ test('renders the form with a honeypot when configured', () => {
   });
   assert.match(page, /<form id="contact"/);
   assert.match(page, /name="website"/);
+  assert.match(page, /href="mailto:soporte@getpresenceapp\.com"/);
 });
 
 test('builds the real articles', async () => {

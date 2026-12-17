@@ -101,6 +101,9 @@ export function renderArticle(a) {
   );
 }
 
+/** Public support mailbox (Hostinger). Same address as LEGAL_EMAIL in src/legal/documents.ts. */
+export const SUPPORT_EMAIL = 'soporte@getpresenceapp.com';
+
 export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey }) {
   const sections = topics
     .map((t) => {
@@ -175,6 +178,7 @@ ${sections}
             <h2 id="h-contacto">¿Sigues con dudas?</h2>
             <p>${escapeHtml(promise)} Si algo no funciona, mira antes el <a href="../estado/">estado del servicio</a>.</p>
             ${form}
+            <p>También puedes escribirnos a <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>
           </section>
         </div>
       </div>

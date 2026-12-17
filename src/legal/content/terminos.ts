@@ -6,7 +6,7 @@ export default `
 
 Presence es un producto de **Quisoft One** (nombre comercial, con domicilio en {DIRECCIÓN}), en adelante "Quisoft One", "nosotros" o "la empresa". Quisoft One es el único titular de la app, su código, su marca y su contenido.
 
-Contacto: **quisoftone@gmail.com**.
+Contacto: **soporte@getpresenceapp.com**.
 
 ## 2. Aceptación
 
@@ -97,5 +97,5 @@ Estos Términos se rigen por las leyes de **{PAÍS/JURISDICCIÓN}**. Cualquier c
 
 ## 16. Contacto
 
-Para cualquier duda: **quisoftone@gmail.com**.
+Para cualquier duda: **soporte@getpresenceapp.com**.
 `;
