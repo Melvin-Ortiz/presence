@@ -23,6 +23,10 @@ export const PAGES = [
   'site/instalar/index.html',
   'site/estado/index.html',
   'site/ver/index.html',
+  'site/404.html',
+  'site/403.html',
+  'site/500.html',
+  'site/503.html',
 ];
 
 /** Short hash of a file under site/ ('img/art/x.webp', 'presence.css'). */
@@ -53,13 +57,16 @@ export function syncArt(manifest) {
 // Local style sheets, scripts and art referenced by a page; fonts, logos and external URLs are left
 // alone (the fonts are also named inside the CSS, and the logos live in the shared header).
 const REF =
-  /(\s(?:src|href)=")((?:\.\.\/)*(?:[\w-]+\/)*[\w.-]+\.(?:css|js)|(?:\.\.\/)*img\/art\/[\w.-]+\.webp)(\?v=[0-9a-f]*)?"/g;
+  /(\s(?:src|href)=")((?:\/|(?:\.\.\/)*)(?:[\w-]+\/)*[\w.-]+\.(?:css|js)|(?:\/|(?:\.\.\/)*)img\/art\/[\w.-]+\.webp)(\?v=[0-9a-f]*)?"/g;
 
 /** @param {string} html @param {string} pageFile 'site/instalar/index.html' */
 export function syncRefs(html, pageFile) {
   const dir = posix.dirname(pageFile.replace(/^site\/?/, ''));
   return html.replace(REF, (all, pre, url) => {
-    const target = posix.normalize(posix.join(dir === '.' ? '' : dir, url));
+    // A path from the site root (the error pages, served at any address) or from the page.
+    const target = url.startsWith('/')
+      ? url.slice(1)
+      : posix.normalize(posix.join(dir === '.' ? '' : dir, url));
     // Files written by the deploy (config.js, help.js) are not in the repository: left as they are.
     if (!existsSync(join(site, target))) return all;
     return `${pre}${url}?v=${hashOf(target)}"`;
@@ -126,6 +133,8 @@ export function artBoot(manifest) {
           el.insertBefore(img, el.firstChild);
           el.classList.add('has-art');
         };
+        // Used again when the connection comes back, for art that failed to arrive.
+        window.PRESENCE_ART_FILL = fill;
         var mo = new MutationObserver(function (records) {
           for (var i = 0; i < records.length; i++) {
             var added = records[i].addedNodes;

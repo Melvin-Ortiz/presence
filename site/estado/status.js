@@ -45,12 +45,65 @@
     var m = min % 60;
     return h + ' h' + (m ? ' ' + m + ' min' : '');
   }
+  // A file that is not there yet (HTTP error) means no data; a request that never got an answer
+  // (no connection, or too slow) is told apart, so the page can say so and offer to try again.
+  var NET = 'net';
   function getJson(file) {
-    return fetch(DATA + file + '?t=' + Date.now()).then(function (r) {
-      if (!r.ok) throw new Error(String(r.status));
-      return r.json();
-    });
+    var abort = window.AbortController ? new AbortController() : null;
+    var late = setTimeout(function () {
+      if (abort) abort.abort();
+    }, 12000);
+    return fetch(DATA + file + '?t=' + Date.now(), abort ? { signal: abort.signal } : undefined)
+      .then(
+        function (r) {
+          if (!r.ok) throw new Error(String(r.status));
+          return r.json();
+        },
+        function () {
+          throw new Error(NET);
+        },
+      )
+      .then(
+        function (v) {
+          clearTimeout(late);
+          return v;
+        },
+        function (e) {
+          clearTimeout(late);
+          throw e;
+        },
+      );
   }
+  function settle(p, empty) {
+    return p.then(
+      function (v) {
+        return { v: v };
+      },
+      function (e) {
+        return { v: empty, net: e && e.message === NET };
+      },
+    );
+  }
+  function unskel() {
+    ['updated', 'kpi-up', 'kpi-ok'].forEach(function (id) {
+      byId(id).classList.remove('skel');
+    });
+    byId('parts').removeAttribute('aria-busy');
+  }
+  function retryBox(text) {
+    var li = el('li', 'load-error');
+    li.appendChild(el('span', null, text));
+    var b = el('button', null, 'Reintentar');
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      b.textContent = 'Comprobando…';
+      load();
+    });
+    li.appendChild(b);
+    return li;
+  }
+  var loaded = false;
 
   function renderOverall(status) {
     var state = 'unknown';
@@ -161,16 +214,30 @@
 
   function load() {
     Promise.all([
-      getJson('status.json').catch(function () {
-        return null;
-      }),
-      getJson('history.json').catch(function () {
-        return {};
-      }),
-      getJson('incidents.json').catch(function () {
-        return null;
-      }),
-    ]).then(function (res) {
+      settle(getJson('status.json'), null),
+      settle(getJson('history.json'), {}),
+      settle(getJson('incidents.json'), null),
+    ]).then(function (got) {
+      // No answer at all: keep what is on screen if something loaded before, otherwise say so.
+      if (got[0].net && got[1].net && got[2].net) {
+        if (loaded) return;
+        unskel();
+        byId('overall').className = 'st-banner unknown';
+        byId('overall-title').textContent = 'No pudimos comprobar el estado';
+        byId('overall-sub').textContent =
+          'Parece que no hay conexión o va muy lenta. Lo intentamos de nuevo solos.';
+        byId('updated').textContent = '—';
+        var parts = byId('parts');
+        parts.textContent = '';
+        parts.appendChild(retryBox('No se pudo cargar el estado de los servicios.'));
+        var inc = byId('incidents');
+        inc.textContent = '';
+        inc.appendChild(el('li', 'muted', 'Se mostrarán al recuperar la conexión.'));
+        return;
+      }
+      loaded = true;
+      unskel();
+      var res = [got[0].v, got[1].v, got[2].v];
       renderOverall(res[0]);
       renderKpis(res[0]);
       renderParts(res[0], res[1]);
@@ -191,4 +258,5 @@
 
   load();
   setInterval(load, 60000);
+  document.addEventListener('presence:online', load);
 })();
