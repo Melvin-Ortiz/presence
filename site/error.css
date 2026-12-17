@@ -1,5 +1,5 @@
-/* Error pages (404, 403, 500, 503): one card with a small map whose pin lost its way. Drawn in
-   code, so the page needs nothing else to look right on a bad connection. */
+/* Error pages (404, 403, 500, 503): one card with a 3D scene for each error (light and dark art in
+   site/img/art/error-*.webp) beside the message and the ways back. */
 .er {
   min-height: calc(100svh - var(--head-h) - 120px);
   display: grid;
@@ -25,62 +25,24 @@
   border: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
 }
-.er-art svg {
+.er-art img {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
+  animation: er-float 5s ease-in-out infinite;
 }
-.er-map > rect:first-child {
-  fill: var(--alt);
-  stroke: var(--border);
-  stroke-width: 2;
+.er-art .art-dark {
+  display: none;
 }
-.er-street {
-  fill: none;
-  stroke: var(--surface);
-  stroke-width: 12;
-  stroke-linecap: round;
+[data-theme='dark'] .er-art .art-light {
+  display: none;
 }
-.er-park {
-  fill: color-mix(in srgb, #16a34a 26%, var(--alt));
-}
-.er-water {
-  fill: color-mix(in srgb, #38bdf8 30%, var(--alt));
-}
-.er-route {
-  fill: none;
-  stroke: var(--primary);
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-dasharray: 2 12;
-}
-.er-pin path {
-  fill: var(--solid);
-}
-.er-mark circle:first-child {
-  fill: var(--surface);
-}
-.er-mark path,
-.er-mark rect {
-  fill: none;
-  stroke: var(--solid);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.er-mark .dot {
-  fill: var(--solid);
-}
-.er-shadow {
-  fill: color-mix(in srgb, var(--text) 16%, transparent);
-}
-.er-float {
-  animation: er-float 3.6s ease-in-out infinite;
+[data-theme='dark'] .er-art .art-dark {
+  display: block;
 }
 @keyframes er-float {
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
 }
 .er-copy .eyebrow {
@@ -121,7 +83,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .er-float {
+  .er-art img {
     animation: none;
   }
 }
