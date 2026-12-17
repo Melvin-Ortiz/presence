@@ -38,6 +38,50 @@ export function escapeHtml(s) {
 
 const PLATFORM = { ios: 'Solo iPhone', android: 'Solo Android' };
 
+const SITE_URL = 'https://getpresenceapp.com/';
+const PAGE_URL = `${SITE_URL}ayuda/`;
+
+/** Plain text of an answer: the answer and its steps, as one paragraph. */
+export function answerText(a) {
+  return [a.a, ...(a.steps ?? [])].join(' ').replaceAll('{saver}', SAVER);
+}
+
+/**
+ * Structured data for search engines and AI assistants: the page as a FAQPage (every article is a
+ * question with its answer) and its place in the site. «<» is escaped so no answer can close the
+ * script tag.
+ */
+export function helpJsonLd(articles) {
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'FAQPage',
+        '@id': PAGE_URL,
+        url: PAGE_URL,
+        name: 'Ayuda de Presence',
+        inLanguage: 'es',
+        isPartOf: { '@id': `${SITE_URL}#website` },
+        about: { '@id': `${SITE_URL}#app` },
+        mainEntity: articles.map((a) => ({
+          '@type': 'Question',
+          name: a.q,
+          url: `${PAGE_URL}#${a.slug}`,
+          acceptedAnswer: { '@type': 'Answer', text: answerText(a) },
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Presence', item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: 'Ayuda', item: PAGE_URL },
+        ],
+      },
+    ],
+  };
+  return JSON.stringify(data).replaceAll('<', '\\u003c');
+}
+
 export function renderArticle(a) {
   const text = (s) => escapeHtml(s.replaceAll('{saver}', SAVER));
   const steps = a.steps?.length
@@ -93,8 +137,21 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ayuda de Presence</title>
-    <meta name="description" content="Respuestas a las dudas más comunes de Presence y contacto con soporte." />
+    <title>Ayuda de Presence · Preguntas frecuentes y soporte</title>
+    <meta name="description" content="Respuestas sobre el mapa, la ubicación en tiempo real, los círculos, los chats, los avisos y la privacidad de Presence, y contacto con soporte." />
+    <link rel="canonical" href="${PAGE_URL}" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta property="og:site_name" content="Presence" />
+    <meta property="og:title" content="Ayuda de Presence" />
+    <meta property="og:description" content="Respuestas a las dudas más comunes de Presence y contacto con soporte." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_LA" />
+    <meta property="og:url" content="${PAGE_URL}" />
+    <meta property="og:image" content="${SITE_URL}img/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../img/logo.webp" type="image/webp" />
+    <link rel="apple-touch-icon" href="../brand/logo-email.png" />
+    <script type="application/ld+json">${helpJsonLd(articles)}</script>
     <link rel="stylesheet" href="../presence.css" />
     <link rel="stylesheet" href="../site.css" />
     ${THEME_BOOT}

@@ -3,12 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Presence · Tu círculo, en el mapa</title>
+    <title>Presence: localizador familiar gratis y ubicación en tiempo real</title>
     <meta
       name="description"
-      content="Presence: ve dónde está tu gente en tiempo real y chatea con ella. Tú decides con quién compartes. Gratis, sin anuncios."
+      content="App gratis para Android y iPhone: comparte tu ubicación en tiempo real con tu familia y amigos, y chatea con ellos. Sin anuncios y sin vender tus datos."
     />
+    <link rel="canonical" href="https://getpresenceapp.com/" />
     <meta name="theme-color" content="#4f46e5" />
+    <meta property="og:site_name" content="Presence" />
+    <meta property="og:url" content="https://getpresenceapp.com/" />
     <meta property="og:title" content="Presence · Tu círculo, en el mapa" />
     <meta
       property="og:description"
@@ -19,8 +22,16 @@
     <meta property="og:image" content="https://getpresenceapp.com/img/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Presence: tu círculo, en el mapa" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="img/logo.webp" type="image/webp" />
+    <link rel="apple-touch-icon" href="brand/logo-email.png" />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="Presence para asistentes de IA"
+      href="llms.txt"
+    />
     <link
       rel="preload"
       href="fonts/inter-latin-wght-normal.woff2"
@@ -30,6 +41,99 @@
     />
     <link rel="stylesheet" href="presence.css?v=bec384079f" />
     <link rel="stylesheet" href="landing.css?v=3fc9dd53f3" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://getpresenceapp.com/#org",
+            "name": "Quisoft One",
+            "logo": "https://getpresenceapp.com/brand/logo-email.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://getpresenceapp.com/#website",
+            "url": "https://getpresenceapp.com/",
+            "name": "Presence",
+            "inLanguage": "es",
+            "publisher": {
+              "@id": "https://getpresenceapp.com/#org"
+            }
+          },
+          {
+            "@type": "MobileApplication",
+            "@id": "https://getpresenceapp.com/#app",
+            "name": "Presence",
+            "alternateName": "Presence app",
+            "description": "Presence es una app gratis para Android y iPhone que muestra en tiempo real dónde está tu familia y tus amigos, con chats, pausa y un historial de 7 días. Sin anuncios y sin vender tus datos.",
+            "url": "https://getpresenceapp.com/",
+            "downloadUrl": "https://getpresenceapp.com/instalar/",
+            "image": "https://getpresenceapp.com/img/og.png",
+            "operatingSystem": "Android, iOS",
+            "applicationCategory": "LifestyleApplication",
+            "inLanguage": "es",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "Ubicación en tiempo real de tu familia y amigos en un mapa",
+              "Círculos privados con invitación por código de 48 horas",
+              "Chats individuales y de grupo con notas de voz, fotos, videos y documentos",
+              "Pausa de la ubicación por tiempo o por círculo",
+              "Lugares con aviso al llegar o salir, botón SOS y «Llegué»",
+              "Enlace en vivo para compartir tu ubicación con quien no tiene la app",
+              "Historial de 7 días como máximo, exportable y borrable",
+              "Sin anuncios y sin venta de datos"
+            ],
+            "publisher": {
+              "@id": "https://getpresenceapp.com/#org"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://getpresenceapp.com/#preguntas",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "¿Cuesta algo?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Presence es gratis, no tiene anuncios y no vende tus datos."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Quién puede ver mi ubicación?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Solo las personas con las que compartes un círculo. Puedes pausar cuando quieras y nadie te verá mientras dure la pausa."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Por qué en iPhone hay que renovar cada 7 días?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Porque se instala con un Apple ID gratuito, y Apple solo firma esas apps por 7 días. SideStore renueva la firma por ti."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Puedo borrar mis datos?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sí. Desde la app puedes exportar una copia de tus datos o borrar tu cuenta."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <!-- theme-boot -->
     <script>
       (function (d) {
@@ -553,8 +657,8 @@
               <span class="w g3" style="--i: 4" aria-hidden="true">mapa.</span>
             </h1>
             <p class="lead reveal" style="--d: 0.5s">
-              Ve dónde está tu gente en tiempo real y chatea con ella. Tú decides con quién
-              compartes y puedes pausar cuando quieras.
+              Ve dónde están tu familia y tus amigos en tiempo real y chatea con ellos. Tú decides
+              con quién compartes y puedes pausar cuando quieras.
             </p>
             <div class="cta reveal" style="--d: 0.65s">
               <a class="btn primary mag" href="instalar/#android">
@@ -3576,7 +3680,10 @@
               <img class="logo-dark" src="img/logo-dark.webp" alt="" width="72" height="72" />
               <span>Presence</span>
             </a>
-            <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>
+            <p>
+              La app gratis para ver en tiempo real dónde están tu familia y tus amigos. Sin
+              anuncios y sin vender tus datos.
+            </p>
             <div class="foot-dl">
               <a class="btn primary" href="instalar/#android"
                 ><svg class="fill" viewBox="0 0 24 24" aria-hidden="true">
