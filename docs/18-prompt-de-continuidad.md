@@ -13,7 +13,7 @@ QUÉ ES
 App móvil (Android e iPhone) para ver en tiempo real dónde está tu gente y chatear con ella, por círculos, con pausa e historial de 7 días. Es de la empresa Quisoft One (quisoftone@gmail.com). Stack: Expo SDK 58, React Native 0.88, TypeScript, Expo Router, MapLibre + OpenFreeMap, Supabase plan Free, ntfy/FCM para avisos. Versión actual: 2.7.0, **app cerrada**; lo demás son mejoras.
 
 TU FRENTE AHORA: LA WEB PÚBLICA
-Está en site/ y se publica con GitHub Pages (workflow pages.yml). Hoy hay una landing de una página (site/index.html + site/landing.css), una página de estado (site/estado/) y un centro de ayuda generado (site/ayuda/, está en .gitignore y lo crea scripts/build-help.mjs desde src/features/help/articles.ts). Continúa y mejora la web según lo que pida la persona. La sección 10 de docs/17-traspaso.md dice qué está hecho, qué falta y qué afirmaciones son verdad. No mezcles landing.css con site.css.
+Está en site/ y se publica en https://getpresenceapp.com (Hostinger, por FTP, workflow pages.yml). Hoy hay una landing de una página (site/index.html + site/landing.css), una página de estado (site/estado/) y un centro de ayuda generado (site/ayuda/, está en .gitignore y lo crea scripts/build-help.mjs desde src/features/help/articles.ts). Continúa y mejora la web según lo que pida la persona. La sección 10 de docs/17-traspaso.md dice qué está hecho, qué falta y qué afirmaciones son verdad. No mezcles landing.css con site.css.
 
 REGLAS DE LA PERSONA DUEÑA (no negociables, textuales)
 1. "Todo debe ser gratis, tanto desarrollar como operar. Nada de tarjeta de crédito ni planes de pago."

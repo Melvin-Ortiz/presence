@@ -53,7 +53,7 @@ Detalle, límites y renovación en [docs/06-distribucion.md](docs/06-distribucio
 | Datos | TanStack Query |
 | Backend | Supabase (Postgres con RLS, Auth, Realtime, Storage, Edge Functions), plan Free |
 | Avisos | ntfy y Expo Push con FCM |
-| CI/CD | GitHub Actions, EAS Update, GitHub Pages |
+| CI/CD | GitHub Actions, EAS Update, Hostinger (FTP) |
 
 Todo el proyecto cumple dos reglas: **costo cero** (sin tarjeta ni planes de pago, ni para desarrollar ni para operar) y **sin cuenta de Apple Developer** (sin TestFlight, APNs ni Sign in with Apple). Ver [docs/07-costo-cero.md](docs/07-costo-cero.md).
 
@@ -69,7 +69,7 @@ src/ui/             Componentes, tema e íconos (src/ui/icons)
 src/lib/            Cliente de Supabase, versiones y utilidades
 supabase/           Migraciones, Edge Functions y pruebas SQL de RLS
 docs/               Producto, arquitectura, operación y decisiones
-site/               Sitio público (GitHub Pages)
+site/               Sitio público (getpresenceapp.com, Hostinger)
 store/              Fichas de tienda preparadas (hoy sin uso)
 preview/            Arnés para ver pantallas en el navegador
 ```
@@ -104,7 +104,7 @@ Reglas de trabajo, flujo de ramas y de PR en [CONTRIBUTING.md](CONTRIBUTING.md).
 | EAS Update | Push a `main` | Publica el JavaScript nuevo |
 | Release | Cambia `version` en `package.json` en `main` | Compila y publica APK e IPA en Releases |
 | Supabase functions | Cambios en `supabase/functions` | Despliega las Edge Functions |
-| Public site | Cambios en `site/` | Publica el sitio en GitHub Pages |
+| Public site | Cambios en `site/` | Publica el sitio en getpresenceapp.com (Hostinger) |
 | Backup, Restore drill, Rollback | Programados o a mano | Copias, simulacro de restauración y vuelta atrás |
 
 ## Documentación

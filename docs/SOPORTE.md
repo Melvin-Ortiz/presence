@@ -1,7 +1,7 @@
 # Soporte y ayuda
 
 Cómo pide ayuda una persona, cómo respondemos y en cuánto tiempo. Todo funciona sin costo:
-consultas en Supabase, ayuda pública en GitHub Pages y correo con el plan gratis de Brevo.
+consultas en Supabase, ayuda pública en getpresenceapp.com y correo con el plan gratis de Brevo.
 
 ## Canales
 
@@ -175,4 +175,4 @@ bloqueo**. La clave de API sigue protegiendo la cuenta. Para comprobarlo, mira l
 
 ## Diseño de los correos
 
-Todo correo sale por `private.send_email` con una plantilla HTML: logo, título, texto, firma «Equipo de Presence» y enlaces al centro de ayuda y al estado. Quien llama sigue pasando texto plano; la plantilla (`private.email_html`) lo escapa y lo envuelve, y el texto plano va también como alternativa. El logo se sirve desde la web pública (`site/brand/logo-email.png`, GitHub Pages), así que un cambio de logo se despliega con ese workflow. Migración: `20261221000000_branded_emails.sql`.
+Todo correo sale por `private.send_email` con una plantilla HTML: logo, título, texto, firma «Equipo de Presence» y enlaces al centro de ayuda y al estado. Quien llama sigue pasando texto plano; la plantilla (`private.email_html`) lo escapa y lo envuelve, y el texto plano va también como alternativa. El logo se sirve desde la web pública (`site/brand/logo-email.png`, getpresenceapp.com), así que un cambio de logo se despliega con ese workflow. Migración: `20261221000000_branded_emails.sql`.

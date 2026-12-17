@@ -2,7 +2,7 @@
 
 Este documento reúne todo lo que hace falta para continuar Presence sin haber estado en el trabajo anterior. Todo el desarrollo hasta la versión 2.7.0 se hizo en una sola conversación con un agente de desarrollo; lo que no está en el repositorio, está aquí. Complementa a `docs/01` a `docs/16` y a los documentos sin número.
 
-Estado al 14 de diciembre de 2026: **la app está cerrada en la versión 2.7.0** (todo lo demás son mejoras). El siguiente frente es la **web pública** (`site/`, GitHub Pages).
+Estado al 14 de diciembre de 2026: **la app está cerrada en la versión 2.7.0** (todo lo demás son mejoras). El siguiente frente es la **web pública** (`site/`, getpresenceapp.com en Hostinger).
 
 ## 1. Qué es Presence
 
@@ -62,7 +62,7 @@ src/config/        variables de entorno
 modules/           módulos nativos locales (presence-device)
 supabase/          migrations/ (33), functions/ (delete-account, export-data,
                    notify-message, notify-social, _shared), tests/ (SQL), config.jsonc
-site/              web pública (GitHub Pages): index.html, landing.css, site.css,
+site/              web pública (getpresenceapp.com, Hostinger): index.html, landing.css, site.css,
                    estado/, brand/, img/; ayuda/ se genera y está en .gitignore
 scripts/           build-help.mjs (genera site/ayuda), monitor.test.php, símbolos, avisos de terceros
 preview/           vista previa web de las pantallas reales (ver sección 8)
@@ -86,7 +86,7 @@ Banderas de funciones: tabla `public.feature_flags` evaluada por la función `my
 | `eas-update.yml` | publica el JavaScript por EAS Update al fusionar en `main` (cambios solo JS) |
 | `release.yml` | cuando cambia la versión de `package.json` en `main`: compila APK + IPA sin firmar y los publica en GitHub Releases |
 | `android-apk.yml`, `ios-unsigned.yml` | compilaciones sueltas (iOS con runner macOS; `cancel-in-progress` solo fuera de `main`) |
-| `pages.yml` | publica `site/` en GitHub Pages; antes ejecuta `scripts/build-help.mjs` que genera `site/ayuda/` desde `src/features/help/articles.ts` |
+| `pages.yml` | publica `site/` en Hostinger por FTP; antes ejecuta `scripts/build-help.mjs` que genera `site/ayuda/` desde `src/features/help/articles.ts` |
 | `supabase-functions.yml` | despliega Edge Functions |
 | `backup.yml`, `restore-drill.yml`, `rollback.yml` | operación |
 
@@ -95,7 +95,7 @@ Secretos de GitHub usados (solo nombres; los valores los tiene la dueña): `ANDR
 Particularidades conocidas:
 
 - Si dos fusiones seguidas disparan `release.yml`, el trabajo de iOS de la primera puede quedar "Cancelado" para siempre; el lanzamiento se completa con la segunda ejecución. Para añadir un IPA faltante: volver a ejecutar Release con la misma etiqueta.
-- El flujo de PR vía API no puede re-ejecutar jobs (`rerun-failed-jobs` devuelve 403). Las rutas de la API de GitHub Pages pueden estar bloqueadas desde el entorno de trabajo.
+- El flujo de PR vía API no puede re-ejecutar jobs (`rerun-failed-jobs` devuelve 403).
 - Documentos relevantes: `docs/06-distribucion.md`, `docs/07-costo-cero.md`, `docs/PUSH-ANDROID.md`.
 
 ## 7. Distribución
@@ -138,7 +138,7 @@ Preguntar antes de fusionar cualquier texto público nuevo: es la cara de la emp
 Decisión de la persona dueña: el repositorio pasa a **privado el 1 de enero de 2027** para proteger el código, los documentos y el historial. GitHub Pages gratis no sirve repositorios privados, así que la web y los instaladores se mudan a su hosting de **Hostinger** con el dominio **https://getpresenceapp.com** (comprado por ella; es la única excepción a la regla de costo cero).
 
 - La dirección de la web está en una sola constante, `SITE_URL` en `src/lib/site.ts` (enlaces en vivo `ver/`, ayuda `ayuda/` y estado `estado/`). Llega a las apps instaladas por OTA.
-- `pages.yml` sube la web por FTP a Hostinger (secretos `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, los pone ella) con los instaladores de la última versión en `descargas/` y `downloads.json` apuntando ahí. Mientras el repositorio sea público, también deja la copia vieja en GitHub Pages para que los enlaces ya compartidos sigan abriendo; con el repositorio privado ese paso se salta solo. Se vuelve a ejecutar al terminar `release.yml`.
+- `pages.yml` sube la web por FTP a Hostinger (secretos `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, los pone ella) con los instaladores de la última versión en `descargas/` y `downloads.json` apuntando ahí. GitHub Pages ya no se usa: se quitó del flujo y se apagó en el repositorio el 17 de diciembre de 2026, a pedido de la dueña, porque fallaba y frenaba la subida a Hostinger. Se vuelve a ejecutar al terminar `release.yml`.
 - La migración `20270104000000_site_getpresenceapp.sql` cambia la dirección del logo de los correos.
 - El monitor de disponibilidad corre en Hostinger (cron cada 5 min en hPanel con `site/_monitor/uptime.php`) y guarda sus datos en `estado-data/` del mismo sitio, que el despliegue por FTP no toca. Ya no usa la rama `status-data` ni minutos de Actions; en su primera ejecución copió de esa rama los 90 días de historia. Pendiente para el 1 de enero: compilación de iPhone solo en versiones y no en cada PR, y revisar `backup.yml` (pensado para repositorio público).
 
