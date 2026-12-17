@@ -30,7 +30,7 @@ Casi todo el tamaño actual de la base es la estructura y las tablas del sistema
 | Supabase          | 50.000 usuarios activos al mes (MAU)                               | Lejano para Presence                       |
 | Supabase          | 500.000 invocaciones de Edge Functions al mes                      | Lejano: solo exportar datos y avisos       |
 | Supabase          | 200 conexiones Realtime simultáneas, 2 millones de mensajes al mes | Puede rechazar conexiones nuevas           |
-| Supabase          | Pausa tras 1 semana sin actividad                                  | Con uso diario no pasa; el uptime consulta la base cada 5 minutos |
+| Supabase          | Pausa tras 1 semana sin actividad                                  | Con uso diario no pasa; el monitor de Hostinger consulta la base cada 5 minutos |
 | Expo (EAS Update) | 1.000 usuarios activos al mes recibiendo actualizaciones           | Sin cobro posible en el plan gratis; las actualizaciones por aire dejan de llegar |
 | GitHub Actions    | Ilimitado en repositorio público con runners estándar              | —                                          |
 | GitHub Actions    | Los programados se apagan tras 60 días sin actividad en el repo    | Copias, uptime y simulacros se detienen    |
@@ -115,9 +115,9 @@ En orden: primero lo que no cambia nada para las personas.
 
 ### Programados de GitHub (60 días)
 
-El uptime escribe en la rama `status-data` cada 5 minutos. Hay que verificar en la práctica si
-eso cuenta como actividad. Si GitHub los apaga, llega un correo: se reactivan con un clic en la
-pestaña Actions.
+El monitor de disponibilidad ya no corre en GitHub (pasó a un cron de Hostinger), así que no
+depende de esta regla. Las copias y el simulacro sí: si GitHub los apaga, llega un correo y se
+reactivan con un clic en la pestaña Actions.
 
 ## Plan de migración si se supera el plan gratis
 

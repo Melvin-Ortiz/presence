@@ -105,7 +105,7 @@ Reglas de trabajo, flujo de ramas y de PR en [CONTRIBUTING.md](CONTRIBUTING.md).
 | Release | Cambia `version` en `package.json` en `main` | Compila y publica APK e IPA en Releases |
 | Supabase functions | Cambios en `supabase/functions` | Despliega las Edge Functions |
 | Public site | Cambios en `site/` | Publica el sitio en GitHub Pages |
-| Backup, Restore drill, Uptime, Rollback | Programados o a mano | Copias, simulacro de restauración, disponibilidad y vuelta atrás |
+| Backup, Restore drill, Rollback | Programados o a mano | Copias, simulacro de restauración y vuelta atrás |
 
 ## Documentación
 

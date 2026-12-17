@@ -6,14 +6,14 @@ Qué hacer cuando Presence falla. Lo escribimos para un equipo de una o dos pers
 
 | Señal | Qué detecta | Cómo llega |
 |---|---|---|
-| **Monitor externo** (`uptime.yml`, cada 5 min) | Servidor, inicio de sesión, funciones, mapa y avisos que no responden durante 2 comprobaciones seguidas | ntfy (prioridad máxima) y un issue público con la etiqueta `incidente` |
+| **Monitor externo** (`site/_monitor/uptime.php` en Hostinger, cada 5 min) | Servidor, inicio de sesión, funciones, mapa y avisos que no responden durante 2 comprobaciones seguidas | ntfy (prioridad máxima) y un issue público con la etiqueta `incidente` |
 | **Errores de la app** (telemetría, [PLAN-DE-EVENTOS.md](PLAN-DE-EVENTOS.md)) | Error nuevo, regresión o pico de errores | ntfy desde la base cada 10 min |
 | **Copias** (`backup.yml`, `restore-drill.yml`) | La copia diaria o el simulacro mensual fallan | ntfy |
 | **Personas** | Lo demás | Informar de un problema en la app, o reseñas en las tiendas |
 
 La **página de estado** pública está en https://getpresenceapp.com/estado/. Muestra el estado actual, 90 días de disponibilidad por servicio y los incidentes, y se alimenta sola del monitor y de los issues. La app abre esa página desde el aviso "Presence tiene fallas".
 
-**Límite conocido:** GitHub ejecuta los flujos programados "lo mejor que puede". En horas de carga una comprobación puede retrasarse o saltarse, así que una caída puede tardar hasta unos 15–20 min en detectarse. Si hace falta más precisión, se puede añadir gratis un segundo monitor como UptimeRobot (50 monitores cada 5 min, sin tarjeta) contra `…/rest/v1/rpc/status_ping`. Requiere crear una cuenta, así que es opcional.
+**Cómo corre el monitor:** una tarea programada (cron) del hosting de Hostinger ejecuta `php …/public_html/_monitor/uptime.php` cada 5 minutos, sin GitHub Actions. Escribe `status.json`, `history.json` e `incidents.json` en `https://getpresenceapp.com/estado-data/`, que es de donde lee la página de estado. Sus ajustes (`_monitor/config.php`) los escribe `pages.yml` en cada despliegue a partir de los secretos del repositorio; el issue de GitHub usa el secreto `MONITOR_GITHUB_TOKEN` (token de acceso de grano fino, solo este repositorio, permiso Issues de lectura y escritura). Sin ese secreto, el monitor sigue avisando por ntfy pero no abre issues. Si la página de estado muestra "sin datos recientes", lo primero es revisar la tarea programada en hPanel (Avanzado > Cron Jobs).
 
 ## Severidad
 
@@ -113,7 +113,7 @@ La causa técnica, sin culpar a nadie.
 ## Simulacro de incidente
 
 Una vez por trimestre, en un momento tranquilo:
-1. Lanzar `uptime.yml` a mano y comprobar que la página de estado se actualiza.
+1. En hPanel, ejecutar el cron del monitor a mano y comprobar que la página de estado se actualiza.
 2. Lanzar `rollback.yml` con `pause` y luego `resume`. Así se comprueba el token de Expo sin afectar a nadie.
 3. Leer este documento de arriba abajo y corregir lo que ya no sea cierto.
 4. Anotar el simulacro en el registro de [RECUPERACION.md](RECUPERACION.md).

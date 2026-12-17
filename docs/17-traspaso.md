@@ -64,7 +64,7 @@ supabase/          migrations/ (33), functions/ (delete-account, export-data,
                    notify-message, notify-social, _shared), tests/ (SQL), config.jsonc
 site/              web pública (GitHub Pages): index.html, landing.css, site.css,
                    estado/, brand/, img/; ayuda/ se genera y está en .gitignore
-scripts/           build-help.mjs (genera site/ayuda), uptime, símbolos, avisos de terceros
+scripts/           build-help.mjs (genera site/ayuda), monitor.test.php, símbolos, avisos de terceros
 preview/           vista previa web de las pantallas reales (ver sección 8)
 store/             textos de ficha de tienda (no se usa por la regla de costo cero)
 ```
@@ -75,7 +75,7 @@ Banderas de funciones: tabla `public.feature_flags` evaluada por la función `my
 
 - 33 migraciones, la última `20261228000000_chat_stickers.sql`. Modelo de datos y políticas: `docs/04-modelo-de-datos.md`, `docs/SOCIAL.md`.
 - Edge Functions: `delete-account`, `export-data` (copia de los datos en JSON, enlace de 1 hora), `notify-message`, `notify-social`. Las despliega `supabase-functions.yml` al fusionar cambios en `supabase/functions/**`.
-- Copias de seguridad y recuperación: `backup.yml`, `restore-drill.yml`, `docs/RECUPERACION.md`. Estado y caídas: `uptime.yml` y `site/estado/`.
+- Copias de seguridad y recuperación: `backup.yml`, `restore-drill.yml`, `docs/RECUPERACION.md`. Estado y caídas: `site/_monitor/uptime.php` (cron de Hostinger) y `site/estado/`.
 - Plan Free: límites y plan de migración en `docs/CAPACIDAD-Y-COSTOS.md`.
 
 ## 6. Automatización (GitHub Actions)
@@ -88,7 +88,7 @@ Banderas de funciones: tabla `public.feature_flags` evaluada por la función `my
 | `android-apk.yml`, `ios-unsigned.yml` | compilaciones sueltas (iOS con runner macOS; `cancel-in-progress` solo fuera de `main`) |
 | `pages.yml` | publica `site/` en GitHub Pages; antes ejecuta `scripts/build-help.mjs` que genera `site/ayuda/` desde `src/features/help/articles.ts` |
 | `supabase-functions.yml` | despliega Edge Functions |
-| `backup.yml`, `restore-drill.yml`, `rollback.yml`, `uptime.yml` | operación |
+| `backup.yml`, `restore-drill.yml`, `rollback.yml` | operación |
 
 Secretos de GitHub usados (solo nombres; los valores los tiene la dueña): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `BACKUP_PASSPHRASE`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_TOKEN`, `NTFY_OPS_TOPIC`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_URL`. El APK se firma siempre con el mismo keystore.
 
@@ -140,7 +140,7 @@ Decisión de la persona dueña: el repositorio pasa a **privado el 1 de enero de
 - La dirección de la web está en una sola constante, `SITE_URL` en `src/lib/site.ts` (enlaces en vivo `ver/`, ayuda `ayuda/` y estado `estado/`). Llega a las apps instaladas por OTA.
 - `pages.yml` sube la web por FTP a Hostinger (secretos `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, los pone ella) con los instaladores de la última versión en `descargas/` y `downloads.json` apuntando ahí. Mientras el repositorio sea público, también deja la copia vieja en GitHub Pages para que los enlaces ya compartidos sigan abriendo; con el repositorio privado ese paso se salta solo. Se vuelve a ejecutar al terminar `release.yml`.
 - La migración `20270104000000_site_getpresenceapp.sql` cambia la dirección del logo de los correos.
-- Pendiente para el 1 de enero: los datos de la página de estado se leen de la rama `status-data` en `raw.githubusercontent.com`, que deja de responder con el repositorio privado, y el monitor cada 5 minutos gastaría más que toda la cuota gratis de Actions de un repositorio privado. Decidir con la dueña una opción sin costo antes de cambiarlo. También: compilación de iPhone solo en versiones y no en cada PR, y revisar `backup.yml` (pensado para repositorio público).
+- El monitor de disponibilidad corre en Hostinger (cron cada 5 min en hPanel con `site/_monitor/uptime.php`) y guarda sus datos en `estado-data/` del mismo sitio, que el despliegue por FTP no toca. Ya no usa la rama `status-data` ni minutos de Actions; en su primera ejecución copió de esa rama los 90 días de historia. Pendiente para el 1 de enero: compilación de iPhone solo en versiones y no en cada PR, y revisar `backup.yml` (pensado para repositorio público).
 
 ## 11. Pendientes y lo no verificado
 
