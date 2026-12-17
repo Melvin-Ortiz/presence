@@ -7,9 +7,24 @@
     <meta name="referrer" content="no-referrer" />
     <title>Ubicación compartida · Presence</title>
     <link rel="icon" href="../img/logo.webp" type="image/webp" />
-    <link rel="stylesheet" href="../presence.css?v=d5e1f471fd" />
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css" />
-    <link rel="stylesheet" href="ver.css?v=fb7246d438" />
+    <link
+      rel="preload"
+      href="../fonts/inter-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- The map library and its tiles live on other hosts: connect early (the style sheet goes
+         without CORS; the module and the tiles with it) and fetch the library with the page, not
+         after ver.js runs. The version must match ver.js (a test checks it). -->
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+    <link
+      rel="modulepreload"
+      href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.mjs"
+      crossorigin
+    />
     <!-- theme-boot -->
     <script>
       (function (d) {
@@ -24,6 +39,9 @@
       })(document.documentElement);
     </script>
     <!-- /theme-boot -->
+    <link rel="stylesheet" href="../presence.css?v=c15b4f1a22" />
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css" />
+    <link rel="stylesheet" href="ver.css?v=fb7246d438" />
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -31,8 +49,26 @@
     <header class="site-header" data-header>
       <div class="in">
         <a class="logo" href="../">
-          <img class="logo-light" src="../img/logo.webp" alt="" width="46" height="46" />
-          <img class="logo-dark" src="../img/logo-dark.webp" alt="" width="46" height="46" />
+          <img
+            class="logo-light"
+            src="../img/logo.webp"
+            srcset="../img/logo-96w.webp 96w, ../img/logo.webp 256w"
+            sizes="46px"
+            alt=""
+            width="46"
+            height="46"
+            loading="lazy"
+          />
+          <img
+            class="logo-dark"
+            src="../img/logo-dark.webp"
+            srcset="../img/logo-dark-96w.webp 96w, ../img/logo-dark.webp 256w"
+            sizes="46px"
+            alt=""
+            width="46"
+            height="46"
+            loading="lazy"
+          />
           <span>Presence</span>
         </a>
         <nav class="main-nav" id="menu" aria-label="Principal">
@@ -65,7 +101,7 @@
               <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
             </svg>
           </button>
-          <a class="btn primary sm head-cta" href="../instalar/"
+          <a class="btn primary sm head-cta" href="../instalar/" aria-label="Descargar"
             ><svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg
             ><span>Descargar</span></a
@@ -129,8 +165,26 @@
         <div class="foot-grid">
           <div class="foot-brand">
             <a class="logo" href="../">
-              <img class="logo-light" src="../img/logo.webp" alt="" width="72" height="72" />
-              <img class="logo-dark" src="../img/logo-dark.webp" alt="" width="72" height="72" />
+              <img
+                class="logo-light"
+                src="../img/logo.webp"
+                srcset="../img/logo-96w.webp 96w, ../img/logo.webp 256w"
+                sizes="72px"
+                alt=""
+                width="72"
+                height="72"
+                loading="lazy"
+              />
+              <img
+                class="logo-dark"
+                src="../img/logo-dark.webp"
+                srcset="../img/logo-dark-96w.webp 96w, ../img/logo-dark.webp 256w"
+                sizes="72px"
+                alt=""
+                width="72"
+                height="72"
+                loading="lazy"
+              />
               <span>Presence</span>
             </a>
             <p>
@@ -316,7 +370,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5" /></svg>
     </a>
     <!-- /site-footer -->
-    <script src="../presence.js?v=94867cf96f"></script>
+    <script src="../presence.js?v=dd5eb77b37"></script>
     <script src="config.js"></script>
     <script type="module" src="ver.js?v=5dc83d8215"></script>
   </body>

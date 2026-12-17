@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-import { artBoot, plan, syncRefs, versioned } from './site-assets.mjs';
+import { artBoot, plan, sizedPath, srcsetOf, syncRefs, versioned } from './site-assets.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('art.json and the pages name every asset with its current hash', () => {
   for (const p of plan()) {
@@ -34,5 +39,31 @@ test('the boot block carries both themes of each slot', () => {
   const html = artBoot({
     slots: { a: { light: 'l.webp', dark: 'd.webp', alt: 'x', width: 2, height: 1 } },
   });
-  assert.match(html, /"a":\["l\.webp","d\.webp","x",2,1\]/);
+  assert.match(html, /"a":\["l\.webp","d\.webp","x",2,1,"","","100vw"\]/);
+});
+
+test('the smaller copies of an art piece become a versioned srcset ending at its full width', () => {
+  const set = srcsetOf('img/art/hero-main.webp', [640, 800], 1152);
+  assert.match(
+    set,
+    /^img\/art\/hero-main-640w\.webp\?v=[0-9a-f]{10} 640w, img\/art\/hero-main-800w\.webp\?v=[0-9a-f]{10} 800w, img\/art\/hero-main\.webp\?v=[0-9a-f]{10} 1152w$/,
+  );
+  assert.equal(srcsetOf('img/art/hero-main.webp', [], 1152), '');
+});
+
+test('every smaller copy listed in art.json exists', () => {
+  const { slots } = JSON.parse(readFileSync(join(root, 'site/art.json'), 'utf8'));
+  for (const s of Object.values(slots))
+    for (const theme of ['light', 'dark'])
+      for (const w of s[`${theme}Widths`] || [])
+        assert.ok(existsSync(join(root, 'site', sizedPath(s[theme], w))), sizedPath(s[theme], w));
+});
+
+test('the live page preloads the same map library version that ver.js imports', () => {
+  const js = readFileSync(join(root, 'site/ver/ver.js'), 'utf8');
+  const html = readFileSync(join(root, 'site/ver/index.html'), 'utf8');
+  const lib = js.match(/const MAPLIBRE = '([^']+)'/)[1];
+  assert.ok(html.includes(`href="${lib}"`), `site/ver/index.html should modulepreload ${lib}`);
+  const css = lib.replace(/maplibre-gl\.mjs$/, 'maplibre-gl.css');
+  assert.ok(html.includes(`href="${css}"`), `site/ver/index.html should load ${css}`);
 });

@@ -554,7 +554,11 @@ summary:focus-visible {
 }
 
 /* Footer: corporate closing with brand, three link columns, pin art and wave base */
+/* Off screen, the footer is skipped by style, layout and paint (see content-visibility in
+   landing.css); its placeholder size holds only until it has been drawn once. */
 .site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
   --fp-a: #9a8bff;
   --fp-b: #4f3de0;
   --fp-core: #d9d2ff;

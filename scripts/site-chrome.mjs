@@ -34,9 +34,14 @@ const ICON = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2" /><path d="M9 20h6M12 16.5V20" /></svg>',
 };
 
+// Both themes' logos are in the page and CSS shows one: lazy keeps the hidden one from loading with
+// the page (presence.js fetches it later, when the page is idle, so a theme change shows it at once).
+// The 96 px copies (scripts/site-art-sizes.mjs) serve the 46 px header logo up to 2x screens.
 function logo(base, size) {
-  return `<img class="logo-light" src="${base}img/logo.webp" alt="" width="${size}" height="${size}" />
-          <img class="logo-dark" src="${base}img/logo-dark.webp" alt="" width="${size}" height="${size}" />`;
+  const img = (cls, name) =>
+    `<img class="${cls}" src="${base}img/${name}.webp" srcset="${base}img/${name}-96w.webp 96w, ${base}img/${name}.webp 256w" sizes="${size}px" alt="" width="${size}" height="${size}" loading="lazy" />`;
+  return `${img('logo-light', 'logo')}
+          ${img('logo-dark', 'logo-dark')}`;
 }
 
 /** @param {string} base path to the site root ('' or '../'); @param {string} current page key */
@@ -67,7 +72,7 @@ export function siteHeader(base, current = '') {
             ${ICON.sun}
             ${ICON.moon}
           </button>
-          <a class="btn primary sm head-cta" href="${base}instalar/">${ICON.down}<span>Descargar</span></a>
+          <a class="btn primary sm head-cta" href="${base}instalar/" aria-label="Descargar">${ICON.down}<span>Descargar</span></a>
           <button class="icon-btn menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Abrir el menú">
             ${ICON.menu}
           </button>

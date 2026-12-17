@@ -155,9 +155,10 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
     <link rel="icon" href="../img/logo.webp" type="image/webp" />
     <link rel="apple-touch-icon" href="../brand/logo-email.png" />
     <script type="application/ld+json">${helpJsonLd(articles)}</script>
+    <link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    ${THEME_BOOT}
     <link rel="stylesheet" href="../presence.css" />
     <link rel="stylesheet" href="../site.css" />
-    ${THEME_BOOT}
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>
