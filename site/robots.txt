@@ -1,0 +1,11 @@
+# Presence · https://getpresenceapp.com
+# Todo el sitio público está abierto a buscadores y asistentes de IA (Googlebot, Bingbot,
+# GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, Applebot y los demás).
+# Se excluyen los enlaces de ubicación en vivo (privados), los instaladores y el monitor interno.
+User-agent: *
+Allow: /
+Disallow: /ver/
+Disallow: /descargas/
+Disallow: /_monitor/
+
+Sitemap: https://getpresenceapp.com/sitemap.xml

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { escapeHtml, renderArticle, renderPage } from './build-help.mjs';
+import { escapeHtml, helpJsonLd, renderArticle, renderPage } from './build-help.mjs';
 
 const article = {
   slug: 'prueba',
@@ -55,4 +55,21 @@ test('builds the real articles', async () => {
   const { ARTICLES, HELP_TOPICS } = await import('../src/features/help/articles.ts');
   const page = renderPage({ topics: HELP_TOPICS, articles: ARTICLES, promise: 'x' });
   for (const a of ARTICLES) assert.ok(page.includes(`id="${a.slug}"`), a.slug);
+});
+
+test('describes every article as a question for search engines', async () => {
+  const { ARTICLES, HELP_TOPICS } = await import('../src/features/help/articles.ts');
+  const page = renderPage({ topics: HELP_TOPICS, articles: ARTICLES, promise: 'x' });
+  assert.match(page, /<link rel="canonical" href="https:\/\/getpresenceapp\.com\/ayuda\/" \/>/);
+  const json = page.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)[1];
+  const faq = JSON.parse(json)['@graph'].find((n) => n['@type'] === 'FAQPage');
+  assert.equal(faq.mainEntity.length, ARTICLES.length);
+  for (const q of faq.mainEntity) assert.ok(q.acceptedAnswer.text.length > 0, q.name);
+  assert.ok(!json.includes('{saver}'));
+});
+
+test('structured data cannot close its script tag', () => {
+  const json = helpJsonLd([{ slug: 'x', topic: 'map', q: '</script>', a: '<b>' }]);
+  assert.ok(!json.includes('<'));
+  assert.equal(JSON.parse(json)['@graph'][0].mainEntity[0].name, '</script>');
 });

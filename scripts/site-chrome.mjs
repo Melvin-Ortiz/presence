@@ -141,7 +141,7 @@ export function siteFooter(base) {
               ${logo(base, 72)}
               <span>Presence</span>
             </a>
-            <p>Tu círculo, en el mapa. Gratis, sin anuncios y sin vender tus datos.</p>
+            <p>La app gratis para ver en tiempo real dónde están tu familia y tus amigos. Sin anuncios y sin vender tus datos.</p>
             <div class="foot-dl">
               <a class="btn primary" href="${base}instalar/#android">${FOOT_ICON.android}Android</a>
               <a class="btn" href="${base}instalar/#iphone">${FOOT_ICON.apple}iPhone</a>
