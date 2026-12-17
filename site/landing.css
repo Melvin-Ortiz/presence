@@ -5243,9 +5243,38 @@ html:not(.js) .os-panel + .os-panel {
     width: 50px;
   }
 }
-@media (max-width: 640px) {
-  .faq-curves .ln {
+/* Tablets: the title and art beside the questions, so the section fits a screen */
+@media (min-width: 641px) and (max-width: 900px) {
+  .faq-layout {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 28px;
+    align-items: center;
+  }
+  .faq-title {
+    font-size: clamp(2rem, 0.5rem + 3.4vw, 2.6rem);
+  }
+  .faq-stage {
+    width: 100%;
+  }
+}
+/* On narrow screens the stretched curves turned into big lopsided blobs;
+   a soft light at each end of the section reads better there. */
+@media (max-width: 900px) {
+  .faq-curves {
     display: none;
+  }
+  .faqs {
+    background:
+      radial-gradient(
+        90% 34% at 100% 0%,
+        color-mix(in srgb, var(--primary) 9%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        110% 30% at 0% 100%,
+        color-mix(in srgb, var(--primary) 8%, transparent),
+        transparent 72%
+      );
   }
 }
 /* Instalar y Preguntas caben en una pantalla de escritorio */
@@ -5727,7 +5756,7 @@ main:has(.final) ~ .site-footer {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
-    padding: 0 var(--pad) 6px;
+    padding: 0 var(--gutter) 6px;
     margin-top: 6px;
   }
   .fchip {
@@ -5799,4 +5828,189 @@ main:has(.final) ~ .site-footer {
 }
 .story {
   contain-intrinsic-size: auto 650svh;
+}
+
+/* Privacidad en el celular: el control de pausa y sus opciones en una sola fila compacta,
+   y los dos mapas lado a lado, para no alargar la página. */
+@media (max-width: 640px) {
+  .priv-grid {
+    gap: 28px;
+  }
+  .pausa {
+    gap: 12px;
+  }
+  .pausa-row {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+  .pausa .dial {
+    align-self: center;
+    width: 116px;
+  }
+  .pausa .switch {
+    gap: 3px;
+    font-size: 0.68rem;
+  }
+  .pausa .opts {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 0;
+    padding: 8px;
+    border-radius: 22px;
+  }
+  .pausa .opts button {
+    min-height: 42px;
+    padding: 8px 6px;
+    font-size: 0.82rem;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .pausa .deck-note {
+    font-size: 0.9rem;
+  }
+  .privacy .orb {
+    display: none;
+  }
+  .views {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 74px;
+  }
+  .v-me,
+  .v-seen,
+  .views:hover .v-me,
+  .views:hover .v-seen {
+    transform: none;
+  }
+  .v-seen {
+    translate: 0 18px;
+  }
+  .vmap {
+    border-width: 5px;
+    border-radius: 18px;
+    box-shadow:
+      0 18px 30px -16px rgba(79, 70, 229, 0.5),
+      0 8px 16px -10px rgba(15, 23, 42, 0.25);
+  }
+  .view figcaption {
+    left: 50%;
+    top: -15px;
+    gap: 5px;
+    padding: 5px 9px;
+    font-size: 0.66rem;
+    transform: translateX(-50%);
+  }
+  .fc-ico {
+    width: 12px;
+    height: 12px;
+  }
+  .seen-note {
+    right: 8%;
+    bottom: -12px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    transform: rotate(-5deg);
+  }
+  .shield.has-art {
+    right: 2%;
+    top: -10px;
+    width: 23%;
+  }
+  .priv-stage {
+    padding-bottom: 22px;
+  }
+}
+
+/* Las tres promesas: en el celular cada tarjeta es una fila con el arte a un lado,
+   y en la tableta van las tres en una fila. */
+@media (max-width: 640px) {
+  .tiles {
+    gap: 12px;
+  }
+  .tile {
+    display: grid;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 12px 18px 12px 8px;
+    border-radius: 24px;
+  }
+  .tile-stage,
+  .tile-art {
+    order: -1;
+    width: 100%;
+    max-height: none;
+    margin: 0;
+    scale: 1.08;
+    transform-origin: 50% 50%;
+  }
+  .tile-n {
+    margin-bottom: 2px;
+    font-size: 0.72rem;
+  }
+  .tile h3 {
+    font-size: 1.15rem;
+  }
+  .tile .muted {
+    margin-top: 4px;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tile {
+    padding: 18px 16px 0;
+    border-radius: 24px;
+  }
+  .tile h3 {
+    font-size: 1.12rem;
+  }
+  .tile .muted {
+    font-size: 0.86rem;
+  }
+}
+
+/* Cierre en la tableta: la ciudad no ocupa más que una pantalla */
+@media (min-width: 641px) and (max-width: 900px) {
+  .final-stage {
+    width: min(100%, 640px);
+    margin-inline: auto;
+  }
+}
+@media (max-width: 480px) {
+  /* The tagline fits on one line once the side rules step aside */
+  .final-copy .ruled-both {
+    gap: 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+  }
+  .final-copy .ruled-both::before,
+  .final-copy .ruled-both::after {
+    display: none;
+  }
+}
+
+/* Celular: menos aire entre secciones, y botones de capítulo que se pueden tocar con el dedo */
+@media (max-width: 640px) {
+  .section {
+    padding: 60px 0;
+  }
+}
+@media (max-width: 1100px) {
+  .srail button {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 10px 6px 4px;
+  }
 }

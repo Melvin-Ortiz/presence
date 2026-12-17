@@ -169,7 +169,7 @@
     });
   }
 
-  // Header: solid once you scroll; on small screens the links open as a full-screen menu.
+  // Header: solid once you scroll; on small screens the links open as a menu under the bar.
   var header = document.querySelector('[data-header]');
   var menuBtn = header && header.querySelector('.menu-btn');
   function setMenu(open) {
@@ -182,6 +182,10 @@
   if (menuBtn) {
     menuBtn.addEventListener('click', function () {
       setMenu(!header.classList.contains('open'));
+    });
+    // A tap on the dimmed page around the menu closes it.
+    header.addEventListener('click', function (e) {
+      if (e.target === header && header.classList.contains('open')) setMenu(false);
     });
     all('.main-nav a', header).forEach(function (a) {
       a.addEventListener('click', function () {
