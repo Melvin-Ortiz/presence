@@ -593,7 +593,10 @@
   // Hero: the map turns toward the pointer, but only while it is over the map and the margin
   // around it (the stage), never over the whole section. Without a pointer it sways slowly.
   var stageEl = document.querySelector('[data-tilt]');
-  if (stageEl && !still) {
+  // On a touch screen nothing steers the map, so the slow sway is a CSS animation (landing.css,
+  // .hero-stage.sway): the compositor runs it and no frame touches the page's styles.
+  if (stageEl && !still && !fine) stageEl.classList.add('sway');
+  if (stageEl && !still && fine) {
     var tx = 0;
     var ty = 0;
     var cx = 0;
