@@ -1,6 +1,1 @@
-• Modo familia: tutores y menores, y el menor sabe qué ven.
-• «Voy en camino» con hora de llegada y aviso al llegar.
-• Punto de encuentro para tu círculo.
-• Mira las paradas de tu día.
-• Si chocas y no respondes, se envía un SOS.
-• Aviso si te quedas quieto mucho tiempo, y estado «En vehículo».
+• Mejoras de estabilidad y pequeños ajustes.

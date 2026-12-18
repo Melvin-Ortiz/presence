@@ -61,3 +61,25 @@ export async function setFlag(key: string, enabled: boolean, rollout: number) {
   const { error } = await supabase.rpc('admin_set_flag', { key, enabled, rollout });
   if (error) throw error;
 }
+
+export type AdminUser = {
+  id: string;
+  display_name: string;
+  username: string | null;
+  email: string | null;
+  created_at: string;
+  last_sign_in_at: string | null;
+  /** Last day with analytics activity (YYYY-MM-DD); null when none is recorded. */
+  last_active: string | null;
+  is_admin: boolean;
+};
+
+export type AdminUsers = { total: number; users: AdminUser[] };
+
+export const usersKey = ['admin-users'] as const;
+
+export async function fetchAdminUsers(): Promise<AdminUsers> {
+  const { data, error } = await supabase.rpc('admin_users', { max_rows: 200, skip: 0 });
+  if (error) throw error;
+  return data as AdminUsers;
+}

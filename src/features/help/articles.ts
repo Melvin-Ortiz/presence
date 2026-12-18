@@ -194,7 +194,7 @@ export const ARTICLES: Article[] = [
     slug: 'no-llegan-avisos',
     topic: 'alerts',
     q: '¿No me llegan los avisos?',
-    a: 'Llegan por la app gratuita ntfy. Sigue la guía de Avisos y envía una prueba.',
+    a: 'En Android llegan directo al teléfono: revisa que «Avisos en este teléfono» esté activado en Ajustes › Avisos de mensajes. En iPhone llegan por la app gratuita ntfy: sigue la guía y envía una prueba.',
     action: { label: 'Configurar avisos', href: '/settings/notifications' },
   },
   {

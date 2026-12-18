@@ -204,6 +204,12 @@ Está en **Ajustes > Métricas**. Solo aparece para quien está en `private.admi
 | **Errores abiertos** | Issues agrupados | Toca uno para marcarlo **Resuelto** (se reabre si vuelve en otra versión) o **Ignorar** (ruido conocido) |
 | **Flags** | Interruptores y experimentos | Apagar un flag es el «botón de pánico» de una función nueva |
 
+### Lista de cuentas
+
+En **Ajustes > Cuentas** (solo admins, `public.admin_users()`): nombre, usuario, correo, fecha de
+registro, última sesión y último día activo. No muestra ubicaciones, mensajes ni eventos. El último
+día activo solo existe para quien tiene las estadísticas activadas.
+
 ### Rutina sugerida
 
 - **Cada día**: leer el resumen de la mañana y revisar los errores nuevos.
