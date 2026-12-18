@@ -5,7 +5,7 @@ import { AppState, Linking, Platform, Pressable, StyleSheet, View } from 'react-
 
 import { useUserId } from '@/features/auth/session';
 import { hasUnseenRelease } from '@/lib/changelog';
-import { pushState } from './push';
+import { pushState, pushSupported } from './push';
 import { isOnboardingDone } from '@/permissions/onboarding';
 import { Button, GlyphIcon, Text } from '@/ui/components';
 import { haptics } from '@/ui/haptics';
@@ -39,6 +39,8 @@ export function NtfySetupSheet() {
 
   const check = useCallback(() => {
     if (!isOnboardingDone() || hasUnseenRelease()) return;
+    // Android with direct alerts needs no second app: ntfy stays an option in Ajustes only.
+    if (pushSupported()) return;
     if (!shouldShowSetupPrompt(readSetupState(userId), Date.now())) return;
     // Direct push already works on this phone: there is nothing to set up.
     void pushState(userId).then((s) => {

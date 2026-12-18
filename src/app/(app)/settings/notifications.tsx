@@ -38,6 +38,9 @@ export default function NotificationsGuide() {
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  // With direct alerts (Android) ntfy is optional and stays folded away until asked for.
+  const optional = pushSupported();
+  const [showNtfy, setShowNtfy] = useState(false);
 
   if (topic.isPending) return <Loading />;
   const tp = topic.data;
@@ -106,89 +109,110 @@ export default function NotificationsGuide() {
       <EmptyState
         illustration="ntfyGuide"
         title="Avisos de mensajes"
-        body="Los avisos llegan por la app gratuita ntfy. Configúralo una vez."
+        body={
+          optional
+            ? 'Los avisos llegan directo a tu teléfono. ntfy es opcional.'
+            : 'Los avisos llegan por la app gratuita ntfy. Configúralo una vez.'
+        }
       />
 
       <DirectPush userId={userId} />
 
-      <Step n={1} title="Instala ntfy" body="Es gratis y no pide cuenta.">
-        <View style={styles.stores}>
-          {store.map((s) => (
-            <View key={s.url}>
-              <Button
-                label={s.label}
-                icon={
-                  s === NTFY_APPS.ios
-                    ? 'logo-apple-appstore'
-                    : s === NTFY_APPS.android
-                      ? 'logo-google-playstore'
-                      : 'download-outline'
-                }
-                size="md"
-                variant="secondary"
-                onPress={() => Linking.openURL(s.url)}
-              />
+      {optional && !showNtfy ? (
+        <Section footer="Una app gratuita aparte. No hace falta para recibir avisos.">
+          <ListRow
+            title="Usar también ntfy (opcional)"
+            icon="open-outline"
+            onPress={() => setShowNtfy(true)}
+          />
+        </Section>
+      ) : (
+        <>
+          <Step n={1} title="Instala ntfy" body="Es gratis y no pide cuenta.">
+            <View style={styles.stores}>
+              {store.map((s) => (
+                <View key={s.url}>
+                  <Button
+                    label={s.label}
+                    icon={
+                      s === NTFY_APPS.ios
+                        ? 'logo-apple-appstore'
+                        : s === NTFY_APPS.android
+                          ? 'logo-google-playstore'
+                          : 'download-outline'
+                    }
+                    size="md"
+                    variant="secondary"
+                    onPress={() => Linking.openURL(s.url)}
+                  />
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
-      </Step>
+          </Step>
 
-      <Step
-        n={2}
-        title="Suscríbete a tu tema privado"
-        body={`${Platform.OS === 'android' ? 'Toca «Suscribirme» o, en ntfy, toca' : 'En ntfy toca'} «+» y pega este tema privado.`}
-      >
-        <RNText
-          selectable
-          style={[
-            styles.topic,
-            { backgroundColor: theme.colors.surfaceAlt, color: theme.colors.text },
-          ]}
-          accessibilityLabel={`Tu tema: ${tp ?? 'no disponible'}`}
-        >
-          {tp ?? 'No disponible'}
-        </RNText>
-        {tp && Platform.OS === 'android' ? (
-          <Button label="Suscribirme en ntfy" icon="open-outline" size="md" onPress={onSubscribe} />
-        ) : null}
-        {tp ? (
-          <View style={styles.row}>
-            <View style={styles.flex}>
+          <Step
+            n={2}
+            title="Suscríbete a tu tema privado"
+            body={`${Platform.OS === 'android' ? 'Toca «Suscribirme» o, en ntfy, toca' : 'En ntfy toca'} «+» y pega este tema privado.`}
+          >
+            <RNText
+              selectable
+              style={[
+                styles.topic,
+                { backgroundColor: theme.colors.surfaceAlt, color: theme.colors.text },
+              ]}
+              accessibilityLabel={`Tu tema: ${tp ?? 'no disponible'}`}
+            >
+              {tp ?? 'No disponible'}
+            </RNText>
+            {tp && Platform.OS === 'android' ? (
               <Button
-                label={copied ? 'Copiado' : 'Copiar'}
-                icon={copied ? 'checkmark' : 'copy-outline'}
+                label="Suscribirme en ntfy"
+                icon="open-outline"
                 size="md"
-                variant="secondary"
-                onPress={onCopy}
+                onPress={onSubscribe}
               />
-            </View>
-            <View style={styles.flex}>
-              <Button
-                label="Compartir"
-                icon="share-outline"
-                size="md"
-                variant="secondary"
-                onPress={() => Share.share({ message: tp })}
-              />
-            </View>
-          </View>
-        ) : null}
-      </Step>
+            ) : null}
+            {tp ? (
+              <View style={styles.row}>
+                <View style={styles.flex}>
+                  <Button
+                    label={copied ? 'Copiado' : 'Copiar'}
+                    icon={copied ? 'checkmark' : 'copy-outline'}
+                    size="md"
+                    variant="secondary"
+                    onPress={onCopy}
+                  />
+                </View>
+                <View style={styles.flex}>
+                  <Button
+                    label="Compartir"
+                    icon="share-outline"
+                    size="md"
+                    variant="secondary"
+                    onPress={() => Share.share({ message: tp })}
+                  />
+                </View>
+              </View>
+            ) : null}
+          </Step>
 
-      <Step n={3} title="Permite avisos en ntfy" body="Toca «Permitir»." />
+          <Step n={3} title="Permite avisos en ntfy" body="Toca «Permitir»." />
 
-      <Step n={4} title="Prueba" body="Llega en unos segundos." last>
-        <Button
-          label="Enviar prueba"
-          icon="paper-plane-outline"
-          size="md"
-          onPress={onTest}
-          loading={busy}
-          disabled={!tp}
-        />
-        {info ? <Badge tone="ok" icon="checkmark-circle" label={info} /> : null}
-      </Step>
-      <ErrorText>{error}</ErrorText>
+          <Step n={4} title="Prueba" body="Llega en unos segundos." last>
+            <Button
+              label="Enviar prueba"
+              icon="paper-plane-outline"
+              size="md"
+              onPress={onTest}
+              loading={busy}
+              disabled={!tp}
+            />
+            {info ? <Badge tone="ok" icon="checkmark-circle" label={info} /> : null}
+          </Step>
+          <ErrorText>{error}</ErrorText>
+        </>
+      )}
 
       <Section
         title="Privacidad"
@@ -241,7 +265,7 @@ function DirectPush({ userId }: { userId: string }) {
 
   const on = state.data === 'on';
   return (
-    <Section title="Avisos directos" footer="Llegan sin instalar otra app. Si fallan, usamos ntfy.">
+    <Section title="Avisos directos" footer="Llegan sin instalar otra app.">
       <SwitchRow
         icon="notifications-outline"
         title="Avisos en este teléfono"

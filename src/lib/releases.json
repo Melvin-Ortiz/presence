@@ -1,5 +1,11 @@
 [
   {
+    "id": "2.7.0.7",
+    "title": "Mejoras y correcciones",
+    "date": "2026-12-18",
+    "changes": ["Mejoras de estabilidad y pequeños ajustes."]
+  },
+  {
     "id": "2.7.0.6",
     "title": "Modo familia y más seguridad",
     "date": "2026-12-16",

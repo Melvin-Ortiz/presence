@@ -12,6 +12,7 @@ import { useUserId } from '@/features/auth/session';
 import { amIAdmin, metricsKeys } from '@/features/metrics/api';
 import { amIModerator, fetchRestriction, modKeys } from '@/features/moderation/api';
 import { restrictionState, restrictionText } from '@/features/moderation/model';
+import { pushSupported } from '@/features/notifications/push';
 import { fetchProfile } from '@/features/profile/api';
 import {
   ProfileHeroCard,
@@ -225,7 +226,7 @@ export default function Settings() {
             <SettingsRow
               icon="notifications-outline"
               title="Avisos de mensajes"
-              subtitle="Avisos por ntfy"
+              subtitle={pushSupported() ? 'Avisos en tu teléfono' : 'Avisos por ntfy'}
               onPress={() => router.push('/settings/notifications')}
             />
             <RowDivider />
@@ -262,6 +263,13 @@ export default function Settings() {
                   title="Métricas"
                   subtitle="Uso, retención y errores"
                   onPress={() => router.push('/admin/metrics')}
+                />
+                <RowDivider />
+                <SettingsRow
+                  icon="people-outline"
+                  title="Cuentas"
+                  subtitle="Quién está registrado"
+                  onPress={() => router.push('/admin/users')}
                 />
               </>
             ) : null}

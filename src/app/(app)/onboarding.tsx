@@ -23,6 +23,7 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useUserId } from '@/features/auth/session';
+import { pushSupported } from '@/features/notifications/push';
 import { markSetupShown } from '@/features/notifications/setup-prompt';
 import { PageDots, PermissionSections, SummaryRow } from '@/features/onboarding/components';
 import {
@@ -469,32 +470,34 @@ function Summary({
             </Text>
           </View>
         ) : null}
-        <View
-          style={[
-            styles.ntfy,
-            { backgroundColor: t.colors.primarySoft, borderColor: t.colors.border },
-          ]}
-        >
-          <View style={styles.ntfyHead}>
-            <View style={[styles.ntfyIcon, { backgroundColor: t.colors.surface }]}>
-              <Icon name="notifications-outline" size={20} color={t.colors.primary} />
+        {pushSupported() ? null : (
+          <View
+            style={[
+              styles.ntfy,
+              { backgroundColor: t.colors.primarySoft, borderColor: t.colors.border },
+            ]}
+          >
+            <View style={styles.ntfyHead}>
+              <View style={[styles.ntfyIcon, { backgroundColor: t.colors.surface }]}>
+                <Icon name="notifications-outline" size={20} color={t.colors.primary} />
+              </View>
+              <View style={styles.flex}>
+                <Text variant="bodyStrong">Avisos con la app cerrada</Text>
+                <Text variant="caption" tone="muted">
+                  Llegan a través de ntfy, una app gratuita aparte de Presence. Se configura una
+                  sola vez desde Ajustes › Avisos de mensajes.
+                </Text>
+              </View>
             </View>
-            <View style={styles.flex}>
-              <Text variant="bodyStrong">Avisos con la app cerrada</Text>
-              <Text variant="caption" tone="muted">
-                Llegan a través de ntfy, una app gratuita aparte de Presence. Se configura una sola
-                vez desde Ajustes › Avisos de mensajes.
-              </Text>
-            </View>
+            <Button
+              label="Configurar avisos"
+              icon="arrow-forward"
+              variant="secondary"
+              size="md"
+              onPress={() => void onFinish('/settings/notifications')}
+            />
           </View>
-          <Button
-            label="Configurar avisos"
-            icon="arrow-forward"
-            variant="secondary"
-            size="md"
-            onPress={() => void onFinish('/settings/notifications')}
-          />
-        </View>
+        )}
       </ScrollView>
       <View style={styles.footer}>
         <Button label="Ir al mapa" icon="map" onPress={() => void onFinish()} />

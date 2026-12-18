@@ -17,6 +17,10 @@ construye con el push apagado y sigue usando ntfy.
    usa ntfy. **Un solo canal por persona**: nadie recibe el mismo aviso dos veces.
 3. El texto es el mismo que en ntfy: solo el nombre, nunca el mensaje.
 4. Un token que Expo marca como muerto (`DeviceNotRegistered`) se borra.
+5. En Android con avisos directos **ya no se ofrece instalar ntfy**: ni en la bienvenida ni en el
+   aviso sobre el mapa. La guía sigue en Ajustes › Avisos de mensajes, plegada bajo «Usar también
+   ntfy (opcional)». En iPhone todo sigue igual. Las alertas internas del equipo por el tópico de
+   ntfy no cambian.
 5. Al cerrar sesión el teléfono olvida su token. En Ajustes › Avisos de mensajes hay un interruptor
    «Avisos directos» para apagarlo.
 
