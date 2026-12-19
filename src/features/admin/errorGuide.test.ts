@@ -8,6 +8,13 @@ describe('guideFor', () => {
     );
     expect(g.cause).toMatch(/segundo plano/);
   });
+  it('explains the map camera error of a view that is gone', () => {
+    const g = guideFor(
+      'java.lang.Throwable',
+      '`reactTag` 9636 resolved to `view` null which is null or a wrong type',
+    );
+    expect(g.cause).toMatch(/cámara/);
+  });
   it('recognizes network, session and database errors', () => {
     expect(guideFor('TypeError', 'Network request failed').cause).toMatch(/conexión/);
     expect(guideFor('AuthApiError', 'Invalid Refresh Token').cause).toMatch(/sesión/);
