@@ -109,7 +109,7 @@ Las fotos de perfil se sirven con una dirección pública pero impredecible. Las
 - **Servidor de rutas público de OpenStreetMap (routing.openstreetmap.de)**: cuando sigues a alguien con una ruta o usas «Voy en camino», recibe el punto de salida y el de llegada para calcular el camino y la hora. No recibe tu nombre ni tu cuenta.
 - **Hostinger**: alojamiento de la web getpresenceapp.com (ayuda, estado del servicio y página de ubicación en vivo) y distribución de los instaladores de la app. Recibe tu dirección IP cuando visitas la web o descargas la app.
 
-Cada proveedor trata los datos según sus propias condiciones y solo para prestar su servicio.
+Cada proveedor recibe solo los datos que necesita para prestar su servicio y debe protegerlos al menos como lo describe esta política.
 
 Presence **no usa Vercel** ni otros servicios de alojamiento web para tus datos.
 
