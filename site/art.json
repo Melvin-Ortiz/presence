@@ -16,7 +16,7 @@
     "promise-1": {
       "light": "img/art/promise-1.webp?v=9b3e4ff404",
       "dark": "img/art/promise-1-dark.webp?v=c2dec840d2",
-      "alt": "",
+      "alt": "Un teléfono con el mapa de Presence bajo una cúpula, con un escudo de verificación encima",
       "width": 1024,
       "height": 1024,
       "smallest": 291,
@@ -27,7 +27,7 @@
     "promise-2": {
       "light": "img/art/promise-2.webp?v=9d4fa8a5e8",
       "dark": "img/art/promise-2-dark.webp?v=82f2205da4",
-      "alt": "",
+      "alt": "Un candado violeta cerrado sobre una plataforma circular",
       "width": 1024,
       "height": 1024,
       "smallest": 291,
@@ -38,7 +38,7 @@
     "promise-3": {
       "light": "img/art/promise-3.webp?v=21742155de",
       "dark": "img/art/promise-3-dark.webp?v=6bf65a16e1",
-      "alt": "",
+      "alt": "Una cúpula transparente con una sola puerta de entrada, que protege los lugares de dentro",
       "width": 1024,
       "height": 1024,
       "smallest": 291,
@@ -49,7 +49,7 @@
     "chapter-1": {
       "light": "img/art/chapter-1.webp?v=008128f857",
       "dark": "img/art/chapter-1-dark.webp?v=c1225ceba3",
-      "alt": "",
+      "alt": "Mapa isométrico con los pines de las personas de un círculo alrededor de un pin violeta",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -69,7 +69,7 @@
     "chapter-2": {
       "light": "img/art/chapter-2.webp?v=ebbeb7d7e8",
       "dark": "img/art/chapter-2-dark.webp?v=536b7aaabd",
-      "alt": "",
+      "alt": "Mapa isométrico con una ruta punteada que sigue el pin de una persona en tiempo real",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -89,7 +89,7 @@
     "chapter-3": {
       "light": "img/art/chapter-3.webp?v=c62f87955e",
       "dark": "img/art/chapter-3-dark.webp?v=95e3ed6c8f",
-      "alt": "",
+      "alt": "Mapa isométrico con pines de personas y burbujas de chat, notas de voz, fotos y documentos",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -109,7 +109,7 @@
     "chapter-4": {
       "light": "img/art/chapter-4.webp?v=5e30359bf3",
       "dark": "img/art/chapter-4-dark.webp?v=36d2e6990c",
-      "alt": "",
+      "alt": "Mapa isométrico con una persona en pausa dentro de una burbuja y relojes con la duración",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -129,7 +129,7 @@
     "chapter-5": {
       "light": "img/art/chapter-5.webp?v=20ecd7a898",
       "dark": "img/art/chapter-5-dark.webp?v=0d455627d7",
-      "alt": "",
+      "alt": "Mapa isométrico con las rutas recientes de dos personas y un reloj de arena",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -187,7 +187,7 @@
     "privacy-shield": {
       "light": "img/art/privacy-shield.webp?v=01c387fbd4",
       "dark": "img/art/privacy-shield-dark.webp?v=aa3a2be9d8",
-      "alt": "",
+      "alt": "Un escudo con un candado, símbolo de la privacidad",
       "width": 1024,
       "height": 1024,
       "smallest": 154,

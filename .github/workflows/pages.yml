@@ -115,32 +115,54 @@ jobs:
             mirror --reverse --delete --ignore-time --parallel=4 --exclude-glob .well-known/ --exclude-glob .htaccess --exclude-glob estado-data/ out/ ./;
             mirror --reverse --transfer-all --parallel=4 --exclude-glob descargas/ --exclude-glob .well-known/ --exclude-glob .htaccess --exclude-glob estado-data/ out/ ./;
             bye"
-      - name: Serve text files as UTF-8
+      - name: Serve text files as UTF-8 and send www to the domain
         if: steps.hostinger.outputs.skip != 'true'
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          # robots.txt and llms.txt have accents, and without a charset the server sends them as
-          # Latin-1. One line in Hostinger's own .htaccess (left out of the mirror) fixes that. If the
-          # site stops answering afterwards, the original file goes back.
+          # Two things live in Hostinger's own .htaccess (left out of the mirror):
+          # - robots.txt and llms.txt have accents, and without a charset the server sends them as
+          #   Latin-1. AddDefaultCharset fixes that.
+          # - www.<domain> served the same pages as the domain, so search engines saw two copies.
+          #   A 301 at the top of the file sends www to the domain.
+          # Each piece is added once. If the site stops answering afterwards, the original file goes back.
           conn="set ftp:ssl-allow true; set ssl:verify-certificate no; set net:max-retries 3"
           if ! lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$conn; get .htaccess -o htaccess.orig; bye"; then
-            echo "::warning::Could not read .htaccess; text files keep the server's default charset."
+            echo "::warning::Could not read .htaccess; it stays as it is."
             exit 0
           fi
-          if grep -qi '^[[:space:]]*AddDefaultCharset' htaccess.orig; then
-            echo "The charset is already set."
-            exit 0
+          host="${SITE_URL#https://}"
+          host="${host%%/*}"
+          cp htaccess.orig htaccess.new
+          if ! grep -q '^# Presence: www redirect' htaccess.new; then
+            {
+              printf '# Presence: www redirect\n<IfModule mod_rewrite.c>\nRewriteEngine On\n'
+              printf 'RewriteCond %%{HTTP_HOST} ^www\\.%s$ [NC]\n' "${host//./\\.}"
+              printf 'RewriteRule ^(.*)$ https://%s/$1 [R=301,L]\n</IfModule>\n\n' "$host"
+              cat htaccess.orig
+            } > htaccess.new
           fi
-          { cat htaccess.orig; printf '\nAddDefaultCharset UTF-8\n'; } > htaccess.new
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$conn; put htaccess.new -o .htaccess; bye"
-          sleep 5
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL")
-          if [ "$code" != 200 ]; then
-            lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$conn; put htaccess.orig -o .htaccess; bye"
-            echo "::error::The site answered $code with the charset line, so the original .htaccess is back."
-            exit 1
+          if ! grep -qi '^[[:space:]]*AddDefaultCharset' htaccess.new; then
+            printf '\nAddDefaultCharset UTF-8\n' >> htaccess.new
+          fi
+          if cmp -s htaccess.orig htaccess.new; then
+            echo "The .htaccess already has both."
+          else
+            lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$conn; put htaccess.new -o .htaccess; bye"
+            sleep 5
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL")
+            if [ "$code" != 200 ]; then
+              lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$conn; put htaccess.orig -o .htaccess; bye"
+              echo "::error::The site answered $code with the new .htaccess, so the original is back."
+              exit 1
+            fi
           fi
           curl -sI "${SITE_URL}llms.txt" | grep -i '^content-type'
+          www=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://www.${host}/ayuda/")
+          echo "www.${host}/ayuda/ -> $www"
+          case "$www" in
+            "301 https://${host}/ayuda/") ;;
+            *) echo "::warning::www.${host} does not redirect to the domain yet." ;;
+          esac
