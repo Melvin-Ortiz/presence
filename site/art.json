@@ -16,7 +16,7 @@
     "promise-1": {
       "light": "img/art/promise-1.webp?v=9b3e4ff404",
       "dark": "img/art/promise-1-dark.webp?v=c2dec840d2",
-      "alt": "Un teléfono con el mapa de Presence bajo una cúpula, con un escudo de verificación encima",
+      "alt": "Presence sin anuncios: un teléfono con el mapa de Presence protegido bajo una cúpula con un escudo",
       "width": 1024,
       "height": 1024,
       "smallest": 291,
@@ -27,7 +27,7 @@
     "promise-2": {
       "light": "img/art/promise-2.webp?v=9d4fa8a5e8",
       "dark": "img/art/promise-2-dark.webp?v=82f2205da4",
-      "alt": "Un candado violeta cerrado sobre una plataforma circular",
+      "alt": "En Presence tus datos no se venden: un candado violeta cerrado sobre una plataforma",
       "width": 1024,
       "height": 1024,
       "smallest": 291,
@@ -38,7 +38,7 @@
     "promise-3": {
       "light": "img/art/promise-3.webp?v=21742155de",
       "dark": "img/art/promise-3-dark.webp?v=6bf65a16e1",
-      "alt": "Una cúpula transparente con una sola puerta de entrada, que protege los lugares de dentro",
+      "alt": "Círculos privados de Presence: una cúpula con una sola puerta de entrada que protege a quienes están dentro",
       "width": 1024,
       "height": 1024,
       "smallest": 291,
@@ -49,7 +49,7 @@
     "chapter-1": {
       "light": "img/art/chapter-1.webp?v=008128f857",
       "dark": "img/art/chapter-1-dark.webp?v=c1225ceba3",
-      "alt": "Mapa isométrico con los pines de las personas de un círculo alrededor de un pin violeta",
+      "alt": "Crea tu círculo en Presence: mapa con los pines de tu familia y amigos alrededor de tu pin",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -58,7 +58,7 @@
     "chapter-1-deco": {
       "light": "img/art/chapter-1-deco.webp?v=7cb4139359",
       "dark": "img/art/chapter-1-deco-dark.webp?v=029c9f84c9",
-      "alt": "",
+      "alt": "Círculo privado de Presence: escudo con candado, avatares de la familia y un código de invitación",
       "width": 1024,
       "height": 1024,
       "smallest": 105,
@@ -69,7 +69,7 @@
     "chapter-2": {
       "light": "img/art/chapter-2.webp?v=ebbeb7d7e8",
       "dark": "img/art/chapter-2-dark.webp?v=536b7aaabd",
-      "alt": "Mapa isométrico con una ruta punteada que sigue el pin de una persona en tiempo real",
+      "alt": "Ubicación en tiempo real en Presence: mapa con la ruta en vivo de una persona del círculo",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -78,7 +78,7 @@
     "chapter-2-deco": {
       "light": "img/art/chapter-2-deco.webp?v=ae2570352c",
       "dark": "img/art/chapter-2-deco-dark.webp?v=eac14ec9c1",
-      "alt": "",
+      "alt": "Teléfono con el mapa de Presence y el pin de una persona compartiendo su ubicación en vivo",
       "width": 1024,
       "height": 1024,
       "smallest": 105,
@@ -89,7 +89,7 @@
     "chapter-3": {
       "light": "img/art/chapter-3.webp?v=c62f87955e",
       "dark": "img/art/chapter-3-dark.webp?v=95e3ed6c8f",
-      "alt": "Mapa isométrico con pines de personas y burbujas de chat, notas de voz, fotos y documentos",
+      "alt": "Chat del círculo en Presence: mapa con burbujas de mensajes, notas de voz, fotos y documentos",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -98,7 +98,7 @@
     "chapter-3-deco": {
       "light": "img/art/chapter-3-deco.webp?v=0aae48683e",
       "dark": "img/art/chapter-3-deco-dark.webp?v=172254b816",
-      "alt": "",
+      "alt": "Chat de Presence con notas de voz, fotos, videos, documentos y stickers",
       "width": 1024,
       "height": 1024,
       "smallest": 105,
@@ -109,7 +109,7 @@
     "chapter-4": {
       "light": "img/art/chapter-4.webp?v=5e30359bf3",
       "dark": "img/art/chapter-4-dark.webp?v=36d2e6990c",
-      "alt": "Mapa isométrico con una persona en pausa dentro de una burbuja y relojes con la duración",
+      "alt": "Pausa tu ubicación en Presence: mapa con una persona en pausa y relojes con la duración",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -118,7 +118,7 @@
     "chapter-4-deco": {
       "light": "img/art/chapter-4-deco.webp?v=c8ebe990de",
       "dark": "img/art/chapter-4-deco-dark.webp?v=b57b54df4f",
-      "alt": "",
+      "alt": "Botón de pausa de Presence con relojes para elegir cuánto tiempo ocultar tu ubicación",
       "width": 1024,
       "height": 1024,
       "smallest": 105,
@@ -129,7 +129,7 @@
     "chapter-5": {
       "light": "img/art/chapter-5.webp?v=20ecd7a898",
       "dark": "img/art/chapter-5-dark.webp?v=0d455627d7",
-      "alt": "Mapa isométrico con las rutas recientes de dos personas y un reloj de arena",
+      "alt": "Historial de 7 días en Presence: mapa con las rutas recientes y un reloj de arena",
       "width": 1152,
       "height": 864,
       "smallest": 426,
@@ -138,7 +138,7 @@
     "chapter-5-deco": {
       "light": "img/art/chapter-5-deco.webp?v=ba38ffce3b",
       "dark": "img/art/chapter-5-deco-dark.webp?v=f1466fd216",
-      "alt": "",
+      "alt": "Calendario de 7 días, reloj de arena y papelera: el historial de Presence se borra solo",
       "width": 1024,
       "height": 1024,
       "smallest": 105,
@@ -149,7 +149,7 @@
     "final-backdrop": {
       "light": "img/art/final-backdrop.webp?v=32a8613fd4",
       "dark": "img/art/final-backdrop-dark.webp?v=e58518b45a",
-      "alt": "",
+      "alt": "Paisaje con las rutas y los pines de familia y amigos unidos al pin violeta de Presence",
       "width": 1493,
       "height": 640,
       "smallest": 1024,
@@ -187,7 +187,7 @@
     "privacy-shield": {
       "light": "img/art/privacy-shield.webp?v=01c387fbd4",
       "dark": "img/art/privacy-shield-dark.webp?v=aa3a2be9d8",
-      "alt": "Un escudo con un candado, símbolo de la privacidad",
+      "alt": "Privacidad en Presence: escudo con un candado",
       "width": 1024,
       "height": 1024,
       "smallest": 154,
@@ -198,7 +198,7 @@
     "history-deco": {
       "light": "img/art/history-deco.webp?v=589f59ac37",
       "dark": "img/art/history-deco-dark.webp?v=5967debf75",
-      "alt": "",
+      "alt": "Reloj y calendario: Presence guarda el historial de ubicación 7 días como máximo",
       "width": 1024,
       "height": 1024,
       "smallest": 221,
@@ -209,7 +209,7 @@
     "city-map": {
       "light": "img/art/city-map.webp?v=4bb61b281c",
       "dark": "img/art/city-map-dark.webp?v=bf63563801",
-      "alt": "",
+      "alt": "Mapa de una ciudad con un río y puentes, como el mapa en vivo de Presence",
       "width": 1248,
       "height": 832,
       "smallest": 685,
@@ -218,7 +218,7 @@
     "history-map": {
       "light": "img/art/history-map.webp?v=f9628564aa",
       "dark": "img/art/history-map-dark.webp?v=988feb625b",
-      "alt": "",
+      "alt": "Barrio en vista isométrica donde Presence dibuja la ruta de un día del historial",
       "width": 1152,
       "height": 864,
       "smallest": 651,
@@ -284,7 +284,7 @@
     "footer-pin": {
       "light": "img/art/footer-pin.webp?v=2cd4028372",
       "dark": "img/art/footer-pin-dark.webp?v=4057eb6d4d",
-      "alt": "",
+      "alt": "Pin de ubicación de Presence sobre un mapamundi",
       "width": 1152,
       "height": 864,
       "smallest": 326,

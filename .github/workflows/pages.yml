@@ -14,6 +14,9 @@ on:
       - 'site/**'
       - 'src/features/help/articles.ts'
       - 'scripts/build-help.mjs'
+      - 'scripts/build-legal.mjs'
+      - 'scripts/ts-resolve.mjs'
+      - 'src/legal/**'
       - 'scripts/site-chrome.mjs'
       - 'scripts/build-live-page.mjs'
       - 'scripts/build-downloads.mjs'
@@ -55,6 +58,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: node scripts/build-help.mjs
+      - name: Build legal pages
+        run: node scripts/build-legal.mjs
       - name: Build live location page
         env:
           SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
@@ -115,7 +120,7 @@ jobs:
             mirror --reverse --delete --ignore-time --parallel=4 --exclude-glob .well-known/ --exclude-glob .htaccess --exclude-glob estado-data/ out/ ./;
             mirror --reverse --transfer-all --parallel=4 --exclude-glob descargas/ --exclude-glob .well-known/ --exclude-glob .htaccess --exclude-glob estado-data/ out/ ./;
             bye"
-      - name: Serve text files as UTF-8 and send www to the domain
+      - name: Serve text files as UTF-8 and send http and www to the domain
         if: steps.hostinger.outputs.skip != 'true'
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
@@ -125,8 +130,8 @@ jobs:
           # Two things live in Hostinger's own .htaccess (left out of the mirror):
           # - robots.txt and llms.txt have accents, and without a charset the server sends them as
           #   Latin-1. AddDefaultCharset fixes that.
-          # - www.<domain> served the same pages as the domain, so search engines saw two copies.
-          #   A 301 at the top of the file sends www to the domain.
+          # - http:// and www.<domain> served the same pages as https://<domain>, so search engines
+          #   saw several copies. A 301 at the top of the file sends both to https://<domain>.
           # Each piece is added once. If the site stops answering afterwards, the original file goes back.
           conn="set ftp:ssl-allow true; set ssl:verify-certificate no; set net:max-retries 3"
           if ! lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$conn; get .htaccess -o htaccess.orig; bye"; then
@@ -136,10 +141,12 @@ jobs:
           host="${SITE_URL#https://}"
           host="${host%%/*}"
           cp htaccess.orig htaccess.new
-          if ! grep -q '^# Presence: www redirect' htaccess.new; then
+          if ! grep -q '^# Presence: canonical host' htaccess.new; then
             {
-              printf '# Presence: www redirect\n<IfModule mod_rewrite.c>\nRewriteEngine On\n'
+              printf '# Presence: canonical host (https, no www)\n<IfModule mod_rewrite.c>\nRewriteEngine On\n'
               printf 'RewriteCond %%{HTTP_HOST} ^www\\.%s$ [NC]\n' "${host//./\\.}"
+              printf 'RewriteRule ^(.*)$ https://%s/$1 [R=301,L]\n' "$host"
+              printf 'RewriteCond %%{HTTPS} off\nRewriteCond %%{HTTP:X-Forwarded-Proto} !https\n'
               printf 'RewriteRule ^(.*)$ https://%s/$1 [R=301,L]\n</IfModule>\n\n' "$host"
               cat htaccess.orig
             } > htaccess.new
@@ -160,9 +167,11 @@ jobs:
             fi
           fi
           curl -sI "${SITE_URL}llms.txt" | grep -i '^content-type'
-          www=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://www.${host}/ayuda/")
-          echo "www.${host}/ayuda/ -> $www"
-          case "$www" in
-            "301 https://${host}/ayuda/") ;;
-            *) echo "::warning::www.${host} does not redirect to the domain yet." ;;
-          esac
+          for from in "https://www.${host}/ayuda/" "http://${host}/ayuda/"; do
+            got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$from")
+            echo "$from -> $got"
+            case "$got" in
+              "301 https://${host}/ayuda/") ;;
+              *) echo "::warning::$from does not redirect to https://${host}/ayuda/ yet." ;;
+            esac
+          done
