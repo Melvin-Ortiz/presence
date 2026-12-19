@@ -1,1 +1,2 @@
-• Mejoras de estabilidad y pequeños ajustes.
+• El mapa se mueve de forma más estable.
+• La actualización tarda solo unos segundos y no perderás nada.

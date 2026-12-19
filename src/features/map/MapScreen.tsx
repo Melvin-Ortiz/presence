@@ -60,6 +60,7 @@ import { membersLabel, sharingLabel } from './presentation';
 import { boundsFor, type MapMember } from './model';
 import { etaText, straightLine } from './route';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
+import { moveCamera } from './camera';
 import { mapStyleUrl } from './style';
 import { fetchTrail } from './trail';
 import { useFollowRoute } from './useFollowRoute';
@@ -215,7 +216,7 @@ function LiveMap({
   useEffect(() => {
     if (!bounds || fittedFor.current === circleId) return;
     fittedFor.current = circleId;
-    camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
+    moveCamera(camera.current, (c) => c.fitBounds(bounds, { padding: FIT_PADDING }));
   }, [bounds, circleId]);
 
   // Keep the camera on the focused person (or the one followed by route) as their location updates.
@@ -228,11 +229,13 @@ function LiveMap({
   useEffect(() => {
     if (fLat == null || fLng == null) return;
     // Same constant-speed glide as the marker, so the person stays centered while moving.
-    camera.current?.easeTo({
-      center: [fLng, fLat],
-      duration: glideForFixNow(followFixAt),
-      easing: 'linear',
-    });
+    moveCamera(camera.current, (c) =>
+      c.easeTo({
+        center: [fLng, fLat],
+        duration: glideForFixNow(followFixAt),
+        easing: 'linear',
+      }),
+    );
   }, [fLat, fLng]);
 
   const pending = useQuery({
@@ -334,11 +337,12 @@ function LiveMap({
   const fitAll = () => {
     setFollowing(null);
     setFocus(null);
-    if (bounds) camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
+    if (bounds) moveCamera(camera.current, (c) => c.fitBounds(bounds, { padding: FIT_PADDING }));
   };
   const flyTo = (m: MapMember, zoom = 16) => {
     const l = m.location;
-    if (l) camera.current?.flyTo({ center: [l.lng, l.lat], zoom, duration: 1200 });
+    if (l)
+      moveCamera(camera.current, (c) => c.flyTo({ center: [l.lng, l.lat], zoom, duration: 1200 }));
   };
   const pick = (m: MapMember) => {
     setSelected(m.user_id);
@@ -368,7 +372,8 @@ function LiveMap({
     setLevel(0);
     setImmersive(true);
     // Following someone keeps the camera on them: only frame everyone when not following.
-    if (!following && bounds) camera.current?.fitBounds(bounds, { padding: FIT_PADDING });
+    if (!following && bounds)
+      moveCamera(camera.current, (c) => c.fitBounds(bounds, { padding: FIT_PADDING }));
   };
   const closeDetail = () => {
     haptics.tap();
@@ -419,7 +424,9 @@ function LiveMap({
           label="Orientar al norte"
           iconRotation={-bearing}
           onPress={() =>
-            camera.current?.easeTo({ center: viewCenter.current, bearing: 0, duration: 450 })
+            moveCamera(camera.current, (c) =>
+              c.easeTo({ center: viewCenter.current, bearing: 0, duration: 450 }),
+            )
           }
         />
       </Animated.View>

@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.7.0.8",
+    "title": "Pequeñas mejoras",
+    "date": "2026-12-19",
+    "changes": [
+      "El mapa se mueve de forma más estable.",
+      "La actualización tarda solo unos segundos y no perderás nada."
+    ]
+  },
+  {
     "id": "2.7.0.7",
     "title": "Mejoras y correcciones",
     "date": "2026-12-18",

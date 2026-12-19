@@ -12,6 +12,14 @@ const RULES: { test: RegExp; guide: ErrorGuide }[] = [
     },
   },
   {
+    test: /reacttag.*resolved/i,
+    guide: {
+      cause:
+        'El mapa intentó mover la cámara cuando su vista ya no existía (pantalla cerrada o en segundo plano).',
+      fix: 'Corregido el 19 dic: los movimientos de cámara pasan por moveCamera (src/features/map/camera.ts). Si vuelve a salir en una versión posterior, busca una llamada a la cámara o al mapa fuera de moveCamera. Márcalo como resuelto.',
+    },
+  },
+  {
     test: /network request failed|failed to fetch|timeout|timed out|aborterror|offline/i,
     guide: {
       cause: 'Sin conexión o el servidor tardó demasiado.',
