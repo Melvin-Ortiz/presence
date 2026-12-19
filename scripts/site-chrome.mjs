@@ -39,7 +39,7 @@ const ICON = {
 // The 96 px copies (scripts/site-art-sizes.mjs) serve the 46 px header logo up to 2x screens.
 function logo(base, size) {
   const img = (cls, name) =>
-    `<img class="${cls}" src="${base}img/${name}.webp" srcset="${base}img/${name}-96w.webp 96w, ${base}img/${name}.webp 256w" sizes="${size}px" alt="" width="${size}" height="${size}" loading="lazy" />`;
+    `<img class="${cls}" src="${base}img/${name}.webp" srcset="${base}img/${name}-96w.webp 96w, ${base}img/${name}.webp 256w" sizes="${size}px" alt="Logo de Presence" width="${size}" height="${size}" loading="lazy" />`;
   return `${img('logo-light', 'logo')}
           ${img('logo-dark', 'logo-dark')}`;
 }
@@ -183,7 +183,12 @@ export function siteFooter(base) {
           </div>
         </div>
         <div class="foot-bar">
-          <p class="legal">© 2026 Quisoft One. Todos los derechos reservados.</p>
+          <p class="legal">
+            © 2026 Quisoft One. Todos los derechos reservados.
+            <a href="${base}legal/privacidad/">Privacidad</a> ·
+            <a href="${base}legal/terminos/">Términos</a> ·
+            <a href="${base}legal/">Legal</a>
+          </p>
           <p class="foot-priv">${FOOT_ICON.shield}<span>Tu privacidad, nuestra prioridad</span></p>
           <div class="theme-seg" role="radiogroup" aria-label="Tema" data-theme-seg>
             <button type="button" role="radio" data-set-theme="system" aria-checked="false">
