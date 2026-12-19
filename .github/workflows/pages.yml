@@ -2,7 +2,8 @@ name: Public site
 
 # Publishes site/ (status page, help center, live location page and installers) to
 # https://getpresenceapp.com on Hostinger, by FTP. The site is not published on GitHub Pages.
-# The help center is generated from src/features/help/articles.ts, the same text the app shows.
+# The help center is generated from src/features/help/articles.ts and the legal pages from
+# src/legal/documents.ts, the same text the app shows.
 #
 # Hostinger secrets (Settings > Secrets and variables > Actions), from the FTP account of
 # getpresenceapp.com in hPanel: FTP_HOST, FTP_USER, FTP_PASSWORD. Without them the Hostinger step
@@ -14,6 +15,8 @@ on:
       - 'site/**'
       - 'src/features/help/articles.ts'
       - 'scripts/build-help.mjs'
+      - 'scripts/build-legal.mjs'
+      - 'src/legal/**'
       - 'scripts/site-chrome.mjs'
       - 'scripts/build-live-page.mjs'
       - 'scripts/build-downloads.mjs'
@@ -55,6 +58,9 @@ jobs:
           SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: node scripts/build-help.mjs
+      - name: Build legal pages
+        # Same documents the app shows; the privacy policy URL goes in App Store Connect and Play.
+        run: node scripts/build-legal.mjs
       - name: Build live location page
         env:
           SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}

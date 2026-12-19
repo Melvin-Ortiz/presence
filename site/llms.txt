@@ -27,6 +27,8 @@ Presence es un localizador familiar y una app para compartir la ubicación en ti
 - [Inicio](https://getpresenceapp.com/): qué es Presence, privacidad y preguntas frecuentes.
 - [Instalar](https://getpresenceapp.com/instalar/): descarga gratis para Android (APK) e iPhone (SideStore).
 - [Centro de ayuda](https://getpresenceapp.com/ayuda/): respuestas sobre el mapa, la ubicación, los círculos, los chats, los avisos, la privacidad y la cuenta, y contacto con soporte (también por correo: soporte@getpresenceapp.com).
+- [Política de privacidad](https://getpresenceapp.com/legal/privacidad/): qué datos usa Presence, para qué, con quién se comparten, cuánto se guardan y cómo borrarlos.
+- [Documentos legales](https://getpresenceapp.com/legal/): términos de uso, eliminación de cuenta, aviso de menores y demás documentos.
 - [Estado del servicio](https://getpresenceapp.com/estado/): estado en vivo de los servicios e historial de incidentes.
 
 ## Preguntas frecuentes

@@ -162,6 +162,8 @@ export function siteFooter(base) {
             <ul>
               <li><a href="${base}ayuda/">Centro de ayuda</a></li>
               <li><a href="${base}ayuda/#contacto">Escribir a soporte</a></li>
+              <li><a href="${base}legal/privacidad/">Política de privacidad</a></li>
+              <li><a href="${base}legal/">Documentos legales</a></li>
               <li>
                 <a class="status-link" href="${base}estado/" data-status-link>
                   <i class="status-dot" aria-hidden="true"></i><span>Estado del servicio</span>

@@ -360,3 +360,37 @@ h2 {
 .contact button:disabled {
   opacity: 0.6;
 }
+
+/* Legal pages: the documents on the left, the open one on the right */
+.topic-nav a[aria-current='page'] {
+  background: var(--alt);
+  color: var(--text);
+}
+.legal-doc {
+  max-width: 72ch;
+}
+.legal-doc h1 {
+  font-size: clamp(2rem, 3.4vw, 3.4rem);
+}
+.legal-doc h3 {
+  margin: 28px 0 8px;
+}
+.legal-doc ul {
+  padding-left: 1.2em;
+}
+.legal-doc li + li {
+  margin-top: 6px;
+}
+.legal-doc hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 40px 0 16px;
+}
+@media (max-width: 900px) {
+  /* On a phone the document comes first and the list of documents after it. */
+  .legal-page .help-side {
+    order: 2;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+}
