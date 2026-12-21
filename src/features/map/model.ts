@@ -159,11 +159,20 @@ type LocalFix = {
   coords: { latitude: number; longitude: number; accuracy: number | null; speed: number | null };
 };
 
-/** A fix of this phone as a map row; battery comes from the last row the server sent. */
+/** This phone's battery, read on the phone itself (null when it could not be read). */
+export type LocalBattery = { level: number | null; charging: boolean | null };
+
+/**
+ * A fix of this phone as a map row. The battery is the one this phone reads right now; only
+ * when it could not be read does it fall back to the last row the server sent. (The server
+ * copy of my own row is older than the local fix, so it never replaces it: before, my own
+ * battery stayed at the value the map loaded with, even after charging to 100 %.)
+ */
 export function localLocation(
   userId: string,
   fix: LocalFix,
   previous: LiveLocation | null,
+  battery: LocalBattery | null = null,
 ): LiveLocation {
   const positive = (n: number | null) => (n == null || !Number.isFinite(n) || n < 0 ? null : n);
   return {
@@ -172,10 +181,37 @@ export function localLocation(
     lng: fix.coords.longitude,
     accuracy_m: positive(fix.coords.accuracy),
     speed_mps: positive(fix.coords.speed),
-    battery_level: previous?.battery_level ?? null,
-    is_charging: previous?.is_charging ?? null,
+    battery_level: batteryLevelOf(battery) ?? previous?.battery_level ?? null,
+    is_charging: battery?.charging ?? previous?.is_charging ?? null,
     recorded_at: new Date(fix.timestamp).toISOString(),
   };
+}
+
+function batteryLevelOf(b: LocalBattery | null): number | null {
+  const level = b?.level;
+  return level == null || !Number.isFinite(level) || level < 0 || level > 1 ? null : level;
+}
+
+/**
+ * My own row with the battery this phone just read, keeping position and time. Used when the
+ * battery changes while I stand still (plugging in, unplugging), so the chip follows at once.
+ */
+export function withLocalBattery(
+  rows: readonly LiveLocation[],
+  userId: string,
+  battery: LocalBattery,
+): LiveLocation[] {
+  const level = batteryLevelOf(battery);
+  if (level == null && battery.charging == null) return rows as LiveLocation[];
+  return rows.map((row) =>
+    row.user_id === userId
+      ? {
+          ...row,
+          battery_level: level ?? row.battery_level,
+          is_charging: battery.charging ?? row.is_charging,
+        }
+      : row,
+  );
 }
 
 type Address = {
