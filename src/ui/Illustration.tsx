@@ -22,7 +22,7 @@ const FLOAT_MS = 3400;
 
 /**
  * One of the product illustrations (assets/images/illustrations), in the version for the active
- * theme. Quality: the PNG is drawn whole, at most one image pixel per screen pixel (never
+ * theme. Quality: the image is drawn whole, at most one image pixel per screen pixel (never
  * upscaled), decoded as full 32-bit color on Android so gradients do not band, and resized by the
  * platform with its high-quality downscaler. On top of the art, in code: a soft halo in the brand
  * color behind it, an entrance (rise and fade in) and a slow idle float with a breathing halo.

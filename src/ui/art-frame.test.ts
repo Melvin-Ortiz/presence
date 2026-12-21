@@ -22,10 +22,16 @@ describe('frameArt', () => {
   });
 });
 
-/** Width and height from a PNG's IHDR chunk. */
-function pngSize(file: string): [number, number] {
+/** Width and height from a WebP header (VP8X, lossless VP8L or lossy VP8). */
+function webpSize(file: string): [number, number] {
   const b = readFileSync(file);
-  return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  const chunk = b.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  if (chunk === 'VP8L') {
+    const bits = b.readUInt32LE(21);
+    return [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1];
+  }
+  return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
 }
 
 describe('ILLUSTRATIONS', () => {
@@ -34,13 +40,13 @@ describe('ILLUSTRATIONS', () => {
     join(
       __dirname,
       '../../assets/images/illustrations',
-      `${name.replace(/[A-Z0-9]/g, (c) => `-${c.toLowerCase()}`)}${dark ? '-dark' : ''}.png`,
+      `${name.replace(/[A-Z0-9]/g, (c) => `-${c.toLowerCase()}`)}${dark ? '-dark' : ''}.webp`,
     );
 
   it.each(names)('%s: sizes match the files and the box is inside them', (name) => {
     for (const dark of [false, true]) {
       const art = ILLUSTRATIONS[name][dark ? 'dark' : 'light'];
-      expect(pngSize(file(name, dark))).toEqual([...art.size]);
+      expect(webpSize(file(name, dark))).toEqual([...art.size]);
       const [x0, y0, x1, y1] = art.box;
       expect(x0).toBeGreaterThanOrEqual(0);
       expect(y0).toBeGreaterThanOrEqual(0);
