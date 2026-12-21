@@ -1,3 +1,2 @@
-• Las mejoras se instalan solas al abrir la app, sin avisos ni botones.
-• Tu batería en el mapa se actualiza al momento al cargar el teléfono.
-• Todas las versiones siguen en Ajustes › Acerca de › Historial de versiones.
+• En iPhone, la app te avisa cuando sale una versión nueva y te lleva a los pasos para instalarla con Sideloadly desde el computador.
+• También aparece en Ajustes › Acerca de, y puedes cerrar el aviso de cada versión.

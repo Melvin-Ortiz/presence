@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.8.0.4",
+    "title": "Aviso de versión nueva en iPhone",
+    "date": "2026-12-21",
+    "changes": [
+      "En iPhone, la app te avisa cuando sale una versión nueva y te lleva a los pasos para instalarla con Sideloadly desde el computador.",
+      "También aparece en Ajustes › Acerca de, y puedes cerrar el aviso de cada versión."
+    ]
+  },
+  {
     "id": "2.8.0.3",
     "title": "Actualizaciones sin interrupciones",
     "date": "2026-12-21",

@@ -1,7 +1,10 @@
-// New installers (APK). An over-the-air update only reaches phones with the same app version
-// (runtimeVersion = appVersion), so a version with native changes needs a new APK. Presence is
-// not in a store yet, so nobody would tell those phones: the app reads the public list of
-// installers (site/downloads.json, rebuilt after every Release) and offers the new APK.
+// New installers (APK, IPA). An over-the-air update only reaches phones with the same app version
+// (runtimeVersion = appVersion), so a version with native changes needs a new installer. Presence
+// is not in a store yet, so nobody would tell those phones: the app reads the public list of
+// installers (site/downloads.json, rebuilt after every Release) and offers the new version.
+// Android downloads the APK inside the app. iOS cannot install an app from inside another one:
+// the IPA is signed again with the person's Apple ID from a computer (Sideloadly), so the notice
+// only opens the iPhone part of the Instalar page.
 import * as Updates from 'expo-updates';
 import Constants from 'expo-constants';
 import { useQuery } from '@tanstack/react-query';
@@ -11,6 +14,8 @@ import { Platform } from 'react-native';
 import { SITE_URL } from './site';
 
 export const DOWNLOADS_URL = new URL('downloads.json', SITE_URL).href;
+/** The iPhone steps of the Instalar page (Sideloadly, from a computer). */
+export const IPHONE_INSTALL_URL = new URL('instalar/#iphone', SITE_URL).href;
 export const APK_CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
 const DISMISSED_KEY = 'presence.apk-dismissed.v1';
 
@@ -52,6 +57,32 @@ export function newerApk(installed: string | null, downloads: unknown): NewApk |
   };
 }
 
+/**
+ * iPhone: the version of the IPA in downloads.json when it is newer than the installed one. The
+ * file itself is not opened on the phone (it is installed from a computer), so `url` is the
+ * iPhone part of the Instalar page. Only an IPA on our own site counts.
+ */
+export function newerIpa(installed: string | null, downloads: unknown): NewApk | null {
+  if (!installed || typeof downloads !== 'object' || downloads === null) return null;
+  const d = downloads as { version?: unknown; ipa?: { url?: unknown; size?: unknown } | null };
+  if (typeof d.version !== 'string' || typeof d.ipa?.url !== 'string') return null;
+  if (!/^\d+(\.\d+){1,3}$/.test(d.version)) return null;
+  let url: URL;
+  try {
+    url = new URL(d.ipa.url);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' || url.host !== new URL(SITE_URL).host) return null;
+  if (!url.pathname.toLowerCase().endsWith('.ipa')) return null;
+  if (compareVersions(d.version, installed) <= 0) return null;
+  return {
+    version: d.version,
+    url: IPHONE_INSTALL_URL,
+    size: typeof d.ipa.size === 'number' && d.ipa.size > 0 ? d.ipa.size : null,
+  };
+}
+
 /** "76 MB", for the download button. */
 export function formatSize(bytes: number | null): string | null {
   if (!bytes) return null;
@@ -77,18 +108,22 @@ export function dismiss(version: string, s = store()): void {
 }
 
 /** Reads the public list of installers; null when offline or the site is down (no error noise). */
-export async function fetchNewApk(installed = installedVersion()): Promise<NewApk | null> {
+export async function fetchNewApk(
+  installed = installedVersion(),
+  os: string = Platform.OS,
+): Promise<NewApk | null> {
   try {
     const res = await fetch(DOWNLOADS_URL, { headers: { 'Cache-Control': 'no-cache' } });
     if (!res.ok) return null;
-    return newerApk(installed, await res.json());
+    const list: unknown = await res.json();
+    return os === 'ios' ? newerIpa(installed, list) : newerApk(installed, list);
   } catch {
     return null;
   }
 }
 
 /**
- * Android only. Looks for a newer APK at launch and on return to the foreground, at most every
+ * Android and iPhone. Looks for a newer installer at launch and on return to the foreground, at most every
  * six hours (one shared query for the notice and About). `hidden` is true once the person closed
  * the notice for that version; About still offers it.
  */
@@ -96,7 +131,7 @@ export function useNewApk(): { apk: NewApk | null; hidden: boolean; close: () =>
   const { data } = useQuery({
     queryKey: ['new-apk'],
     queryFn: () => fetchNewApk(),
-    enabled: Platform.OS === 'android',
+    enabled: Platform.OS === 'android' || Platform.OS === 'ios',
     staleTime: APK_CHECK_EVERY_MS,
     refetchOnWindowFocus: true,
     retry: false,

@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { router, Stack } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -215,19 +215,26 @@ export default function About() {
               icon="download-outline"
               title={`Instalar la versión ${newApk.version}`}
               subtitle={
-                install.phase === 'downloading'
-                  ? `Descargando${install.percent == null ? '…' : ` · ${install.percent}%`}`
-                  : install.phase === 'opening'
-                    ? 'Abriendo el instalador…'
-                    : `Se descarga aquí y Android te pide confirmar${formatSize(newApk.size) ? ` (${formatSize(newApk.size)})` : ''}. No perderás nada.`
+                Platform.OS === 'ios'
+                  ? 'En iPhone se instala desde el computador con Sideloadly, encima de la que tienes. No perderás nada.'
+                  : install.phase === 'downloading'
+                    ? `Descargando${install.percent == null ? '…' : ` · ${install.percent}%`}`
+                    : install.phase === 'opening'
+                      ? 'Abriendo el instalador…'
+                      : `Se descarga aquí y Android te pide confirmar${formatSize(newApk.size) ? ` (${formatSize(newApk.size)})` : ''}. No perderás nada.`
               }
               onPress={
-                install.phase === 'idle'
+                Platform.OS === 'ios'
                   ? () => {
                       haptics.impact();
-                      void installApk(newApk);
+                      void Linking.openURL(newApk.url).catch(() => undefined);
                     }
-                  : undefined
+                  : install.phase === 'idle'
+                    ? () => {
+                        haptics.impact();
+                        void installApk(newApk);
+                      }
+                    : undefined
               }
             />
           </ListCard>
