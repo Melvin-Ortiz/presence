@@ -1,2 +1,6 @@
-• En Android, la versión nueva se descarga dentro de la app y solo confirmas la instalación.
-• La app pesa menos y se descarga más rápido.
+• Si tu ubicación es aproximada, el mapa lo dice y muestra un círculo de precisión.
+• Al encender la ubicación del teléfono, tu punto se actualiza en segundos.
+• En carretera, tu punto avanza con más fluidez.
+• El aviso de envío pendiente ya no tapa los botones y solo sale si hay un problema.
+• El aviso de ubicación sin actualizar sale como mucho una vez al día y sin sonido.
+• Arreglado un recuadro gris en Ayuda.

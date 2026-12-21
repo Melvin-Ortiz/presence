@@ -8,7 +8,7 @@ import { fontFamily, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
 import { distanceMeters, formatDistance } from './geo';
-import type { MapMember } from './model';
+import { approximateText, type MapMember } from './model';
 import { batteryChip, shortAgo } from './presentation';
 
 export function memberStatus(m: MapMember): 'live' | 'stale' | 'off' {
@@ -98,14 +98,15 @@ export function MemberListItem({
   const battery = l ? batteryChip(l.battery_level, l.is_charging) : null;
   const low = !!l && l.battery_level != null && l.battery_level < 0.2 && !l.is_charging;
   const doing = paused ?? member.status_text ?? (l ? null : 'Sin ubicación todavía');
-  const second = [doing, distance].filter(Boolean).join(' · ');
+  const approx = l && !paused ? approximateText(l.accuracy_m) : null;
+  const second = [doing ?? approx, distance].filter(Boolean).join(' · ');
   const name = isMe ? `${member.display_name} (tú)` : member.display_name;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[
         name,
-        doing,
+        doing ?? approx,
         distance,
         when && `Actualizado ${when.toLowerCase()}`,
         battery && `Batería ${battery.label}`,

@@ -2,13 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import * as Updates from 'expo-updates';
 import { router } from 'expo-router';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 
 import { fetchPauseRequests, pauseRequestsKey, useMyFamily } from '@/features/family/api';
 import { isGuardian, isRestricted, minutesLabel } from '@/features/family/rules';
 import { useOnline } from '@/lib/network';
 import { STATUS_PAGE_URL, useServiceDown } from '@/lib/service-health';
 import { Icon, Text, type IconName } from '@/ui/components';
+import { FadeInView } from '@/ui/FadeInView';
 import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -139,9 +139,8 @@ function Notice({
     </>
   );
   return (
-    <Animated.View
-      entering={FadeInUp.duration(220)}
-      exiting={FadeOutUp.duration(160)}
+    <FadeInView
+      duration={200}
       accessibilityRole={onPress ? undefined : 'alert'}
       accessibilityLiveRegion={live ? 'polite' : undefined}
     >
@@ -164,7 +163,7 @@ function Notice({
           {content}
         </View>
       )}
-    </Animated.View>
+    </FadeInView>
   );
 }
 

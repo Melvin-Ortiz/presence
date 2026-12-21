@@ -50,6 +50,7 @@ import { distanceMeters, formatDistance } from './geo';
 import { memberStatus } from './MemberList';
 import {
   accuracyText,
+  approximateText,
   directionsFallbackUrl,
   directionsUrl,
   formatAddress,
@@ -105,8 +106,13 @@ export function FocusRow({
   const l = member.location;
   const battery = l ? batteryChip(l.battery_level, l.is_charging) : null;
   const name = isMe ? `${member.display_name} (tú)` : member.display_name;
+  // A rough position (Wi-Fi, cell towers) is said as such, not given a street it may not be on.
   const where =
-    pauseLabel(member.sharing_paused_until) ?? member.status_text ?? address.data ?? null;
+    pauseLabel(member.sharing_paused_until) ??
+    member.status_text ??
+    (l ? approximateText(l.accuracy_m) : null) ??
+    address.data ??
+    null;
   const body = (
     <>
       <Avatar
@@ -279,7 +285,9 @@ export function MemberDetail({
   const roles = familyCircle.data?.roles;
   const guardianOf = !isMe && roles?.[userId] === 'guardian' && roles?.[member.user_id] === 'child';
   const precision = l
-    ? [accuracyText(l.accuracy_m), speedText(l.speed_mps)].filter(Boolean).join(' · ')
+    ? [approximateText(l.accuracy_m) ?? accuracyText(l.accuracy_m), speedText(l.speed_mps)]
+        .filter(Boolean)
+        .join(' · ')
     : '';
   const tripLine = trip
     ? [

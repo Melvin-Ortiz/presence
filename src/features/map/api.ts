@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useUserId } from '@/features/auth/session';
 import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 import { fetchHiddenFromMe } from '@/features/hides/api';
+import { onBatteryChange, readBattery } from '@/location/battery';
 import { onLocalFix } from '@/location/local-fix';
 import { effectivePause } from '@/location/pause';
 
@@ -13,7 +14,9 @@ import {
   keepNewer,
   localLocation,
   mergeLocation,
+  withLocalBattery,
   type LiveLocation,
+  type LocalBattery,
   type MapMember,
 } from './model';
 
@@ -100,23 +103,43 @@ export async function fetchLocations(userIds: string[]): Promise<LiveLocation[]>
 }
 
 /**
- * Puts each fix of this phone on my own marker as soon as the phone has it. The task only
- * emits while sharing (never while paused), and the server copy replaces it on the next event.
+ * Puts each fix of this phone on my own marker as soon as the phone has it, with the battery
+ * this phone reads, so my own chip is always the real one (not the one the map loaded with).
+ * The task only emits while sharing (never while paused), and the server copy replaces it on
+ * the next event.
  */
 export function useLocalFix(circleId: string | null, userId: string) {
   const queryClient = useQueryClient();
+  const battery = useRef<LocalBattery | null>(null);
   useEffect(() => {
     if (!circleId) return;
-    return onLocalFix((fix) => {
-      queryClient.setQueriesData<LiveLocation[]>(
-        { queryKey: mapKeys.locations(circleId) },
-        (old) => {
-          if (!old) return old;
-          const mine = old.find((l) => l.user_id === userId) ?? null;
-          return mergeLocation(old, localLocation(userId, fix, mine));
-        },
+    const key = { queryKey: mapKeys.locations(circleId) };
+    const setBattery = (b: LocalBattery) => {
+      battery.current = b;
+      queryClient.setQueriesData<LiveLocation[]>(key, (old) =>
+        old ? withLocalBattery(old, userId, b) : old,
       );
+    };
+    let alive = true;
+    void readBattery().then((b) => alive && setBattery(b));
+    const stopBattery = onBatteryChange((b) => alive && setBattery(b));
+    // Coming back to the app: the level may have moved a lot while it was in the background.
+    const appState = AppState.addEventListener('change', (s) => {
+      if (s === 'active') void readBattery().then((b) => alive && setBattery(b));
     });
+    const stopFix = onLocalFix((fix) => {
+      queryClient.setQueriesData<LiveLocation[]>(key, (old) => {
+        if (!old) return old;
+        const mine = old.find((l) => l.user_id === userId) ?? null;
+        return mergeLocation(old, localLocation(userId, fix, mine, battery.current));
+      });
+    });
+    return () => {
+      alive = false;
+      stopBattery();
+      appState.remove();
+      stopFix();
+    };
   }, [circleId, userId, queryClient]);
 }
 

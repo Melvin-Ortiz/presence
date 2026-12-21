@@ -13,3 +13,21 @@ export async function readBattery(): Promise<BatteryInfo> {
     return { level: null, charging: null };
   }
 }
+
+/**
+ * Calls back with the fresh battery each time its level or charging state changes (plugging
+ * in, unplugging, every percent). Returns the unsubscribe.
+ */
+export function onBatteryChange(listener: (b: BatteryInfo) => void): () => void {
+  const refresh = () => void readBattery().then(listener);
+  try {
+    const level = Battery.addBatteryLevelListener(refresh);
+    const state = Battery.addBatteryStateListener(refresh);
+    return () => {
+      level.remove();
+      state.remove();
+    };
+  } catch {
+    return () => undefined;
+  }
+}

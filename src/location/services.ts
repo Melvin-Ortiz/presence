@@ -10,6 +10,13 @@ import { handleBatch } from './upload';
 
 export { LOCATION_SERVICES };
 
+function within<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  return Promise.race([
+    promise.catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), ms)),
+  ]);
+}
+
 export async function locationServicesEnabled(): Promise<boolean> {
   return Location.hasServicesEnabledAsync().catch(() => true);
 }
@@ -49,12 +56,19 @@ export async function reportCurrentPosition(): Promise<boolean> {
       maxAge: 30_000,
       requiredAccuracy: 100,
     });
+    // GPS first; if it needs longer (indoors, location just turned on), Wi-Fi or cell towers
+    // answer in a second or two. That fix goes out with its real accuracy, so the map shows it
+    // as approximate, and the open-app watch replaces it with the GPS fix when it comes.
     const fix =
       last ??
-      (await Promise.race([
+      (await within(
         Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), 15_000)),
-      ]));
+        4_000,
+      )) ??
+      (await within(
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+        8_000,
+      ));
     if (!fix) return false;
     return (await handleBatch([fix], { immediate: true })) === 'sent';
   } catch {
