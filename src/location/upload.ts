@@ -28,6 +28,13 @@ import { cancelStaleAlarm, rescheduleStaleAlarm } from './stale-alarm';
 const PAUSE_KEY = 'presence.pause_until.v1';
 const HISTORY_KEY = 'presence.history_last.v1';
 const UPLOAD_AT_KEY = 'presence.upload_at.v1';
+const WATCHED_KEY = 'presence.watched_until.v1';
+const HISTORY_POS_KEY = 'presence.history_pos.v1';
+
+/** Until when somebody looks at my location (a map open on my circle, a live link). */
+export function watchedUntil(): number {
+  return Number(storage().getItem(WATCHED_KEY)) || 0;
+}
 
 function storage(): KeyValue {
   return localStorage;
@@ -65,6 +72,17 @@ async function battery() {
   return batteryCache.value;
 }
 
+function readHistoryPos(): readonly [number, number] | null {
+  try {
+    const v = JSON.parse(storage().getItem(HISTORY_POS_KEY) ?? 'null') as unknown;
+    return Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)
+      ? [v[0] as number, v[1] as number]
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 async function send(userId: string, locations: RawLocation[]): Promise<void> {
   const latest = pickBest(locations);
   if (!latest) return;
@@ -75,11 +93,25 @@ async function send(userId: string, locations: RawLocation[]): Promise<void> {
   // Low battery notice for the circles (D35); never holds the upload.
   void maybeAlertBattery(level).catch(() => undefined);
   try {
+    const row = toLiveRow(userId, latest, level);
+    // Same upsert as before (RLS and the keep-newest guard apply); it also answers whether
+    // somebody is watching, which sets the upload pace (motion.ts).
     const res = await supabase
-      .from('live_locations')
-      .upsert(toLiveRow(userId, latest, level), { onConflict: 'user_id' })
+      .rpc('push_location', {
+        lat: row.lat,
+        lng: row.lng,
+        accuracy_m: row.accuracy_m,
+        speed_mps: row.speed_mps,
+        heading: row.heading,
+        battery_level: row.battery_level,
+        is_charging: row.is_charging,
+        activity: row.activity,
+        recorded_at: row.recorded_at,
+      })
       .abortSignal(live.signal);
     if (res.error) throw res.error;
+    const until = typeof res.data === 'string' ? Date.parse(res.data) : NaN;
+    storage().setItem(WATCHED_KEY, String(Number.isFinite(until) ? until : 0));
   } finally {
     live.done();
   }
@@ -89,14 +121,20 @@ async function send(userId: string, locations: RawLocation[]): Promise<void> {
   void ensurePlacesWatched().catch(() => undefined);
   // History: duplicates are ignored (unique user_id + recorded_at), so a retry is harmless.
   const lastKept = Number(storage().getItem(HISTORY_KEY)) || null;
-  const points = thinHistory(locations, lastKept);
+  const lastPos = readHistoryPos();
+  const points = thinHistory(locations, lastKept, lastPos);
   if (points.length > 0) {
     const history = await supabase.from('location_history').upsert(
       points.map((l) => toHistoryRow(userId, l)),
       { onConflict: 'user_id,recorded_at', ignoreDuplicates: true },
     );
     if (history.error) throw history.error;
-    storage().setItem(HISTORY_KEY, String(points[points.length - 1].timestamp));
+    const last = points[points.length - 1];
+    storage().setItem(HISTORY_KEY, String(last.timestamp));
+    storage().setItem(
+      HISTORY_POS_KEY,
+      JSON.stringify([last.coords.latitude, last.coords.longitude]),
+    );
   }
 }
 
@@ -168,7 +206,8 @@ export async function handleBatch(
   enqueue(storage(), good);
   const lastUpload = Number(storage().getItem(UPLOAD_AT_KEY)) || 0;
   const open = AppState.currentState === 'active';
-  if (!immediate && !open && !shouldUploadNow(isMoving(motion, now), lastUpload, now))
+  const watched = watchedUntil() > now;
+  if (!immediate && !shouldUploadNow(isMoving(motion, now), open, watched, lastUpload, now))
     return 'held';
   const result = await flushNow(userId);
   if (result === 'busy') return 'held';

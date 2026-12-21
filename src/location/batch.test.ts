@@ -84,10 +84,12 @@ describe('newerThan', () => {
 });
 
 describe('thinHistory', () => {
+  // On the move: about 330 m every 30 s.
   const at = (t: number): RawLocation => ({
     timestamp: t,
-    coords: { latitude: 1, longitude: 2, accuracy: 5, speed: null, heading: null },
+    coords: { latitude: 1 + t / 1e7, longitude: 2, accuracy: 5, speed: null, heading: null },
   });
+  const still = (t: number): RawLocation => ({ ...at(t), coords: { ...at(0).coords } });
 
   it('keeps one point every 30 s from a 5 s stream', () => {
     const stream = Array.from({ length: 13 }, (_, i) => at(i * 5_000)); // 0..60 s
@@ -111,5 +113,21 @@ describe('thinHistory', () => {
     expect(thinHistory([at(60_000), bad, at(0)], null).map((l) => l.timestamp)).toEqual([
       0, 60_000,
     ]);
+  });
+
+  it('standing still keeps one point every 4 minutes', () => {
+    const stream = Array.from({ length: 61 }, (_, i) => still(i * 10_000)); // 0..10 min
+    expect(thinHistory(stream, null).map((l) => l.timestamp)).toEqual([0, 240_000, 480_000]);
+  });
+
+  it('a small move under 25 m does not count as moving', () => {
+    const near = { ...still(30_000), coords: { ...at(0).coords, latitude: 1 + 0.0001 } }; // 11 m
+    const far = { ...still(60_000), coords: { ...at(0).coords, latitude: 1 + 0.0005 } }; // 55 m
+    expect(thinHistory([still(0), near, far], null).map((l) => l.timestamp)).toEqual([0, 60_000]);
+  });
+
+  it('continues from the last stored point and place across batches', () => {
+    expect(thinHistory([still(60_000)], 0, [1, 2])).toEqual([]);
+    expect(thinHistory([still(240_000)], 0, [1, 2]).map((l) => l.timestamp)).toEqual([240_000]);
   });
 });

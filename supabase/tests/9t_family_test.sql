@@ -103,6 +103,28 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select pg_temp.expect(
   exists (select 1 from public.live_locations where user_id = '00000000-0000-0000-0000-0000000000c1'),
   'a hide set before joining does not apply to guardians');
+reset role;
+do $$
+declare
+  o uuid;
+  v uuid;
+  seen boolean;
+begin
+  for o in select user_id from public.live_locations loop
+    for v in select id from public.profiles where id <> o loop
+      perform set_config('role', 'authenticated', true);
+      perform set_config('request.jwt.claim.sub', v::text, true);
+      select exists (select 1 from public.live_locations where user_id = o) into seen;
+      perform set_config('role', 'none', true);
+      if seen is distinct from (v in (select private.location_viewers(o))) then
+        raise exception 'FAIL: location_viewers differs from the policy (viewer %, owner %)', v, o;
+      end if;
+    end loop;
+  end loop;
+  raise notice 'ok - location_viewers matches the policy in a family circle';
+end;
+$$;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
 select pg_temp.expect(
   (select count(*) from public.location_history
    where user_id = '00000000-0000-0000-0000-0000000000c1') = 1,

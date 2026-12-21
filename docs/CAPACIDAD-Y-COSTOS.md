@@ -66,6 +66,42 @@ Estimación con lo medido en producción y la configuración de la app:
 Son estimaciones gruesas. El tablero de métricas (P3) y el panel de uso de Supabase dicen los
 números reales: revisarlos cada mes.
 
+**Desde D38 (21-dic-2026)** la tabla de arriba se queda corta en el buen sentido: las ubicaciones
+van por Broadcast a un tema privado por persona (antes Realtime revisaba cada cambio contra cada
+persona conectada, y eso fallaba antes de las 200), y un teléfono sube cada segundo solo cuando
+alguien lo mira; si no, cada 15 s en movimiento y cada minuto quieto. El historial guarda, quieto,
+un punto cada 4 minutos. Los números nuevos salen de la prueba de carga, no de cálculos.
+
+## Prueba de carga
+
+`scripts/load-test.mjs` crea N cuentas de prueba en círculos de 4, las hace subir ubicaciones al
+ritmo de la app, escucha sus temas privados y muestra subidas por segundo, errores, tiempo de
+respuesta (p50 y p95) y mensajes recibidos. Al terminar borra las cuentas. Se niega a correr contra
+el proyecto de producción.
+
+1. Crear un proyecto de Supabase aparte, gratis, solo para pruebas, y aplicarle las migraciones
+   (`supabase link --project-ref <ref de prueba>` y `supabase db push`).
+2. Desde la carpeta del repositorio:
+
+   ```bash
+   LOAD_URL=https://<ref de prueba>.supabase.co LOAD_ANON_KEY=<publishable> \
+   LOAD_SERVICE_KEY=<secret del proyecto de prueba> USERS=200 MINUTES=3 node scripts/load-test.mjs
+   ```
+
+3. Subir `USERS` por tandas (200, 500, 1.000) hasta que aparezcan errores o el p95 pase de 1 s.
+   Ese número, y el panel de uso del proyecto de prueba, dicen cuántas personas aguanta el plan.
+
+Un solo equipo abre como mucho unas centenas de conexiones; para miles hacen falta varios
+equipos a la vez.
+
+## Descargas del APK
+
+Diez mil descargas del APK (unos 65 MB desde la compresión de imágenes) son más de 600 GB desde
+Hostinger. Sin pagar ni dar tarjeta: poner el dominio detrás del plan gratis de Cloudflare
+(cambiar los servidores de nombres en Hostinger a los que da Cloudflare y dejar el proxy activo),
+que guarda en caché los archivos de `/descargas/`. Cloudflare R2 pide tarjeta, así que no se usa.
+Si las descargas se mueven a otro sitio, solo cambia `DOWNLOAD_BASE_URL` en `pages.yml`.
+
 ## Cómo lo vemos venir
 
 Una vez al mes (o cuando el aviso diario de ntfy muestre un salto de activos):

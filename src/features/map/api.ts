@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useUserId } from '@/features/auth/session';
 import { debounce, subscribeWithRecovery } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 import { fetchHiddenFromMe } from '@/features/hides/api';
@@ -22,8 +23,20 @@ const LOCATION_COLUMNS =
 /** Refetch while Realtime is connected, in case an event is lost. */
 export const LIVE_SAFETY_NET_MS = 15_000;
 
-/** Refetch while Realtime is down, so the map keeps moving without it. */
-export const NO_REALTIME_POLL_MS = 2_000;
+/**
+ * Refetch while Realtime is down, so the map keeps moving without it. Not faster: when Realtime
+ * fails for everybody at once, every open map polls the database at this pace.
+ */
+export const NO_REALTIME_POLL_MS = 5_000;
+
+/**
+ * While a circle's map is on screen its members are marked as watched (public.watch_circle, two
+ * minutes), so their phones upload every second on the move. Renewed at this pace.
+ */
+export const WATCH_EVERY_MS = 60_000;
+
+/** Private Broadcast topic where the database sends me the locations I may see. */
+export const locationTopic = (userId: string) => `loc:${userId}`;
 
 export const mapKeys = {
   members: (circleId: string) => ['map-members', circleId] as const,
@@ -110,6 +123,7 @@ export function useLocalFix(circleId: string | null, userId: string) {
 /** Members with their latest visible location, kept live with Supabase Realtime. */
 export function useCircleMap(circleId: string | null) {
   const queryClient = useQueryClient();
+  const userId = useUserId();
   const members = useQuery({
     queryKey: mapKeys.members(circleId ?? ''),
     queryFn: () => fetchMapMembers(circleId!),
@@ -127,36 +141,31 @@ export function useCircleMap(circleId: string | null) {
     refetchInterval: joined ? LIVE_SAFETY_NET_MS : NO_REALTIME_POLL_MS,
   });
 
+  const idsKey = ids.join(',');
   useEffect(() => {
-    if (!circleId) return;
+    if (!circleId || !userId) return;
     const locationsKey = mapKeys.locations(circleId);
-    const onLocation = (payload: { new: unknown }) => {
-      const row = payload.new as LiveLocation;
+    const inCircle = new Set(idsKey.split(','));
+    // The topic carries everyone I may see, from all my circles: keep this circle's people.
+    const onLocation = ({ payload }: { payload: unknown }) => {
+      const row = payload as LiveLocation;
+      if (!row?.user_id || !inCircle.has(row.user_id)) return;
       queryClient.setQueriesData<LiveLocation[]>({ queryKey: locationsKey }, (old) =>
         old ? mergeLocation(old, row) : old,
       );
     };
-    // Only INSERT/UPDATE: Realtime filters those through RLS, while DELETE events are not
-    // filtered and would reveal ids of people outside the circle.
-    // Pause, permission or profile changes: refetch members and visibility, once per burst.
+    // Pause, profile or circle changes: refetch members and visibility, once per burst.
     const refresh = debounce(() => {
       void queryClient.invalidateQueries({ queryKey: mapKeys.members(circleId) });
       void queryClient.invalidateQueries({ queryKey: locationsKey });
       void queryClient.invalidateQueries({ queryKey: ['map-extras', circleId] });
     }, 500);
+    // The database decides who receives each location (private.location_viewers, the same rule
+    // as RLS) and sends it to this private topic, which only I can join.
     const channel = supabase
-      .channel(`map:${circleId}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'live_locations' },
-        onLocation,
-      )
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'live_locations' },
-        onLocation,
-      )
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, refresh);
+      .channel(locationTopic(userId), { config: { private: true } })
+      .on('broadcast', { event: 'location' }, onLocation)
+      .on('broadcast', { event: 'refresh' }, refresh);
     subscribeWithRecovery(
       channel,
       refresh,
@@ -173,7 +182,25 @@ export function useCircleMap(circleId: string | null) {
       setJoined(false);
       void supabase.removeChannel(channel);
     };
-  }, [circleId, queryClient]);
+  }, [circleId, userId, idsKey, queryClient]);
+
+  // Somebody is looking: the circle's phones upload every second while this map is on screen.
+  useEffect(() => {
+    if (!circleId) return;
+    const watch = () => {
+      if (AppState.currentState !== 'active') return;
+      void supabase.rpc('watch_circle', { circle: circleId }).then(() => undefined);
+    };
+    watch();
+    const timer = setInterval(watch, WATCH_EVERY_MS);
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') watch();
+    });
+    return () => {
+      clearInterval(timer);
+      appState.remove();
+    };
+  }, [circleId]);
 
   const byUser = new Map((locations.data ?? []).map((l) => [l.user_id, l]));
   const data: MapMember[] | undefined = members.data?.map((m) => ({

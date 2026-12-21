@@ -48,11 +48,18 @@ describe('motion', () => {
     expect(isMoving(s, STILL_AFTER_MS)).toBe(false);
   });
 
-  it('sends at once while moving and every 30 s while still', () => {
-    expect(shouldUploadNow(true, 1_000, 1_500)).toBe(true);
-    expect(shouldUploadNow(false, 1_000, 20_000)).toBe(false);
-    expect(shouldUploadNow(false, 1_000, 31_000)).toBe(true);
-    expect(shouldUploadNow(false, 50_000, 1_000)).toBe(true); // clock went back
+  it('sends every second only while watched, every 15 s otherwise, every minute still', () => {
+    // moving or open, watched: at once
+    expect(shouldUploadNow(true, false, true, 1_000, 1_500)).toBe(true);
+    expect(shouldUploadNow(false, true, true, 1_000, 1_500)).toBe(true);
+    // moving or open, nobody watching: every 15 s
+    expect(shouldUploadNow(true, false, false, 1_000, 10_000)).toBe(false);
+    expect(shouldUploadNow(true, false, false, 1_000, 16_000)).toBe(true);
+    expect(shouldUploadNow(false, true, false, 1_000, 16_000)).toBe(true);
+    // still with the app closed, watched or not: every minute
+    expect(shouldUploadNow(false, false, true, 1_000, 31_000)).toBe(false);
+    expect(shouldUploadNow(false, false, false, 1_000, 61_000)).toBe(true);
+    expect(shouldUploadNow(false, false, false, 50_000, 1_000)).toBe(true); // clock went back
   });
 
   it('survives in storage between task runs', () => {
