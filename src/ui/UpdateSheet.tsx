@@ -135,10 +135,17 @@ export function UpdateReadySheet() {
           <ChangeList release={notes} />
         ) : (
           <Text tone="muted" align="center">
-            Mejoras y correcciones. Tarda unos segundos y no perderás nada.
+            Mejoras y correcciones.
           </Text>
         )}
       </ScrollView>
+      {/* About updating itself, not one of the changes: apart, and in another style. */}
+      <View style={[styles.reassure, { backgroundColor: t.colors.surfaceAlt }]}>
+        <Icon name="shield-checkmark-outline" size={16} color={t.colors.primary} />
+        <Text variant="caption" tone="muted">
+          Tarda segundos y no pierdes nada.
+        </Text>
+      </View>
       <View style={styles.actions}>
         <Button
           label="Actualizar ahora"
@@ -153,7 +160,7 @@ export function UpdateReadySheet() {
         <View style={styles.note}>
           <Icon name="time-outline" size={14} color={t.colors.subtle} />
           <Text variant="caption" tone="subtle" style={styles.shrink}>
-            Si lo dejas para luego, se instalará sola la próxima vez que vuelvas a Presence.
+            Si esperas, se instala sola al volver a Presence.
           </Text>
         </View>
       </View>
@@ -225,6 +232,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
+  },
+  reassure: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    gap: 6,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
   },
   actions: { gap: spacing.xs, paddingTop: spacing.md },
   note: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },

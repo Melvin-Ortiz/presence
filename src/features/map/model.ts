@@ -83,6 +83,43 @@ export function accuracyText(accuracy: number | null): string | null {
   return accuracy >= 1000 ? `±${(accuracy / 1000).toFixed(1)} km` : `±${Math.round(accuracy)} m`;
 }
 
+/**
+ * Over this, a position is shown as approximate (a ring on the map, "Ubicación aproximada" in
+ * the lists): GPS gives a few meters outdoors; tens of meters or more means Wi-Fi or cell
+ * towers, and the person may be anywhere inside the ring. The app says so, as Google Maps does.
+ */
+export const APPROX_FROM_M = 50;
+
+export function isApproximate(accuracy: number | null | undefined): boolean {
+  return accuracy != null && Number.isFinite(accuracy) && accuracy > APPROX_FROM_M;
+}
+
+/** "Ubicación aproximada (±400 m)", or null when the position is precise. */
+export function approximateText(accuracy: number | null | undefined): string | null {
+  if (!isApproximate(accuracy)) return null;
+  return `Ubicación aproximada (${accuracyText(accuracy as number)})`;
+}
+
+/** A circle of `radius` meters around a point, as a GeoJSON ring for a fill layer. */
+export function accuracyRing(
+  lat: number,
+  lng: number,
+  radius: number,
+  steps = 48,
+): [number, number][] {
+  const mPerDegLat = 111_320;
+  const mPerDegLng = mPerDegLat * Math.max(0.01, Math.cos((lat * Math.PI) / 180));
+  const ring: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * 2 * Math.PI;
+    ring.push([
+      lng + (Math.sin(a) * radius) / mPerDegLng,
+      lat + (Math.cos(a) * radius) / mPerDegLat,
+    ]);
+  }
+  return ring;
+}
+
 export function clockTime(iso: string): string {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -122,11 +159,20 @@ type LocalFix = {
   coords: { latitude: number; longitude: number; accuracy: number | null; speed: number | null };
 };
 
-/** A fix of this phone as a map row; battery comes from the last row the server sent. */
+/** This phone's battery, read on the phone itself (null when it could not be read). */
+export type LocalBattery = { level: number | null; charging: boolean | null };
+
+/**
+ * A fix of this phone as a map row. The battery is the one this phone reads right now; only
+ * when it could not be read does it fall back to the last row the server sent. (The server
+ * copy of my own row is older than the local fix, so it never replaces it: before, my own
+ * battery stayed at the value the map loaded with, even after charging to 100 %.)
+ */
 export function localLocation(
   userId: string,
   fix: LocalFix,
   previous: LiveLocation | null,
+  battery: LocalBattery | null = null,
 ): LiveLocation {
   const positive = (n: number | null) => (n == null || !Number.isFinite(n) || n < 0 ? null : n);
   return {
@@ -135,10 +181,37 @@ export function localLocation(
     lng: fix.coords.longitude,
     accuracy_m: positive(fix.coords.accuracy),
     speed_mps: positive(fix.coords.speed),
-    battery_level: previous?.battery_level ?? null,
-    is_charging: previous?.is_charging ?? null,
+    battery_level: batteryLevelOf(battery) ?? previous?.battery_level ?? null,
+    is_charging: battery?.charging ?? previous?.is_charging ?? null,
     recorded_at: new Date(fix.timestamp).toISOString(),
   };
+}
+
+function batteryLevelOf(b: LocalBattery | null): number | null {
+  const level = b?.level;
+  return level == null || !Number.isFinite(level) || level < 0 || level > 1 ? null : level;
+}
+
+/**
+ * My own row with the battery this phone just read, keeping position and time. Used when the
+ * battery changes while I stand still (plugging in, unplugging), so the chip follows at once.
+ */
+export function withLocalBattery(
+  rows: readonly LiveLocation[],
+  userId: string,
+  battery: LocalBattery,
+): LiveLocation[] {
+  const level = batteryLevelOf(battery);
+  if (level == null && battery.charging == null) return rows as LiveLocation[];
+  return rows.map((row) =>
+    row.user_id === userId
+      ? {
+          ...row,
+          battery_level: level ?? row.battery_level,
+          is_charging: battery.charging ?? row.is_charging,
+        }
+      : row,
+  );
 }
 
 type Address = {
