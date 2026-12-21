@@ -1,2 +1,3 @@
-• Al compartir el código de un círculo, el mensaje lleva un enlace para instalar Presence.
-• «Pegar código copiado» encuentra el código correcto en el mensaje.
+• La app abre sin internet y muestra tus círculos, el mapa y tus chats como los dejaste.
+• Puedes escribir sin conexión: el mensaje espera con un reloj y se envía al volver la conexión.
+• Si un mensaje no se pudo enviar, lo verás marcado.

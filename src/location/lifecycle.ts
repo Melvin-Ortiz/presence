@@ -4,6 +4,7 @@ import { onlineManager } from '@tanstack/react-query';
 import { AppState } from 'react-native';
 
 import { flushAlerts, forgetAlerts } from '@/features/alerts/outbox';
+import { flushOutbox, forgetOutbox } from '@/features/chat/outbox';
 import { stopPlaces, syncPlaces } from '@/features/places/api';
 import { forgetSafety } from '@/features/safety/api';
 import { forgetTrip } from '@/features/trips/api';
@@ -46,6 +47,8 @@ async function syncOnce(userId: string) {
   await retryQueue().catch(() => undefined);
   // SOS, "Llegué", places and battery saved without signal (D35).
   await flushAlerts().catch(() => undefined);
+  // Chat messages written without connection.
+  await flushOutbox().catch(() => undefined);
   // Appear on the map right away instead of after the next background batch.
   await reportCurrentPosition();
 }
@@ -117,6 +120,7 @@ export async function stopSharingAndForget(): Promise<void> {
   await stopSharing().catch(() => undefined);
   await stopPlaces().catch(() => undefined);
   forgetAlerts();
+  forgetOutbox();
   forgetSafety();
   forgetTrip();
   await cancelStaleAlarm();

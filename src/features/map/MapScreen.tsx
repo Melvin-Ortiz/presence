@@ -80,6 +80,18 @@ export function MapScreen() {
     setChosen(asked);
   }
 
+  // First start without connection (nothing saved yet): say so instead of a spinner forever.
+  if (circles.isPending && circles.fetchStatus === 'paused') {
+    return (
+      <Screen>
+        <EmptyState
+          illustration="errorOffline"
+          title="Sin conexión"
+          body="Conéctate una vez para cargar tus círculos. Después, Presence abre aunque no tengas internet."
+        />
+      </Screen>
+    );
+  }
   if (circles.isPending) return <Loading />;
   if (circles.error) {
     return (

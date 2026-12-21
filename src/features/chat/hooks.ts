@@ -16,6 +16,7 @@ import {
   type ChatMember,
 } from './api';
 import { addReaction, removeReaction, upsertMessage, type Message, type Reaction } from './model';
+import { queuedFor } from './outbox';
 
 const TYPING_SEND_EVERY_MS = 2_000;
 const TYPING_SHOW_FOR_MS = 4_000;
@@ -54,7 +55,12 @@ export function useChat(conversationId: string, myId: string, myName: string) {
   const queryClient = useQueryClient();
   const messages = useQuery({
     queryKey: chatKeys.messages(conversationId),
-    queryFn: () => fetchMessages(conversationId),
+    // Messages written offline stay in the list until they are sent (outbox.ts).
+    queryFn: async () =>
+      queuedFor(conversationId).reduce(
+        (list, m) => upsertMessage(list, m),
+        await fetchMessages(conversationId),
+      ),
   });
   const members = useQuery({
     queryKey: chatKeys.members(conversationId),
