@@ -23,6 +23,7 @@ export const PAGES = [
   'site/instalar/index.html',
   'site/estado/index.html',
   'site/ver/index.html',
+  'site/unirme/index.html',
   'site/404.html',
   'site/403.html',
   'site/500.html',

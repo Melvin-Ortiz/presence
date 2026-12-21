@@ -15,7 +15,7 @@ describe('avatar art', () => {
     const dir = join(__dirname, '../../assets/images/avatars');
     const files = Object.keys(AVATAR_ART).length;
     expect(files).toBe(AVATAR_PACK.length);
-    expect(existsSync(join(dir, 'avatar-zorro.png'))).toBe(true);
+    expect(existsSync(join(dir, 'avatar-zorro.webp'))).toBe(true);
     expect(existsSync(join(dir, 'avatar-mujer-1.webp'))).toBe(true);
   });
 

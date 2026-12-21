@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.7.0.9",
+    "title": "Invitar es más fácil",
+    "date": "2026-12-21",
+    "changes": [
+      "Al compartir el código de un círculo, el mensaje lleva un enlace para instalar Presence.",
+      "«Pegar código copiado» encuentra el código correcto en el mensaje."
+    ]
+  },
+  {
     "id": "2.7.0.8",
     "title": "Pequeñas mejoras",
     "date": "2026-12-19",

@@ -28,7 +28,7 @@ import {
   RenameSheet,
   StatsRow,
 } from '@/features/circles/detail';
-import { formatInviteCode } from '@/features/circles/invite-code';
+import { inviteMessage } from '@/features/circles/invite-code';
 import {
   createdLabel,
   filterMembers,
@@ -166,7 +166,7 @@ export default function CircleDetail() {
     if (!code) return;
     await run(async () => {
       await Share.share({
-        message: `Únete a «${name}» en Presence con el código ${formatInviteCode(code)}. ${expiry ?? ''}, sirve una vez.`,
+        message: inviteMessage(name, code, expiry),
       });
     });
   }
