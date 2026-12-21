@@ -39,11 +39,11 @@
       })(document.documentElement);
     </script>
     <!-- /theme-boot -->
-    <link rel="stylesheet" href="../presence.css?v=cee169ff5e" />
+    <link rel="stylesheet" href="../presence.css?v=fea32a4be4" />
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css" />
-    <link rel="stylesheet" href="ver.css?v=fb7246d438" />
+    <link rel="stylesheet" href="ver.css?v=3c76e9943e" />
   </head>
-  <body>
+  <body class="ver-page">
     <a class="skip" href="#contenido">Saltar al contenido</a>
     <!-- site-header -->
     <header class="site-header" data-header>
@@ -139,41 +139,102 @@
       </div>
     </header>
     <!-- /site-header -->
-    <main id="contenido" class="wrap ver">
-      <div class="ver-stage">
-        <div id="map" class="live-map" aria-label="Mapa"></div>
-        <section id="card" class="live-card loading" aria-live="polite">
-          <div class="live-head">
-            <span id="avatar" class="live-avatar" aria-hidden="true"></span>
-            <div class="live-text">
-              <p id="badge" class="live-badge">
-                <span class="live-dot" aria-hidden="true"></span
-                ><span id="badge-text">Cargando</span>
-              </p>
-              <h1 id="title">Cargando…</h1>
-              <p id="sub" class="muted"></p>
-            </div>
-          </div>
-          <a id="directions" class="live-button" hidden target="_blank" rel="noopener noreferrer"
-            >Cómo llegar</a
+    <main id="contenido" class="ver">
+      <div id="map" class="live-map" aria-label="Mapa con la ubicación compartida"></div>
+
+      <div class="ver-top">
+        <a class="ver-brand" href="../" aria-label="Presence, página principal">
+          <img src="../img/logo.webp" alt="" width="30" height="30" />
+          <span>Presence</span>
+        </a>
+        <div class="ver-tools">
+          <button class="ver-tool" type="button" data-theme-toggle aria-label="Cambiar el tema">
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path
+                d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+              />
+            </svg>
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
+            </svg>
+          </button>
+          <button
+            id="fullscreen"
+            class="ver-tool"
+            type="button"
+            aria-label="Pantalla completa"
+            hidden
           >
-        </section>
+            <svg class="i-expand" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+            </svg>
+            <svg class="i-shrink" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <aside class="ver-promo" aria-labelledby="promo-title">
-        <div>
-          <p class="ver-eyebrow">Presence</p>
-          <h2 id="promo-title">Comparte tu ubicación con quien tú quieras</h2>
-          <p class="muted">
-            Presence es gratis y sin anuncios. Tú decides quién te ve y puedes pausar cuando
-            quieras.
+      <div class="ver-fabs">
+        <button id="follow" class="ver-fab" type="button" aria-pressed="true" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+            <circle cx="12" cy="12" r="7.5" />
+          </svg>
+          <span>Seguir</span>
+        </button>
+        <button id="both" class="ver-fab" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+            <circle cx="12" cy="10" r="2.4" />
+          </svg>
+          <span>Yo</span>
+        </button>
+      </div>
+
+      <section id="card" class="live-card loading" aria-live="polite">
+        <div class="live-grip" aria-hidden="true"></div>
+        <div class="live-head">
+          <span id="avatar" class="live-avatar" aria-hidden="true"><span class="face"></span></span>
+          <div class="live-text">
+            <h1 id="title">Cargando…</h1>
+            <p id="sub" class="muted"></p>
+          </div>
+          <p id="badge" class="live-badge">
+            <span class="live-dot" aria-hidden="true"></span><span id="badge-text">Cargando</span>
           </p>
         </div>
-        <div class="ver-actions">
-          <a class="ver-btn primary" href="../instalar/">Instalar Presence</a>
-          <a class="ver-btn" href="../#privacidad">Cómo cuidamos tu privacidad</a>
+        <ul id="facts" class="live-facts" hidden></ul>
+        <div class="live-actions">
+          <a
+            id="directions"
+            class="live-action primary"
+            hidden
+            target="_blank"
+            rel="noopener noreferrer"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3.5 11 17-7.5-7.5 17-2-7.5z" /></svg
+            >Cómo llegar</a
+          >
+          <button id="share" class="live-action" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="6" cy="12" r="2.4" />
+              <circle cx="17.5" cy="5.5" r="2.4" />
+              <circle cx="17.5" cy="18.5" r="2.4" />
+              <path d="m8.2 10.8 7.1-4.1M8.2 13.2l7.1 4.1" />
+            </svg>
+            Compartir
+          </button>
         </div>
-      </aside>
+        <p id="toast" class="live-toast" role="status" hidden></p>
+        <a class="live-promo" href="../instalar/">
+          <img src="../img/logo.webp" alt="" width="28" height="28" />
+          <span><strong>¿Quieres tu propio círculo?</strong> Instala Presence gratis.</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </a>
+      </section>
     </main>
     <!-- site-footer -->
     <footer class="site-footer">
@@ -394,6 +455,6 @@
     <!-- /site-footer -->
     <script src="../presence.js?v=7b21a73cd5"></script>
     <script src="config.js"></script>
-    <script type="module" src="ver.js?v=5dc83d8215"></script>
+    <script type="module" src="ver.js?v=7855f1b8b2"></script>
   </body>
 </html>

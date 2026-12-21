@@ -1313,6 +1313,39 @@ html:not(.js) .to-top {
     overflow-x: auto;
   }
 }
+/* Narrow phones (375 px and less): the name and the three buttons share the bar without
+   touching. Smaller name and logo, tighter gaps; the version chip waits for a wider screen. */
+@media (max-width: 420px) {
+  .site-header .in {
+    gap: 10px;
+    padding-left: 12px;
+    padding-right: 8px;
+  }
+  .site-header .logo {
+    gap: 8px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+  .site-header .logo img {
+    width: 36px;
+    height: 36px;
+  }
+  .site-header .logo span {
+    font-size: 1.32rem;
+  }
+  .head-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .head-actions .icon-btn,
+  .btn.head-cta {
+    width: 40px;
+    height: 40px;
+  }
+  .ver-chip {
+    display: none;
+  }
+}
 /* Phones: a compact footer. The brand and both buttons on top, two short link lists,
    then the theme switch across the full width. */
 @media (max-width: 640px) {
