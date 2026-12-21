@@ -1,3 +1,3 @@
-• La app abre sin internet y muestra tus círculos, el mapa y tus chats como los dejaste.
-• Puedes escribir sin conexión: el mensaje espera con un reloj y se envía al volver la conexión.
-• Si un mensaje no se pudo enviar, lo verás marcado.
+• Las mejoras se instalan solas al abrir la app, sin avisos ni botones.
+• Tu batería en el mapa se actualiza al momento al cargar el teléfono.
+• Todas las versiones siguen en Ajustes › Acerca de › Historial de versiones.

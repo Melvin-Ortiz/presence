@@ -13,6 +13,7 @@ import {
   releaseFromManifest,
   type Release,
 } from '@/lib/changelog';
+import { usePendingUpdate } from '@/lib/app-updates';
 import { isOnboardingDone } from '@/permissions/onboarding';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -111,15 +112,17 @@ export function ChangeList({ release }: { release: Release }) {
 }
 
 /**
- * Shown by itself when an update finished downloading: what it brings (notes from the update's
- * manifest) and "Actualizar ahora". "Más tarde" keeps working; the update then applies on its
- * own the next time the person comes back to Presence.
+ * Only for a release marked `ask` (policy changes, a big change the owner confirmed): what it
+ * brings and "Actualizar ahora". "Más tarde" keeps working; the update then applies on its own
+ * the next time the person comes back to Presence. Other updates apply without asking
+ * (useAutoUpdates).
  */
 export function UpdateReadySheet() {
-  const { isUpdatePending, downloadedUpdate } = Updates.useUpdates();
+  const { downloadedUpdate } = Updates.useUpdates();
+  const { pending, ask } = usePendingUpdate();
   const [dismissed, setDismissed] = useState<string | null>(null);
   const id = downloadedUpdate?.updateId ?? null;
-  const visible = Updates.isEnabled && isUpdatePending && id !== dismissed;
+  const visible = pending && ask && id !== dismissed;
   const notes = releaseFromManifest(downloadedUpdate?.manifest);
   const t = useTheme();
   const close = () => setDismissed(id);
@@ -168,9 +171,19 @@ export function UpdateReadySheet() {
   );
 }
 
-/** "Novedades": once per release, after the app starts on a new version. */
+/**
+ * "Novedades": once, after the app starts on a release marked `ask`. Other releases are not
+ * announced (they are in the version history), so they are marked as seen quietly.
+ */
 export function WhatsNewSheet() {
-  const [visible, setVisible] = useState(() => isOnboardingDone() && hasUnseenRelease());
+  const [visible, setVisible] = useState(() => {
+    if (!hasUnseenRelease()) return false;
+    if (LATEST_RELEASE.ask !== true) {
+      markReleaseSeen();
+      return false;
+    }
+    return isOnboardingDone();
+  });
   const close = () => {
     markReleaseSeen();
     setVisible(false);

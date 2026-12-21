@@ -1,9 +1,16 @@
 // Over-the-air updates (EAS Update, free plan). The location service keeps the app alive for
 // days, so checking only at launch would rarely run: also check when it returns to the
 // foreground and every half hour while open (useAutoUpdates).
+//
+// Updates apply by themselves, with no sheet or banner: right away when one is ready within a
+// few seconds of entering the app, otherwise the next time the person enters. Only a release
+// marked `ask` in releases.json (policy changes, a big change the owner confirmed) is offered
+// first. Every release still shows up in Ajustes › Acerca de › Historial de versiones.
 import * as Updates from 'expo-updates';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
+
+import { releaseFromManifest, type Release } from './changelog';
 
 export const CHECK_EVERY_MS = 30 * 60 * 1000;
 
@@ -31,7 +38,31 @@ export async function downloadUpdate(): Promise<boolean> {
   return fetched.isNew;
 }
 
-/** Away at least this long before a postponed update applies itself on return. */
+/**
+ * An update that finishes downloading this soon after the person enters the app applies at
+ * once (the app restarts behind the splash before they get going). Later, it waits for the next
+ * time they enter, so it never restarts the app in the middle of something.
+ */
+export const ENTER_WINDOW_MS = 15_000;
+
+/** Apply a quiet (not `ask`) update now, as the person enters the app? */
+export function shouldApplyOnEnter(
+  pending: boolean,
+  ask: boolean,
+  sinceEnterMs: number,
+  window = ENTER_WINDOW_MS,
+): boolean {
+  return pending && !ask && sinceEnterMs >= 0 && sinceEnterMs <= window;
+}
+
+/** The downloaded update, if any, and whether it should be offered instead of applied. */
+export function usePendingUpdate(): { pending: boolean; ask: boolean; notes: Release | null } {
+  const { isUpdatePending, downloadedUpdate } = Updates.useUpdates();
+  const notes = releaseFromManifest(downloadedUpdate?.manifest);
+  return { pending: Updates.isEnabled && isUpdatePending, ask: notes?.ask === true, notes };
+}
+
+/** Away at least this long before a pending update applies itself on return. */
 export const APPLY_AFTER_AWAY_MS = 2 * 60 * 1000;
 
 /** A postponed, downloaded update applies on return only after a real absence (not a photo picker). */
@@ -39,18 +70,30 @@ export function shouldApplyOnReturn(pending: boolean, awayMs: number, min = APPL
   return pending && awayMs >= min;
 }
 
+// The launch counts as the first time the person enters the app.
+const launchedAt = Date.now();
+
+function sinceEntered(enteredAt: { current: number | null }): number {
+  return Date.now() - (enteredAt.current ?? launchedAt);
+}
+
 /**
  * Mounted once in the signed-in layout. Looks for updates by itself: at launch (ON_LOAD), every
  * 30 minutes while the app is open and whenever it returns to the foreground. A downloaded
- * update is offered in UpdateSheet; if postponed it applies when the person comes back after
- * a while. Failures (offline) just wait for the next check.
+ * update applies by itself as the person enters the app (or the next time they do); only an
+ * `ask` release is offered in UpdateSheet first. Failures (offline) wait for the next check.
  */
 export function useAutoUpdates() {
-  const { isUpdatePending } = Updates.useUpdates();
+  const { pending: isUpdatePending, ask } = usePendingUpdate();
   const pending = useRef(isUpdatePending);
+  // When the person last entered the app: the launch, or the last return to the foreground.
+  const enteredAt = useRef<number | null>(null);
   useEffect(() => {
     pending.current = isUpdatePending;
-  }, [isUpdatePending]);
+    if (shouldApplyOnEnter(isUpdatePending, ask, sinceEntered(enteredAt))) {
+      void Updates.reloadAsync().catch(() => undefined);
+    }
+  }, [isUpdatePending, ask]);
 
   useEffect(() => {
     if (!Updates.isEnabled) return;
@@ -73,8 +116,12 @@ export function useAutoUpdates() {
         leftAt ??= Date.now();
         return;
       }
-      const away = leftAt == null ? 0 : Date.now() - leftAt;
+      const first = leftAt == null;
+      const away = first ? 0 : Date.now() - (leftAt as number);
       leftAt = null;
+      // Opening the app (also after the location service started it in the background) or a
+      // real return (not a photo picker) counts as entering it.
+      if (first || away >= APPLY_AFTER_AWAY_MS) enteredAt.current = Date.now();
       if (shouldApplyOnReturn(pending.current, away)) {
         void Updates.reloadAsync().catch(() => undefined);
         return;

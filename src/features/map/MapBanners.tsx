@@ -5,6 +5,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { fetchPauseRequests, pauseRequestsKey, useMyFamily } from '@/features/family/api';
 import { isGuardian, isRestricted, minutesLabel } from '@/features/family/rules';
+import { usePendingUpdate } from '@/lib/app-updates';
 import { useOnline } from '@/lib/network';
 import { STATUS_PAGE_URL, useServiceDown } from '@/lib/service-health';
 import { Icon, Text, type IconName } from '@/ui/components';
@@ -22,7 +23,8 @@ import { pendingLabel } from './presentation';
 export function MapBanners({ pending }: { pending: number }) {
   const online = useOnline();
   const serviceDown = useServiceDown();
-  const { isUpdatePending } = Updates.useUpdates();
+  // Only a postponed `ask` update; the rest apply by themselves (useAutoUpdates).
+  const update = usePendingUpdate();
   const showOffline = !online || (pending > 0 && !serviceDown);
   // Family mode (D37): the minor always sees that guardians see them; guardians see requests.
   const family = useMyFamily();
@@ -88,7 +90,7 @@ export function MapBanners({ pending }: { pending: number }) {
           live
         />
       ) : null}
-      {Updates.isEnabled && isUpdatePending ? (
+      {update.pending && update.ask ? (
         <Notice
           tone="primary"
           icon="sparkles-outline"
