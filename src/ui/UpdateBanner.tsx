@@ -3,17 +3,22 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { usePendingUpdate } from '@/lib/app-updates';
+
 import { Icon, Text } from './components';
 import { haptics } from './haptics';
 import { radius, spacing } from './theme';
 import { useTheme } from './ThemeProvider';
 
-/** Appears when a downloaded update is waiting; one tap restarts into it. */
+/**
+ * Appears when a downloaded `ask` update was postponed; one tap restarts into it. Other
+ * updates apply by themselves as the person enters the app, with no banner.
+ */
 export function UpdateBanner() {
-  const { isUpdatePending } = Updates.useUpdates();
+  const { pending, ask } = usePendingUpdate();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  if (!Updates.isEnabled || !isUpdatePending) return null;
+  if (!pending || !ask) return null;
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + spacing.lg }]}>
       <Animated.View entering={FadeInDown.duration(240)}>

@@ -52,7 +52,7 @@ El CI repite las cuatro primeras y las pruebas de RLS. Ejecútalas antes de abri
 
 `runtimeVersion` es `appVersion`, así que las actualizaciones de EAS Update solo llegan a instalaciones de la misma versión.
 
-- **Cambio solo de JavaScript:** no subas `version`. Llega solo al fusionar en `main`.
+- **Cambio solo de JavaScript:** no subas `version`. Llega solo al fusionar en `main` y se aplica sola cuando la persona entra en la app, sin aviso ni botón; queda en el Historial de versiones. Solo una entrada de `releases.json` con `"ask": true` muestra la hoja «Actualización lista» y «Novedades»: úsala para cambios de políticas o un cambio grande que el dueño confirme. Lo que pide reinstalar va por el aviso de APK nuevo.
 - **Cambio nativo** (librería con código nativo, permiso, plugin, ícono o splash): sube `version` en `package.json` (y `package-lock.json`), añade la entrada en `src/lib/releases.json` y deja las notas de tienda (`store/android/es-419/changelogs/default.txt` y `store/ios/es-MX/release_notes.txt`) igual a esa entrada; una prueba lo comprueba. Al fusionar, el flujo Release compila y publica el APK y el IPA.
 
 Tras cambiar dependencias, regenera los avisos de terceros: `node scripts/third-party-notices.mjs`.

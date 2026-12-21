@@ -46,4 +46,14 @@ describe('changelog', () => {
     expect(hasUnseenRelease(LATEST_RELEASE, s)).toBe(false);
     expect(hasUnseenRelease(LATEST_RELEASE, null)).toBe(false);
   });
+
+  it('reads the ask mark of a release and rejects a malformed one', () => {
+    const wrap = (latestRelease: unknown) => ({
+      extra: { expoClient: { extra: { latestRelease } } },
+    });
+    const base = { id: '9', title: 't', date: '2026-12-21', changes: ['a'] };
+    expect(releaseFromManifest(wrap({ ...base, ask: true }))?.ask).toBe(true);
+    expect(releaseFromManifest(wrap(base))?.ask).toBeUndefined();
+    expect(releaseFromManifest(wrap({ ...base, ask: 'yes' }))).toBeNull();
+  });
 });

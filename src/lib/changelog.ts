@@ -12,9 +12,15 @@ export type Release = {
   /** ISO date (YYYY-MM-DD). */
   date: string;
   changes: string[];
+  /**
+   * Ask before applying it and show "Novedades" (policy changes, or a big change the owner
+   * confirmed). Without it the update applies by itself when the person enters the app and
+   * only shows up in the version history.
+   */
+  ask?: boolean;
 };
 
-export const RELEASES: readonly Release[] = releases;
+export const RELEASES: readonly Release[] = releases as Release[];
 
 export const LATEST_RELEASE: Release = RELEASES[0];
 
@@ -47,7 +53,8 @@ function isRelease(v: unknown): v is Release {
     typeof r.title === 'string' &&
     typeof r.date === 'string' &&
     Array.isArray(r.changes) &&
-    r.changes.every((c) => typeof c === 'string')
+    r.changes.every((c) => typeof c === 'string') &&
+    (r.ask === undefined || typeof r.ask === 'boolean')
   );
 }
 

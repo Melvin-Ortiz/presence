@@ -2,6 +2,8 @@ import {
   APPLY_AFTER_AWAY_MS,
   CHECK_EVERY_MS,
   describeRunning,
+  ENTER_WINDOW_MS,
+  shouldApplyOnEnter,
   shouldApplyOnReturn,
   shouldCheck,
 } from './app-updates';
@@ -28,5 +30,16 @@ describe('shouldApplyOnReturn', () => {
     expect(shouldApplyOnReturn(true, APPLY_AFTER_AWAY_MS)).toBe(true);
     expect(shouldApplyOnReturn(true, 5_000)).toBe(false);
     expect(shouldApplyOnReturn(false, APPLY_AFTER_AWAY_MS * 10)).toBe(false);
+  });
+
+  it('applies a quiet update by itself only right after entering the app', () => {
+    expect(shouldApplyOnEnter(true, false, 2_000)).toBe(true);
+    expect(shouldApplyOnEnter(true, false, ENTER_WINDOW_MS)).toBe(true);
+    expect(shouldApplyOnEnter(true, false, ENTER_WINDOW_MS + 1)).toBe(false);
+    expect(shouldApplyOnEnter(false, false, 0)).toBe(false);
+  });
+
+  it('never applies an update that asks first', () => {
+    expect(shouldApplyOnEnter(true, true, 0)).toBe(false);
   });
 });
