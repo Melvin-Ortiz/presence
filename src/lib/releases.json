@@ -1,12 +1,29 @@
 [
   {
-    "id": "2.7.0.11",
+    "id": "2.8.0.2",
     "title": "Presence funciona sin internet",
     "date": "2026-12-21",
     "changes": [
       "La app abre sin internet y muestra tus círculos, el mapa y tus chats como los dejaste.",
       "Puedes escribir sin conexión: el mensaje espera con un reloj y se envía al volver la conexión.",
       "Si un mensaje no se pudo enviar, lo verás marcado."
+    ]
+  },
+  {
+    "id": "2.8.0",
+    "title": "Actualiza sin salir de la app",
+    "date": "2026-12-21",
+    "changes": [
+      "En Android, la versión nueva se descarga dentro de la app y solo confirmas la instalación.",
+      "La app pesa menos y se descarga más rápido."
+    ]
+  },
+  {
+    "id": "2.7.0.10",
+    "title": "Aviso de versión nueva",
+    "date": "2026-12-21",
+    "changes": [
+      "En Android, la app te avisa cuando hay un instalador nuevo y lo descargas con un toque."
     ]
   },
   {

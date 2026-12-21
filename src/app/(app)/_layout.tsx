@@ -14,6 +14,7 @@ import { useCrashWatch } from '@/features/safety/useCrashWatch';
 import { useStackOptions } from '@/ui/navigation';
 import { ErrorScreen } from '@/ui/ErrorScreen';
 import { OfflineBanner } from '@/ui/OfflineBanner';
+import { ApkUpdateBanner } from '@/ui/ApkUpdateBanner';
 import { UpdateBanner } from '@/ui/UpdateBanner';
 import { UpdateReadySheet, WhatsNewSheet } from '@/ui/UpdateSheet';
 
@@ -91,6 +92,7 @@ export default function AppLayout() {
       </Stack>
       {onMap ? null : <OfflineBanner />}
       {onMap ? null : <UpdateBanner />}
+      {onMap ? null : <ApkUpdateBanner />}
       <UpdateReadySheet />
       <WhatsNewSheet />
       <NtfySetupSheet />

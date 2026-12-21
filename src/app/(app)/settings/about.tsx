@@ -21,6 +21,8 @@ import {
   updateView,
   type UpdateStatus,
 } from '@/features/about/update-state';
+import { installApk, useApkInstall } from '@/lib/apk-install';
+import { formatSize, useNewApk } from '@/lib/apk-updates';
 import { describeRunning } from '@/lib/app-updates';
 import {
   hasUnseenRelease,
@@ -122,6 +124,8 @@ export default function About() {
   else if (status === 'idle' && service.isUpdateAvailable) shown = 'available';
   const availableNotes = notes ?? releaseFromManifest(service.availableUpdate?.manifest);
   const view = updateView(shown, availableNotes?.id);
+  const { apk: newApk } = useNewApk();
+  const install = useApkInstall();
 
   async function check() {
     if (!online) {
@@ -204,6 +208,30 @@ export default function About() {
           onAction={onAction}
           onHowItWorks={() => setHowTo(true)}
         />
+
+        {newApk ? (
+          <ListCard>
+            <ListRow
+              icon="download-outline"
+              title={`Instalar la versión ${newApk.version}`}
+              subtitle={
+                install.phase === 'downloading'
+                  ? `Descargando${install.percent == null ? '…' : ` · ${install.percent}%`}`
+                  : install.phase === 'opening'
+                    ? 'Abriendo el instalador…'
+                    : `Se descarga aquí y Android te pide confirmar${formatSize(newApk.size) ? ` (${formatSize(newApk.size)})` : ''}. No perderás nada.`
+              }
+              onPress={
+                install.phase === 'idle'
+                  ? () => {
+                      haptics.impact();
+                      void installApk(newApk);
+                    }
+                  : undefined
+              }
+            />
+          </ListCard>
+        ) : null}
 
         <View
           style={styles.section}
