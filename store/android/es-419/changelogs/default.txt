@@ -1,2 +1,2 @@
-• El mapa se mueve de forma más estable.
-• La actualización tarda solo unos segundos y no perderás nada.
+• Al compartir el código de un círculo, el mensaje lleva un enlace para instalar Presence.
+• «Pegar código copiado» encuentra el código correcto en el mensaje.

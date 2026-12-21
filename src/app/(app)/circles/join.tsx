@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { joinCircle } from '@/features/circles/api';
 import { StepsCard } from '@/features/circles/components';
 import { consentRole } from '@/features/family/rules';
 import {
+  codeFromText,
   formatInviteCode,
   isValidInviteCode,
   normalizeInviteCode,
@@ -20,18 +21,15 @@ import { HeaderArt, IdentityHeader, useIdentityHeaderOptions } from '@/ui/Identi
 import { spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
 
-/** The first invite code inside pasted text, e.g. a whole "Únete a mi círculo…" message. */
-function codeFrom(text: string): string | null {
-  const words = text.toUpperCase().match(/[A-Z0-9]{3}[\s-]?[A-Z0-9]{3}/g) ?? [];
-  const hit = words.find((w) => isValidInviteCode(w));
-  return hit ? formatInviteCode(hit) : null;
-}
-
 export default function JoinCircle() {
   const t = useTheme();
   const headerOptions = useIdentityHeaderOptions();
   const queryClient = useQueryClient();
-  const [code, setCode] = useState('');
+  // presence://circles/join?code=ABCDEF (the «Ya tengo Presence» button of the invite page).
+  const params = useLocalSearchParams<{ code?: string }>();
+  const [code, setCode] = useState(() =>
+    params.code && isValidInviteCode(params.code) ? formatInviteCode(params.code) : '',
+  );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const valid = isValidInviteCode(code);
@@ -40,7 +38,7 @@ export default function JoinCircle() {
   async function onPaste() {
     haptics.tap();
     const text = await Clipboard.getStringAsync().catch(() => '');
-    const found = codeFrom(text);
+    const found = codeFromText(text);
     if (found) {
       setCode(found);
       setError(null);

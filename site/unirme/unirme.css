@@ -1,0 +1,30 @@
+/* Unirme: the code card on top of the install steps (instalar.css). */
+.uni-code {
+  position: static;
+  max-width: 30rem;
+  margin: 0 auto 28px;
+  text-align: center;
+}
+.uni-code h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.uni-value {
+  margin: 0 0 18px;
+  font-size: clamp(2.2rem, 1.6rem + 3vw, 3rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.uni-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.uni-code[hidden] {
+  display: none;
+}
