@@ -79,7 +79,7 @@ function head({ title, description, url, base, jsonLd }) {
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_LA" />
     <meta property="og:url" content="${url}" />
-    <meta property="og:image" content="${SITE_URL}img/og.png" />
+    <meta property="og:image" content="${SITE_URL}img/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="${base}img/logo.webp" type="image/webp" />
     <link rel="apple-touch-icon" href="${base}brand/logo-email.png" />

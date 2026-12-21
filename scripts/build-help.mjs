@@ -150,7 +150,7 @@ export function renderPage({ topics, articles, promise, supabaseUrl, supabaseKey
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_LA" />
     <meta property="og:url" content="${PAGE_URL}" />
-    <meta property="og:image" content="${SITE_URL}img/og.png" />
+    <meta property="og:image" content="${SITE_URL}img/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="../img/logo.webp" type="image/webp" />
     <link rel="apple-touch-icon" href="../brand/logo-email.png" />
