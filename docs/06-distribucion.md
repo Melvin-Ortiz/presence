@@ -16,6 +16,7 @@
 ## Android (APK directo)
 - Se compila el `.apk` con Gradle en un workflow de GitHub Actions (runner Linux) o en local con Android Studio. Sin EAS de pago.
 - Se descarga el APK del artefacto del workflow, se permite "Instalar apps desconocidas" para el navegador y se instala. Sin cuenta de pago y sin caducidad.
+- Desde la 2.8.0 la propia app avisa del APK nuevo, lo descarga y abre el instalador (D39).
 - El APK se firma siempre con el **mismo keystore** (secreto de GitHub `ANDROID_KEYSTORE_BASE64` y sus contraseñas), para poder instalar versiones nuevas encima sin desinstalar.
 - Notificaciones: ntfy (igual que iPhone) para tener un solo canal. Sin Firebase.
 

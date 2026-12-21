@@ -1,5 +1,14 @@
 [
   {
+    "id": "2.8.0",
+    "title": "Actualiza sin salir de la app",
+    "date": "2026-12-21",
+    "changes": [
+      "En Android, la versión nueva se descarga dentro de la app y solo confirmas la instalación.",
+      "La app pesa menos y se descarga más rápido."
+    ]
+  },
+  {
     "id": "2.7.0.10",
     "title": "Aviso de versión nueva",
     "date": "2026-12-21",

@@ -15,6 +15,7 @@ Los textos de este documento son la fuente única; en código viven en `src/perm
 | 5 | Sin optimización de batería | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` + ajustes del fabricante | No aplica | Recomendado |
 | 6 | Actualización en segundo plano | No aplica | Ajustes > General > Actualización en segundo plano | Recomendado |
 | 7 | Actividad física (opcional) | `ACTIVITY_RECOGNITION` | Movimiento y actividad física (`NSMotionUsageDescription`) | No |
+| 8 | Instalar la versión nueva (solo APK) | `REQUEST_INSTALL_PACKAGES`; Android lo pide la primera vez que se instala un APK nuevo desde la app (D39) | No aplica | No |
 
 Permisos técnicos que la persona no ve pero se declaran en Android: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `INTERNET`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` (para reiniciar al encender el teléfono). En iOS: `UIBackgroundModes` = `location` únicamente (`remote-notification` no sirve sin APNs y `fetch` no se usa).
 
