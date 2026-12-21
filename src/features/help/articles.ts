@@ -253,7 +253,7 @@ export const ARTICLES: Article[] = [
     slug: 'iphone-dejo-de-abrir',
     topic: 'account',
     q: 'En iPhone la app dejó de abrir',
-    a: 'Si la instalaste con SideStore o AltStore, ábrelo y renueva Presence: la firma gratuita dura 7 días.',
+    a: 'La firma gratuita dura 7 días. Conecta el iPhone por cable a tu computador y vuelve a pasar el IPA por Sideloadly: se instala encima y conserva tus datos.',
     platform: 'ios',
   },
   {

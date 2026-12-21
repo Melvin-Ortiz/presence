@@ -2,7 +2,7 @@
 
 > Presence es una app gratis para Android y iPhone que muestra en tiempo real dónde están tu familia y tus amigos y te deja chatear con ellos. Funciona por círculos privados: solo te ve quien tú elijas. No tiene anuncios, no vende tus datos y guarda el historial de ubicaciones 7 días como máximo. La hace Quisoft One.
 
-Presence es un localizador familiar y una app para compartir la ubicación en tiempo real, pensada para familias, parejas y grupos de amigos que quieren saber que los suyos llegaron bien. Está en español. No está en Google Play ni en el App Store: se descarga gratis desde getpresenceapp.com (archivo APK en Android; en iPhone se instala con SideStore y un Apple ID gratuito).
+Presence es un localizador familiar y una app para compartir la ubicación en tiempo real, pensada para familias, parejas y grupos de amigos que quieren saber que los suyos llegaron bien. Está en español. No está en Google Play ni en el App Store: se descarga gratis desde getpresenceapp.com (archivo APK en Android; en iPhone se instala desde un computador con Sideloadly y un Apple ID gratuito).
 
 ## Qué hace
 
@@ -25,7 +25,7 @@ Presence es un localizador familiar y una app para compartir la ubicación en ti
 ## Páginas
 
 - [Inicio](https://getpresenceapp.com/): qué es Presence, privacidad y preguntas frecuentes.
-- [Instalar](https://getpresenceapp.com/instalar/): descarga gratis para Android (APK) e iPhone (SideStore).
+- [Instalar](https://getpresenceapp.com/instalar/): descarga gratis para Android (APK) e iPhone (Sideloadly).
 - [Centro de ayuda](https://getpresenceapp.com/ayuda/): respuestas sobre el mapa, la ubicación, los círculos, los chats, los avisos, la privacidad y la cuenta, y contacto con soporte (también por correo: soporte@getpresenceapp.com).
 - [Estado del servicio](https://getpresenceapp.com/estado/): estado en vivo de los servicios e historial de incidentes.
 - [Documentos legales](https://getpresenceapp.com/legal/): política de privacidad, términos de uso, eliminación de cuenta y demás documentos, los mismos de la app.
@@ -35,8 +35,8 @@ Presence es un localizador familiar y una app para compartir la ubicación en ti
 
 - ¿Cuesta algo? No. Presence es gratis, no tiene anuncios y no vende tus datos.
 - ¿Quién puede ver mi ubicación? Solo las personas con las que compartes un círculo. Puedes pausar cuando quieras y nadie te verá mientras dure la pausa.
-- ¿Funciona en Android y en iPhone? Sí. En Android se instala con el archivo APK y las versiones nuevas se instalan encima. En iPhone se instala con SideStore y un Apple ID gratuito.
-- ¿Por qué en iPhone hay que renovar cada 7 días? Porque se instala con un Apple ID gratuito, y Apple solo firma esas apps por 7 días. SideStore renueva la firma por ti.
+- ¿Funciona en Android y en iPhone? Sí. En Android se instala con el archivo APK y las versiones nuevas se instalan encima. En iPhone se instala desde un computador con Sideloadly y un Apple ID gratuito.
+- ¿Por qué en iPhone hay que renovar cada 7 días? Porque se instala con un Apple ID gratuito, y Apple solo firma esas apps por 7 días. Para renovarla, se vuelve a pasar el IPA por Sideloadly; conserva los datos.
 - ¿Por qué no está en las tiendas? Publicar en ellas exige pagar una cuenta de desarrollador, y Presence se mantiene gratis.
 - ¿Puedo borrar mis datos? Sí. Desde la app puedes exportar una copia de tus datos o borrar tu cuenta.
 

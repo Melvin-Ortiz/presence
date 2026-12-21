@@ -32,8 +32,8 @@ describe('help center', () => {
 
   it('filters by topic and platform', () => {
     expect(searchFaqs(faqs, '', 'chats', 'android').every((f) => f.topic === 'chats')).toBe(true);
-    expect(searchFaqs(faqs, 'sidestore', null, 'android')).toHaveLength(0);
-    expect(searchFaqs(faqs, 'sidestore', null, 'ios')).toHaveLength(1);
+    expect(searchFaqs(faqs, 'sideloadly', null, 'android')).toHaveLength(0);
+    expect(searchFaqs(faqs, 'sideloadly', null, 'ios')).toHaveLength(1);
     expect(searchFaqs(faqs, 'xiaomi', null, 'ios')).toHaveLength(0);
   });
 
