@@ -1,6 +1,6 @@
 [
   {
-    "id": "2.7.0.10",
+    "id": "2.8.0.1",
     "title": "Ubicación más honesta y precisa",
     "date": "2026-12-21",
     "changes": [
@@ -10,6 +10,23 @@
       "El aviso de envío pendiente ya no tapa los botones y solo sale si hay un problema.",
       "El aviso de ubicación sin actualizar sale como mucho una vez al día y sin sonido.",
       "Arreglado un recuadro gris en Ayuda."
+    ]
+  },
+  {
+    "id": "2.8.0",
+    "title": "Actualiza sin salir de la app",
+    "date": "2026-12-21",
+    "changes": [
+      "En Android, la versión nueva se descarga dentro de la app y solo confirmas la instalación.",
+      "La app pesa menos y se descarga más rápido."
+    ]
+  },
+  {
+    "id": "2.7.0.10",
+    "title": "Aviso de versión nueva",
+    "date": "2026-12-21",
+    "changes": [
+      "En Android, la app te avisa cuando hay un instalador nuevo y lo descargas con un toque."
     ]
   },
   {
