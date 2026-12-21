@@ -38,7 +38,7 @@ Presence no está en ninguna tienda. Las compilaciones salen de GitHub Actions y
 | Plataforma | Archivo | Cómo |
 |---|---|---|
 | Android | `Presence-vX.Y.Z.apk` | Descargar, permitir «Instalar apps desconocidas» para el navegador e instalar encima de la versión anterior |
-| iPhone | `Presence-vX.Y.Z-unsigned.ipa` | Instalación lateral con un Apple ID gratuito (SideStore o AltStore). Caduca cada 7 días y se renueva sola mientras SideStore funcione |
+| iPhone | `Presence-vX.Y.Z-unsigned.ipa` | Instalación lateral desde un computador con Sideloadly y un Apple ID gratuito. Caduca cada 7 días: se renueva volviendo a pasar el IPA, que conserva los datos. (SideStore ya no sirve para instalaciones nuevas: Apple retiró LocalDevVPN en diciembre de 2026.) |
 
 Detalle, límites y renovación en [docs/06-distribucion.md](docs/06-distribucion.md). El JavaScript se actualiza solo (EAS Update) dentro de la misma versión; una versión con cambios nativos exige instalar el APK o el IPA nuevo.
 

@@ -340,7 +340,7 @@ const HOW_TO: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'phone-portrait-outline',
     title: 'Versiones nuevas de la app',
-    text: 'Algunas requieren instalar un APK nuevo o reinstalar con SideStore o AltStore.',
+    text: 'Algunas requieren instalar un APK nuevo o, en iPhone, volver a pasar el IPA por Sideloadly.',
   },
   {
     icon: 'hand-left-outline',
