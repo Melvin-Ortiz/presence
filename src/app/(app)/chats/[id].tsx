@@ -253,6 +253,9 @@ function Chat({
     [members],
   );
   const profiles = useMemo(() => new Map(members.map((m) => [m.user_id, m.profile])), [members]);
+  const chatBackground = backgroundFor(backgrounds.prefs, conversationId);
+  // Over a chosen background the composer floats on it, as on WhatsApp: no bar, a white pill.
+  const floating = chatBackground.kind !== 'default';
   const newest = chat.messages.data?.[0]?.id;
   const byId = useMemo(
     () => new Map((chat.messages.data ?? []).map((m) => [m.id, m])),
@@ -584,7 +587,7 @@ function Chat({
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom', 'left', 'right']}>
-      <ChatBackdrop background={backgroundFor(backgrounds.prefs, conversationId)} />
+      <ChatBackdrop background={chatBackground} />
       <Stack.Screen
         options={{
           title,
@@ -611,6 +614,23 @@ function Chat({
                   ? (profiles.get(members.find((m) => m.user_id !== myId)?.user_id ?? '')
                       ?.avatar_emoji ?? null)
                   : null
+              }
+              photo={
+                conversation?.kind === 'direct'
+                  ? (profiles.get(members.find((m) => m.user_id !== myId)?.user_id ?? '')
+                      ?.avatar_url ?? null)
+                  : null
+              }
+              onOpen={
+                peerId
+                  ? () => router.push({ pathname: '/people/[id]', params: { id: peerId } })
+                  : conversation?.kind === 'circle' && conversation.circle_id
+                    ? () =>
+                        router.push({
+                          pathname: '/circles/[id]',
+                          params: { id: conversation.circle_id as string },
+                        })
+                    : undefined
               }
             />
           ),
@@ -861,7 +881,7 @@ function Chat({
           />
         ) : (
           <View
-            style={styles.composer}
+            style={[styles.composer, floating && styles.composerFloating]}
             onLayout={(e) => setComposerHeight(Math.round(e.nativeEvent.layout.height))}
           >
             {voice.phase === 'holding' ? (
@@ -885,7 +905,7 @@ function Chat({
                       setShowAttach((v) => !v);
                     }}
                     disabled={sending !== null}
-                    style={styles.iconButton}
+                    style={[styles.iconButton, floating && styles.floatingButton]}
                   >
                     {sending === 'location' || sending === 'image' || sending === 'file' ? (
                       <ActivityIndicator color={t.colors.primary} />
@@ -898,7 +918,7 @@ function Chat({
                     )}
                   </Pressable>
                 )}
-                <View style={styles.inputWrap}>
+                <View style={[styles.inputWrap, floating && styles.inputFloating]}>
                   <TextInput
                     style={styles.input}
                     value={draft}
@@ -1255,6 +1275,8 @@ function ChatHeader({
   kind,
   color,
   emoji,
+  photo,
+  onOpen,
 }: {
   title: string;
   subtitle: string;
@@ -1263,13 +1285,24 @@ function ChatHeader({
   kind: 'direct' | 'group' | 'circle';
   color: string;
   emoji: string | null;
+  photo: string | null;
+  /** Opens the person's profile (direct) or the circle (circle chat), as on WhatsApp. */
+  onOpen?: () => void;
 }) {
   const t = useTheme();
   const styles = useStyles();
   return (
-    <View style={styles.header} accessibilityRole="header">
+    <Pressable
+      onPress={onOpen}
+      disabled={!onOpen}
+      accessibilityRole={onOpen ? 'button' : 'header'}
+      accessibilityHint={
+        onOpen ? (kind === 'circle' ? 'Abre el círculo' : 'Abre el perfil') : undefined
+      }
+      style={({ pressed }) => [styles.header, pressed && onOpen ? styles.headerPressed : null]}
+    >
       {kind === 'direct' ? (
-        <Avatar name={title} url={null} emoji={emoji} color={color} size={36} />
+        <Avatar name={title} url={photo} emoji={emoji} color={color} size={36} />
       ) : (
         <LinearGradient
           colors={t.colors.gradient}
@@ -1291,7 +1324,7 @@ function ChatHeader({
           {subtitle}
         </UIText>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -1320,6 +1353,7 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 12,
   },
   headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  headerPressed: { opacity: 0.6 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, maxWidth: 240 },
   headerTile: {
     width: 36,
@@ -1411,6 +1445,24 @@ const useStyles = makeStyles(({ colors }) => ({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
     backgroundColor: colors.surface,
+  },
+  composerFloating: { backgroundColor: 'transparent', borderTopWidth: 0 },
+  floatingButton: {
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  inputFloating: {
+    backgroundColor: colors.surface,
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.12,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
   },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   inputWrap: {

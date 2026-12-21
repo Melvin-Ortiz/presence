@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import * as Updates from 'expo-updates';
 import { router } from 'expo-router';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { fetchPauseRequests, pauseRequestsKey, useMyFamily } from '@/features/family/api';
 import { isGuardian, isRestricted, minutesLabel } from '@/features/family/rules';
-import { usePendingUpdate } from '@/lib/app-updates';
+import { installApk, useApkInstall } from '@/lib/apk-install';
+import { useNewApk } from '@/lib/apk-updates';
+import { usePendingUpdate, useUpdateSheetDismissed } from '@/lib/app-updates';
 import { useOnline } from '@/lib/network';
 import { STATUS_PAGE_URL, useServiceDown } from '@/lib/service-health';
 import { Icon, Text, type IconName } from '@/ui/components';
@@ -23,8 +25,15 @@ import { pendingLabel } from './presentation';
 export function MapBanners({ pending }: { pending: number }) {
   const online = useOnline();
   const serviceDown = useServiceDown();
-  // Only a postponed `ask` update; the rest apply by themselves (useAutoUpdates).
+  // Only a postponed `ask` update (after its sheet was closed); the rest apply by themselves
+  // (useAutoUpdates).
   const update = usePendingUpdate();
+  const sheetClosed = useUpdateSheetDismissed();
+  // A newer installer (APK, or the IPA steps on iPhone): on the map too, not only in Ajustes.
+  const newApk = useNewApk();
+  const apkInstall = useApkInstall();
+  const apkBusy = apkInstall.phase !== 'idle';
+  const showApk = !!newApk.apk && (!newApk.hidden || apkBusy) && !(update.pending && update.ask);
   const showOffline = !online || (pending > 0 && !serviceDown);
   // Family mode (D37): the minor always sees that guardians see them; guardians see requests.
   const family = useMyFamily();
@@ -90,7 +99,37 @@ export function MapBanners({ pending }: { pending: number }) {
           live
         />
       ) : null}
-      {update.pending && update.ask ? (
+      {showApk && newApk.apk ? (
+        <Notice
+          tone="primary"
+          icon={Platform.OS === 'ios' ? 'phone-portrait-outline' : 'download-outline'}
+          title={
+            apkInstall.phase === 'downloading'
+              ? `Descargando la versión ${newApk.apk.version}${apkInstall.percent == null ? '…' : ` · ${apkInstall.percent}%`}`
+              : apkInstall.phase === 'opening'
+                ? 'Abriendo el instalador…'
+                : `Versión ${newApk.apk.version} disponible`
+          }
+          body={
+            Platform.OS === 'ios'
+              ? 'Toca para ver cómo instalarla desde el computador.'
+              : 'Toca para instalarla. Tus datos se conservan.'
+          }
+          onPress={
+            apkBusy
+              ? undefined
+              : () => {
+                  haptics.impact();
+                  const apk = newApk.apk;
+                  if (!apk) return;
+                  if (Platform.OS === 'ios') void Linking.openURL(apk.url).catch(() => undefined);
+                  else void installApk(apk);
+                }
+          }
+          onClose={apkBusy ? undefined : newApk.close}
+        />
+      ) : null}
+      {update.pending && update.ask && sheetClosed === update.id ? (
         <Notice
           tone="primary"
           icon="sparkles-outline"
@@ -112,6 +151,7 @@ function Notice({
   title,
   body,
   onPress,
+  onClose,
   live,
 }: {
   tone: 'warn' | 'primary';
@@ -119,6 +159,8 @@ function Notice({
   title: string;
   body: string;
   onPress?: () => void;
+  /** Shows a close button (the notice stays closed for that item). */
+  onClose?: () => void;
   live?: boolean;
 }) {
   const t = useTheme();
@@ -137,7 +179,22 @@ function Notice({
           {body}
         </Text>
       </View>
-      {onPress ? <Icon name="chevron-forward" size={18} color={fg} /> : null}
+      {onClose ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cerrar aviso"
+          hitSlop={8}
+          onPress={() => {
+            haptics.tap();
+            onClose();
+          }}
+          style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+        >
+          <Icon name="close" size={18} color={fg} />
+        </Pressable>
+      ) : onPress ? (
+        <Icon name="chevron-forward" size={18} color={fg} />
+      ) : null}
     </>
   );
   return (
@@ -181,5 +238,6 @@ const styles = StyleSheet.create({
   },
   icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 1 },
+  close: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.85 },
 });

@@ -1,2 +1,4 @@
-• En iPhone, la app te avisa cuando sale una versión nueva y te lleva a los pasos para instalarla con Sideloadly desde el computador.
-• También aparece en Ajustes › Acerca de, y puedes cerrar el aviso de cada versión.
+• Dentro de edificios, tu punto se queda quieto y el mapa muestra su margen de error.
+• Toca el nombre arriba en un chat para ver el perfil o el círculo.
+• Emojis con tonos de piel, buscador y recientes.
+• Con una foto de fondo, la barra de escribir queda sobre la foto.

@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ChatBackdrop } from '@/features/chat/ChatBackdrop';
 import {
@@ -32,6 +32,7 @@ const TILE = 68;
  */
 export default function ChatBackgroundScreen() {
   const t = useTheme();
+  const screen = useWindowDimensions();
   const headerOptions = useIdentityHeaderOptions();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const chat = useConversations().data?.find((c) => c.id === id);
@@ -108,15 +109,29 @@ export default function ChatBackgroundScreen() {
         </Text>
       </IdentityHeader>
 
-      {/* Live preview with two sample bubbles. */}
-      <View style={[styles.preview, { backgroundColor: t.colors.chatBackground }]}>
+      {/* Live preview shaped like the phone's screen, so a photo is framed as in the chat
+          (a wide strip cut the faces off). Two sample bubbles and the composer pill. */}
+      <View
+        style={[
+          styles.preview,
+          {
+            width: PREVIEW_W,
+            height: Math.round(PREVIEW_W * (screen.height / Math.max(1, screen.width))),
+            backgroundColor: t.colors.chatBackground,
+            borderColor: t.colors.border,
+          },
+        ]}
+      >
         <ChatBackdrop background={current} />
         <View style={[styles.bubble, styles.theirs, { backgroundColor: t.colors.bubbleTheirs }]}>
-          <Text>¿Ya llegaste?</Text>
+          <Text variant="caption">¿Ya llegaste?</Text>
         </View>
         <View style={[styles.bubble, styles.mine, { backgroundColor: t.colors.bubbleMine }]}>
-          <Text style={{ color: t.colors.onBubbleMine }}>En 5 minutos 👋</Text>
+          <Text variant="caption" style={{ color: t.colors.onBubbleMine }}>
+            En 5 minutos 👋
+          </Text>
         </View>
+        <View style={[styles.composerPill, { backgroundColor: t.colors.surface }]} />
       </View>
 
       {id ? (
@@ -227,22 +242,27 @@ export default function ChatBackgroundScreen() {
   );
 }
 
+/** Width of the phone-shaped preview; its height follows the screen's proportions. */
+const PREVIEW_W = 150;
+
 const styles = StyleSheet.create({
   preview: {
-    height: 150,
-    borderRadius: radius.lg,
+    alignSelf: 'center',
+    borderRadius: 22,
+    borderWidth: 3,
     overflow: 'hidden',
-    padding: spacing.md,
-    justifyContent: 'center',
-    gap: spacing.sm,
+    padding: spacing.sm,
+    justifyContent: 'flex-end',
+    gap: 6,
     marginBottom: spacing.md,
   },
   bubble: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 16,
-    maxWidth: '75%',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 5,
+    borderRadius: 12,
+    maxWidth: '85%',
   },
+  composerPill: { height: 22, borderRadius: 11, marginTop: 4 },
   theirs: { alignSelf: 'flex-start', borderBottomLeftRadius: 4 },
   mine: { alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   section: { marginTop: spacing.lg, marginBottom: spacing.sm },
