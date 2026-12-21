@@ -114,12 +114,29 @@ export function newerThan<T extends RawLocation>(locations: readonly T[], afterM
 export const HISTORY_MIN_GAP_MS = 30_000;
 
 /**
+ * Without moving at least this much from the last kept point, the next one waits until
+ * HISTORY_STILL_GAP_MS. Under the 5-minute minimum of a stop (visits/rules.ts), so stops still
+ * show up in the day's history.
+ */
+export const HISTORY_MIN_MOVE_M = 25;
+export const HISTORY_STILL_GAP_MS = 4 * 60_000;
+
+/** Distance in meters between two [lat, lng] points (equirectangular: fine for short hops). */
+export function metersBetween(a: readonly [number, number], b: readonly [number, number]): number {
+  const rad = Math.PI / 180;
+  const x = (b[1] - a[1]) * rad * Math.cos(((a[0] + b[0]) / 2) * rad);
+  const y = (b[0] - a[0]) * rad;
+  return 6_371_000 * Math.hypot(x, y);
+}
+
+/**
  * Live updates go out every few seconds, but the 7-day history only needs a point every
  * ~30 s: keeps the Free database small. `lastKept` is the timestamp of the last stored point.
  */
 export function thinHistory<T extends RawLocation>(
   locations: readonly T[],
   lastKept: number | null,
+  lastPos: readonly [number, number] | null = null,
   minGap = HISTORY_MIN_GAP_MS,
 ): T[] {
   // Coarse fixes stay out of the history: a trail jumping to a cell tower is worse than a gap.
@@ -128,11 +145,18 @@ export function thinHistory<T extends RawLocation>(
     .sort((a, b) => a.timestamp - b.timestamp);
   const kept: T[] = [];
   let last = lastKept ?? -Infinity;
+  let pos = lastPos;
   for (const l of sorted) {
-    if (l.timestamp - last >= minGap) {
-      kept.push(l);
-      last = l.timestamp;
+    const gap = l.timestamp - last;
+    if (gap < minGap) continue;
+    // Standing still, one point every few minutes is enough to mark the stop (visits/rules.ts).
+    const here: [number, number] = [l.coords.latitude, l.coords.longitude];
+    if (pos && gap < HISTORY_STILL_GAP_MS && metersBetween(pos, here) < HISTORY_MIN_MOVE_M) {
+      continue;
     }
+    kept.push(l);
+    last = l.timestamp;
+    pos = here;
   }
   return kept;
 }

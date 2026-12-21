@@ -98,15 +98,30 @@ export function isMoving(state: MotionState, now: number): boolean {
   return state.movingAt != null && now - state.movingAt < STILL_AFTER_MS;
 }
 
-/** While still, the live row is refreshed at most this often (the map only needs "here"). */
-export const STILL_UPLOAD_EVERY_MS = 30_000;
+/** Nobody watching, on the move or with the app open: the live row at most this often. */
+export const UNWATCHED_UPLOAD_EVERY_MS = 15_000;
+
+/** Standing still, the live row is refreshed at most this often (the map only needs "here"). */
+export const STILL_UPLOAD_EVERY_MS = 60_000;
 
 /**
- * Whether queued fixes go out now. Moving: always, so watchers see every second. Still: only
- * every STILL_UPLOAD_EVERY_MS, which keeps the network and database quiet at home.
+ * Whether queued fixes go out now (docs/CAPACIDAD-Y-COSTOS.md). Every second only while
+ * somebody is watching (a map open on my circle, a live link) and I move or have the app open:
+ * that is when a second matters. Otherwise every 15 s on the move or with the app open, and every
+ * minute standing still. The fixes themselves keep their pace, so the history and the motion
+ * detection do not change.
  */
-export function shouldUploadNow(moving: boolean, lastUploadAt: number, now: number): boolean {
-  return moving || now - lastUploadAt >= STILL_UPLOAD_EVERY_MS || now < lastUploadAt;
+export function shouldUploadNow(
+  moving: boolean,
+  open: boolean,
+  watched: boolean,
+  lastUploadAt: number,
+  now: number,
+): boolean {
+  if (now < lastUploadAt) return true; // clock moved back
+  const since = now - lastUploadAt;
+  if (moving || open) return watched || since >= UNWATCHED_UPLOAD_EVERY_MS;
+  return since >= STILL_UPLOAD_EVERY_MS;
 }
 
 const KEY = 'presence.motion.v1';
