@@ -1,2 +1,1 @@
-• Al compartir el código de un círculo, el mensaje lleva un enlace para instalar Presence.
-• «Pegar código copiado» encuentra el código correcto en el mensaje.
+• En Android, la app te avisa cuando hay un instalador nuevo y lo descargas con un toque.

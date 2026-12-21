@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { router, Stack } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -21,6 +21,7 @@ import {
   updateView,
   type UpdateStatus,
 } from '@/features/about/update-state';
+import { formatSize, useNewApk } from '@/lib/apk-updates';
 import { describeRunning } from '@/lib/app-updates';
 import {
   hasUnseenRelease,
@@ -122,6 +123,7 @@ export default function About() {
   else if (status === 'idle' && service.isUpdateAvailable) shown = 'available';
   const availableNotes = notes ?? releaseFromManifest(service.availableUpdate?.manifest);
   const view = updateView(shown, availableNotes?.id);
+  const { apk: newApk } = useNewApk();
 
   async function check() {
     if (!online) {
@@ -204,6 +206,20 @@ export default function About() {
           onAction={onAction}
           onHowItWorks={() => setHowTo(true)}
         />
+
+        {newApk ? (
+          <ListCard>
+            <ListRow
+              icon="download-outline"
+              title={`Instalar la versión ${newApk.version}`}
+              subtitle={`Descarga el instalador nuevo${formatSize(newApk.size) ? ` (${formatSize(newApk.size)})` : ''}. No perderás nada.`}
+              onPress={() => {
+                haptics.impact();
+                void Linking.openURL(newApk.url);
+              }}
+            />
+          </ListCard>
+        ) : null}
 
         <View
           style={styles.section}
