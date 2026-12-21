@@ -13,7 +13,7 @@ import {
   releaseFromManifest,
   type Release,
 } from '@/lib/changelog';
-import { usePendingUpdate } from '@/lib/app-updates';
+import { dismissUpdateSheet, usePendingUpdate } from '@/lib/app-updates';
 import { isOnboardingDone } from '@/permissions/onboarding';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -125,7 +125,10 @@ export function UpdateReadySheet() {
   const visible = pending && ask && id !== dismissed;
   const notes = releaseFromManifest(downloadedUpdate?.manifest);
   const t = useTheme();
-  const close = () => setDismissed(id);
+  const close = () => {
+    setDismissed(id);
+    dismissUpdateSheet(id);
+  };
   return (
     <Sheet visible={visible} onClose={close}>
       <Hero

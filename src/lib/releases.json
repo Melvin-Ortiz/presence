@@ -1,5 +1,16 @@
 [
   {
+    "id": "2.8.0.5",
+    "title": "Ubicación más estable y chats más cómodos",
+    "date": "2026-12-21",
+    "changes": [
+      "Dentro de edificios, tu punto se queda quieto y el mapa muestra su margen de error.",
+      "Toca el nombre arriba en un chat para ver el perfil o el círculo.",
+      "Emojis con tonos de piel, buscador y recientes.",
+      "Con una foto de fondo, la barra de escribir queda sobre la foto."
+    ]
+  },
+  {
     "id": "2.8.0.4",
     "title": "Aviso de versión nueva en iPhone",
     "date": "2026-12-21",

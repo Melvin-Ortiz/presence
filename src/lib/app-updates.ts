@@ -7,7 +7,7 @@
 // marked `ask` in releases.json (policy changes, a big change the owner confirmed) is offered
 // first. Every release still shows up in Ajustes › Acerca de › Historial de versiones.
 import * as Updates from 'expo-updates';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { releaseFromManifest, type Release } from './changelog';
@@ -56,10 +56,40 @@ export function shouldApplyOnEnter(
 }
 
 /** The downloaded update, if any, and whether it should be offered instead of applied. */
-export function usePendingUpdate(): { pending: boolean; ask: boolean; notes: Release | null } {
+export function usePendingUpdate(): {
+  pending: boolean;
+  ask: boolean;
+  notes: Release | null;
+  id: string | null;
+} {
   const { isUpdatePending, downloadedUpdate } = Updates.useUpdates();
   const notes = releaseFromManifest(downloadedUpdate?.manifest);
-  return { pending: Updates.isEnabled && isUpdatePending, ask: notes?.ask === true, notes };
+  return {
+    pending: Updates.isEnabled && isUpdatePending,
+    ask: notes?.ask === true,
+    notes,
+    id: downloadedUpdate?.updateId ?? null,
+  };
+}
+
+// The update whose "Actualización lista" sheet the person closed ("Más tarde"). Only then do
+// the small banners offer it, so the sheet and a banner never show at the same time.
+let sheetDismissedId: string | null = null;
+const sheetListeners = new Set<() => void>();
+
+export function dismissUpdateSheet(id: string | null): void {
+  sheetDismissedId = id;
+  for (const l of sheetListeners) l();
+}
+
+export function useUpdateSheetDismissed(): string | null {
+  return useSyncExternalStore(
+    (l) => {
+      sheetListeners.add(l);
+      return () => void sheetListeners.delete(l);
+    },
+    () => sheetDismissedId,
+  );
 }
 
 /** Away at least this long before a pending update applies itself on return. */
@@ -99,9 +129,9 @@ export function useAutoUpdates() {
     if (!Updates.isEnabled) return;
     let last: number | null = Date.now(); // the launch itself already checked (ON_LOAD)
     let leftAt: number | null = null;
-    const check = () => {
+    const check = (force = false) => {
       const now = Date.now();
-      if (pending.current || !shouldCheck(last, now)) return;
+      if (pending.current || (!force && !shouldCheck(last, now))) return;
       last = now;
       downloadUpdate().catch(() => undefined);
     };
@@ -121,12 +151,15 @@ export function useAutoUpdates() {
       leftAt = null;
       // Opening the app (also after the location service started it in the background) or a
       // real return (not a photo picker) counts as entering it.
-      if (first || away >= APPLY_AFTER_AWAY_MS) enteredAt.current = Date.now();
+      const entering = first || away >= APPLY_AFTER_AWAY_MS;
+      if (entering) enteredAt.current = Date.now();
       if (shouldApplyOnReturn(pending.current, away)) {
         void Updates.reloadAsync().catch(() => undefined);
         return;
       }
-      check();
+      // Each time the person enters the app it looks at once, so the newest update (which
+      // carries every earlier one) is ready within seconds and applies right there.
+      check(entering);
     });
     return () => {
       clearInterval(timer);

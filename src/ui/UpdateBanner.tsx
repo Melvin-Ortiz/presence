@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { usePendingUpdate } from '@/lib/app-updates';
+import { usePendingUpdate, useUpdateSheetDismissed } from '@/lib/app-updates';
 
 import { Icon, Text } from './components';
 import { haptics } from './haptics';
@@ -15,10 +15,12 @@ import { useTheme } from './ThemeProvider';
  * updates apply by themselves as the person enters the app, with no banner.
  */
 export function UpdateBanner() {
-  const { pending, ask } = usePendingUpdate();
+  const { pending, ask, id } = usePendingUpdate();
+  const sheetClosed = useUpdateSheetDismissed();
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  if (!pending || !ask) return null;
+  // After the sheet was closed: the sheet and this banner never show together.
+  if (!pending || !ask || sheetClosed !== id) return null;
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + spacing.lg }]}>
       <Animated.View entering={FadeInDown.duration(240)}>

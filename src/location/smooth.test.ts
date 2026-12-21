@@ -98,3 +98,38 @@ describe('smoothFixes', () => {
     expect(readSmooth(storage)).toBeNull();
   });
 });
+
+describe('standing still indoors', () => {
+  // Wi-Fi fixes around the same building, ±30 m, wandering within their ±30 m.
+  const wander = [0, 20, -15, 25, -25, 10, -20, 15, 5, -10];
+  const fixes = wander.map((dy, i) =>
+    fix(i * 1000, 18.47 + dy * M, -69.9 + (i % 2 ? 1 : -1) * 8 * M, 30, null),
+  );
+
+  it('keeps the pin in one place', () => {
+    const out = run(fixes).fixes;
+    const first = at(out[0]);
+    for (const f of out) {
+      expect(distanceMeters(first, at(f))).toBeLessThan(1);
+    }
+  });
+
+  it('keeps showing an honest circle instead of a sure point', () => {
+    const out = run(fixes).fixes;
+    expect(out[out.length - 1].coords.accuracy).toBeGreaterThanOrEqual(24);
+  });
+
+  it('moves to a clearly better fix', () => {
+    const better = fix(11_000, 18.47 + 18 * M, -69.9, 5, null);
+    const out = run([...fixes, better]).fixes;
+    const last = out[out.length - 1];
+    expect(distanceMeters({ lat: 18.47 + 18 * M, lng: -69.9 }, at(last))).toBeLessThan(6);
+  });
+
+  it('follows a fix far outside the circle', () => {
+    const away = fix(11_000, 18.47 + 120 * M, -69.9, 30, null);
+    const out = run([...fixes, away]).fixes;
+    const last = out[out.length - 1];
+    expect(distanceMeters({ lat: 18.47, lng: -69.9 }, at(last))).toBeGreaterThan(40);
+  });
+});

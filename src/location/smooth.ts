@@ -29,6 +29,23 @@ const UNKNOWN_ACCURACY_M = 30;
 /** Below this speed (m/s) the phone's heading is noise and the position is not carried forward. */
 const PREDICT_FROM_MPS = 1;
 
+/**
+ * Standing still (no speed, or under this in m/s), a fix that lands inside the circle the
+ * position already has, and is not clearly more precise, does not move the pin. Indoors the
+ * phone hands Wi-Fi fixes that wander 20 to 40 m around the same spot; without this the pin
+ * kept walking around a building nobody left.
+ */
+export const HOLD_BELOW_MPS = 0.5;
+
+/** A fix this much tighter than the current circle (ratio of radii) is taken even when still. */
+const BETTER_RATIO = 0.7;
+
+/** How fast (m/s) the circle of a held position widens while no fix moves it. */
+const HOLD_DRIFT_MPS = 0.3;
+
+/** A held circle stays at least this share of the phone's own accuracy. */
+const HOLD_FLOOR_RATIO = 0.8;
+
 const M_PER_DEG_LAT = 111_320;
 
 function accuracyOf(l: RawLocation): number {
@@ -72,11 +89,34 @@ function start(l: RawLocation): SmoothState {
   return { lat: l.coords.latitude, lng: l.coords.longitude, t: l.timestamp, variance: a * a };
 }
 
+function metersBetween(a: { lat: number; lng: number }, lat: number, lng: number): number {
+  const mPerDegLng = M_PER_DEG_LAT * Math.max(0.01, Math.cos((a.lat * Math.PI) / 180));
+  return Math.hypot((lat - a.lat) * M_PER_DEG_LAT, (lng - a.lng) * mPerDegLng);
+}
+
 /** Folds one fix (newer than the state) into the state. */
 export function step(state: SmoothState | null, l: RawLocation): SmoothState {
   if (!state || l.timestamp - state.t > RESET_AFTER_MS) return start(l);
   const dt = Math.max(0, (l.timestamp - state.t) / 1000);
   const mPerDegLng = M_PER_DEG_LAT * Math.max(0.01, Math.cos((state.lat * Math.PI) / 180));
+
+  // Still, and the fix says nothing new: same place, same circle (only a little wider).
+  const speedNow = speedOf(l);
+  if (speedNow == null || speedNow < HOLD_BELOW_MPS) {
+    const radius = Math.sqrt(state.variance);
+    const a = accuracyOf(l);
+    const inside =
+      metersBetween(state, l.coords.latitude, l.coords.longitude) <= Math.max(a, radius);
+    if (inside && a >= radius * BETTER_RATIO) {
+      // The fix agrees with where the pin is: it makes the circle a little tighter (as the
+      // filter would) but does not move the pin. Indoor fixes share the same error, so the
+      // circle never shrinks far below what the phone says (the map must not look surer).
+      const prior = state.variance + HOLD_DRIFT_MPS * HOLD_DRIFT_MPS * Math.max(dt, 0.1);
+      const floor = (a * HOLD_FLOOR_RATIO) ** 2;
+      const posterior = (prior * a * a) / (prior + a * a);
+      return { ...state, t: l.timestamp, variance: Math.max(posterior, floor) };
+    }
+  }
 
   // Predict: carry the position forward along the reported heading while on the move.
   let { lat, lng } = state;

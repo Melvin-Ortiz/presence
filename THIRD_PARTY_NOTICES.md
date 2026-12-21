@@ -16,6 +16,7 @@ Quisoft One lo usa bajo la licencia permisiva.
 | OpenStreetMap (datos del mapa) | ODbL 1.0 | © OpenStreetMap contributors. https://www.openstreetmap.org/copyright |
 | OpenFreeMap (teselas del mapa) | Servicio gratuito | https://openfreemap.org |
 | ntfy (avisos de mensajes) | Servicio gratuito | https://ntfy.sh |
+| emojibase-data (nombres y tonos de emojis, src/features/chat/emoji-data.json) | MIT; datos de Unicode CLDR (Unicode License v3) | https://emojibase.dev · https://cldr.unicode.org |
 
 ## Resumen por licencia
 

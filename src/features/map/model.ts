@@ -94,6 +94,17 @@ export function isApproximate(accuracy: number | null | undefined): boolean {
   return accuracy != null && Number.isFinite(accuracy) && accuracy > APPROX_FROM_M;
 }
 
+/**
+ * Over this, the map draws the accuracy ring under the pin, even when the position is not
+ * "approximate": indoors the phone falls back to Wi-Fi and is often 20 to 40 m off, and the
+ * ring shows where the person may really be instead of pinning them to the wrong building.
+ */
+export const RING_FROM_M = 20;
+
+export function showsAccuracyRing(accuracy: number | null | undefined): boolean {
+  return accuracy != null && Number.isFinite(accuracy) && accuracy > RING_FROM_M;
+}
+
 /** "Ubicación aproximada (±400 m)", or null when the position is precise. */
 export function approximateText(accuracy: number | null | undefined): string | null {
   if (!isApproximate(accuracy)) return null;

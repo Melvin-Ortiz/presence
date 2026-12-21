@@ -57,7 +57,7 @@ import { MemberMarker } from './MemberMarker';
 import { DetailHeader, FocusRow, MemberDetail } from './MemberPanel';
 import { MemberSheet } from './MemberSheet';
 import { membersLabel, sharingLabel } from './presentation';
-import { accuracyRing, boundsFor, isApproximate, type MapMember } from './model';
+import { accuracyRing, boundsFor, showsAccuracyRing, type MapMember } from './model';
 import { etaText, straightLine } from './route';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
 import { moveCamera } from './camera';
@@ -317,12 +317,12 @@ function LiveMap({
         : null,
     [showTrail, trail.data],
   );
-  // Approximate positions get a ring as wide as their accuracy: the person is somewhere inside,
-  // not exactly under the pin (model.ts, APPROX_FROM_M).
+  // Positions that are not exact get a ring as wide as their accuracy: the person is somewhere
+  // inside, not exactly under the pin (model.ts, RING_FROM_M).
   const accuracyRings = useMemo(() => {
     const features = members.flatMap((m) => {
       const l = m.location;
-      if (!l || isPaused(m.sharing_paused_until) || !isApproximate(l.accuracy_m)) return [];
+      if (!l || isPaused(m.sharing_paused_until) || !showsAccuracyRing(l.accuracy_m)) return [];
       return [
         {
           type: 'Feature' as const,
