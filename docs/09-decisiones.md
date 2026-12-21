@@ -255,3 +255,11 @@ Prueba real de la dueña, en guagua de Santo Domingo a San Cristóbal: el marcad
 - Si Realtime se cae, el mapa consulta cada 5 s (antes 2 s), para no saturar la base cuando falla para todos a la vez.
 - `live_locations` sigue en la publicación de Realtime para las instalaciones que aún no recibieron esta versión; se puede quitar cuando todas la tengan. El chat todavía usa Postgres Changes sin filtro en la lista de conversaciones: es el siguiente paso si crece el uso.
 - No verificado en teléfono. Pruebas SQL en `supabase/tests/9p_realtime_capacity_test.sql` y pruebas unitarias del ritmo y del historial.
+
+## D39. Avisar e instalar el APK nuevo desde la app (v2.8, Android)
+
+- Motivo (21-dic-2026): Presence no está en Play Store y una versión con cambios nativos no llega por aire, así que quien instaló el APK no se enteraba de que había uno nuevo.
+- La app lee `getpresenceapp.com/downloads.json` (se regenera tras cada Release) al abrirse y al volver, como mucho cada 6 horas. Si su versión es mayor que `Updates.runtimeVersion`, muestra «Versión X disponible · Instalar» (se puede cerrar para esa versión) y una fila en Acerca de. Solo acepta un `.apk` por https en getpresenceapp.com.
+- Desde la 2.8.0 la app descarga el APK a su caché con progreso, comprueba que pesa lo que anuncia la lista y abre el instalador de Android. La persona confirma; la primera vez Android pide permitir instalar desde Presence (`REQUEST_INSTALL_PACKAGES`). Si algo falla, abre la descarga en el navegador. Las 2.7.0 abren el navegador siempre.
+- El APK nuevo debe ir firmado con el mismo keystore (docs/06); si no, Android no lo instala encima.
+- Si Presence sale en Google Play, se quita `REQUEST_INSTALL_PACKAGES` en esa versión: la tienda actualiza la app y no permite ese permiso a apps como esta.

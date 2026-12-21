@@ -1,1 +1,2 @@
-• En Android, la app te avisa cuando hay un instalador nuevo y lo descargas con un toque.
+• En Android, la versión nueva se descarga dentro de la app y solo confirmas la instalación.
+• La app pesa menos y se descarga más rápido.

@@ -91,6 +91,8 @@ Para Presence:
 - [ ] Cuestionario de clasificación de contenido: hay chat entre personas y fotos.
 - [ ] Público objetivo: mayores de 13. La app ya restringe a menores (`private.is_minor`).
 - [ ] Declarar el permiso `ACTIVITY_RECOGNITION` (detección de movimiento para ahorrar batería).
+- [ ] Quitar `REQUEST_INSTALL_PACKAGES` y el aviso de APK nuevo en la versión de Play (D39): Play
+      actualiza la app y no permite ese permiso a apps como esta.
 - [ ] «Sin anuncios» en la ficha solo mientras `ads_enabled` esté apagado. Si se encienden,
       declarar anuncios en Play y cambiar los textos.
 

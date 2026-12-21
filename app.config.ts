@@ -71,10 +71,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     predictiveBackGestureEnabled: false,
     ...(PUSH_ENABLED ? { googleServicesFile: GOOGLE_SERVICES_FILE } : {}),
-    // Not added by any plugin: battery exclusion request and optional activity detection.
+    // Not added by any plugin: battery exclusion request, optional activity detection and
+    // installing a newer APK downloaded by the app (src/lib/apk-install.ts; Android asks the person
+    // first). If Presence ever ships on Google Play, drop REQUEST_INSTALL_PACKAGES there: the
+    // store updates the app and does not allow that permission for apps like this one.
     permissions: [
       'android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS',
       'android.permission.ACTIVITY_RECOGNITION',
+      'android.permission.REQUEST_INSTALL_PACKAGES',
     ],
   },
   plugins: [
