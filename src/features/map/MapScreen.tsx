@@ -13,7 +13,6 @@ import { Alert, AppState, Pressable, StyleSheet, useWindowDimensions, View } fro
 import Animated, {
   FadeIn,
   FadeOut,
-  FadeInUp,
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
@@ -31,7 +30,7 @@ import { queryKeys } from '@/lib/query';
 import { isPaused } from '@/location/pause';
 import { setMapPrecision } from '@/location/service';
 import { isStale } from '@/location/time';
-import { pendingCount, retryQueue } from '@/location/upload';
+import { pendingCount, retryQueue, stuckPendingCount } from '@/location/upload';
 import {
   Button,
   EmptyState,
@@ -43,6 +42,7 @@ import {
   Skeleton,
   Text,
 } from '@/ui/components';
+import { FadeInView } from '@/ui/FadeInView';
 import { haptics } from '@/ui/haptics';
 import { radius, spacing } from '@/ui/theme';
 import { useTheme } from '@/ui/ThemeProvider';
@@ -57,7 +57,7 @@ import { MemberMarker } from './MemberMarker';
 import { DetailHeader, FocusRow, MemberDetail } from './MemberPanel';
 import { MemberSheet } from './MemberSheet';
 import { membersLabel, sharingLabel } from './presentation';
-import { boundsFor, type MapMember } from './model';
+import { accuracyRing, boundsFor, isApproximate, type MapMember } from './model';
 import { etaText, straightLine } from './route';
 import { pickCircle, rememberCircle, rememberedCircle } from './selected-circle';
 import { moveCamera } from './camera';
@@ -241,11 +241,12 @@ function LiveMap({
   const pending = useQuery({
     queryKey: ['pending-locations'],
     // Something waiting while online: try to send it now instead of leaving "Enviando…" up.
+    // Only a failed upload counts: fixes waiting their turn go out within seconds by themselves.
     queryFn: async () => {
       if (pendingCount() > 0 && onlineManager.isOnline()) await retryQueue().catch(() => undefined);
-      return pendingCount();
+      return stuckPendingCount();
     },
-    refetchInterval: (query) => ((query.state.data ?? 0) > 0 ? 5_000 : 30_000),
+    refetchInterval: (query) => ((query.state.data ?? 0) > 0 ? 3_000 : 15_000),
   });
   const conversations = useConversations();
   const unread = totalUnread(conversations.data ?? []);
@@ -304,6 +305,25 @@ function LiveMap({
         : null,
     [showTrail, trail.data],
   );
+  // Approximate positions get a ring as wide as their accuracy: the person is somewhere inside,
+  // not exactly under the pin (model.ts, APPROX_FROM_M).
+  const accuracyRings = useMemo(() => {
+    const features = members.flatMap((m) => {
+      const l = m.location;
+      if (!l || isPaused(m.sharing_paused_until) || !isApproximate(l.accuracy_m)) return [];
+      return [
+        {
+          type: 'Feature' as const,
+          properties: { color: m.color },
+          geometry: {
+            type: 'Polygon' as const,
+            coordinates: [accuracyRing(l.lat, l.lng, l.accuracy_m as number)],
+          },
+        },
+      ];
+    });
+    return features.length ? { type: 'FeatureCollection' as const, features } : null;
+  }, [members]);
   const trailText = !showTrail
     ? null
     : trail.isPending
@@ -393,7 +413,7 @@ function LiveMap({
   });
 
   const followPill = followedName ? (
-    <Animated.View entering={FadeInUp.duration(200)} style={styles.followWrap}>
+    <FadeInView duration={200} style={styles.followWrap}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Siguiendo a ${followedName}`}
@@ -414,7 +434,7 @@ function LiveMap({
         </Text>
         <Icon name="close" size={16} color={t.colors.onPrimary} />
       </Pressable>
-    </Animated.View>
+    </FadeInView>
   ) : null;
   const compassFab =
     bearing !== 0 ? (
@@ -488,6 +508,20 @@ function LiveMap({
               id="my-trail-line"
               layout={{ 'line-cap': 'round', 'line-join': 'round' }}
               paint={{ 'line-color': t.colors.primary, 'line-width': 4, 'line-opacity': 0.55 }}
+            />
+          </GeoJSONSource>
+        ) : null}
+        {accuracyRings ? (
+          <GeoJSONSource id="accuracy-rings" data={accuracyRings}>
+            <Layer
+              type="fill"
+              id="accuracy-rings-fill"
+              paint={{ 'fill-color': ['get', 'color'], 'fill-opacity': 0.14 }}
+            />
+            <Layer
+              type="line"
+              id="accuracy-rings-line"
+              paint={{ 'line-color': ['get', 'color'], 'line-width': 1.5, 'line-opacity': 0.6 }}
             />
           </GeoJSONSource>
         ) : null}

@@ -1,12 +1,12 @@
 // Building blocks of Ajustes › Acerca de (docs spec "Rediseño Acerca de").
 import { useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { type Release, releaseDate } from '@/lib/changelog';
 import { BrandMark } from '@/ui/BrandMark';
 import { withAlpha } from '@/ui/color';
 import { Badge, Button, Divider, GlyphIcon, Icon, type IconName, Text } from '@/ui/components';
+import { FadeInView } from '@/ui/FadeInView';
 import { haptics } from '@/ui/haptics';
 import { IdentityHeader } from '@/ui/IdentityHeader';
 import { radius, spacing } from '@/ui/theme';
@@ -170,9 +170,8 @@ export function UpdateStatusCard({
           </Text>
         </View>
       </View>
-      <Animated.View
+      <FadeInView
         key={view.badge + view.message}
-        entering={FadeIn.duration(180)}
         style={styles.updState}
         accessibilityLiveRegion="polite"
       >
@@ -193,7 +192,7 @@ export function UpdateStatusCard({
             {`Última comprobación: ${lastChecked}`}
           </Text>
         ) : null}
-      </Animated.View>
+      </FadeInView>
       {view.action ? (
         <Button
           label={view.action.label}
@@ -383,7 +382,7 @@ export function Faq({
         <Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} color={t.colors.subtle} />
       </Pressable>
       {open ? (
-        <Animated.View entering={FadeIn.duration(200)} style={styles.faqBody}>
+        <FadeInView duration={200} style={styles.faqBody}>
           <Text tone="muted">{a}</Text>
           {steps?.map((step, i) => (
             <Text key={step} tone="muted">{`${i + 1}. ${step}`}</Text>
@@ -397,7 +396,7 @@ export function Faq({
               onPress={action.onPress}
             />
           ) : null}
-        </Animated.View>
+        </FadeInView>
       ) : null}
     </View>
   );

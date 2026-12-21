@@ -1,11 +1,11 @@
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useOnline } from '@/lib/network';
 import { STATUS_PAGE_URL, useServiceDown } from '@/lib/service-health';
 
 import { Icon, Text } from './components';
+import { FadeInView } from './FadeInView';
 import { radius, spacing } from './theme';
 import { useTheme } from './ThemeProvider';
 
@@ -26,7 +26,7 @@ export function OfflineBanner() {
       pointerEvents={offline ? 'none' : 'box-none'}
       style={[styles.wrap, { top: insets.top + spacing.xs }]}
     >
-      <Animated.View entering={FadeInUp.duration(220)} exiting={FadeOutUp.duration(180)}>
+      <FadeInView duration={200}>
         <Pressable
           disabled={offline}
           onPress={() => void Linking.openURL(STATUS_PAGE_URL)}
@@ -48,7 +48,7 @@ export function OfflineBanner() {
             {offline ? 'Sin conexión · se enviará al volver' : 'Presence tiene fallas · ver estado'}
           </Text>
         </Pressable>
-      </Animated.View>
+      </FadeInView>
     </View>
   );
 }

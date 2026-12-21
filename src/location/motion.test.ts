@@ -48,13 +48,14 @@ describe('motion', () => {
     expect(isMoving(s, STILL_AFTER_MS)).toBe(false);
   });
 
-  it('sends every second only while watched, every 15 s otherwise, every minute still', () => {
+  it('sends every second while watched, every 5 s moving, 15 s open, a minute still', () => {
     // moving or open, watched: at once
     expect(shouldUploadNow(true, false, true, 1_000, 1_500)).toBe(true);
     expect(shouldUploadNow(false, true, true, 1_000, 1_500)).toBe(true);
-    // moving or open, nobody watching: every 15 s
-    expect(shouldUploadNow(true, false, false, 1_000, 10_000)).toBe(false);
-    expect(shouldUploadNow(true, false, false, 1_000, 16_000)).toBe(true);
+    // nobody watching: every 5 s on the move, every 15 s with the app open
+    expect(shouldUploadNow(true, false, false, 1_000, 4_000)).toBe(false);
+    expect(shouldUploadNow(true, false, false, 1_000, 7_000)).toBe(true);
+    expect(shouldUploadNow(false, true, false, 1_000, 10_000)).toBe(false);
     expect(shouldUploadNow(false, true, false, 1_000, 16_000)).toBe(true);
     // still with the app closed, watched or not: every minute
     expect(shouldUploadNow(false, false, true, 1_000, 31_000)).toBe(false);

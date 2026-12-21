@@ -1,5 +1,18 @@
 [
   {
+    "id": "2.7.0.10",
+    "title": "Ubicación más honesta y precisa",
+    "date": "2026-12-21",
+    "changes": [
+      "Si tu ubicación es aproximada, el mapa lo dice y muestra un círculo de precisión.",
+      "Al encender la ubicación del teléfono, tu punto se actualiza en segundos.",
+      "En carretera, tu punto avanza con más fluidez.",
+      "El aviso de envío pendiente ya no tapa los botones y solo sale si hay un problema.",
+      "El aviso de ubicación sin actualizar sale como mucho una vez al día y sin sonido.",
+      "Arreglado un recuadro gris en Ayuda."
+    ]
+  },
+  {
     "id": "2.7.0.9",
     "title": "Invitar es más fácil",
     "date": "2026-12-21",
@@ -12,10 +25,7 @@
     "id": "2.7.0.8",
     "title": "Pequeñas mejoras",
     "date": "2026-12-19",
-    "changes": [
-      "El mapa se mueve de forma más estable.",
-      "La actualización tarda solo unos segundos y no perderás nada."
-    ]
+    "changes": ["El mapa se mueve de forma más estable."]
   },
   {
     "id": "2.7.0.7",

@@ -83,6 +83,43 @@ export function accuracyText(accuracy: number | null): string | null {
   return accuracy >= 1000 ? `±${(accuracy / 1000).toFixed(1)} km` : `±${Math.round(accuracy)} m`;
 }
 
+/**
+ * Over this, a position is shown as approximate (a ring on the map, "Ubicación aproximada" in
+ * the lists): GPS gives a few meters outdoors; tens of meters or more means Wi-Fi or cell
+ * towers, and the person may be anywhere inside the ring. The app says so, as Google Maps does.
+ */
+export const APPROX_FROM_M = 50;
+
+export function isApproximate(accuracy: number | null | undefined): boolean {
+  return accuracy != null && Number.isFinite(accuracy) && accuracy > APPROX_FROM_M;
+}
+
+/** "Ubicación aproximada (±400 m)", or null when the position is precise. */
+export function approximateText(accuracy: number | null | undefined): string | null {
+  if (!isApproximate(accuracy)) return null;
+  return `Ubicación aproximada (${accuracyText(accuracy as number)})`;
+}
+
+/** A circle of `radius` meters around a point, as a GeoJSON ring for a fill layer. */
+export function accuracyRing(
+  lat: number,
+  lng: number,
+  radius: number,
+  steps = 48,
+): [number, number][] {
+  const mPerDegLat = 111_320;
+  const mPerDegLng = mPerDegLat * Math.max(0.01, Math.cos((lat * Math.PI) / 180));
+  const ring: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * 2 * Math.PI;
+    ring.push([
+      lng + (Math.sin(a) * radius) / mPerDegLng,
+      lat + (Math.cos(a) * radius) / mPerDegLat,
+    ]);
+  }
+  return ring;
+}
+
 export function clockTime(iso: string): string {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

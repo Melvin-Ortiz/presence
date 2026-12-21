@@ -29,6 +29,7 @@ const PAUSE_KEY = 'presence.pause_until.v1';
 const HISTORY_KEY = 'presence.history_last.v1';
 const UPLOAD_AT_KEY = 'presence.upload_at.v1';
 const WATCHED_KEY = 'presence.watched_until.v1';
+const FAILED_KEY = 'presence.upload_failed.v1';
 const HISTORY_POS_KEY = 'presence.history_pos.v1';
 
 /** Until when somebody looks at my location (a map open on my circle, a live link). */
@@ -157,6 +158,8 @@ async function flushNow(userId: string): Promise<'sent' | 'empty' | 'failed' | '
       const again = await flush(storage(), (batch) => send(userId, batch));
       if (again === 'failed') break;
     }
+    if (result === 'failed') storage().setItem(FAILED_KEY, String(Date.now()));
+    else storage().removeItem(FAILED_KEY);
     if (result === 'sent') {
       storage().setItem(UPLOAD_AT_KEY, String(Date.now()));
       await rescheduleStaleAlarm().catch(() => undefined);
@@ -226,11 +229,21 @@ export async function retryQueue(): Promise<void> {
 export function forgetUploadState(): void {
   storage().removeItem(HISTORY_KEY);
   storage().removeItem(UPLOAD_AT_KEY);
+  storage().removeItem(FAILED_KEY);
   saveMotion(storage(), STILL);
   saveSmooth(storage(), null);
 }
 
-/** Number of locations waiting for network (shown on the map). */
+/** Number of locations waiting to go out (sent with the next upload, or after a failure). */
 export function pendingCount(): number {
+  return pending(storage()).length;
+}
+
+/**
+ * Locations held back by a failed upload: the only ones worth a notice on the map. A fix waiting
+ * a few seconds for its turn (motion.ts paces the uploads) is normal and shows nothing.
+ */
+export function stuckPendingCount(): number {
+  if (!storage().getItem(FAILED_KEY)) return 0;
   return pending(storage()).length;
 }
