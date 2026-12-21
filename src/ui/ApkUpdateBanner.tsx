@@ -1,5 +1,5 @@
 import * as Updates from 'expo-updates';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,9 +12,11 @@ import { radius, spacing } from './theme';
 import { useTheme } from './ThemeProvider';
 
 /**
- * Android: a newer APK is on the site (a version an over-the-air update cannot bring). One tap
- * downloads it inside the app and opens Android's installer, showing the progress; the person can
- * close the notice for that version (About keeps offering it).
+ * A newer installer is on the site (a version an over-the-air update cannot bring).
+ * Android: one tap downloads the APK inside the app and opens Android's installer, showing the
+ * progress. iPhone: an app cannot install another one, so the tap opens the iPhone steps of the
+ * Instalar page (the IPA goes in again with Sideloadly from a computer, keeping the data).
+ * The person can close the notice for that version (About keeps offering it).
  * Gives way to UpdateBanner while an over-the-air update waits.
  */
 export function ApkUpdateBanner() {
@@ -25,9 +27,11 @@ export function ApkUpdateBanner() {
   const insets = useSafeAreaInsets();
   const busy = install.phase !== 'idle';
   if (!apk || (hidden && !busy) || (Updates.isEnabled && isUpdatePending)) return null;
-  const size = formatSize(apk.size);
-  const label =
-    install.phase === 'downloading'
+  const ios = Platform.OS === 'ios';
+  const size = ios ? null : formatSize(apk.size);
+  const label = ios
+    ? `Versión ${apk.version} disponible · Cómo instalarla`
+    : install.phase === 'downloading'
       ? `Descargando versión ${apk.version}${install.percent == null ? '…' : ` · ${install.percent}%`}`
       : install.phase === 'opening'
         ? 'Abriendo el instalador…'
@@ -42,16 +46,25 @@ export function ApkUpdateBanner() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={busy ? label : `${label}${size ? `, ${size}` : ''}`}
-          accessibilityHint="Descarga la versión nueva y abre el instalador de Android"
+          accessibilityHint={
+            ios
+              ? 'Abre la página Instalar: en iPhone se instala desde el computador con Sideloadly'
+              : 'Descarga la versión nueva y abre el instalador de Android'
+          }
           accessibilityState={{ busy, disabled: busy }}
           disabled={busy}
           onPress={() => {
             haptics.impact();
-            void installApk(apk);
+            if (ios) void Linking.openURL(apk.url).catch(() => undefined);
+            else void installApk(apk);
           }}
           style={({ pressed }) => [styles.main, pressed && styles.pressed]}
         >
-          <Icon name="download-outline" size={18} color={t.colors.onPrimary} />
+          <Icon
+            name={ios ? 'phone-portrait-outline' : 'download-outline'}
+            size={18}
+            color={t.colors.onPrimary}
+          />
           <Text variant="label" color={t.colors.onPrimary}>
             {label}
           </Text>
