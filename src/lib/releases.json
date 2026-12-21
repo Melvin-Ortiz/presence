@@ -1,5 +1,13 @@
 [
   {
+    "id": "2.7.0.10",
+    "title": "Aviso de versión nueva",
+    "date": "2026-12-21",
+    "changes": [
+      "En Android, la app te avisa cuando hay un instalador nuevo y lo descargas con un toque."
+    ]
+  },
+  {
     "id": "2.7.0.9",
     "title": "Invitar es más fácil",
     "date": "2026-12-21",

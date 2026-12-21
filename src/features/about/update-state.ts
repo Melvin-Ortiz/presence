@@ -1,6 +1,6 @@
 // State of the "Actualizaciones" card, from the real update service (expo-updates, EAS Update).
-// Only over-the-air updates can be detected from inside the app: a new APK/IPA is announced by
-// whoever distributes it (docs/06), so the card never claims more than it can know.
+// This card covers over-the-air updates only. A new APK (a version with native changes) is
+// detected from the site's list of installers and offered apart (src/lib/apk-updates.ts).
 
 export type UpdateStatus =
   | 'idle' // nothing checked by hand yet in this visit
