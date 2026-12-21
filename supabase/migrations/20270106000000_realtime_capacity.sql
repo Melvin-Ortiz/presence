@@ -142,7 +142,7 @@ begin
     where public.location_watch.until < now() + interval '1 minute';
 end;
 $$;
-revoke all on function public.watch_circle(uuid) from public;
+revoke all on function public.watch_circle(uuid) from public, anon;
 grant execute on function public.watch_circle(uuid) to authenticated;
 
 -- The upload: the same upsert as before (RLS and the keep-newest guard apply), plus until when
@@ -188,7 +188,7 @@ end;
 $$;
 revoke all on function public.push_location(
   double precision, double precision, real, real, real, real, boolean, text, timestamptz
-) from public;
+) from public, anon;
 grant execute on function public.push_location(
   double precision, double precision, real, real, real, real, boolean, text, timestamptz
 ) to authenticated;
