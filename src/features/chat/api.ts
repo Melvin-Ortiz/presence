@@ -105,6 +105,8 @@ function notify(messageId: string) {
 }
 
 async function insertMessage(row: {
+  /** Chosen by the phone for messages written offline, so a retry never sends twice. */
+  id?: string;
   conversation_id: string;
   sender_id: string;
   kind: Message['kind'];
@@ -128,8 +130,10 @@ export function sendText(
   senderId: string,
   body: string,
   replyTo: string | null = null,
+  id?: string,
 ) {
   return insertMessage({
+    ...(id ? { id } : {}),
     conversation_id: conversationId,
     sender_id: senderId,
     kind: 'text',

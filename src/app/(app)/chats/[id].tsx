@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
@@ -49,6 +49,14 @@ import { EmojiBar } from '@/features/chat/EmojiBar';
 import { StickerBubble } from '@/features/chat/StickerBubble';
 import { isSticker as isStickerId } from '@/features/chat/stickers';
 import { useChat, useConversations } from '@/features/chat/hooks';
+import {
+  failedIds,
+  flushOutbox,
+  newMessageId,
+  outboxKeys,
+  pendingIds,
+  queueText,
+} from '@/features/chat/outbox';
 import { ImageBubble } from '@/features/chat/ImageBubble';
 import { clockText, LATE_AFTER_MS } from '@/features/alerts/outbox-rules';
 import { LocationBubble } from '@/features/chat/LocationBubble';
@@ -88,7 +96,7 @@ import { blockUser, unblockUser } from '@/features/friends/api';
 import { useVoiceTrack, VoiceNoteBubble } from '@/features/chat/VoiceNoteBubble';
 import { forgetVoice, pauseVoice, setVoiceQueue } from '@/features/chat/voice-player';
 import { fetchProfile } from '@/features/profile/api';
-import { toUserMessage } from '@/lib/errors';
+import { errorKind, toUserMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query';
 import type { SheetAction } from '@/ui/ActionSheet';
 import { PopoverMenu } from '@/ui/PopoverMenu';
@@ -135,6 +143,22 @@ function Chat({
   const t = useTheme();
   const queryClient = useQueryClient();
   const chat = useChat(conversationId, myId, myName);
+  // Messages written offline: a clock until they go out, a warning if the server refused one.
+  const waiting = useQuery({
+    queryKey: outboxKeys.pending,
+    queryFn: pendingIds,
+    staleTime: Infinity,
+  });
+  const refused = useQuery({
+    queryKey: outboxKeys.failed,
+    queryFn: failedIds,
+    staleTime: Infinity,
+  });
+  const waitingIds = useMemo(() => new Set(waiting.data ?? []), [waiting.data]);
+  const refusedIds = useMemo(() => new Set(refused.data ?? []), [refused.data]);
+  useEffect(() => {
+    void flushOutbox();
+  }, [conversationId]);
   const list = useConversations();
   const conversation = list.data?.find((c) => c.id === conversationId);
   const isDirect = conversation?.kind === 'direct';
@@ -299,14 +323,33 @@ function Chat({
     if (invalid) return setError(invalid);
     setSending('text');
     setError(null);
+    const id = newMessageId();
+    const queue = () => {
+      queueText({
+        id,
+        conversation_id: conversationId,
+        sender_id: myId,
+        body: draft,
+        reply_to: replyTo?.id ?? null,
+      });
+      setDraft('');
+      setReplyTo(null);
+    };
+    // Without connection the message waits on the phone and goes out when it comes back.
+    if (!onlineManager.isOnline()) {
+      queue();
+      setSending(null);
+      return;
+    }
     try {
-      chat.addLocal(await sendText(conversationId, myId, draft, replyTo?.id ?? null));
+      chat.addLocal(await sendText(conversationId, myId, draft, replyTo?.id ?? null, id));
       setDraft('');
       setReplyTo(null);
       if (isDirect)
         void queryClient.invalidateQueries({ queryKey: chatKeys.status(conversationId) });
     } catch (e) {
-      setError(toUserMessage(e));
+      if (errorKind(e) === 'offline') queue();
+      else setError(toUserMessage(e));
     } finally {
       setSending(null);
     }
@@ -636,7 +679,13 @@ function Chat({
                     senderName={names.get(item.sender_id) ?? 'Alguien'}
                     showName={conversation?.kind !== 'direct'}
                     nameColor={sender?.color ?? t.colors.primary}
-                    status={messageStatus(item, members, myId)}
+                    status={
+                      refusedIds.has(item.id)
+                        ? 'failed'
+                        : waitingIds.has(item.id)
+                          ? 'pending'
+                          : messageStatus(item, members, myId)
+                    }
                     quote={
                       item.reply_to
                         ? {
@@ -985,7 +1034,7 @@ function Bubble({
   senderName: string;
   showName: boolean;
   nameColor: string;
-  status: 'sent' | 'read' | null;
+  status: 'sent' | 'read' | 'pending' | 'failed' | null;
   quote: { name: string; text: string } | null;
   reactions: readonly ReactionGroup[];
   onLongPress: () => void;
@@ -995,7 +1044,24 @@ function Bubble({
 }) {
   const styles = useStyles();
   const t = useTheme();
-  const statusText = status === 'read' ? 'Leído' : status === 'sent' ? 'Enviado' : '';
+  const statusText =
+    status === 'read'
+      ? 'Leído'
+      : status === 'sent'
+        ? 'Enviado'
+        : status === 'pending'
+          ? 'Se enviará al volver la conexión'
+          : status === 'failed'
+            ? 'No se envió'
+            : '';
+  const statusIcon =
+    status === 'read'
+      ? 'checkmark-done'
+      : status === 'pending'
+        ? 'time-outline'
+        : status === 'failed'
+          ? 'alert-circle'
+          : 'checkmark';
   const time = clockTime(message.created_at);
   const p = message.payload;
   const isImage = message.kind === 'image' && !!p?.path;
@@ -1011,10 +1077,16 @@ function Bubble({
       </Text>
       {status ? (
         <Icon
-          name={status === 'read' ? 'checkmark-done' : 'checkmark'}
+          name={statusIcon}
           size={15}
           color={
-            onPhoto ? '#FFFFFF' : status === 'read' ? t.colors.readTick : t.colors.bubbleMineMeta
+            status === 'failed'
+              ? t.colors.danger
+              : onPhoto
+                ? '#FFFFFF'
+                : status === 'read'
+                  ? t.colors.readTick
+                  : t.colors.bubbleMineMeta
           }
         />
       ) : null}
@@ -1025,9 +1097,15 @@ function Bubble({
       <Text style={[styles.meta, { color: t.colors.subtle }]}>{time}</Text>
       {status ? (
         <Icon
-          name={status === 'read' ? 'checkmark-done' : 'checkmark'}
+          name={statusIcon}
           size={15}
-          color={status === 'read' ? t.colors.readTick : t.colors.subtle}
+          color={
+            status === 'failed'
+              ? t.colors.danger
+              : status === 'read'
+                ? t.colors.readTick
+                : t.colors.subtle
+          }
         />
       ) : null}
     </View>

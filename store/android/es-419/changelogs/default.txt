@@ -1,6 +1,3 @@
-• Si tu ubicación es aproximada, el mapa lo dice y muestra un círculo de precisión.
-• Al encender la ubicación del teléfono, tu punto se actualiza en segundos.
-• En carretera, tu punto avanza con más fluidez.
-• El aviso de envío pendiente ya no tapa los botones y solo sale si hay un problema.
-• El aviso de ubicación sin actualizar sale como mucho una vez al día y sin sonido.
-• Arreglado un recuadro gris en Ayuda.
+• La app abre sin internet y muestra tus círculos, el mapa y tus chats como los dejaste.
+• Puedes escribir sin conexión: el mensaje espera con un reloj y se envía al volver la conexión.
+• Si un mensaje no se pudo enviar, lo verás marcado.
